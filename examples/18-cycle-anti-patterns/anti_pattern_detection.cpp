@@ -459,7 +459,7 @@ static const PairSpec kPairs[] = {
     // pending events). Enable bank_model=true once the deadlock is fixed.
     {"LDS_Bank_Conflict",
      BuildBankGoodKernel, BuildBankBadKernel,
-     1, 64, 16384, 16384, 1, 1, 1, 2, false},
+     1, 64, 16384, 16384, 1, 1, 1, 2, true},
 };
 
 }  // anonymous namespace

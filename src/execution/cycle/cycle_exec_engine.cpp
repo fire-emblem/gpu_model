@@ -7,6 +7,7 @@
 #include <cstring>
 #include <deque>
 #include <limits>
+#include <iostream>
 #include <map>
 #include <optional>
 #include <sstream>
@@ -705,7 +706,11 @@ uint64_t CycleExecEngine::Run(ExecutionContext& context) {
                                   std::numeric_limits<uint64_t>::max(),
                                   arrive_result.waitcnt_state));
                               if (!ResumeWaitcntWaveIfReady(context.kernel, candidate->wave)) {
-                                candidate->wave.status = WaveStatus::Active;
+                                candidate->wave.valid_entry = true;
+                                if (candidate->wave.status != WaveStatus::Exited &&
+                                    !candidate->wave.waiting_at_barrier) {
+                                  candidate->wave.status = WaveStatus::Active;
+                                }
                               } else {
                                 candidate->eligible_since_cycle = ready_cycle;
                                 candidate->eligible_since_valid = true;
@@ -1125,6 +1130,50 @@ uint64_t CycleExecEngine::Run(ExecutionContext& context) {
     }
 
     if (!issued_any && events.empty()) {
+      std::string dbg;
+      for (const auto& block : blocks) {
+        for (const auto& sw : block.waves) {
+          const char* status_name = "?";
+          if (sw.wave.status == WaveStatus::Active) status_name = "Active";
+          else if (sw.wave.status == WaveStatus::Exited) status_name = "Exited";
+          else if (sw.wave.status == WaveStatus::Stalled) status_name = "Stalled";
+          const char* run_name = "?";
+          if (sw.wave.run_state == WaveRunState::Runnable) run_name = "Runnable";
+          else if (sw.wave.run_state == WaveRunState::Waiting) run_name = "Waiting";
+          else if (sw.wave.run_state == WaveRunState::Completed) run_name = "Completed";
+          dbg += "wave=" + std::to_string(sw.wave.wave_id)
+              + " status=" + status_name + "(" + std::to_string(static_cast<int>(sw.wave.status)) + ")"
+              + " run_state=" + run_name + "(" + std::to_string(static_cast<int>(sw.wave.run_state)) + ")"
+              + " pc=" + std::to_string(sw.wave.pc)
+              + " valid_entry=" + std::to_string(sw.wave.valid_entry)
+              + " dispatch_enabled=" + std::to_string(sw.dispatch_enabled)
+              + " pending_shared=" + std::to_string(sw.wave.pending_shared_mem_ops)
+              + " pending_global=" + std::to_string(sw.wave.pending_global_mem_ops)
+              + " waiting_at_barrier=" + std::to_string(sw.wave.waiting_at_barrier)
+              + " branch_pending=" + std::to_string(sw.wave.branch_pending)
+              + " wait_reason=" + std::to_string(static_cast<int>(sw.wave.wait_reason))
+              + " next_issue_cycle=" + std::to_string(sw.next_issue_cycle)
+              + " eligible_since_valid=" + std::to_string(sw.eligible_since_valid)
+              + "\n";
+          if (context.kernel.ContainsPc(sw.wave.pc)) {
+            dbg += "  inst_opcode=" + std::to_string(static_cast<int>(context.kernel.InstructionAtPc(sw.wave.pc).opcode)) + "\n";
+          }
+        }
+      }
+      for (const auto& slot : slots) {
+        dbg += "slot selection_ready=" + std::to_string(slot.selection_ready_cycle)
+            + " busy_until=" + std::to_string(slot.busy_until)
+            + "\n";
+        for (const auto& rs : slot.resident_slots) {
+          const char* r_active = rs.active ? "YES" : "NO";
+          dbg += "  resident_slot active=" + std::string(r_active)
+              + " wave=" + (rs.resident_wave ? std::to_string(rs.resident_wave->wave.wave_id) : "null")
+              + " launched=" + (rs.resident_wave ? std::to_string(rs.resident_wave->launch_completed) : "?")
+              + "\n";
+        }
+      }
+      dbg += "cycle=" + std::to_string(cycle);
+      std::cerr << "DEADLOCK_DUMP:\n" << dbg << std::endl;
       throw std::runtime_error("cycle execution stalled without pending events");
     }
 
