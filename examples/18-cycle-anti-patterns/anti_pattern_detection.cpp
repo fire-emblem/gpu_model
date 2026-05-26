@@ -431,11 +431,12 @@ struct PairSpec {
 };
 
 static const PairSpec kPairs[] = {
-    // VGPR: same ISA; occupancy differs by metadata. Use default mac500 arch.
+    // VGPR: large grid to saturate GPU, exposing occupancy bottleneck.
+    // Good=16VGPR (32 waves/PEU→capped at 8hw). Bad=72VGPR (6 waves/PEU).
     {"VGPR_Pressure",
      []() { return BuildVgprKernel({{{"vgpr_count", "16"}, {"sgpr_count", "16"}}}); },
      []() { return BuildVgprKernel({{{"vgpr_count", "72"}, {"sgpr_count", "40"}}}); },
-     12, 64, 0, 0, 1, 0, 0, 0, false},
+     320, 256, 0, 0, 1, 0, 0, 0, false},
 
     // Shared Mem: good=no smem + compute only; bad=shared store/load + barrier
     {"Shared_Mem_Hog",
@@ -447,12 +448,15 @@ static const PairSpec kPairs[] = {
      BuildMemDepGoodKernel, BuildMemDepBadKernel,
      1, 64, 0, 0, 8, 1, 1, 2, false},
 
-    // Barrier: single vs loop(4). smem must cover block=256 -> 1024+ bytes.
+    // Barrier: many blocks + narrow barrier slot pool → contention.
+    // 32 blocks, 4 barrier slots/AP, 4 blocks/AP limit → blocks queue for slots.
     {"Excessive_Barrier",
      BuildBarrierGoodKernel, BuildBarrierBadKernel,
-     1, 256, 2048, 2048, 1, 1, 1, 2, false},
+     32, 256, 2048, 2048, 1, 1, 4, 4, false},
 
-    // LDS Bank: sequential vs strided. Bad needs smem >= 64*32*4 = 8192.
+    // LDS Bank: sequential vs strided. Bank model disabled due to known
+    // deadlock when all threads hit same bank (cycle engine stalls without
+    // pending events). Enable bank_model=true once the deadlock is fixed.
     {"LDS_Bank_Conflict",
      BuildBankGoodKernel, BuildBankBadKernel,
      1, 64, 16384, 16384, 1, 1, 1, 2, false},
@@ -489,6 +493,11 @@ int main() {
       if (pair.blk_limit > 0) {
         spec.cycle_resources.resident_block_limit_per_ap = pair.blk_limit;
         spec.max_resident_blocks_per_ap = pair.blk_limit;
+      }
+      // Barrier test: narrow slot pool to create contention with many blocks
+      if (std::string(pair.name).find("Barrier") != std::string::npos) {
+        spec.cycle_resources.barrier_slots_per_ap = 2;
+        spec.barrier_slot_capacity = 2;
       }
 
       const auto td = out_dir / (pair.name + (is_good ? "_good" : "_bad"));
