@@ -14,3 +14,4 @@ Testing/
 .omx/
 # Pre-built toolchain (hipcc, llvm, conda, mold)
 tools/
+.omc/
