@@ -130,6 +130,9 @@ add_executable(gpu_model_tests
   runtime/multi_launch_debug_test.cpp
   runtime/hip_cycle_validation_test.cpp
   instruction/instruction_naming_test.cpp
+
+  # validation/*
+  validation/cycle_validation_test.cpp
 )
 
 target_link_libraries(gpu_model_tests
