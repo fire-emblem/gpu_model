@@ -285,6 +285,33 @@ target_include_directories(gpu_model_anti_pattern_detection PRIVATE
 )
 gpu_model_enable_warnings(gpu_model_anti_pattern_detection)
 
+add_executable(gpu_model_operator_optimization
+  examples/19-operator-optimization/operator_optimization.cpp
+)
+target_link_libraries(gpu_model_operator_optimization PRIVATE gpu_model)
+target_include_directories(gpu_model_operator_optimization PRIVATE
+  ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+gpu_model_enable_warnings(gpu_model_operator_optimization)
+
+add_executable(gpu_model_hardware_arch_exploration
+  examples/20-hardware-architecture-exploration/hardware_arch_exploration.cpp
+)
+target_link_libraries(gpu_model_hardware_arch_exploration PRIVATE gpu_model)
+target_include_directories(gpu_model_hardware_arch_exploration PRIVATE
+  ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+gpu_model_enable_warnings(gpu_model_hardware_arch_exploration)
+
+add_executable(gpu_model_compiler_optimization_demo
+  examples/21-compiler-optimization/compiler_optimization_demo.cpp
+)
+target_link_libraries(gpu_model_compiler_optimization_demo PRIVATE gpu_model)
+target_include_directories(gpu_model_compiler_optimization_demo PRIVATE
+  ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+gpu_model_enable_warnings(gpu_model_compiler_optimization_demo)
+
 add_subdirectory(tests)
 
 # 支持自定义 ROCm 路径 (优先使用环境变量 ROCM_PATH)
