@@ -276,6 +276,15 @@ target_include_directories(gpu_model_cycle_validation_kernels PRIVATE
 )
 gpu_model_enable_warnings(gpu_model_cycle_validation_kernels)
 
+add_executable(gpu_model_anti_pattern_detection
+  examples/18-cycle-anti-patterns/anti_pattern_detection.cpp
+)
+target_link_libraries(gpu_model_anti_pattern_detection PRIVATE gpu_model)
+target_include_directories(gpu_model_anti_pattern_detection PRIVATE
+  ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+gpu_model_enable_warnings(gpu_model_anti_pattern_detection)
+
 add_subdirectory(tests)
 
 # 支持自定义 ROCm 路径 (优先使用环境变量 ROCM_PATH)
