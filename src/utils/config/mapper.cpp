@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <stdexcept>
 
-#include "state/wave/wave_runtime_state.h"
+#include "gpu_arch/wave/wave_def.h"
 
 namespace gpu_model {
 

@@ -65,17 +65,13 @@ LaunchOccupancyInfo ComputeLaunchOccupancy(
     usage.private_memory_bytes = kd.private_segment_fixed_size;
     usage.shared_memory_bytes =
         std::max(usage.shared_memory_bytes, kd.group_segment_fixed_size);
-  }
-
-  // Detect barrier usage from instructions
-  if (prepared.use_program_object_payload && prepared.program_object != nullptr) {
     for (const auto& inst : prepared.program_object->instructions()) {
       if (inst.mnemonic == "s_barrier") {
         usage.uses_barrier = true;
         break;
       }
     }
-  } else if (!prepared.use_program_object_payload) {
+  } else {
     const auto& kernel = prepared.kernel_ref();
     for (const auto& inst : kernel.instructions()) {
       if (inst.opcode == Opcode::SyncBarrier) {
