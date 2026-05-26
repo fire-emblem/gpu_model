@@ -8,3 +8,7 @@
 {"t":0,"agent":"afa5523","agent_type":"general-purpose","event":"agent_start","parent_mode":"none"}
 {"t":0,"agent":"a0fa4ff","agent_type":"general-purpose","event":"agent_start","parent_mode":"none"}
 {"t":0,"agent":"a0fa4ff","agent_type":"general-purpose","event":"agent_stop","success":true,"duration_ms":107129}
+{"t":0,"agent":"ac91c64","agent_type":"unknown","event":"agent_stop","success":true}
+{"t":0,"agent":"afa5523","agent_type":"general-purpose","event":"agent_stop","success":true,"duration_ms":1217569}
+{"t":0,"agent":"aa3e0b0","agent_type":"general-purpose","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"aa3e0b0","agent_type":"general-purpose","event":"agent_stop","success":true,"duration_ms":231892}

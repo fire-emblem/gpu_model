@@ -31,6 +31,10 @@ struct SharedBankModelSpec {
   bool enabled = false;
   uint32_t bank_count = 32;
   uint32_t bank_width_bytes = 4;
+  // TODO: add dual_pump_factor (default 1) — GCN LDS dual-pumps 2 accesses
+  //       per bank per cycle, so penalty = (max_count-1) / pump_factor
+  // TODO: add store_conflict_divisor — store conflicts use write masking,
+  //       should be penalized less than load conflicts
 };
 
 struct LaunchTimingSpec {

@@ -10,6 +10,17 @@ uint64_t SharedBankModel::ConflictPenalty(const MemoryRequest& request) const {
     return 0;
   }
 
+  // TODO: dual-pump — GCN LDS serves 2 accesses per bank per cycle.
+  // Penalty should be (max_count - 1) / pump_factor, not (max_count - 1).
+  // Current model is ~2x pessimistic. Add dual_pump_factor to spec.
+
+  // TODO: multi-word — when lane.bytes > bank_width_bytes, the access spans
+  // multiple banks. Count all touched banks per lane, not just the first word.
+
+  // TODO: store separation — store bank conflicts are less impactful than
+  // load conflicts on real hardware (write masking merges stores to same
+  // bank). Apply a store_conflict_divisor or skip penalty for stores.
+
   std::vector<uint32_t> counts(spec_.bank_count, 0);
   for (const auto& lane : request.lanes) {
     if (!lane.active) {

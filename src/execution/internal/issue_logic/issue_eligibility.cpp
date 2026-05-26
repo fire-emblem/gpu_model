@@ -96,10 +96,16 @@ MemoryWaitDomain MemoryDomainForOpcode(Opcode opcode) {
     case Opcode::MLoadGlobal:
     case Opcode::MStoreGlobal:
     case Opcode::MAtomicAddGlobal:
+    case Opcode::MAtomicMaxGlobal:
+    case Opcode::MAtomicMinGlobal:
+    case Opcode::MAtomicExchGlobal:
       return MemoryWaitDomain::Global;
     case Opcode::MLoadShared:
     case Opcode::MStoreShared:
     case Opcode::MAtomicAddShared:
+    case Opcode::MAtomicMaxShared:
+    case Opcode::MAtomicMinShared:
+    case Opcode::MAtomicExchShared:
       return MemoryWaitDomain::Shared;
     case Opcode::MLoadPrivate:
     case Opcode::MStorePrivate:

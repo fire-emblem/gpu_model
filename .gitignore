@@ -16,3 +16,10 @@ Testing/
 tools/
 .omc/
 anti_pattern_report.txt
+
+# generated trace artifacts
+baseline/
+ap_128/
+dram_fast/
+smem_128/
+smem_192/

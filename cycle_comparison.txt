@@ -1,0 +1,8 @@
+# Chip Design Sweep
+# grid_dim_x=320 block_dim_x=256 shared_memory_bytes=49152
+name total_cycles active_cycles ipc ap_count smem_per_mp dram_latency
+baseline 792 720 35.556 104 65536 40
+dram_fast 624 608 42.105 104 65536 12
+ap_128 612 540 47.407 128 65536 40
+smem_128 630 558 45.878 104 131072 40
+smem_192 508 465 55.054 104 196608 40

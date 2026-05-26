@@ -32,7 +32,9 @@
       "agent_type": "general-purpose",
       "started_at": "2026-05-26T16:59:44.552Z",
       "parent_mode": "none",
-      "status": "running"
+      "status": "completed",
+      "completed_at": "2026-05-26T17:20:02.121Z",
+      "duration_ms": 1217569
     },
     {
       "agent_id": "a0fa4ff6e1ee760bc",
@@ -42,10 +44,19 @@
       "status": "completed",
       "completed_at": "2026-05-26T17:01:42.549Z",
       "duration_ms": 107129
+    },
+    {
+      "agent_id": "aa3e0b0946c1fd79e",
+      "agent_type": "general-purpose",
+      "started_at": "2026-05-26T17:31:18.518Z",
+      "parent_mode": "none",
+      "status": "completed",
+      "completed_at": "2026-05-26T17:35:10.410Z",
+      "duration_ms": 231892
     }
   ],
-  "total_spawned": 5,
-  "total_completed": 4,
+  "total_spawned": 6,
+  "total_completed": 6,
   "total_failed": 0,
-  "last_updated": "2026-05-26T17:01:42.651Z"
+  "last_updated": "2026-05-26T17:35:10.511Z"
 }

@@ -229,20 +229,26 @@
   "hotPaths": [
     {
       "path": "src/execution/cycle/cycle_exec_engine.cpp",
-      "accessCount": 33,
-      "lastAccessed": 1779815209560,
+      "accessCount": 65,
+      "lastAccessed": 1779816824140,
       "type": "file"
     },
     {
       "path": "src/debug/recorder/recorder_export.cpp",
-      "accessCount": 19,
-      "lastAccessed": 1779803445955,
+      "accessCount": 20,
+      "lastAccessed": 1779815388733,
       "type": "file"
     },
     {
       "path": "src/gpu_arch/chip_config/arch_config/arch_config.cpp",
       "accessCount": 14,
       "lastAccessed": 1779814805682,
+      "type": "file"
+    },
+    {
+      "path": "examples/14-chip-design-sweep/chip_design_sweep_demo.cpp",
+      "accessCount": 14,
+      "lastAccessed": 1779815798861,
       "type": "file"
     },
     {
@@ -259,8 +265,8 @@
     },
     {
       "path": "src/runtime/exec_engine/exec_engine.cpp",
-      "accessCount": 10,
-      "lastAccessed": 1779815032723,
+      "accessCount": 11,
+      "lastAccessed": 1779816681402,
       "type": "file"
     },
     {
@@ -288,12 +294,6 @@
       "type": "file"
     },
     {
-      "path": "examples/14-chip-design-sweep/chip_design_sweep_demo.cpp",
-      "accessCount": 8,
-      "lastAccessed": 1779814406937,
-      "type": "file"
-    },
-    {
       "path": "docs/README.md",
       "accessCount": 7,
       "lastAccessed": 1779803466998,
@@ -309,6 +309,12 @@
       "path": "src/execution/execution_context.h",
       "accessCount": 7,
       "lastAccessed": 1779814927513,
+      "type": "file"
+    },
+    {
+      "path": "src/execution/encoded/program_object_exec_engine.cpp",
+      "accessCount": 7,
+      "lastAccessed": 1779816763328,
       "type": "file"
     },
     {
@@ -360,12 +366,6 @@
       "type": "file"
     },
     {
-      "path": "src/execution/encoded/program_object_exec_engine.cpp",
-      "accessCount": 4,
-      "lastAccessed": 1779803446295,
-      "type": "file"
-    },
-    {
       "path": "src/runtime/exec_engine/launch_trace_emitter.cpp",
       "accessCount": 4,
       "lastAccessed": 1779803592537,
@@ -393,6 +393,12 @@
       "path": "src/state/execution_stats.h",
       "accessCount": 3,
       "lastAccessed": 1779809028159,
+      "type": "file"
+    },
+    {
+      "path": "src/execution/internal/wave_schedule/cycle_wave_schedule.h",
+      "accessCount": 3,
+      "lastAccessed": 1779816847159,
       "type": "file"
     },
     {
@@ -435,12 +441,6 @@
       "path": "tests/runtime/kernarg_packer_test.cpp",
       "accessCount": 2,
       "lastAccessed": 1779802739680,
-      "type": "file"
-    },
-    {
-      "path": "src/execution/internal/wave_schedule/cycle_wave_schedule.h",
-      "accessCount": 2,
-      "lastAccessed": 1779803463126,
       "type": "file"
     },
     {
