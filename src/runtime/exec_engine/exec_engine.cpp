@@ -272,9 +272,7 @@ LaunchResult ExecEngineImpl::Launch(const LaunchRequest& request) {
     }
     CommitCycleLaunchResult(request, result, cycle_launch_state_);
 
-    if (!use_program_object_payload || result.error_message.empty()) {
-      result.ok = true;
-    }
+    result.ok = result.error_message.empty();
 
     EmitLaunchTraceSummary(trace, request, result, occ_info.occupancy);
   } catch (const std::exception& ex) {

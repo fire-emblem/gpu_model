@@ -13,8 +13,6 @@ std::shared_ptr<const GpuArchSpec> MakeMac500Spec() {
   spec->peu_per_ap = 4;
   spec->max_resident_waves_per_peu = 8;
   spec->max_issuable_waves_per_peu = 4;
-  spec->max_resident_waves_per_peu = 8;
-  spec->max_issuable_waves_per_peu = 4;
   spec->max_resident_blocks_per_ap = 2;
   spec->vgpr_count_per_peu = 256;
   spec->sgpr_count_per_peu = 256;
@@ -34,6 +32,9 @@ std::shared_ptr<const GpuArchSpec> MakeMac500Spec() {
   spec->shared_mem_per_block = 64ull * 1024ull;
   spec->shared_mem_per_multiprocessor = 64ull * 1024ull;
   spec->max_shared_mem_per_multiprocessor = 64ull * 1024ull;
+  spec->features.sync = true;
+  spec->features.barrier = true;
+  spec->features.mma = true;
   spec->features.l1_cache = true;
   spec->features.l2_cache = true;
   spec->cache_model.enabled = true;

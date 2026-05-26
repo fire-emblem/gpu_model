@@ -29,7 +29,6 @@ struct TraceModelConfigSnapshot {
 // TraceKernelSnapshot captures kernel launch context.
 struct TraceKernelSnapshot {
   std::string kernel_name;
-  uint64_t kernel_launch_uid = 0;
   uint64_t launch_index = 0;         // Monotonic launch counter
   uint32_t grid_dim_x = 1;
   uint32_t grid_dim_y = 1;

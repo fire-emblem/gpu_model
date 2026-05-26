@@ -40,7 +40,6 @@ void EmitLaunchTracePreamble(TraceSink& trace,
 
   TraceKernelSnapshot kernel_snapshot;
   kernel_snapshot.kernel_name = std::string(kernel_name);
-  kernel_snapshot.kernel_launch_uid = 0;
   kernel_snapshot.launch_index = request.launch_index;
   kernel_snapshot.grid_dim_x = request.config.grid_dim_x;
   kernel_snapshot.grid_dim_y = request.config.grid_dim_y;

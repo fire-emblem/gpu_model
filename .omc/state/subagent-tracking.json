@@ -26,10 +26,64 @@
       "status": "completed",
       "completed_at": "2026-05-26T13:31:23.826Z",
       "duration_ms": 226351
+    },
+    {
+      "agent_id": "a70885185a76dee1e",
+      "agent_type": "general-purpose",
+      "started_at": "2026-05-26T13:50:41.447Z",
+      "parent_mode": "none",
+      "status": "completed",
+      "completed_at": "2026-05-26T13:53:00.989Z",
+      "duration_ms": 139542
+    },
+    {
+      "agent_id": "a92c553bc5ab803f9",
+      "agent_type": "general-purpose",
+      "started_at": "2026-05-26T13:50:41.473Z",
+      "parent_mode": "none",
+      "status": "completed",
+      "completed_at": "2026-05-26T13:52:17.317Z",
+      "duration_ms": 95844
+    },
+    {
+      "agent_id": "a05e4af06cdfa02b9",
+      "agent_type": "general-purpose",
+      "started_at": "2026-05-26T13:50:41.477Z",
+      "parent_mode": "none",
+      "status": "completed",
+      "completed_at": "2026-05-26T13:52:17.502Z",
+      "duration_ms": 96025
+    },
+    {
+      "agent_id": "a33a4995be7ac8411",
+      "agent_type": "general-purpose",
+      "started_at": "2026-05-26T13:52:08.260Z",
+      "parent_mode": "none",
+      "status": "completed",
+      "completed_at": "2026-05-26T13:54:36.262Z",
+      "duration_ms": 148002
+    },
+    {
+      "agent_id": "a22d99994eaa87f69",
+      "agent_type": "general-purpose",
+      "started_at": "2026-05-26T13:52:08.272Z",
+      "parent_mode": "none",
+      "status": "completed",
+      "completed_at": "2026-05-26T13:53:57.639Z",
+      "duration_ms": 109367
+    },
+    {
+      "agent_id": "aa64d3ea83618b4a2",
+      "agent_type": "general-purpose",
+      "started_at": "2026-05-26T13:52:08.276Z",
+      "parent_mode": "none",
+      "status": "completed",
+      "completed_at": "2026-05-26T13:54:25.305Z",
+      "duration_ms": 137029
     }
   ],
-  "total_spawned": 1,
-  "total_completed": 3,
+  "total_spawned": 3,
+  "total_completed": 9,
   "total_failed": 0,
-  "last_updated": "2026-05-26T13:31:56.901Z"
+  "last_updated": "2026-05-26T13:54:36.364Z"
 }

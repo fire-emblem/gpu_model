@@ -72,6 +72,7 @@ bool DispatchLaunch(const LaunchRequest& request,
       result.program_cycle_stats = executor.TakeProgramCycleStats();
     }
     result.end_cycle = result.begin_cycle + result.total_cycles;
+    result.ok = true;
     return true;
   }
 
@@ -120,6 +121,7 @@ bool DispatchLaunch(const LaunchRequest& request,
     result.end_cycle = executor.Run(context);
     result.total_cycles = result.end_cycle - result.begin_cycle;
     result.program_cycle_stats = executor.TakeProgramCycleStats();
+    result.ok = true;
     return true;
   }
 

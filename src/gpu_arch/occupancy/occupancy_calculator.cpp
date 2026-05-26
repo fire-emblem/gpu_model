@@ -70,8 +70,6 @@ OccupancyResult OccupancyCalculator::Calculate(
 
   // Block-level limits per AP
   uint32_t wave_limited_blocks = max_waves / waves_per_block;
-  if (wave_limited_blocks == 0 && max_waves >= waves_per_block)
-    wave_limited_blocks = 1;
   limits.wave_limited_blocks = wave_limited_blocks;
 
   uint32_t shared_limited = limits.hw_max_blocks_per_ap;
