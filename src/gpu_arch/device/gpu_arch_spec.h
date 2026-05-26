@@ -89,6 +89,8 @@ struct GpuArchSpec {
   uint32_t vgpr_alloc_granule = 8;
   uint32_t sgpr_alloc_granule = 8;
   uint32_t default_issue_cycles = 4;
+
+  // ---- Architecture-definition fields (device topology) ----
   size_t shared_memory_per_ap_bytes = 64ull * 1024ull;
   size_t shared_mem_per_block = 64ull * 1024ull;
   size_t shared_mem_per_multiprocessor = 64ull * 1024ull;
@@ -105,6 +107,11 @@ struct GpuArchSpec {
   FeatureFlags features;
   CacheModelSpec cache_model;
   SharedBankModelSpec shared_bank_model;
+
+  // ---- Cycle-execution-only fields (not part of static architecture) ----
+  // N.B. These model execution timing and scheduling policy, not physical
+  // device parameters. Future refactor: extract into a separate
+  // CycleExecutionConfig struct to decouple arch spec from exec config.
   LaunchTimingSpec launch_timing;
   IssueCycleClassOverridesSpec issue_cycle_class_overrides;
   IssueCycleOpOverridesSpec issue_cycle_op_overrides;
