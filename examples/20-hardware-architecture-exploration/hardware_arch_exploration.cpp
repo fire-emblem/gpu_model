@@ -394,19 +394,31 @@ static std::vector<ExplorationResult> RunAxis2(const fs::path& out_dir) {
     spec.name = "mac500";
     // Vary only the per-AP shared memory budget (total SMEM available on
     // each AP), which controls how many blocks can reside simultaneously.
-    // Keep shared_mem_per_block and shared_mem_per_multiprocessor at the
-    // base values -- these cap per-block allocation and must not drop
-    // below the kernel's 48 KB request.
-    // These two drive per-AP shared memory capacity:
     spec.shared_memory_per_ap_bytes = smem;
     spec.shared_mem_per_multiprocessor = smem;
     // max_shared_mem_per_multiprocessor stays at base (64 KB) — it caps
-    // per-block allocation and must not drop below the kernel's 48 KB.
+    // per-block allocation and must stay >= kernel's 48 KB request.
     spec.cycle_resources.resident_block_limit_per_ap = 8;  // don't cap artificially
 
     const auto name = "smem_" + std::to_string(smem / 1024) + "k";
-    const auto trace_dir = out_dir / "axis2" / name;
 
+    // Skip non-viable configurations where SMEM per AP is below the
+    // per-block requirement -- the cycle engine cannot launch them.
+    if (smem < shared_bytes) {
+      ExplorationResult r;
+      r.variant = name;
+      r.param_value = smem;
+      r.smem_per_ap = smem;
+      r.resident_blocks = 0;
+      r.total_cycles = 0;
+      r.dominant_stall = "n/a (insufficient SMEM)";
+      results.push_back(r);
+      std::cout << "  " << name << ": skipped (48 KB > " << (smem / 1024)
+                << " KB SMEM/AP, 0 blocks fit)\n";
+      continue;
+    }
+
+    const auto trace_dir = out_dir / "axis2" / name;
     auto r = RunVariant(kernel, name, smem, spec, grid_x, block_x, shared_bytes, trace_dir);
     results.push_back(r);
 
