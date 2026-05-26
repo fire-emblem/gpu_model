@@ -13,7 +13,7 @@
 #include "instruction/decode/encoded/internal/encoded_gcn_db_lookup.h"
 #include "instruction/operand/operand_accessors.h"
 #include "gpu_arch/wave/wave_def.h"
-#include "state/wave/wave_utils.h"
+#include "instruction/semantics/internal/operand_resolver.h"
 #include "utils/logging/log_macros.h"
 #include "utils/math/bit_utils.h"
 #include "utils/math/float_convert.h"
