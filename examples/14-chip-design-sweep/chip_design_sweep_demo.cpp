@@ -287,16 +287,13 @@ void WriteCycleReportJson(const std::filesystem::path& out_dir,
                           uint32_t grid_dim_x,
                           uint32_t block_dim_x,
                           uint32_t shared_memory_bytes,
-                          const std::vector<DesignResult>& rows) {
+                          const std::vector<DesignResult>& rows,
+                          const DesignResult& best) {
   if (rows.empty()) {
     return;
   }
 
   const auto baseline = rows.front();
-  const auto best_it = std::min_element(
-      rows.begin(), rows.end(), [](const DesignResult& a, const DesignResult& b) {
-        return a.total_cycles < b.total_cycles;
-      });
 
   std::ofstream out(out_dir / "cycle_report.json");
   if (!out) {
@@ -312,8 +309,8 @@ void WriteCycleReportJson(const std::filesystem::path& out_dir,
   out << "  },\n";
   out << "  \"summary\": {\n";
   out << "    \"baseline_variant\": \"" << JsonEscape(baseline.name) << "\",\n";
-  out << "    \"best_variant\": \"" << JsonEscape(best_it->name) << "\",\n";
-  out << "    \"best_total_cycles\": " << best_it->total_cycles << "\n";
+  out << "    \"best_variant\": \"" << JsonEscape(best.name) << "\",\n";
+  out << "    \"best_total_cycles\": " << best.total_cycles << "\n";
   out << "  },\n";
   out << "  \"variants\": [\n";
   for (size_t i = 0; i < rows.size(); ++i) {
@@ -390,7 +387,8 @@ void WriteTimelineSummary(const std::filesystem::path& out_dir,
 }
 
 void WriteCycleReport(const std::filesystem::path& out_dir,
-                      const std::vector<DesignResult>& rows) {
+                      const std::vector<DesignResult>& rows,
+                      const DesignResult& best) {
   if (rows.empty()) {
     return;
   }
@@ -399,10 +397,6 @@ void WriteCycleReport(const std::filesystem::path& out_dir,
   const auto ap_128_it = std::find_if(rows.begin(), rows.end(), [](const DesignResult& row) {
     return row.name == "ap_128";
   });
-  const auto best_it = std::min_element(
-      rows.begin(), rows.end(), [](const DesignResult& a, const DesignResult& b) {
-        return a.total_cycles < b.total_cycles;
-      });
 
   std::ofstream out(out_dir / "cycle_report.md");
   if (!out) {
@@ -442,7 +436,7 @@ void WriteCycleReport(const std::filesystem::path& out_dir,
 
   out << "\n## Takeaways\n\n";
   out << "- baseline: " << baseline.total_cycles << " cycles\n";
-  out << "- best config: " << best_it->name << " (" << best_it->total_cycles << " cycles)\n";
+  out << "- best config: " << best.name << " (" << best.total_cycles << " cycles)\n";
   if (ap_128_it != rows.end()) {
     out << "- AP increase from " << baseline.ap_count << " to " << ap_128_it->ap_count
         << " lowers cycle count by "
@@ -536,10 +530,16 @@ int main() {
     rows.push_back(std::move(row));
   }
 
+  const auto best_it = std::min_element(
+      rows.begin(), rows.end(), [](const DesignResult& a, const DesignResult& b) {
+        return a.total_cycles < b.total_cycles;
+      });
   WriteComparisonReport(out_dir, grid_dim_x, block_dim_x, shared_memory_bytes, rows);
-  WriteCycleReportJson(out_dir, grid_dim_x, block_dim_x, shared_memory_bytes, rows);
+  WriteCycleReportJson(out_dir, grid_dim_x, block_dim_x, shared_memory_bytes, rows,
+                       rows.empty() ? rows.front() : *best_it);
   WriteTimelineSummary(out_dir, rows);
-  WriteCycleReport(out_dir, rows);
+  WriteCycleReport(out_dir, rows,
+                   rows.empty() ? rows.front() : *best_it);
 
   std::cout << "CHIP DESIGN SWEEP\n";
   std::cout << "grid=" << grid_dim_x << " block=" << block_dim_x
