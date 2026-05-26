@@ -77,7 +77,28 @@ struct ArchConfig {
   bool feature_l2_cache = false;
 
   // Issue
+  uint32_t issue_limit_branch = 1;
+  uint32_t issue_limit_scalar_alu_or_memory = 1;
+  uint32_t issue_limit_vector_alu = 1;
+  uint32_t issue_limit_vector_memory = 1;
+  uint32_t issue_limit_local_data_share = 1;
+  uint32_t issue_limit_global_data_share_or_export = 1;
+  uint32_t issue_limit_special = 1;
   std::string wave_selection_policy = "round_robin";
+
+  // Cycle resources
+  uint32_t resident_wave_slots_per_peu = 8;
+  uint32_t resident_block_limit_per_ap = 2;
+  uint32_t barrier_slots_per_ap = 16;
+
+  // type_to_group mapping: index = ArchitecturalIssueType, value = group index
+  uint32_t type_to_group_branch = 1;
+  uint32_t type_to_group_scalar_alu_or_memory = 2;
+  uint32_t type_to_group_vector_alu = 3;
+  uint32_t type_to_group_vector_memory = 4;
+  uint32_t type_to_group_local_data_share = 5;
+  uint32_t type_to_group_global_data_share_or_export = 6;
+  uint32_t type_to_group_special = 6;
 };
 
 std::shared_ptr<const GpuArchSpec> BuildGpuArchSpec(const ArchConfig& config);

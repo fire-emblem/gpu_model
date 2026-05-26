@@ -46,7 +46,7 @@ class OccupancyCalculatorTest : public ::testing::Test {
 
 TEST_F(OccupancyCalculatorTest, LightKernelFullOccupancy) {
   auto result = calc_.Calculate(MakeLightKernel());
-  // 256 VGPR total / (16 aligned to 16) = 16, capped at hw_max=8
+  // 512 VGPR total / (16 aligned to 16) = 32, capped at hw_max=8
   EXPECT_EQ(result.max_waves_per_peu, 8);
   EXPECT_FLOAT_EQ(result.occupancy_ratio, 1.0f);
   EXPECT_EQ(result.wave_limiting_factor, "hardware");
@@ -56,11 +56,11 @@ TEST_F(OccupancyCalculatorTest, LightKernelFullOccupancy) {
 
 TEST_F(OccupancyCalculatorTest, HeavyVgprReducesOccupancy) {
   auto result = calc_.Calculate(MakeHeavyVgprKernel());
-  // 256 VGPR / 128 = 2 waves
-  EXPECT_EQ(result.max_waves_per_peu, 2);
+  // 512 VGPR / 128 = 4 waves
+  EXPECT_EQ(result.max_waves_per_peu, 4);
   EXPECT_EQ(result.wave_limiting_factor, "vgpr");
-  // 2 waves < 4 waves_per_block, so 0 blocks
-  EXPECT_EQ(result.max_blocks_per_ap, 0);
+  // 4 waves / 4 waves_per_block = 1 block
+  EXPECT_EQ(result.max_blocks_per_ap, 1);
 }
 
 TEST_F(OccupancyCalculatorTest, BarrierKernelLimits) {
@@ -76,24 +76,24 @@ TEST_F(OccupancyCalculatorTest, BarrierKernelLimits) {
 
 TEST_F(OccupancyCalculatorTest, SgprLimiting) {
   KernelResourceUsage k = MakeLightKernel();
-  k.sgpr_count = 128;  // 256 / 128 = 2 waves
+  k.sgpr_count = 128;  // 800 / 128 = 6 waves (sgpr limited)
   auto result = calc_.Calculate(k);
-  EXPECT_EQ(result.max_waves_per_peu, 2);
+  EXPECT_EQ(result.max_waves_per_peu, 6);
   EXPECT_EQ(result.wave_limiting_factor, "sgpr");
 }
 
 TEST_F(OccupancyCalculatorTest, AgprCountsTowardVgprLimit) {
   KernelResourceUsage k = MakeLightKernel();
   k.vgpr_count = 64;
-  k.agpr_count = 64;  // Total = 128, 256 / 128 = 2 waves
+  k.agpr_count = 64;  // Total = 128, 512 / 128 = 4 waves
   auto result = calc_.Calculate(k);
-  EXPECT_EQ(result.max_waves_per_peu, 2);
+  EXPECT_EQ(result.max_waves_per_peu, 4);
   EXPECT_EQ(result.wave_limiting_factor, "vgpr");
 }
 
 TEST_F(OccupancyCalculatorTest, VgprAllocGranule) {
   KernelResourceUsage k = MakeLightKernel();
-  k.vgpr_count = 17;  // Aligned to granule=8 => 24, 256/24 = 10, capped at 8
+  k.vgpr_count = 17;  // Aligned to granule=16 => 32, 512/32 = 16, capped at 8
   auto result = calc_.Calculate(k);
   EXPECT_EQ(result.max_waves_per_peu, 8);  // hw limit still wins
 }
@@ -251,12 +251,13 @@ TEST(ArchConfigTest, Gfx90aOccupancy) {
   auto spec = LoadArchConfig("configs/gpu_arch/gfx90a.json");
   ASSERT_NE(spec, nullptr);
   OccupancyCalculator calc(*spec);
-  // gfx90a: 10 wave slots, 2 blocks * 4 waves/block = 8 active waves
-  // occupancy = 8/10 = 0.8
+  // gfx90a: 64 VGPR/PEU, granule=4, 16 VGPR→16 aligned, 64/16=4 waves
+  // HW max=10 waves. VGPR limits to 4. 4/4=1 block. 1*4=4 active.
+  // occupancy = 4/10 = 0.4
   auto result = calc.Calculate(MakeLightKernel());
-  EXPECT_EQ(result.max_waves_per_peu, 10);
-  EXPECT_EQ(result.active_waves_per_peu, 8);
-  EXPECT_FLOAT_EQ(result.occupancy_ratio, 0.8f);
+  EXPECT_EQ(result.max_waves_per_peu, 4);
+  EXPECT_EQ(result.active_waves_per_peu, 4);
+  EXPECT_FLOAT_EQ(result.occupancy_ratio, 0.4f);
 }
 
 }  // namespace

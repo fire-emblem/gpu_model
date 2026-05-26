@@ -11,10 +11,10 @@
     "max_issuable_waves_per_peu": 4
   },
   "registers": {
-    "vgpr_count_per_peu": 256,
-    "sgpr_count_per_peu": 256,
+    "vgpr_count_per_peu": 512,
+    "sgpr_count_per_peu": 800,
     "agpr_count_per_peu": 256,
-    "vgpr_alloc_granule": 8,
+    "vgpr_alloc_granule": 16,
     "sgpr_alloc_granule": 8
   },
   "memory": {
@@ -54,6 +54,29 @@
     "default_issue_cycles": 4,
     "store_latency_multiplier": 2.0,
     "wave_selection_policy": "round_robin"
+  },
+  "issue_limits": {
+    "branch": 1,
+    "scalar_alu_or_memory": 1,
+    "vector_alu": 1,
+    "vector_memory": 1,
+    "local_data_share": 1,
+    "global_data_share_or_export": 1,
+    "special": 1
+  },
+  "cycle_resources": {
+    "resident_wave_slots_per_peu": 8,
+    "resident_block_limit_per_ap": 2,
+    "barrier_slots_per_ap": 16
+  },
+  "type_to_group": {
+    "branch": 0,
+    "scalar_alu_or_memory": 1,
+    "vector_alu": 2,
+    "vector_memory": 3,
+    "local_data_share": 4,
+    "global_data_share_or_export": 5,
+    "special": 0
   },
   "latency": {
     "shared_load_latency": 4,

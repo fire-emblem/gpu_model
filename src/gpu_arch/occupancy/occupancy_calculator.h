@@ -69,10 +69,10 @@ class OccupancyCalculator {
       const KernelResourceUsage& kernel, uint32_t smem_min,
       uint32_t smem_max, uint32_t step) const;
 
-  const GpuArchSpec& spec() const { return spec_; }
+  const GpuArchSpec& spec() const { return *spec_; }
 
  private:
-  GpuArchSpec spec_;
+  const GpuArchSpec* spec_;
 };
 
 }  // namespace gpu_model
