@@ -250,7 +250,14 @@ bool CanIssueInstruction(bool dispatch_enabled,
 
 std::optional<std::string> FrontEndBlockReason(bool dispatch_enabled,
                                                const WaveContext& wave) {
-  if (!dispatch_enabled || wave.status != WaveStatus::Active) {
+  if (!dispatch_enabled) {
+    return std::nullopt;
+  }
+  // Barrier wait: wave is stalled at barrier, regardless of Active/Stalled
+  if (wave.waiting_at_barrier) {
+    return std::string("barrier_wait");
+  }
+  if (wave.status != WaveStatus::Active) {
     return std::nullopt;
   }
   if (const auto waiting_reason = WaitingStateBlockReason(wave)) {
@@ -258,9 +265,6 @@ std::optional<std::string> FrontEndBlockReason(bool dispatch_enabled,
   }
   if (!wave.valid_entry) {
     return std::string("front_end_wait");
-  }
-  if (wave.waiting_at_barrier) {
-    return std::string("barrier_wait");
   }
   if (wave.branch_pending) {
     return std::string("branch_wait");
@@ -277,6 +281,10 @@ std::optional<std::string> IssueBlockReason(bool dispatch_enabled,
   }
   if (const auto reason = WaitCntBlockReason(wave, instruction)) {
     return reason;
+  }
+  // Barrier waiting: wave is at barrier PC, stalled until all waves arrive
+  if (wave.waiting_at_barrier) {
+    return std::string("barrier_wait");
   }
   return std::nullopt;
 }
