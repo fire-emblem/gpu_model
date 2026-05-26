@@ -47,6 +47,16 @@ gpu_model_compile_hip_source() {
     compile_args=(--offload-arch="$default_arch" "${compile_args[@]}")
   fi
 
+  # Conda-packaged clang (e.g. clang-22) may not define __AMDGCN_WAVEFRONT_SIZE.
+  # Inject it when missing to avoid "use of undeclared identifier" errors.
+  compile_args+=("-D__AMDGCN_WAVEFRONT_SIZE=64")
+
+  # Resolve device lib path for project-local conda hipcc
+  local device_lib="$(cd "$root" && pwd)/tools/hipcc/lib/amdgcn/bitcode"
+  if [[ -d "$device_lib" && -f "$device_lib/ockl.bc" ]]; then
+    compile_args+=("--rocm-device-lib-path=$device_lib")
+  fi
+
   if [[ "${GPU_MODEL_USE_HIPCC_CACHE:-1}" != "0" ]]; then
     "$root/tools/hipcc_cache.sh" "${compile_args[@]}"
   else
