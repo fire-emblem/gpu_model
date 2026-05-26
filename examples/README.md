@@ -39,6 +39,11 @@
 | 14 | [chip-design-sweep](./14-chip-design-sweep) | 芯片设计扫参 | `cycle` 配置对比、AP 104/128、SMEM 64K/128K/192K |
 | 15 | [sm-copy](./15-sm-copy) | shared-memory copy 专项 | 只跑 `cycle` |
 | 16 | [occupancy-analysis](./16-occupancy-analysis) | occupancy 分析 (pure C++) | 只跑 `cycle` |
+| 17 | [cycle-validation](./17-cycle-validation) | cycle 正确性验证 (6 kernels, pure C++) | 只跑 `cycle` |
+| 18 | [anti-patterns](./18-cycle-anti-patterns) | 性能反模式检测 (5 对, pure C++) | 只跑 `cycle` |
+| 19 | [operator-optimization](./19-operator-optimization) | 算子优化：全局内存合并 (pure C++) | 只跑 `cycle` |
+| 20 | [hardware-arch-exploration](./20-hardware-architecture-exploration) | 硬件架构探索：AP/SMEM/DRAM 扫参 (pure C++) | 只跑 `cycle` |
+| 21 | [compiler-optimization](./21-compiler-optimization) | 编译器优化：waitcnt/FMA/loop-unroll (pure C++) | 只跑 `cycle` |
 
 ## 阅读顺序
 
@@ -48,7 +53,9 @@
 4. **08-10**: 复杂同步模式，默认 `mt`
 5. **11-13**: Trace / 调度 / 算法对比，保留 `st/mt/cycle`
 6. **14**: 芯片设计扫参，保留 `cycle`，输出配置对比表
-7. **16**: Occupancy 分析，pure C++ 示例，展示 occupancy 计算与参数扫描
+7. **16**: Occupancy 分析，pure C++ 示例
+8. **17-18**: Cycle 正确性验证 + 性能反模式检测
+9. **19-21**: 算子优化 / 硬件架构探索 / 编译器优化 — GPU model 价值演示
 
 ## 成功标准
 
