@@ -69,8 +69,7 @@ uint32_t ExpectedResidentBlocks(const DesignVariant& variant, uint32_t launch_sh
   }
   const auto blocks_by_smem = static_cast<uint32_t>(
       variant.shared_mem_per_multiprocessor / launch_shared_memory_bytes);
-  return std::max<uint32_t>(1u,
-                            std::min(variant.resident_block_limit_per_ap, blocks_by_smem));
+  return std::min(variant.resident_block_limit_per_ap, blocks_by_smem);
 }
 
 std::string DominantStallLabel(const gm::ProgramCycleStats& stats) {
