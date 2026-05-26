@@ -42,7 +42,7 @@
 #include "program/loader/device_image_loader.h"
 #include "state/memory/cache_model.h"
 #include "state/memory/shared_bank_model.h"
-#include "runtime/config/kernarg_packer.h"
+#include "utils/config/kernarg_packer.h"
 #include "utils/config/mapper.h"
 #include "execution/stats/program_cycle_tracker.h"
 #include "utils/logging/log_macros.h"

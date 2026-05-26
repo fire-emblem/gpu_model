@@ -9,7 +9,7 @@
 #include "utils/config/launch_config.h"
 #include "utils/config/mapper.h"
 #include "execution/stats/program_cycle_stats.h"
-#include "runtime/model_runtime/compat/launch/runtime_submission_context.h"
+#include "utils/config/runtime_submission_context.h"
 #include "state/execution_stats.h"
 #include "utils/config/execution_mode.h"
 

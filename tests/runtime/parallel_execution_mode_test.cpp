@@ -130,7 +130,7 @@ ExecutableKernel BuildGlobal2DWriteKernelForModeTest() {
   return builder.Build("parallel_mode_global_2d_write");
 }
 
-TEST(ParallelExecutionModeTest, RuntimeEngineDefaultsToMultiThreadedFunctionalMode) {
+TEST(ParallelExecutionModeTest, ExecEngineDefaultsToMultiThreadedFunctionalMode) {
   ScopedEnvUnset unset_mode("GPU_MODEL_FUNCTIONAL_MODE");
   ScopedEnvUnset unset_workers("GPU_MODEL_FUNCTIONAL_WORKERS");
   ExecEngine runtime;
@@ -139,7 +139,7 @@ TEST(ParallelExecutionModeTest, RuntimeEngineDefaultsToMultiThreadedFunctionalMo
             FunctionalExecutionMode::MultiThreaded);
 }
 
-TEST(ParallelExecutionModeTest, RuntimeEngineCanSwitchToMultiThreadedMode) {
+TEST(ParallelExecutionModeTest, ExecEngineCanSwitchToMultiThreadedMode) {
   ExecEngine runtime;
   runtime.SetFunctionalExecutionConfig(
       FunctionalExecutionConfig{
@@ -151,7 +151,7 @@ TEST(ParallelExecutionModeTest, RuntimeEngineCanSwitchToMultiThreadedMode) {
   EXPECT_EQ(runtime.functional_execution_config().worker_threads, 2u);
 }
 
-TEST(ParallelExecutionModeTest, RuntimeEngineDefaultsMarlWorkersToNinetyPercentOfCpuCount) {
+TEST(ParallelExecutionModeTest, ExecEngineDefaultsMarlWorkersToNinetyPercentOfCpuCount) {
   ScopedEnvSet set_mode("GPU_MODEL_FUNCTIONAL_MODE", "mt");
   ScopedEnvUnset unset_workers("GPU_MODEL_FUNCTIONAL_WORKERS");
   ExecEngine runtime;

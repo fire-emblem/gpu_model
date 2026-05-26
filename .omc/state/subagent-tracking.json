@@ -1,0 +1,35 @@
+{
+  "agents": [
+    {
+      "agent_id": "a786118d9da97f183",
+      "agent_type": "oh-my-claudecode:code-simplifier",
+      "started_at": "2026-05-26T13:27:37.414Z",
+      "parent_mode": "none",
+      "status": "completed",
+      "completed_at": "2026-05-26T13:29:16.922Z",
+      "duration_ms": 99508
+    },
+    {
+      "agent_id": "a07edbd5ddb527c76",
+      "agent_type": "oh-my-claudecode:document-specialist",
+      "started_at": "2026-05-26T13:27:37.422Z",
+      "parent_mode": "none",
+      "status": "completed",
+      "completed_at": "2026-05-26T13:31:56.799Z",
+      "duration_ms": 259377
+    },
+    {
+      "agent_id": "a1d38c67d278ded3f",
+      "agent_type": "oh-my-claudecode:architect",
+      "started_at": "2026-05-26T13:27:37.475Z",
+      "parent_mode": "none",
+      "status": "completed",
+      "completed_at": "2026-05-26T13:31:23.826Z",
+      "duration_ms": 226351
+    }
+  ],
+  "total_spawned": 1,
+  "total_completed": 3,
+  "total_failed": 0,
+  "last_updated": "2026-05-26T13:31:56.901Z"
+}

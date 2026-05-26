@@ -52,15 +52,26 @@ GPU_MODEL_TEST_PROFILE=full ./build-ninja/tests/gpu_model_tests
 
 ## Examples
 
-Examples are numbered by complexity in `examples/01-vecadd-basic/` through `examples/13-algorithm-comparison/`. Non-comparison examples default to `mt` mode only; comparison/visualization examples explicitly run multiple modes.
+Examples 01-13 and 15 require `hipcc` (ROCm) to compile HIP kernel source. Examples 14 (chip-design-sweep) and 16 (occupancy-analysis) are **pure C++** — they build directly with CMake and run without HIP tools.
+
+Non-comparison examples default to `mt` mode only; comparison/visualization examples explicitly run multiple modes.
 
 ```bash
-# Run a specific example
+# Run a HIP-based example
 ./examples/01-vecadd-basic/run.sh
 
 # Disable hipcc compilation cache (enabled by default via tools/hipcc_cache.sh)
 GPU_MODEL_USE_HIPCC_CACHE=0 ./examples/01-vecadd-basic/run.sh
+
+# Pure C++ examples (no ROCm needed)
+cmake --build --preset dev-fast --target gpu_model_chip_design_sweep_demo
+./build-ninja/gpu_model_chip_design_sweep_demo
+
+cmake --build --preset dev-fast --target gpu_model_occupancy_analysis_demo
+./build-ninja/gpu_model_occupancy_analysis_demo
 ```
+
+Key examples: 14-chip-design-sweep (hardware parameter sweep across AP count, SMEM size, DRAM latency), 16-occupancy-analysis (occupancy calculation with VGPR/SMEM/block-size sweeps, JSON export).
 
 ## Key Scripts
 
@@ -134,14 +145,23 @@ src/
 │   ├── info/        # DebugInfo metadata
 │   ├── recorder/    # Unified debug recorder (shared by st/mt/cycle)
 │   ├── timeline/    # Cycle timeline, Perfetto, Google Trace
-│   └── trace/       # Trace events, sinks, formatting (text/jsonl)
+│   ├── trace/       # Trace events, sinks, formatting (text/jsonl)
+│   └── ref/           # Trace format reference templates
 ├── execution/     # Execution engines (functional/cycle/encoded)
 │   ├── functional/   # FunctionalExecEngine (st/mt modes)
 │   ├── cycle/        # CycleExecEngine (tick-driven state machine)
 │   ├── encoded/      # ProgramObjectExecEngine
 │   ├── internal/     # Shared scheduling logic (block_schedule, wave_schedule, etc.)
 │   └── stats/        # ProgramCycleStats, ProgramCycleTracker
-├── gpu_arch/      # GPU architecture definitions (chip_config, register, wave, ap, peu, dpc)
+├── gpu_arch/      # GPU architecture definitions
+│   ├── chip_config/   # ArchRegistry, mac500_spec, arch_config JSON loader
+│   ├── occupancy/     # OccupancyCalculator, OccupancyReport
+│   ├── issue_config/  # Issue timing/limits configuration
+│   ├── device/        # GpuArchSpec
+│   ├── dpc/           # Data Path Controller definition
+│   ├── peu/           # Processing Element Unit definition
+│   ├── wave/          # Wave definition
+│   └── memory/        # Memory hierarchy types (MemorySpace, MemoryRequest, etc.)
 ├── instruction/   # Instruction objects and semantic dispatch
 │   ├── isa/         # GCN ISA opcode definitions
 │   ├── decode/      # Binary decoding
@@ -206,9 +226,32 @@ Key files:
 - `src/execution/program_object_exec_engine.cpp`
 
 ### Architecture Layer
-- `GpuArchSpec`: Architecture parameters (in `src/gpu_arch/`)
+- `GpuArchSpec`: Architecture parameters (in `src/gpu_arch/device/`)
+- `ArchRegistry`: Singleton registry mapping arch name to `GpuArchSpec`. Supports runtime registration via `ArchRegistry::Register(name, spec)`.
+- `ArchConfig`: JSON-driven arch config (`src/gpu_arch/chip_config/arch_config/`). Call `RegisterArchConfig(name, spec)` to register a spec built from JSON.
 - Device topology modeling
 - `src/state/`: Runtime state objects (ap, device, dpc, memory, peu, register, wave)
+
+#### Occupancy Analysis
+
+The occupancy system computes theoretical GPU occupancy from kernel resource usage and arch spec.
+
+Key types (all in `src/gpu_arch/occupancy/`):
+
+| Type | Purpose |
+|---|---|
+| `KernelResourceUsage` | Input: vgpr/sgpr/agpr counts, shared_mem_bytes, block_size, uses_barrier |
+| `OccupancyResult` | Output: max_waves_per_peu, max_blocks_per_ap, occupancy_ratio, wave/block limiting factors |
+| `OccupancyLimits` | Per-dimension breakdown: vgpr, sgpr, shared_mem, barrier, hardware limits |
+| `DeviceOccupancy` | Scaled-up: total_active_waves/blocks across all APs/PEUs |
+| `OccupancyCalculator` | Compute occupancy, sweep VGPR/block-size/shared-memory |
+| `OccupancyReport` | Format occupancy as human-readable text or JSON |
+
+Occupancy is computed automatically at launch time when kernel metadata provides VGPR/SGPR counts. Results are emitted to trace output (`[OCCUPANCY]` section in trace.txt, `kernel_snapshot` in trace.jsonl).
+
+#### Arch Config Override
+
+`LaunchRequest::arch_spec_override` allows per-launch arch spec changes without modifying the global registry. This powers the chip-design-sweep example — each variant creates a temporary spec copy, modifies topology/memory/latency fields, and passes it via the override. The `ExecEngine` validates and uses the override transparently. Key fields to set when overriding: `shared_memory_per_ap_bytes`, `dpc_count`, `ap_per_dpc`, `cache_model.dram_latency`, `cycle_resources.resident_block_limit_per_ap`.
 
 ## Engineering Constraints (from AGENTS.md)
 
@@ -247,14 +290,21 @@ Key files:
 Vendored in `third_party/`:
 - `loguru` - Logging
 - `marl` - Multithreading (fiber-based parallelism)
+- `nlohmann/json` - JSON parsing (header-only, fetched via CMake FetchContent, used by arch config loader)
 - `gem5` - Reference material (not linked)
 - `miaow` - Reference material
 - `llvm-project` - Reference material
 
+## Config Files
+
+Arch configs live in `configs/gpu_arch/` as JSON files. Load with `LoadArchConfig(path)` then `RegisterArchConfig(name, spec)`. Example: `configs/gpu_arch/mac500.json` (current default), `configs/gpu_arch/gfx90a.json` (MI250X reference).
+
 ## Output Files
 
-- `trace.txt` / `trace.jsonl` - Execution traces
+- `trace.txt` / `trace.jsonl` - Execution traces with occupancy (kernel_snapshot in JSONL)
 - `timeline.perfetto.json` - Timeline for Perfetto UI
+- `launch_summary.txt` - Per-kernel cycle stats
+- `cycle_report.md` / `cycle_report.json` - Chip design sweep output
 - Results written to `results/` or `examples/*/results/`
 
 ## Environment Variables

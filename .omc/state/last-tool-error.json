@@ -1,0 +1,7 @@
+{
+  "tool_name": "Read",
+  "tool_input_preview": "{\"file_path\":\"/home/compiler_gfx/gpu_model/src/CMakeLists.txt\",\"offset\":188,\"limit\":5}",
+  "error": "File does not exist. Note: your current working directory is /home/compiler_gfx/gpu_model.",
+  "timestamp": "2026-05-26T13:37:28.967Z",
+  "retry_count": 1
+}

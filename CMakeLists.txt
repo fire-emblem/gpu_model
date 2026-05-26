@@ -188,7 +188,6 @@ add_library(gpu_model STATIC
   src/runtime/config/runtime_config.cpp
   src/runtime/config/runtime_env_config.cpp
   # runtime/config/
-  src/runtime/config/kernarg_packer.cpp
   # utils/config/ (moved from runtime/config/ and runtime/model_runtime/core/)
   src/utils/config/mapper.cpp
   # execution/stats/ (moved from runtime/model_runtime/stats/)
@@ -197,6 +196,7 @@ add_library(gpu_model STATIC
   src/utils/logging/runtime_log_service.cpp
   # utils/config/
   src/utils/config/invocation.cpp
+  src/utils/config/kernarg_packer.cpp
   # state/memory/
   src/state/memory/cache_model.cpp
   src/state/memory/memory_system.cpp

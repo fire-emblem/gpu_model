@@ -48,7 +48,7 @@ cmake --build --preset dev-fast
 | program | ProgramObject, ExecutableKernel, EncodedProgramObject |
 | instruction | 指令解码与语义分发 |
 | execution | FunctionalExecEngine, CycleExecEngine, WaveContext |
-| arch | GpuArchSpec, 设备拓扑 |
+| wave | GpuArchSpec, 设备拓扑 |
 
 详细架构见 [CLAUDE.md](CLAUDE.md) 和 [docs/runtime-layering.md](docs/runtime-layering.md)。
 
@@ -71,6 +71,9 @@ cmake --build --preset dev-fast
 | 11 | perfetto-waitcnt-slots | Trace 调试可视化 |
 | 12 | schedule-strategy-comparison | 调度策略对比 |
 | 13 | algorithm-comparison | 算法对比 |
+| 14 | chip-design-sweep | 芯片设计扫参 (pure C++) |
+| 15 | sm-copy | shared-memory copy 专项 |
+| 16 | occupancy-analysis | occupancy 分析 (pure C++) |
 
 ## Scripts
 

@@ -26,7 +26,7 @@ std::string ReadTextFile(const std::filesystem::path& path) {
   return buffer.str();
 }
 
-TEST(ProgramObjectLaunchTest, RuntimeEngineLaunchesExplicitProgramObjectInput) {
+TEST(ProgramObjectLaunchTest, ExecEngineLaunchesExplicitProgramObjectInput) {
   if (!test_utils::HasLlvmMcAmdgpuToolchain()) {
     GTEST_SKIP() << "required llvm-mc/LLVM/binutils tools not available";
   }

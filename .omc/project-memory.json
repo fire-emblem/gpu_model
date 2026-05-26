@@ -1,0 +1,526 @@
+{
+  "version": "1.0.0",
+  "lastScanned": 1779801844370,
+  "projectRoot": "/home/compiler_gfx/gpu_model",
+  "techStack": {
+    "languages": [
+      {
+        "name": "C/C++",
+        "version": null,
+        "confidence": "high",
+        "markers": [
+          "CMakeLists.txt"
+        ]
+      }
+    ],
+    "frameworks": [],
+    "packageManager": null,
+    "runtime": null
+  },
+  "build": {
+    "buildCommand": null,
+    "testCommand": null,
+    "lintCommand": null,
+    "devCommand": null,
+    "scripts": {}
+  },
+  "conventions": {
+    "namingStyle": null,
+    "importStyle": null,
+    "testPattern": null,
+    "fileOrganization": null
+  },
+  "structure": {
+    "isMonorepo": false,
+    "workspaces": [],
+    "mainDirectories": [
+      "docs",
+      "examples",
+      "scripts",
+      "src",
+      "tests"
+    ],
+    "gitBranches": {
+      "defaultBranch": "main",
+      "branchingStrategy": null
+    }
+  },
+  "customNotes": [],
+  "directoryMap": {
+    "build-asan": {
+      "path": "build-asan",
+      "purpose": null,
+      "fileCount": 7,
+      "lastAccessed": 1779801844365,
+      "keyFiles": [
+        "CMakeCache.txt",
+        "build.ninja",
+        "cmake_install.cmake",
+        "libgpu_model.a",
+        "libgpu_model_loguru.a"
+      ]
+    },
+    "build-gate-release": {
+      "path": "build-gate-release",
+      "purpose": null,
+      "fileCount": 7,
+      "lastAccessed": 1779801844365,
+      "keyFiles": [
+        "CMakeCache.txt",
+        "build.ninja",
+        "cmake_install.cmake",
+        "libgpu_model.a",
+        "libgpu_model_loguru.a"
+      ]
+    },
+    "build-ninja": {
+      "path": "build-ninja",
+      "purpose": null,
+      "fileCount": 10,
+      "lastAccessed": 1779801844366,
+      "keyFiles": [
+        "CMakeCache.txt",
+        "build.ninja",
+        "cmake_install.cmake",
+        "gpu_model_chip_design_sweep_demo",
+        "gpu_model_perfetto_waitcnt_slots_demo"
+      ]
+    },
+    "cmake": {
+      "path": "cmake",
+      "purpose": null,
+      "fileCount": 2,
+      "lastAccessed": 1779801844367,
+      "keyFiles": [
+        "hip_ld_preload.version",
+        "warnings.cmake"
+      ]
+    },
+    "configs": {
+      "path": "configs",
+      "purpose": null,
+      "fileCount": 0,
+      "lastAccessed": 1779801844367,
+      "keyFiles": []
+    },
+    "docs": {
+      "path": "docs",
+      "purpose": "Documentation",
+      "fileCount": 15,
+      "lastAccessed": 1779801844367,
+      "keyFiles": [
+        "HPCA_2021_NVArchSim.pdf",
+        "README.md",
+        "architecture-restructuring-plan.md",
+        "cycle-issue-design-gap-analysis.md",
+        "cycle-issue-eligibility-policy.md"
+      ]
+    },
+    "examples": {
+      "path": "examples",
+      "purpose": "Example code",
+      "fileCount": 2,
+      "lastAccessed": 1779801844367,
+      "keyFiles": [
+        "README.md",
+        "common.sh"
+      ]
+    },
+    "results": {
+      "path": "results",
+      "purpose": null,
+      "fileCount": 0,
+      "lastAccessed": 1779801844367,
+      "keyFiles": []
+    },
+    "scripts": {
+      "path": "scripts",
+      "purpose": "Build/utility scripts",
+      "fileCount": 18,
+      "lastAccessed": 1779801844368,
+      "keyFiles": [
+        "README.md",
+        "emit_amdgpu_asm.sh",
+        "gen_gcn_full_opcode_table.py",
+        "gen_gcn_isa_db.py",
+        "install_deps.sh"
+      ]
+    },
+    "src": {
+      "path": "src",
+      "purpose": "Source code",
+      "fileCount": 0,
+      "lastAccessed": 1779801844368,
+      "keyFiles": []
+    },
+    "tests": {
+      "path": "tests",
+      "purpose": "Test files",
+      "fileCount": 2,
+      "lastAccessed": 1779801844368,
+      "keyFiles": [
+        "CMakeLists.txt",
+        "test_main.cpp"
+      ]
+    },
+    "third_party": {
+      "path": "third_party",
+      "purpose": null,
+      "fileCount": 0,
+      "lastAccessed": 1779801844368,
+      "keyFiles": []
+    },
+    "tools": {
+      "path": "tools",
+      "purpose": null,
+      "fileCount": 1,
+      "lastAccessed": 1779801844368,
+      "keyFiles": [
+        "hipcc_cache.sh"
+      ]
+    },
+    "build-asan/bin": {
+      "path": "build-asan/bin",
+      "purpose": "Executable scripts",
+      "fileCount": 0,
+      "lastAccessed": 1779801844368,
+      "keyFiles": []
+    },
+    "build-asan/lib": {
+      "path": "build-asan/lib",
+      "purpose": "Library code",
+      "fileCount": 1,
+      "lastAccessed": 1779801844368,
+      "keyFiles": [
+        "libgtest.a"
+      ]
+    },
+    "build-gate-release/bin": {
+      "path": "build-gate-release/bin",
+      "purpose": "Executable scripts",
+      "fileCount": 0,
+      "lastAccessed": 1779801844369,
+      "keyFiles": []
+    },
+    "build-gate-release/lib": {
+      "path": "build-gate-release/lib",
+      "purpose": "Library code",
+      "fileCount": 1,
+      "lastAccessed": 1779801844369,
+      "keyFiles": [
+        "libgtest.a"
+      ]
+    },
+    "build-ninja/bin": {
+      "path": "build-ninja/bin",
+      "purpose": "Executable scripts",
+      "fileCount": 0,
+      "lastAccessed": 1779801844369,
+      "keyFiles": []
+    },
+    "src/utils": {
+      "path": "src/utils",
+      "purpose": "Utility functions",
+      "fileCount": 0,
+      "lastAccessed": 1779801844369,
+      "keyFiles": []
+    }
+  },
+  "hotPaths": [
+    {
+      "path": "src/debug/recorder/recorder_export.cpp",
+      "accessCount": 17,
+      "lastAccessed": 1779802427474,
+      "type": "file"
+    },
+    {
+      "path": "CLAUDE.md",
+      "accessCount": 13,
+      "lastAccessed": 1779802848338,
+      "type": "file"
+    },
+    {
+      "path": "tests/runtime/parallel_execution_mode_test.cpp",
+      "accessCount": 6,
+      "lastAccessed": 1779802701213,
+      "type": "file"
+    },
+    {
+      "path": "docs/README.md",
+      "accessCount": 6,
+      "lastAccessed": 1779802807862,
+      "type": "file"
+    },
+    {
+      "path": "README.md",
+      "accessCount": 5,
+      "lastAccessed": 1779802782058,
+      "type": "file"
+    },
+    {
+      "path": "examples/README.md",
+      "accessCount": 5,
+      "lastAccessed": 1779802792432,
+      "type": "file"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "accessCount": 4,
+      "lastAccessed": 1779802673734,
+      "type": "file"
+    },
+    {
+      "path": "src/gpu_arch/chip_config/arch_config/arch_config.cpp",
+      "accessCount": 4,
+      "lastAccessed": 1779803069602,
+      "type": "file"
+    },
+    {
+      "path": "AGENTS.md",
+      "accessCount": 3,
+      "lastAccessed": 1779802081577,
+      "type": "file"
+    },
+    {
+      "path": "src/execution/cycle/cycle_exec_engine.cpp",
+      "accessCount": 3,
+      "lastAccessed": 1779802167437,
+      "type": "file"
+    },
+    {
+      "path": "src/utils/config/launch_request.h",
+      "accessCount": 3,
+      "lastAccessed": 1779802642404,
+      "type": "file"
+    },
+    {
+      "path": "src/execution/encoded/program_object_exec_engine.cpp",
+      "accessCount": 3,
+      "lastAccessed": 1779802643273,
+      "type": "file"
+    },
+    {
+      "path": "tests/runtime/program_object_launch_test.cpp",
+      "accessCount": 3,
+      "lastAccessed": 1779802701416,
+      "type": "file"
+    },
+    {
+      "path": "src/execution/execution_context.h",
+      "accessCount": 2,
+      "lastAccessed": 1779802192658,
+      "type": "file"
+    },
+    {
+      "path": "src/runtime/model_runtime/compat/launch/runtime_submission_context.h",
+      "accessCount": 2,
+      "lastAccessed": 1779802605957,
+      "type": "file"
+    },
+    {
+      "path": "src/runtime/config/kernarg_packer.h",
+      "accessCount": 2,
+      "lastAccessed": 1779802605962,
+      "type": "file"
+    },
+    {
+      "path": "src/runtime/model_runtime/compat/session/runtime_session.h",
+      "accessCount": 2,
+      "lastAccessed": 1779802642626,
+      "type": "file"
+    },
+    {
+      "path": "src/runtime/model_runtime/compat/session/runtime_submission_sync.h",
+      "accessCount": 2,
+      "lastAccessed": 1779802642840,
+      "type": "file"
+    },
+    {
+      "path": "src/runtime/model_runtime/compat/launch/runtime_executable_launch_helper.h",
+      "accessCount": 2,
+      "lastAccessed": 1779802643050,
+      "type": "file"
+    },
+    {
+      "path": "src/utils/config/kernarg_packer.cpp",
+      "accessCount": 2,
+      "lastAccessed": 1779802677423,
+      "type": "file"
+    },
+    {
+      "path": "tests/runtime/kernarg_packer_test.cpp",
+      "accessCount": 2,
+      "lastAccessed": 1779802739680,
+      "type": "file"
+    },
+    {
+      "path": "CMakePresets.json",
+      "accessCount": 1,
+      "lastAccessed": 1779801893867,
+      "type": "file"
+    },
+    {
+      "path": "src/gpu_arch/occupancy/occupancy_calculator.h",
+      "accessCount": 1,
+      "lastAccessed": 1779802061697,
+      "type": "file"
+    },
+    {
+      "path": "src/debug/trace/document.h",
+      "accessCount": 1,
+      "lastAccessed": 1779802061705,
+      "type": "file"
+    },
+    {
+      "path": "src/runtime/exec_engine/launch_trace_emitter.cpp",
+      "accessCount": 1,
+      "lastAccessed": 1779802061709,
+      "type": "file"
+    },
+    {
+      "path": "src/runtime/exec_engine/launch_trace_emitter.h",
+      "accessCount": 1,
+      "lastAccessed": 1779802061751,
+      "type": "file"
+    },
+    {
+      "path": "src/gpu_arch/occupancy/occupancy_calculator.cpp",
+      "accessCount": 1,
+      "lastAccessed": 1779802061756,
+      "type": "file"
+    },
+    {
+      "path": "src/runtime/exec_engine/exec_engine.cpp",
+      "accessCount": 1,
+      "lastAccessed": 1779802061809,
+      "type": "file"
+    },
+    {
+      "path": "examples/14-chip-design-sweep/chip_design_sweep_demo.cpp",
+      "accessCount": 1,
+      "lastAccessed": 1779802061912,
+      "type": "file"
+    },
+    {
+      "path": "src/gpu_arch/chip_config/arch_config/arch_config.h",
+      "accessCount": 1,
+      "lastAccessed": 1779802066600,
+      "type": "file"
+    },
+    {
+      "path": "src/runtime/exec_engine/launch_request_validator.h",
+      "accessCount": 1,
+      "lastAccessed": 1779802066605,
+      "type": "file"
+    },
+    {
+      "path": "src/debug/trace_format_internal.h",
+      "accessCount": 1,
+      "lastAccessed": 1779802072916,
+      "type": "file"
+    },
+    {
+      "path": "src/runtime/hip_runtime/hip_runtime.h",
+      "accessCount": 1,
+      "lastAccessed": 1779802102736,
+      "type": "file"
+    },
+    {
+      "path": "src/runtime/model_runtime/core/model_runtime.h",
+      "accessCount": 1,
+      "lastAccessed": 1779802104250,
+      "type": "file"
+    },
+    {
+      "path": "src/runtime/exec_engine/exec_engine.h",
+      "accessCount": 1,
+      "lastAccessed": 1779802106383,
+      "type": "file"
+    },
+    {
+      "path": "src/runtime/exec_engine/launch_dispatcher.cpp",
+      "accessCount": 1,
+      "lastAccessed": 1779802126357,
+      "type": "file"
+    },
+    {
+      "path": "src/debug/trace/sink.h",
+      "accessCount": 1,
+      "lastAccessed": 1779802133630,
+      "type": "file"
+    },
+    {
+      "path": "src/runtime/exec_engine/trace_sink_resolver.cpp",
+      "accessCount": 1,
+      "lastAccessed": 1779802133685,
+      "type": "file"
+    },
+    {
+      "path": "src/debug/trace/event_factory.h",
+      "accessCount": 1,
+      "lastAccessed": 1779802137324,
+      "type": "file"
+    },
+    {
+      "path": "src/runtime/model_runtime/compat/session/runtime_trace_state.cpp",
+      "accessCount": 1,
+      "lastAccessed": 1779802137331,
+      "type": "file"
+    },
+    {
+      "path": "src/debug/trace/trace_sink.cpp",
+      "accessCount": 1,
+      "lastAccessed": 1779802137378,
+      "type": "file"
+    },
+    {
+      "path": "src/state/wave/wave_runtime_state.h",
+      "accessCount": 1,
+      "lastAccessed": 1779802145731,
+      "type": "file"
+    },
+    {
+      "path": "docs/runtime-layering.md",
+      "accessCount": 1,
+      "lastAccessed": 1779802147886,
+      "type": "file"
+    },
+    {
+      "path": "src/execution/cycle/cycle_exec_engine.h",
+      "accessCount": 1,
+      "lastAccessed": 1779802159734,
+      "type": "file"
+    },
+    {
+      "path": "src/execution/internal/cost_model/cycle_types.h",
+      "accessCount": 1,
+      "lastAccessed": 1779802185289,
+      "type": "file"
+    },
+    {
+      "path": "examples/16-occupancy-analysis/run.sh",
+      "accessCount": 1,
+      "lastAccessed": 1779802207032,
+      "type": "file"
+    },
+    {
+      "path": "src/execution/internal/wave_schedule/cycle_wave_schedule.h",
+      "accessCount": 1,
+      "lastAccessed": 1779802209126,
+      "type": "file"
+    },
+    {
+      "path": "src/debug/trace/step_detail.h",
+      "accessCount": 1,
+      "lastAccessed": 1779802210926,
+      "type": "file"
+    },
+    {
+      "path": "examples/15-sm-copy/run.sh",
+      "accessCount": 1,
+      "lastAccessed": 1779802246843,
+      "type": "file"
+    }
+  ],
+  "userDirectives": []
+}

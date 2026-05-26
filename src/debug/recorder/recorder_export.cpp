@@ -19,6 +19,30 @@ std::string HexU64(uint64_t value) {
   return out.str();
 }
 
+std::string JsonEscape(std::string_view value) {
+  std::string out;
+  out.reserve(value.size() + 8);
+  for (char ch : value) {
+    switch (ch) {
+      case '"':  out += "\\\""; break;
+      case '\\': out += "\\\\"; break;
+      case '\n': out += "\\n"; break;
+      case '\r': out += "\\r"; break;
+      case '\t': out += "\\t"; break;
+      default:
+        if (static_cast<unsigned char>(ch) < 0x20) {
+          out.resize(out.size() + 6);
+          std::snprintf(&out.back() - 5, 7, "\\u%04x",
+                        static_cast<unsigned>(static_cast<unsigned char>(ch)));
+        } else {
+          out += ch;
+        }
+        break;
+    }
+  }
+  return out;
+}
+
 struct OrderedRecordedEvent {
   uint64_t sequence = 0;
   const RecorderProgramEvent* program_event = nullptr;
@@ -166,7 +190,7 @@ std::string RenderRecorderTextTrace(const Recorder& recorder) {
               "/peu" + std::to_string(wave_init.peu_id) +
               "/slot" + std::to_string(wave_init.slot_id) +
               " slot_model=" + wave_init.slot_model +
-              " start_pc=0x" + std::to_string(wave_init.start_pc) + "\n";
+              " start_pc=0x" + HexU64(wave_init.start_pc) + "\n";
     }
     text += "\n";
   }
@@ -304,15 +328,7 @@ std::string RenderRecorderJsonTrace(const Recorder& recorder) {
     const auto& run = *recorder.run_snapshot();
     text += "{\"type\":\"run_snapshot\"";
     if (!run.invocation.empty()) {
-      // Escape quotes and backslashes in invocation string
-      std::string escaped;
-      for (char c : run.invocation) {
-        if (c == '"' || c == '\\') {
-          escaped += '\\';
-        }
-        escaped += c;
-      }
-      text += ",\"invocation\":\"" + escaped + "\"";
+      text += ",\"invocation\":\"" + JsonEscape(run.invocation) + "\"";
     }
     text += ",\"execution_model\":\"" + run.execution_model +
             "\",\"trace_time_basis\":\"" + run.trace_time_basis +
@@ -326,13 +342,13 @@ std::string RenderRecorderJsonTrace(const Recorder& recorder) {
             ",\"num_aps_per_dpc\":" + std::to_string(config.num_aps_per_dpc) +
             ",\"num_peus_per_ap\":" + std::to_string(config.num_peus_per_ap) +
             ",\"num_slots_per_peu\":" + std::to_string(config.num_slots_per_peu) +
-            ",\"slot_model\":\"" + config.slot_model + "\"}\n";
+            ",\"slot_model\":\"" + JsonEscape(config.slot_model) + "\"}\n";
   }
 
   // Emit kernel snapshot
   if (recorder.kernel_snapshot().has_value()) {
     const auto& kernel = *recorder.kernel_snapshot();
-    text += "{\"type\":\"kernel_snapshot\",\"kernel_name\":\"" + kernel.kernel_name +
+    text += "{\"type\":\"kernel_snapshot\",\"kernel_name\":\"" + JsonEscape(kernel.kernel_name) +
             "\",\"grid_dim\":[" + std::to_string(kernel.grid_dim_x) + "," +
             std::to_string(kernel.grid_dim_y) + "," + std::to_string(kernel.grid_dim_z) + "]" +
             ",\"block_dim\":[" + std::to_string(kernel.block_dim_x) + "," +
@@ -342,10 +358,10 @@ std::string RenderRecorderJsonTrace(const Recorder& recorder) {
               ",\"theoretical_max_blocks_per_ap\":" + std::to_string(kernel.theoretical_max_blocks_per_ap) +
               ",\"theoretical_occupancy_pct\":" + std::to_string(kernel.theoretical_occupancy_pct);
       if (!kernel.occupancy_wave_limiter.empty()) {
-        text += ",\"occupancy_wave_limiter\":\"" + kernel.occupancy_wave_limiter + "\"";
+        text += ",\"occupancy_wave_limiter\":\"" + JsonEscape(kernel.occupancy_wave_limiter) + "\"";
       }
       if (!kernel.occupancy_block_limiter.empty()) {
-        text += ",\"occupancy_block_limiter\":\"" + kernel.occupancy_block_limiter + "\"";
+        text += ",\"occupancy_block_limiter\":\"" + JsonEscape(kernel.occupancy_block_limiter) + "\"";
       }
       if (kernel.kernel_vgpr_count > 0) {
         text += ",\"kernel_vgpr_count\":" + std::to_string(kernel.kernel_vgpr_count);
@@ -371,7 +387,7 @@ std::string RenderRecorderJsonTrace(const Recorder& recorder) {
             ",\"ap_id\":" + std::to_string(wave_init.ap_id) +
             ",\"peu_id\":" + std::to_string(wave_init.peu_id) +
             ",\"slot_id\":" + std::to_string(wave_init.slot_id) +
-            ",\"slot_model\":\"" + wave_init.slot_model + "\"" +
+            ",\"slot_model\":\"" + JsonEscape(wave_init.slot_model) + "\"" +
             ",\"start_pc\":" + std::to_string(wave_init.start_pc) + "}\n";
   }
 
@@ -387,7 +403,7 @@ std::string RenderRecorderJsonTrace(const Recorder& recorder) {
   // Emit summary snapshot
   if (recorder.summary_snapshot().has_value()) {
     const auto& summary = *recorder.summary_snapshot();
-    text += "{\"type\":\"summary_snapshot\",\"kernel_status\":\"" + summary.kernel_status + "\"" +
+    text += "{\"type\":\"summary_snapshot\",\"kernel_status\":\"" + JsonEscape(summary.kernel_status) + "\"" +
             ",\"gpu_tot_sim_cycle\":" + std::to_string(summary.gpu_tot_sim_cycle) +
             ",\"gpu_tot_sim_insn\":" + std::to_string(summary.gpu_tot_sim_insn) +
             ",\"gpu_tot_ipc\":" + std::to_string(summary.gpu_tot_ipc) +
@@ -400,10 +416,10 @@ std::string RenderRecorderJsonTrace(const Recorder& recorder) {
               ",\"theoretical_max_blocks_per_ap\":" + std::to_string(summary.theoretical_max_blocks_per_ap) +
               ",\"theoretical_occupancy_pct\":" + std::to_string(summary.theoretical_occupancy_pct);
       if (!summary.occupancy_wave_limiter.empty()) {
-        text += ",\"occupancy_wave_limiter\":\"" + summary.occupancy_wave_limiter + "\"";
+        text += ",\"occupancy_wave_limiter\":\"" + JsonEscape(summary.occupancy_wave_limiter) + "\"";
       }
       if (!summary.occupancy_block_limiter.empty()) {
-        text += ",\"occupancy_block_limiter\":\"" + summary.occupancy_block_limiter + "\"";
+        text += ",\"occupancy_block_limiter\":\"" + JsonEscape(summary.occupancy_block_limiter) + "\"";
       }
     }
     text += "}\n";
@@ -411,8 +427,8 @@ std::string RenderRecorderJsonTrace(const Recorder& recorder) {
 
   // Emit warning snapshots
   for (const auto& warning : recorder.warning_snapshots()) {
-    text += "{\"type\":\"warning_snapshot\",\"warning_kind\":\"" + warning.warning_kind +
-            "\",\"message\":\"" + warning.message + "\"" +
+    text += "{\"type\":\"warning_snapshot\",\"warning_kind\":\"" + JsonEscape(warning.warning_kind) +
+            "\",\"message\":\"" + JsonEscape(warning.message) + "\"" +
             ",\"cycle\":" + std::to_string(warning.cycle) + "}\n";
   }
 

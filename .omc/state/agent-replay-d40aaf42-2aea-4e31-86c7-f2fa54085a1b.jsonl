@@ -1,0 +1,6 @@
+{"t":0,"agent":"a786118","agent_type":"code-simplifier","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"a07edbd","agent_type":"document-specialist","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"a1d38c6","agent_type":"architect","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"a786118","agent_type":"code-simplifier","event":"agent_stop","success":true,"duration_ms":99508}
+{"t":0,"agent":"a1d38c6","agent_type":"architect","event":"agent_stop","success":true,"duration_ms":226351}
+{"t":0,"agent":"a07edbd","agent_type":"document-specialist","event":"agent_stop","success":true,"duration_ms":259377}

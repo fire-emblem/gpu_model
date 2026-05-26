@@ -9,7 +9,6 @@
 这些文档应视为当前项目的现行规范或现状说明：
 
 - [README.md](./README.md)
-- [task_plan.md](./task_plan.md)
 - [my_design.md](./my_design.md)
 - [architecture-restructuring-plan.md](./architecture-restructuring-plan.md)
 - [cycle-issue-eligibility-policy.md](./cycle-issue-eligibility-policy.md)
@@ -46,25 +45,23 @@
 
 正式阅读顺序：
 
-1. [task_plan.md](./task_plan.md)
-   - 看当前还要做什么
-2. [my_design.md](./my_design.md)
+1. [my_design.md](./my_design.md)
    - 看当前正式设计约束和模块语义
-3. [architecture-restructuring-plan.md](./architecture-restructuring-plan.md)
+2. [architecture-restructuring-plan.md](./architecture-restructuring-plan.md)
    - 看当前架构重构终态目录、分层边界与已选择的结构收口口径
-4. [cycle-issue-eligibility-policy.md](./cycle-issue-eligibility-policy.md)
+3. [cycle-issue-eligibility-policy.md](./cycle-issue-eligibility-policy.md)
    - 看 `cycle issue` 的正式语义边界与参考口径
-5. [cycle-issue-design-gap-analysis.md](./cycle-issue-design-gap-analysis.md)
+4. [cycle-issue-design-gap-analysis.md](./cycle-issue-design-gap-analysis.md)
    - 看当前 `cycle issue` 设计目标与现有代码框架之间的差距
-6. [runtime-layering.md](./runtime-layering.md)
+5. [runtime-layering.md](./runtime-layering.md)
    - 看 runtime 正式分层
-7. [module-development-status.md](./module-development-status.md)
+6. [module-development-status.md](./module-development-status.md)
    - 看模块完成度、缺口和推进顺序
 
 如需进一步看背景分析，再读：
 
-8. [architecture/project_architecture_refactor_analysis.md](./architecture/project_architecture_refactor_analysis.md)
-9. [architecture/src_quality_priority_analysis.md](./architecture/src_quality_priority_analysis.md)
+7. [architecture/project_architecture_refactor_analysis.md](./architecture/project_architecture_refactor_analysis.md)
+8. [architecture/src_quality_priority_analysis.md](./architecture/src_quality_priority_analysis.md)
 
 ## 2. 历史计划 / 实施存档
 

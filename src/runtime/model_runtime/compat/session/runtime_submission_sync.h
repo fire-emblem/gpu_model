@@ -1,6 +1,6 @@
 #pragma once
 
-#include "runtime/model_runtime/compat/launch/runtime_submission_context.h"
+#include "utils/config/runtime_submission_context.h"
 
 namespace gpu_model {
 

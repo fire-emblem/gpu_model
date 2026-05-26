@@ -2,6 +2,7 @@
 
 #include <fstream>
 #include <sstream>
+#include <type_traits>
 
 #include <nlohmann/json.hpp>
 
@@ -12,34 +13,16 @@ namespace gpu_model {
 
 using json = nlohmann::json;
 
-static uint32_t ValueOr(const json& obj, const std::string& key,
-                        uint32_t default_val) {
-  if (obj.contains(key) && obj[key].is_number()) return obj[key].get<uint32_t>();
-  return default_val;
-}
-
-static uint64_t ValueOr(const json& obj, const std::string& key,
-                        uint64_t default_val) {
-  if (obj.contains(key) && obj[key].is_number()) return obj[key].get<uint64_t>();
-  return default_val;
-}
-
-static float ValueOr(const json& obj, const std::string& key,
-                     float default_val) {
-  if (obj.contains(key) && obj[key].is_number()) return obj[key].get<float>();
-  return default_val;
-}
-
-static bool ValueOr(const json& obj, const std::string& key,
-                    bool default_val) {
-  if (obj.contains(key) && obj[key].is_boolean()) return obj[key].get<bool>();
-  return default_val;
-}
-
-static std::string ValueOr(const json& obj, const std::string& key,
-                           const std::string& default_val) {
-  if (obj.contains(key) && obj[key].is_string())
-    return obj[key].get<std::string>();
+template <typename T>
+static T ValueOr(const json& obj, const std::string& key, T default_val) {
+  if (!obj.contains(key)) return default_val;
+  if constexpr (std::is_same_v<T, bool>) {
+    if (obj[key].is_boolean()) return obj[key].get<T>();
+  } else if constexpr (std::is_arithmetic_v<T>) {
+    if (obj[key].is_number()) return obj[key].get<T>();
+  } else if constexpr (std::is_same_v<T, std::string>) {
+    if (obj[key].is_string()) return obj[key].get<T>();
+  }
   return default_val;
 }
 
