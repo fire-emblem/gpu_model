@@ -9,6 +9,7 @@
 #include "program/program_object/program_object.h"
 #include "utils/config/kernel_arg_pack.h"
 #include "utils/config/launch_config.h"
+#include "runtime/exec_engine/launch_result.h"
 #include "utils/config/launch_request.h"
 #include "utils/config/mapper.h"
 #include "utils/config/execution_mode.h"

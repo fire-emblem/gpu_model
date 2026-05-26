@@ -6,6 +6,7 @@
 #include "instruction/semantics/encoded_handler.h"
 #include "instruction/decode/encoded/instruction_object.h"
 #include "state/memory/memory_system.h"
+#include "runtime/exec_engine/launch_result.h"
 #include "utils/config/launch_request.h"
 #include "state/wave/wave_runtime_state.h"
 

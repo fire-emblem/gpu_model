@@ -4,6 +4,7 @@
 
 #include "execution/cycle/cycle_timing_config.h"
 #include "execution/execution_context.h"
+#include "runtime/exec_engine/launch_result.h"
 #include "utils/config/launch_request.h"
 #include "runtime/exec_engine/launch_request_validator.h"
 

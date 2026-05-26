@@ -15,3 +15,4 @@ Testing/
 # Pre-built toolchain (hipcc, llvm, conda, mold)
 tools/
 .omc/
+anti_pattern_report.txt

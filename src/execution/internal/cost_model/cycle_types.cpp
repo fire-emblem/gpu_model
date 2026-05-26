@@ -4,6 +4,8 @@
 #include <cstdint>
 #include <optional>
 
+#include "execution/stats/program_cycle_stats.h"
+
 #include "execution/cycle/cycle_timing_config.h"  // CycleTimingConfig
 #include "instruction/isa/opcode_info.h"  // GetOpcodeExecutionInfo
 #include "gpu_arch/device/gpu_arch_spec.h"  // GpuArchSpec

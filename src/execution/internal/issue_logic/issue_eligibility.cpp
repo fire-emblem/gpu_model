@@ -91,10 +91,6 @@ std::optional<std::string> WaitingStateBlockReason(const WaveContext& wave) {
   return std::nullopt;
 }
 
-namespace {
-
-}  // namespace
-
 MemoryWaitDomain MemoryDomainForOpcode(Opcode opcode) {
   switch (opcode) {
     case Opcode::MLoadGlobal:

@@ -6,6 +6,7 @@
 #include "debug/trace/sink.h"
 #include "gpu_arch/device/gpu_arch_spec.h"
 #include "state/memory/memory_system.h"
+#include "state/execution_stats.h"
 #include "program/executable/executable_kernel.h"
 #include "utils/config/kernel_arg_pack.h"
 #include "utils/config/launch_config.h"

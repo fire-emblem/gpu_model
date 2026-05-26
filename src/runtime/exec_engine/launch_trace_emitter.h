@@ -6,6 +6,7 @@
 #include "debug/trace/sink.h"
 #include "gpu_arch/device/gpu_arch_spec.h"
 #include "gpu_arch/occupancy/occupancy_calculator.h"
+#include "runtime/exec_engine/launch_result.h"
 #include "utils/config/launch_request.h"
 
 namespace gpu_model {

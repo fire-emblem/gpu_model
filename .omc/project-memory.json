@@ -228,9 +228,21 @@
   },
   "hotPaths": [
     {
+      "path": "src/execution/cycle/cycle_exec_engine.cpp",
+      "accessCount": 33,
+      "lastAccessed": 1779815209560,
+      "type": "file"
+    },
+    {
       "path": "src/debug/recorder/recorder_export.cpp",
       "accessCount": 19,
       "lastAccessed": 1779803445955,
+      "type": "file"
+    },
+    {
+      "path": "src/gpu_arch/chip_config/arch_config/arch_config.cpp",
+      "accessCount": 14,
+      "lastAccessed": 1779814805682,
       "type": "file"
     },
     {
@@ -240,15 +252,45 @@
       "type": "file"
     },
     {
+      "path": "src/utils/config/launch_request.h",
+      "accessCount": 13,
+      "lastAccessed": 1779814852092,
+      "type": "file"
+    },
+    {
+      "path": "src/runtime/exec_engine/exec_engine.cpp",
+      "accessCount": 10,
+      "lastAccessed": 1779815032723,
+      "type": "file"
+    },
+    {
       "path": "src/runtime/exec_engine/launch_dispatcher.cpp",
       "accessCount": 9,
       "lastAccessed": 1779803626376,
       "type": "file"
     },
     {
-      "path": "src/gpu_arch/chip_config/arch_config/arch_config.cpp",
+      "path": "src/gpu_arch/occupancy/occupancy_calculator.cpp",
+      "accessCount": 9,
+      "lastAccessed": 1779804517601,
+      "type": "file"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "accessCount": 9,
+      "lastAccessed": 1779809848190,
+      "type": "file"
+    },
+    {
+      "path": "src/gpu_arch/occupancy/occupancy_calculator.h",
       "accessCount": 8,
-      "lastAccessed": 1779803553447,
+      "lastAccessed": 1779809611694,
+      "type": "file"
+    },
+    {
+      "path": "examples/14-chip-design-sweep/chip_design_sweep_demo.cpp",
+      "accessCount": 8,
+      "lastAccessed": 1779814406937,
       "type": "file"
     },
     {
@@ -258,9 +300,15 @@
       "type": "file"
     },
     {
-      "path": "src/utils/config/launch_request.h",
+      "path": "src/gpu_arch/chip_config/arch_config/arch_config.h",
       "accessCount": 7,
-      "lastAccessed": 1779803535209,
+      "lastAccessed": 1779814830104,
+      "type": "file"
+    },
+    {
+      "path": "src/execution/execution_context.h",
+      "accessCount": 7,
+      "lastAccessed": 1779814927513,
       "type": "file"
     },
     {
@@ -282,21 +330,15 @@
       "type": "file"
     },
     {
-      "path": "src/execution/cycle/cycle_exec_engine.cpp",
+      "path": "src/debug/trace/document.h",
       "accessCount": 6,
-      "lastAccessed": 1779803552344,
+      "lastAccessed": 1779809022494,
       "type": "file"
     },
     {
-      "path": "src/gpu_arch/occupancy/occupancy_calculator.cpp",
+      "path": "src/runtime/exec_engine/exec_engine.h",
       "accessCount": 6,
-      "lastAccessed": 1779803568088,
-      "type": "file"
-    },
-    {
-      "path": "src/runtime/exec_engine/exec_engine.cpp",
-      "accessCount": 6,
-      "lastAccessed": 1779803635175,
+      "lastAccessed": 1779809608965,
       "type": "file"
     },
     {
@@ -312,24 +354,6 @@
       "type": "file"
     },
     {
-      "path": "src/execution/execution_context.h",
-      "accessCount": 5,
-      "lastAccessed": 1779803557730,
-      "type": "file"
-    },
-    {
-      "path": "src/debug/trace/document.h",
-      "accessCount": 5,
-      "lastAccessed": 1779803581205,
-      "type": "file"
-    },
-    {
-      "path": "CMakeLists.txt",
-      "accessCount": 4,
-      "lastAccessed": 1779802673734,
-      "type": "file"
-    },
-    {
       "path": "AGENTS.md",
       "accessCount": 4,
       "lastAccessed": 1779803445980,
@@ -342,15 +366,21 @@
       "type": "file"
     },
     {
-      "path": "src/gpu_arch/occupancy/occupancy_calculator.h",
-      "accessCount": 4,
-      "lastAccessed": 1779803535409,
-      "type": "file"
-    },
-    {
       "path": "src/runtime/exec_engine/launch_trace_emitter.cpp",
       "accessCount": 4,
       "lastAccessed": 1779803592537,
+      "type": "file"
+    },
+    {
+      "path": "src/debug/trace/sink.h",
+      "accessCount": 4,
+      "lastAccessed": 1779809028148,
+      "type": "file"
+    },
+    {
+      "path": "src/debug/trace/event_factory.h",
+      "accessCount": 4,
+      "lastAccessed": 1779809028283,
       "type": "file"
     },
     {
@@ -360,27 +390,9 @@
       "type": "file"
     },
     {
-      "path": "src/debug/trace/sink.h",
+      "path": "src/state/execution_stats.h",
       "accessCount": 3,
-      "lastAccessed": 1779803535204,
-      "type": "file"
-    },
-    {
-      "path": "src/runtime/exec_engine/exec_engine.h",
-      "accessCount": 3,
-      "lastAccessed": 1779803539391,
-      "type": "file"
-    },
-    {
-      "path": "src/gpu_arch/chip_config/arch_config/arch_config.h",
-      "accessCount": 3,
-      "lastAccessed": 1779803539412,
-      "type": "file"
-    },
-    {
-      "path": "src/debug/trace/event_factory.h",
-      "accessCount": 3,
-      "lastAccessed": 1779803550087,
+      "lastAccessed": 1779809028159,
       "type": "file"
     },
     {
@@ -426,12 +438,6 @@
       "type": "file"
     },
     {
-      "path": "examples/14-chip-design-sweep/chip_design_sweep_demo.cpp",
-      "accessCount": 2,
-      "lastAccessed": 1779803460166,
-      "type": "file"
-    },
-    {
       "path": "src/execution/internal/wave_schedule/cycle_wave_schedule.h",
       "accessCount": 2,
       "lastAccessed": 1779803463126,
@@ -462,21 +468,21 @@
       "type": "file"
     },
     {
-      "path": "src/state/execution_stats.h",
-      "accessCount": 2,
-      "lastAccessed": 1779803549252,
-      "type": "file"
-    },
-    {
       "path": "src/runtime/hip_runtime/hip_runtime.h",
       "accessCount": 2,
       "lastAccessed": 1779803580778,
       "type": "file"
     },
     {
+      "path": "src/debug/trace/step_detail.h",
+      "accessCount": 2,
+      "lastAccessed": 1779809028164,
+      "type": "file"
+    },
+    {
       "path": "CMakePresets.json",
-      "accessCount": 1,
-      "lastAccessed": 1779801893867,
+      "accessCount": 2,
+      "lastAccessed": 1779815249265,
       "type": "file"
     },
     {
@@ -513,12 +519,6 @@
       "path": "examples/16-occupancy-analysis/run.sh",
       "accessCount": 1,
       "lastAccessed": 1779802207032,
-      "type": "file"
-    },
-    {
-      "path": "src/debug/trace/step_detail.h",
-      "accessCount": 1,
-      "lastAccessed": 1779802210926,
       "type": "file"
     },
     {
