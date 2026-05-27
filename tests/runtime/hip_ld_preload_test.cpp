@@ -110,6 +110,34 @@ std::string MakeLdPreloadValue(const std::filesystem::path& abi_library_path) {
   return asan_runtime.string() + ":" + abi_library_path.string();
 }
 
+// ResolveRocmLibPath returns the ROCm library directory for LD_LIBRARY_PATH.
+// Conda-packaged ROCm binaries link against librocprofiler-register and other
+// ROCm libs that may not be in default linker paths.
+static std::string ResolveRocmLibPath() {
+  // Standard ROCm SDK path
+  if (std::filesystem::exists("/opt/rocm/lib/libamdhip64.so")) {
+    return "/opt/rocm/lib";
+  }
+  // Project-local conda hipcc: resolve from GPU_MODEL_BUILD_DIR or relative to CWD
+  for (auto root : {std::filesystem::current_path(),
+                    std::filesystem::current_path() / ".."}) {
+    auto candidate = root / "tools/hipcc/lib";
+    if (std::filesystem::exists(candidate / "libamdhip64.so")) {
+      return std::filesystem::canonical(candidate).string();
+    }
+  }
+  return "";
+}
+
+static std::string MakeRunEnv(const std::filesystem::path& abi_library_path) {
+  std::string env = "env LD_PRELOAD=" + MakeLdPreloadValue(abi_library_path);
+  auto rocm_lib = ResolveRocmLibPath();
+  if (!rocm_lib.empty()) {
+    env += " LD_LIBRARY_PATH=" + rocm_lib + ":$LD_LIBRARY_PATH";
+  }
+  return env;
+}
+
 TEST(HipLdPreloadTest, LaunchesHipVecAddExecutableThroughRegisteredHostFunction) {
   if (!HasHipHostToolchain()) {
     GTEST_SKIP() << "required HIP/LLVM tools not available";
@@ -771,7 +799,7 @@ int main() {
   ASSERT_EQ(std::system(compile_command.c_str()), 0);
 
   const std::string run_command =
-      "env LD_PRELOAD=" + MakeLdPreloadValue(abi_library_path) +
+      MakeRunEnv(abi_library_path) +
       " GPU_MODEL_LOG_MODULES=hip_ld_preload GPU_MODEL_LOG_LEVEL=info " + exe_path.string() + " > " +
       stdout_path.string() + " 2>&1";
   ASSERT_EQ(std::system(run_command.c_str()), 0);
@@ -870,7 +898,7 @@ int main() {
   ASSERT_EQ(std::system(compile_command.c_str()), 0);
 
   const std::string run_command =
-      "env LD_PRELOAD=" + MakeLdPreloadValue(abi_library_path) +
+      MakeRunEnv(abi_library_path) +
       " GPU_MODEL_LOG_MODULES=hip_ld_preload GPU_MODEL_LOG_LEVEL=info " + exe_path.string() + " > " + stdout_path.string() +
       " 2>&1";
   ASSERT_EQ(std::system(run_command.c_str()), 0);
@@ -936,7 +964,7 @@ int main() {
   ASSERT_EQ(std::system(compile_command.c_str()), 0);
 
   const std::string run_command =
-      "env LD_PRELOAD=" + MakeLdPreloadValue(abi_library_path) +
+      MakeRunEnv(abi_library_path) +
       " GPU_MODEL_LOG_MODULES=hip_ld_preload GPU_MODEL_LOG_LEVEL=info " + exe_path.string() + " > " + stdout_path.string() +
       " 2>&1";
   ASSERT_EQ(std::system(run_command.c_str()), 0);
@@ -994,7 +1022,7 @@ int main() {
   ASSERT_EQ(std::system(compile_command.c_str()), 0);
 
   const std::string run_command =
-      "env LD_PRELOAD=" + MakeLdPreloadValue(abi_library_path) +
+      MakeRunEnv(abi_library_path) +
       " GPU_MODEL_LOG_MODULES=hip_ld_preload GPU_MODEL_LOG_LEVEL=info " + exe_path.string() + " > " + stdout_path.string() +
       " 2>&1";
   ASSERT_EQ(std::system(run_command.c_str()), 0);
@@ -1058,7 +1086,7 @@ int main() {
   ASSERT_EQ(std::system(compile_command.c_str()), 0);
 
   const std::string run_command =
-      "env LD_PRELOAD=" + MakeLdPreloadValue(abi_library_path) +
+      MakeRunEnv(abi_library_path) +
       " GPU_MODEL_LOG_MODULES=hip_ld_preload GPU_MODEL_LOG_LEVEL=info " + exe_path.string() + " > " + stdout_path.string() +
       " 2>&1";
   ASSERT_EQ(std::system(run_command.c_str()), 0);
@@ -1166,7 +1194,7 @@ int main() {
   ASSERT_EQ(std::system(compile_command.c_str()), 0);
 
   const std::string run_command =
-      "env LD_PRELOAD=" + MakeLdPreloadValue(abi_library_path) +
+      MakeRunEnv(abi_library_path) +
       " GPU_MODEL_LOG_MODULES=hip_ld_preload GPU_MODEL_LOG_LEVEL=info " + exe_path.string() + " > " + stdout_path.string() +
       " 2>&1";
   ASSERT_EQ(std::system(run_command.c_str()), 0);
@@ -1229,7 +1257,7 @@ int main() {
   ASSERT_EQ(std::system(compile_command.c_str()), 0);
 
   const std::string run_command =
-      "env LD_PRELOAD=" + MakeLdPreloadValue(abi_library_path) +
+      MakeRunEnv(abi_library_path) +
       " GPU_MODEL_LOG_MODULES=hip_ld_preload GPU_MODEL_LOG_LEVEL=info " + exe_path.string() + " > " + stdout_path.string() +
       " 2>&1";
   ASSERT_EQ(std::system(run_command.c_str()), 0);
@@ -1288,7 +1316,7 @@ int main() {
   ASSERT_EQ(std::system(compile_command.c_str()), 0);
 
   const std::string run_command =
-      "env LD_PRELOAD=" + MakeLdPreloadValue(abi_library_path) +
+      MakeRunEnv(abi_library_path) +
       " GPU_MODEL_LOG_MODULES=hip_ld_preload GPU_MODEL_LOG_LEVEL=info " + exe_path.string() + " > " + stdout_path.string() +
       " 2>&1";
   ASSERT_EQ(std::system(run_command.c_str()), 0);
@@ -1357,7 +1385,7 @@ int main() {
   ASSERT_EQ(std::system(compile_command.c_str()), 0);
 
   const std::string run_command =
-      "env LD_PRELOAD=" + MakeLdPreloadValue(abi_library_path) +
+      MakeRunEnv(abi_library_path) +
       " GPU_MODEL_LOG_MODULES=hip_ld_preload GPU_MODEL_LOG_LEVEL=info " + exe_path.string() + " > " + stdout_path.string() +
       " 2>&1";
   ASSERT_EQ(std::system(run_command.c_str()), 0);
@@ -1429,7 +1457,7 @@ int main() {
   ASSERT_EQ(std::system(compile_command.c_str()), 0);
 
   const std::string run_command =
-      "env LD_PRELOAD=" + MakeLdPreloadValue(abi_library_path) +
+      MakeRunEnv(abi_library_path) +
       " GPU_MODEL_LOG_MODULES=hip_ld_preload GPU_MODEL_LOG_LEVEL=info " + exe_path.string() + " > " + stdout_path.string() +
       " 2>&1";
   ASSERT_EQ(std::system(run_command.c_str()), 0);
@@ -1488,7 +1516,7 @@ int main() {
   ASSERT_EQ(std::system(compile_command.c_str()), 0);
 
   const std::string run_command =
-      "env LD_PRELOAD=" + MakeLdPreloadValue(abi_library_path) +
+      MakeRunEnv(abi_library_path) +
       " GPU_MODEL_LOG_MODULES=hip_ld_preload GPU_MODEL_LOG_LEVEL=info " + exe_path.string() + " > " + stdout_path.string() +
       " 2>&1";
   ASSERT_EQ(std::system(run_command.c_str()), 0);
