@@ -1,0 +1,8 @@
+# Timeline Summary
+# trace cycle values are modeled cycles, not physical hardware time
+name ap_count smem_per_mp dram_latency total_cycles active_cycles idle_cycles active_utilization stall_fraction stall_waitcnt stall_barrier stall_resource stall_dependency stall_switch_away waves_launched waves_completed instructions global_loads global_stores shared_loads shared_stores dominant_stall trace_dir
+baseline 104 65536 40 792 720 72 0.909 0.182 144 0 0 0 0 1280 1280 25600 1280 1280 1280 1280 waitcnt /home/compiler_gfx/gpu_model/baseline
+dram_fast 104 65536 12 624 608 16 0.974 0.051 32 0 0 0 0 1280 1280 25600 1280 1280 1280 1280 waitcnt /home/compiler_gfx/gpu_model/dram_fast
+ap_128 128 65536 40 612 540 72 0.882 0.176 108 0 0 0 0 1280 1280 25600 1280 1280 1280 1280 waitcnt /home/compiler_gfx/gpu_model/ap_128
+smem_128 104 131072 40 630 558 72 0.886 0.229 74 0 66 0 4 1280 1280 25600 1280 1280 1280 1280 waitcnt /home/compiler_gfx/gpu_model/smem_128
+smem_192 104 196608 40 508 465 43 0.915 0.189 17 0 77 0 2 1280 1280 25600 1280 1280 1280 1280 resource /home/compiler_gfx/gpu_model/smem_192

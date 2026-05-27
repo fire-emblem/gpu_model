@@ -1,4 +1,4 @@
-#include "instruction/isa/kernel_program_builder.h"
+#include "program/executable/kernel_program_builder.h"
 
 #include <stdexcept>
 #include <sstream>

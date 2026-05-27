@@ -4,7 +4,7 @@
 #include <string>
 #include <string_view>
 
-#include "instruction/isa/kernel_program_builder.h"
+#include "program/executable/kernel_program_builder.h"
 
 namespace gpu_model {
 

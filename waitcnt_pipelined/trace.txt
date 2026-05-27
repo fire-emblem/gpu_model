@@ -1,0 +1,120 @@
+GPU_MODEL TRACE
+================
+
+[RUN]
+/home/compiler_gfx/gpu_model/build-ninja/gpu_model_compiler_optimization_demo
+execution_model=cycle
+trace_time_basis=modeled_cycle
+trace_cycle_is_physical_time=false
+
+[MODEL_CONFIG]
+num_dpcs=8
+num_aps_per_dpc=13
+num_peus_per_ap=4
+num_slots_per_peu=8
+slot_model=resident_fixed
+
+[KERNEL]
+kernel_name=waitcnt_pipelined
+launch_index=0
+grid_dim=1,1,1
+block_dim=64,1,1
+
+[EVENTS]
+[cycle:000064] [pc:0x00000000] [wave:0x00000000] [event:s_load_kernarg] s_load_kernarg
+[cycle:000068] [pc:0x00000008] [wave:0x00000000] [event:s_load_kernarg] s_load_kernarg
+[cycle:000072] [pc:0x00000010] [wave:0x00000000] [event:s_load_kernarg] s_load_kernarg
+[cycle:000076] [pc:0x00000018] [wave:0x00000000] [event:v_get_global_id_x] v_get_global_id_x
+[cycle:000080] [pc:0x0000001c] [wave:0x00000000] [event:v_cmp_lt_i32_cmask] v_cmp_lt_i32_cmask
+[cycle:000084] [pc:0x00000020] [wave:0x00000000] [event:s_saveexec_b64] s_saveexec_b64
+[cycle:000088] [pc:0x00000024] [wave:0x00000000] [event:s_and_exec_cmask_b64] s_and_exec_cmask_b64
+[cycle:000092] [pc:0x00000028] [wave:0x00000000] [event:s_cbranch_execz] s_cbranch_execz
+[cycle:000096] [pc:0x0000002c] [wave:0x00000000] [event:v_mov_b32] v_mov_b32
+[cycle:000100] [pc:0x00000030] [wave:0x00000000] [event:v_add_i32] v_add_i32
+[cycle:000104] [pc:0x00000034] [wave:0x00000000] [event:v_add_i32] v_add_i32
+[cycle:000108] [pc:0x00000038] [wave:0x00000000] [event:v_add_i32] v_add_i32
+[cycle:000112] [pc:0x0000003c] [wave:0x00000000] [event:buffer_load_dword] buffer_load_dword
+[cycle:000116] [pc:0x00000044] [wave:0x00000000] [event:buffer_load_dword] buffer_load_dword
+[cycle:000120] [pc:0x0000004c] [wave:0x00000000] [event:s_waitcnt] s_waitcnt
+[cycle:000160] [pc:0x00000050] [wave:0x00000000] [event:v_fmac_f32_e32] v_fmac_f32_e32
+[cycle:000164] [pc:0x00000054] [wave:0x00000000] [event:v_fmac_f32_e32] v_fmac_f32_e32
+[cycle:000168] [pc:0x00000058] [wave:0x00000000] [event:v_fmac_f32_e32] v_fmac_f32_e32
+[cycle:000172] [pc:0x0000005c] [wave:0x00000000] [event:v_fmac_f32_e32] v_fmac_f32_e32
+[cycle:000176] [pc:0x00000060] [wave:0x00000000] [event:buffer_load_dword] buffer_load_dword
+[cycle:000180] [pc:0x00000068] [wave:0x00000000] [event:buffer_load_dword] buffer_load_dword
+[cycle:000184] [pc:0x00000070] [wave:0x00000000] [event:s_waitcnt] s_waitcnt
+[cycle:000192] [pc:0x00000074] [wave:0x00000000] [event:v_fmac_f32_e32] v_fmac_f32_e32
+[cycle:000196] [pc:0x00000078] [wave:0x00000000] [event:v_fmac_f32_e32] v_fmac_f32_e32
+[cycle:000200] [pc:0x0000007c] [wave:0x00000000] [event:v_fmac_f32_e32] v_fmac_f32_e32
+[cycle:000204] [pc:0x00000080] [wave:0x00000000] [event:v_fmac_f32_e32] v_fmac_f32_e32
+[cycle:000208] [pc:0x00000084] [wave:0x00000000] [event:buffer_load_dword] buffer_load_dword
+[cycle:000212] [pc:0x0000008c] [wave:0x00000000] [event:buffer_load_dword] buffer_load_dword
+[cycle:000216] [pc:0x00000094] [wave:0x00000000] [event:s_waitcnt] s_waitcnt
+[cycle:000224] [pc:0x00000098] [wave:0x00000000] [event:v_fmac_f32_e32] v_fmac_f32_e32
+[cycle:000228] [pc:0x0000009c] [wave:0x00000000] [event:v_fmac_f32_e32] v_fmac_f32_e32
+[cycle:000232] [pc:0x000000a0] [wave:0x00000000] [event:v_fmac_f32_e32] v_fmac_f32_e32
+[cycle:000236] [pc:0x000000a4] [wave:0x00000000] [event:v_fmac_f32_e32] v_fmac_f32_e32
+[cycle:000240] [pc:0x000000a8] [wave:0x00000000] [event:buffer_load_dword] buffer_load_dword
+[cycle:000244] [pc:0x000000b0] [wave:0x00000000] [event:buffer_load_dword] buffer_load_dword
+[cycle:000248] [pc:0x000000b8] [wave:0x00000000] [event:s_waitcnt] s_waitcnt
+[cycle:000256] [pc:0x000000bc] [wave:0x00000000] [event:v_fmac_f32_e32] v_fmac_f32_e32
+[cycle:000260] [pc:0x000000c0] [wave:0x00000000] [event:v_fmac_f32_e32] v_fmac_f32_e32
+[cycle:000264] [pc:0x000000c4] [wave:0x00000000] [event:v_fmac_f32_e32] v_fmac_f32_e32
+[cycle:000268] [pc:0x000000c8] [wave:0x00000000] [event:v_fmac_f32_e32] v_fmac_f32_e32
+[cycle:000272] [pc:0x000000cc] [wave:0x00000000] [event:v_add_i32] v_add_i32
+[cycle:000276] [pc:0x000000d0] [wave:0x00000000] [event:v_add_i32] v_add_i32
+[cycle:000280] [pc:0x000000d4] [wave:0x00000000] [event:v_add_i32] v_add_i32
+[cycle:000284] [pc:0x000000d8] [wave:0x00000000] [event:buffer_store_dword] buffer_store_dword
+[cycle:000288] [pc:0x000000e0] [wave:0x00000000] [event:s_restoreexec_b64] s_restoreexec_b64
+[cycle:000292] [pc:0x000000e4] [wave:0x00000000] [event:s_endpgm] s_endpgm
+[cycle:000296] [pc:0x000000e4] [wave:0x00000000] [event:wave_exit] exit
+
+[SUMMARY]
+kernel_status=PASS
+gpu_tot_sim_cycle=368
+gpu_tot_sim_insn=46
+gpu_tot_ipc=0.125000
+gpu_tot_wave_exits=1
+
+[STALL_SUMMARY]
+stall_waitcnt=48
+stall_warp_switch=0
+stall_barrier=0
+stall_other=0
+
+[MEMORY_AND_RESOURCES]
+global_loads=8
+global_stores=1
+shared_loads=0
+shared_stores=0
+private_loads=0
+private_stores=0
+scalar_loads=0
+scalar_stores=0
+
+[PERF]
+instruction_mix_total=46
+scalar_alu=0 (0.00%)
+scalar_mem=0 (0.00%)
+vector_alu=24 (52.17%)
+vector_mem=9 (19.57%)
+branch=1 (2.17%)
+sync=4 (8.70%)
+tensor=0 (0.00%)
+other=8 (17.39%)
+
+waves_launched=1
+waves_completed=1
+max_concurrent_waves=0
+active_utilization_pct=80.434783
+
+[PERF_OPT]
+total_flops=1536
+total_bytes=2304
+arithmetic_intensity=0.666667
+bound_classification=memory_bound
+bytes_per_cycle=6.260870
+flops_per_cycle=4.173913
+memory_intensity=0.195652
+compute_intensity=0.521739
+

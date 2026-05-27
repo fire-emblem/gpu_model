@@ -89,7 +89,7 @@ add_library(gpu_model STATIC
   src/instruction/isa/instruction.cpp
   src/instruction/isa/instruction_builder.cpp
   src/instruction/isa/kernel_metadata.cpp
-  src/instruction/isa/kernel_program_builder.cpp
+  src/program/executable/kernel_program_builder.cpp
   src/instruction/isa/opcode_descriptor.cpp
   src/instruction/isa/opcode_info.cpp
   # instruction/decode/encoded/
