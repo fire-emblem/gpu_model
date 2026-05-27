@@ -23,3 +23,8 @@ ap_128/
 dram_fast/
 smem_128/
 smem_192/
+
+# Anti-pattern demo artifacts
+*_good/
+*_bad/
+*_report.txt
