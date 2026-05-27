@@ -284,10 +284,6 @@ std::optional<std::string> IssueBlockReason(bool dispatch_enabled,
   if (const auto reason = WaitCntBlockReason(wave, instruction)) {
     return reason;
   }
-  // Barrier waiting: wave is at barrier PC, stalled until all waves arrive
-  if (wave.waiting_at_barrier) {
-    return std::string("barrier_wait");
-  }
   return std::nullopt;
 }
 

@@ -67,8 +67,8 @@ GPU_MODEL_USE_HIPCC_CACHE=0 ./examples/01-vecadd-basic/run.sh
 cmake --build --preset dev-fast --target gpu_model_chip_design_sweep_demo
 ./build-ninja/gpu_model_chip_design_sweep_demo
 
-cmake --build --preset dev-fast --target gpu_model_occupancy_analysis_demo
-./build-ninja/gpu_model_occupancy_analysis_demo
+cmake --build --preset dev-fast --target occupancy_analysis_demo
+./build-ninja/occupancy_analysis_demo
 ```
 
 Key examples: 14-chip-design-sweep (hardware parameter sweep across AP count, SMEM size, DRAM latency), 16-occupancy-analysis (occupancy calculation with VGPR/SMEM/block-size sweeps, JSON export).

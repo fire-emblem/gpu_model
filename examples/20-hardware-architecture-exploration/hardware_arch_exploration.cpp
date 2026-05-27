@@ -27,7 +27,7 @@
 #include <utility>
 #include <vector>
 
-#include "debug/trace/artifact_recorder.h"
+#include "debug/trace/sink.h"
 #include "gpu_arch/chip_config/arch_registry.h"
 #include "instruction/isa/instruction_builder.h"
 #include "runtime/exec_engine/exec_engine.h"
@@ -250,10 +250,8 @@ static ExplorationResult RunVariant(const gm::ExecutableKernel& kernel,
                                     const gm::GpuArchSpec& spec,
                                     uint32_t grid_x,
                                     uint32_t block_x,
-                                    uint32_t shared_bytes,
-                                    const fs::path& trace_dir) {
-  fs::create_directories(trace_dir);
-  gm::TraceArtifactRecorder trace(trace_dir);
+                                    uint32_t shared_bytes) {
+  gm::NullTraceSink trace;
   gm::ExecEngine runtime(&trace);
   runtime.SetLaunchTimingProfile(/*kernel_launch_gap_cycles=*/8,
                                  /*kernel_launch_cycles=*/0,
@@ -295,7 +293,6 @@ static ExplorationResult RunVariant(const gm::ExecutableKernel& kernel,
   if (!result.ok) {
     throw std::runtime_error(result.error_message);
   }
-  trace.FlushTimeline();
 
   ExplorationResult r;
   r.variant = variant_name;
@@ -363,7 +360,7 @@ static std::vector<ExplorationResult> RunAxis1(const fs::path& out_dir) {
     const auto name = "ap_" + std::to_string(ap);
     const auto trace_dir = out_dir / "axis1" / name;
 
-    auto r = RunVariant(kernel, name, ap, spec, grid_x, block_x, shared_bytes, trace_dir);
+    auto r = RunVariant(kernel, name, ap, spec, grid_x, block_x, shared_bytes);
     results.push_back(r);
 
     std::cout << "  " << name << ": " << r.total_cycles << " cycles, " << r.ap_count
@@ -419,7 +416,7 @@ static std::vector<ExplorationResult> RunAxis2(const fs::path& out_dir) {
     }
 
     const auto trace_dir = out_dir / "axis2" / name;
-    auto r = RunVariant(kernel, name, smem, spec, grid_x, block_x, shared_bytes, trace_dir);
+    auto r = RunVariant(kernel, name, smem, spec, grid_x, block_x, shared_bytes);
     results.push_back(r);
 
     std::cout << "  " << name << ": " << r.total_cycles << " cycles, "
@@ -454,7 +451,7 @@ static std::vector<ExplorationResult> RunAxis3(const fs::path& out_dir) {
     const auto name = "lat_" + std::to_string(lat);
     const auto trace_dir = out_dir / "axis3" / name;
 
-    auto r = RunVariant(kernel, name, lat, spec, grid_x, block_x, shared_bytes, trace_dir);
+    auto r = RunVariant(kernel, name, lat, spec, grid_x, block_x, shared_bytes);
     results.push_back(r);
 
     std::cout << "  " << name << ": " << r.total_cycles << " cycles, DRAM=" << r.dram_latency
