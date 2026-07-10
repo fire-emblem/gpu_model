@@ -29,6 +29,8 @@ add_executable(gpu_model_tests
   execution/internal/issue_scheduler_test.cpp
   execution/sync_ops/barrier_resource_pool_test.cpp
   execution/internal/cycle_issue_policy_test.cpp
+  execution/internal/cycle_issue_schedule_test.cpp
+  execution/issue_logic/instruction_issue_classification_test.cpp
   execution/issue_logic/encoded_issue_type_test.cpp
   execution/issue_logic/encoded_issue_candidate_test.cpp
   instruction/instruction_array_parser_test.cpp

@@ -38,6 +38,14 @@ struct IssueSchedulerCandidate {
 struct IssueSchedulerResult {
   std::vector<size_t> selected_candidate_indices;
   size_t next_round_robin_index = 0;
+  uint64_t ready_not_selected_same_wave = 0;
+  uint64_t ready_not_selected_type_limit = 0;
+  uint64_t ready_not_selected_group_limit = 0;
+
+  uint64_t ReadyNotSelectedTotal() const {
+    return ready_not_selected_same_wave + ready_not_selected_type_limit +
+           ready_not_selected_group_limit;
+  }
 };
 
 class IssueScheduler {

@@ -79,6 +79,66 @@ struct TraceSummarySnapshot {
   uint64_t gpu_tot_sim_insn = 0;
   double gpu_tot_ipc = 0.0;
   uint64_t gpu_tot_wave_exits = 0;
+  bool program_cycle_stats_available = false;
+
+  // === Issue / Execution Counters ===
+  uint64_t selected_instructions = 0;  // Scheduler-selected candidates.
+  uint64_t issued_instructions = 0;    // Instructions that entered issue.
+  uint64_t executed_instructions = 0;  // Instructions accounted after semantic execution.
+
+  // === Issue Bundle Statistics ===
+  uint64_t issue_bundle_count = 0;
+  uint64_t issue_cycles = 0;
+  uint64_t sum_bundle_width = 0;
+  uint64_t max_bundle_width = 0;
+  double average_bundle_width = 0.0;
+  double issued_per_issue_cycle = 0.0;
+  uint64_t issue_selection_rounds = 0;
+  uint64_t issue_ready_selection_rounds = 0;
+  uint64_t issue_selected_selection_rounds = 0;
+  uint64_t issue_candidate_count = 0;
+  uint64_t issue_ready_candidate_count = 0;
+  uint64_t issue_selected_candidate_count = 0;
+  uint64_t max_issue_candidates_per_selection_round = 0;
+  uint64_t max_ready_candidates_per_selection_round = 0;
+  uint64_t max_selected_candidates_per_selection_round = 0;
+  uint64_t issue_not_ready_candidate_count = 0;
+  uint64_t issue_ready_not_selected_count = 0;
+  uint64_t issue_blocked_not_yet_eligible = 0;
+  uint64_t issue_blocked_wave_waiting = 0;
+  uint64_t issue_blocked_no_valid_instruction = 0;
+  uint64_t issue_blocked_bundle_conflict = 0;
+  uint64_t issue_blocked_switch_penalty = 0;
+  uint64_t issue_ready_not_selected_same_wave = 0;
+  uint64_t issue_ready_not_selected_type_limit = 0;
+  uint64_t issue_ready_not_selected_group_limit = 0;
+  double average_issue_candidates_per_selection_round = 0.0;
+  double average_ready_candidates_per_selection_round = 0.0;
+  double issue_round_ready_rate_pct = 0.0;
+  double issue_round_selected_rate_pct = 0.0;
+  double issue_ready_rate_pct = 0.0;
+  double issue_selection_rate_pct = 0.0;
+  uint64_t issue_slot_theoretical_width = 0;  // Denominator width for issue slot utilization.
+  uint64_t issue_policy_active_groups = 0;
+  uint64_t issue_policy_max_group_width = 0;
+  std::string eligible_wave_selection_policy;
+  uint64_t issue_slot_capacity = 0;           // issue_cycles * issue_slot_theoretical_width.
+  double issue_slot_utilization_pct = 0.0;
+  uint64_t global_issue_slot_capacity = 0;     // total_cycles * issue_slot_theoretical_width.
+  double global_issue_slot_utilization_pct = 0.0;
+  uint64_t issued_type_total = 0;
+  bool issue_stats_self_consistent = true;
+  uint64_t selected_not_issued = 0;
+  uint64_t issued_not_executed = 0;
+
+  // === Issued Instruction Mix ===
+  uint64_t issued_branch = 0;
+  uint64_t issued_scalar_alu_or_memory = 0;
+  uint64_t issued_vector_alu = 0;
+  uint64_t issued_vector_memory = 0;
+  uint64_t issued_local_data_share = 0;
+  uint64_t issued_global_data_share_or_export = 0;
+  uint64_t issued_special = 0;
 
   // === Stall Breakdown ===
   uint64_t stall_waitcnt_global = 0;
@@ -121,6 +181,10 @@ struct TraceSummarySnapshot {
   uint64_t tensor_ops = 0;
 
   // === Wave Statistics ===
+  uint64_t launch_total_blocks = 0;
+  uint64_t launch_total_waves = 0;
+  uint64_t launch_max_waves_per_block = 0;
+  double launch_average_waves_per_block = 0.0;
   uint32_t waves_launched = 0;
   uint32_t waves_completed = 0;
   uint32_t max_concurrent_waves = 0;

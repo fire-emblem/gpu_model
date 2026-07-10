@@ -46,7 +46,20 @@ TEST(EncodedIssueTypeTest, ClassifiesBarrierAndBranchAsSpecializedPipes) {
       ArchitecturalIssueType::Special);
   EXPECT_EQ(
       ArchitecturalIssueTypeForEncodedInstruction(
+          MakeDecoded("s_waitcnt", EncodedGcnInstFormatClass::Sopp),
+          EncodedInstructionDescriptor{.category = EncodedInstructionCategory::Scalar}),
+      ArchitecturalIssueType::Special);
+  EXPECT_EQ(
+      ArchitecturalIssueTypeForEncodedInstruction(
           MakeDecoded("s_cbranch_scc0", EncodedGcnInstFormatClass::Sopp),
+          EncodedInstructionDescriptor{.category = EncodedInstructionCategory::Scalar}),
+      ArchitecturalIssueType::Branch);
+}
+
+TEST(EncodedIssueTypeTest, ClassifiesUnconditionalBranchAsBranchPipe) {
+  EXPECT_EQ(
+      ArchitecturalIssueTypeForEncodedInstruction(
+          MakeDecoded("s_branch", EncodedGcnInstFormatClass::Sopp),
           EncodedInstructionDescriptor{.category = EncodedInstructionCategory::Scalar}),
       ArchitecturalIssueType::Branch);
 }

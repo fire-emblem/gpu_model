@@ -2,6 +2,7 @@
 
 #include <string>
 
+#include "execution/internal/issue_logic/instruction_issue_classification.h"
 #include "execution/internal/sync_ops/barrier_resource_pool.h"
 #include "instruction/isa/opcode.h"
 #include "program/executable/executable_kernel.h"
@@ -169,8 +170,7 @@ std::vector<IssueSchedulerCandidate> BuildResidentIssueCandidates(
         }
       }
       ready = timing_ready && CanIssueInstruction(scheduled_wave->dispatch_enabled, wave, instruction);
-      issue_type = ArchitecturalIssueTypeForOpcode(instruction.opcode)
-                       .value_or(ArchitecturalIssueType::Special);
+      issue_type = ClassifyModeledInstructionIssue(instruction, {}).issue_type;
     }
     candidates.push_back(IssueSchedulerCandidate{
         .candidate_index = ordered_resident_slots.size() - 1,

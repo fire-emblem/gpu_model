@@ -250,6 +250,192 @@ TEST(TraceRecorderTest, ExportsTextAndJsonInRecordedOrder) {
   EXPECT_LT(json.find("\"kind\":\"Commit\""), json.find("\"kind\":\"WaveExit\""));
 }
 
+TEST(TraceRecorderTest, ExportsIssueExecutionSummaryCounters) {
+  Recorder recorder;
+  TraceSummarySnapshot summary;
+  summary.kernel_status = "PASS";
+  summary.program_cycle_stats_available = true;
+  summary.gpu_tot_sim_cycle = 10;
+  summary.gpu_tot_sim_insn = 6;
+  summary.selected_instructions = 6;
+  summary.issued_instructions = 6;
+  summary.executed_instructions = 6;
+  summary.issue_bundle_count = 3;
+  summary.issue_cycles = 3;
+  summary.sum_bundle_width = 6;
+  summary.max_bundle_width = 2;
+  summary.average_bundle_width = 2.0;
+  summary.issued_per_issue_cycle = 2.0;
+  summary.issue_selection_rounds = 4;
+  summary.issue_ready_selection_rounds = 3;
+  summary.issue_selected_selection_rounds = 2;
+  summary.issue_candidate_count = 9;
+  summary.issue_ready_candidate_count = 6;
+  summary.issue_selected_candidate_count = 5;
+  summary.max_issue_candidates_per_selection_round = 4;
+  summary.max_ready_candidates_per_selection_round = 3;
+  summary.max_selected_candidates_per_selection_round = 2;
+  summary.issue_not_ready_candidate_count = 3;
+  summary.issue_ready_not_selected_count = 1;
+  summary.issue_blocked_not_yet_eligible = 1;
+  summary.issue_blocked_wave_waiting = 2;
+  summary.issue_blocked_no_valid_instruction = 0;
+  summary.issue_blocked_bundle_conflict = 0;
+  summary.issue_blocked_switch_penalty = 0;
+  summary.issue_ready_not_selected_same_wave = 0;
+  summary.issue_ready_not_selected_type_limit = 0;
+  summary.issue_ready_not_selected_group_limit = 1;
+  summary.average_issue_candidates_per_selection_round = 2.25;
+  summary.average_ready_candidates_per_selection_round = 1.5;
+  summary.issue_round_ready_rate_pct = 75.0;
+  summary.issue_round_selected_rate_pct = 50.0;
+  summary.issue_ready_rate_pct = 66.666667;
+  summary.issue_selection_rate_pct = 83.333333;
+  summary.issue_slot_theoretical_width = 4;
+  summary.issue_policy_active_groups = 3;
+  summary.issue_policy_max_group_width = 2;
+  summary.eligible_wave_selection_policy = "oldest_first";
+  summary.issue_slot_capacity = 12;
+  summary.issue_slot_utilization_pct = 50.0;
+  summary.global_issue_slot_capacity = 40;
+  summary.global_issue_slot_utilization_pct = 15.0;
+  summary.issued_type_total = 6;
+  summary.issue_stats_self_consistent = true;
+  summary.selected_not_issued = 1;
+  summary.issued_not_executed = 2;
+  summary.issued_scalar_alu_or_memory = 2;
+  summary.issued_vector_alu = 3;
+  summary.issued_special = 1;
+  summary.launch_total_blocks = 3;
+  summary.launch_total_waves = 5;
+  summary.launch_max_waves_per_block = 2;
+  summary.launch_average_waves_per_block = 5.0 / 3.0;
+  recorder.SetSummarySnapshot(summary);
+
+  const std::string text = RenderRecorderTextTrace(recorder);
+  const std::string json = RenderRecorderJsonTrace(recorder);
+
+  EXPECT_NE(text.find("selected_instructions=6"), std::string::npos);
+  EXPECT_NE(text.find("program_cycle_stats_available=true"), std::string::npos);
+  EXPECT_NE(text.find("issued_instructions=6"), std::string::npos);
+  EXPECT_NE(text.find("executed_instructions=6"), std::string::npos);
+  EXPECT_NE(text.find("issue_bundle_count=3"), std::string::npos);
+  EXPECT_NE(text.find("average_bundle_width=2.000000"), std::string::npos);
+  EXPECT_NE(text.find("issue_selection_rounds=4"), std::string::npos);
+  EXPECT_NE(text.find("issue_ready_selection_rounds=3"), std::string::npos);
+  EXPECT_NE(text.find("issue_selected_selection_rounds=2"), std::string::npos);
+  EXPECT_NE(text.find("issue_candidate_count=9"), std::string::npos);
+  EXPECT_NE(text.find("issue_ready_candidate_count=6"), std::string::npos);
+  EXPECT_NE(text.find("issue_selected_candidate_count=5"), std::string::npos);
+  EXPECT_NE(text.find("max_issue_candidates_per_selection_round=4"),
+            std::string::npos);
+  EXPECT_NE(text.find("max_ready_candidates_per_selection_round=3"),
+            std::string::npos);
+  EXPECT_NE(text.find("max_selected_candidates_per_selection_round=2"),
+            std::string::npos);
+  EXPECT_NE(text.find("issue_not_ready_candidate_count=3"), std::string::npos);
+  EXPECT_NE(text.find("issue_ready_not_selected_count=1"), std::string::npos);
+  EXPECT_NE(text.find("issue_blocked_not_yet_eligible=1"), std::string::npos);
+  EXPECT_NE(text.find("issue_blocked_wave_waiting=2"), std::string::npos);
+  EXPECT_NE(text.find("issue_blocked_no_valid_instruction=0"), std::string::npos);
+  EXPECT_NE(text.find("issue_blocked_bundle_conflict=0"), std::string::npos);
+  EXPECT_NE(text.find("issue_blocked_switch_penalty=0"), std::string::npos);
+  EXPECT_NE(text.find("issue_ready_not_selected_same_wave=0"), std::string::npos);
+  EXPECT_NE(text.find("issue_ready_not_selected_type_limit=0"), std::string::npos);
+  EXPECT_NE(text.find("issue_ready_not_selected_group_limit=1"), std::string::npos);
+  EXPECT_NE(text.find("average_issue_candidates_per_selection_round=2.250000"),
+            std::string::npos);
+  EXPECT_NE(text.find("average_ready_candidates_per_selection_round=1.500000"),
+            std::string::npos);
+  EXPECT_NE(text.find("issue_round_ready_rate_pct=75.000000"),
+            std::string::npos);
+  EXPECT_NE(text.find("issue_round_selected_rate_pct=50.000000"),
+            std::string::npos);
+  EXPECT_NE(text.find("issue_ready_rate_pct=66.666667"), std::string::npos);
+  EXPECT_NE(text.find("issue_selection_rate_pct=83.333333"), std::string::npos);
+  EXPECT_NE(text.find("issue_slot_theoretical_width=4"), std::string::npos);
+  EXPECT_NE(text.find("issue_policy_active_groups=3"), std::string::npos);
+  EXPECT_NE(text.find("issue_policy_max_group_width=2"), std::string::npos);
+  EXPECT_NE(text.find("eligible_wave_selection_policy=oldest_first"),
+            std::string::npos);
+  EXPECT_NE(text.find("issue_slot_capacity=12"), std::string::npos);
+  EXPECT_NE(text.find("issue_slot_utilization_pct=50.000000"), std::string::npos);
+  EXPECT_NE(text.find("global_issue_slot_capacity=40"), std::string::npos);
+  EXPECT_NE(text.find("global_issue_slot_utilization_pct=15.000000"), std::string::npos);
+  EXPECT_NE(text.find("issued_type_total=6"), std::string::npos);
+  EXPECT_NE(text.find("issue_stats_self_consistent=true"), std::string::npos);
+  EXPECT_NE(text.find("selected_not_issued=1"), std::string::npos);
+  EXPECT_NE(text.find("issued_not_executed=2"), std::string::npos);
+  EXPECT_NE(text.find("issued_scalar_alu_or_memory=2"), std::string::npos);
+  EXPECT_NE(text.find("issued_vector_alu=3"), std::string::npos);
+  EXPECT_NE(text.find("issued_special=1"), std::string::npos);
+  EXPECT_NE(text.find("launch_total_blocks=3"), std::string::npos);
+  EXPECT_NE(text.find("launch_total_waves=5"), std::string::npos);
+  EXPECT_NE(text.find("launch_max_waves_per_block=2"), std::string::npos);
+  EXPECT_NE(text.find("launch_average_waves_per_block=1.666667"),
+            std::string::npos);
+
+  EXPECT_NE(json.find("\"selected_instructions\":6"), std::string::npos);
+  EXPECT_NE(json.find("\"program_cycle_stats_available\":true"), std::string::npos);
+  EXPECT_NE(json.find("\"issued_instructions\":6"), std::string::npos);
+  EXPECT_NE(json.find("\"executed_instructions\":6"), std::string::npos);
+  EXPECT_NE(json.find("\"issue_bundle_count\":3"), std::string::npos);
+  EXPECT_NE(json.find("\"average_bundle_width\":2.000000"), std::string::npos);
+  EXPECT_NE(json.find("\"issue_selection_rounds\":4"), std::string::npos);
+  EXPECT_NE(json.find("\"issue_ready_selection_rounds\":3"), std::string::npos);
+  EXPECT_NE(json.find("\"issue_selected_selection_rounds\":2"), std::string::npos);
+  EXPECT_NE(json.find("\"issue_candidate_count\":9"), std::string::npos);
+  EXPECT_NE(json.find("\"issue_ready_candidate_count\":6"), std::string::npos);
+  EXPECT_NE(json.find("\"issue_selected_candidate_count\":5"), std::string::npos);
+  EXPECT_NE(json.find("\"max_issue_candidates_per_selection_round\":4"),
+            std::string::npos);
+  EXPECT_NE(json.find("\"max_ready_candidates_per_selection_round\":3"),
+            std::string::npos);
+  EXPECT_NE(json.find("\"max_selected_candidates_per_selection_round\":2"),
+            std::string::npos);
+  EXPECT_NE(json.find("\"issue_not_ready_candidate_count\":3"), std::string::npos);
+  EXPECT_NE(json.find("\"issue_ready_not_selected_count\":1"), std::string::npos);
+  EXPECT_NE(json.find("\"issue_blocked_not_yet_eligible\":1"), std::string::npos);
+  EXPECT_NE(json.find("\"issue_blocked_wave_waiting\":2"), std::string::npos);
+  EXPECT_NE(json.find("\"issue_blocked_no_valid_instruction\":0"), std::string::npos);
+  EXPECT_NE(json.find("\"issue_blocked_bundle_conflict\":0"), std::string::npos);
+  EXPECT_NE(json.find("\"issue_blocked_switch_penalty\":0"), std::string::npos);
+  EXPECT_NE(json.find("\"issue_ready_not_selected_same_wave\":0"), std::string::npos);
+  EXPECT_NE(json.find("\"issue_ready_not_selected_type_limit\":0"), std::string::npos);
+  EXPECT_NE(json.find("\"issue_ready_not_selected_group_limit\":1"), std::string::npos);
+  EXPECT_NE(json.find("\"average_issue_candidates_per_selection_round\":2.250000"),
+            std::string::npos);
+  EXPECT_NE(json.find("\"average_ready_candidates_per_selection_round\":1.500000"),
+            std::string::npos);
+  EXPECT_NE(json.find("\"issue_round_ready_rate_pct\":75.000000"),
+            std::string::npos);
+  EXPECT_NE(json.find("\"issue_round_selected_rate_pct\":50.000000"),
+            std::string::npos);
+  EXPECT_NE(json.find("\"issue_ready_rate_pct\":66.666667"), std::string::npos);
+  EXPECT_NE(json.find("\"issue_selection_rate_pct\":83.333333"), std::string::npos);
+  EXPECT_NE(json.find("\"issue_slot_theoretical_width\":4"), std::string::npos);
+  EXPECT_NE(json.find("\"issue_policy_active_groups\":3"), std::string::npos);
+  EXPECT_NE(json.find("\"issue_policy_max_group_width\":2"), std::string::npos);
+  EXPECT_NE(json.find("\"eligible_wave_selection_policy\":\"oldest_first\""),
+            std::string::npos);
+  EXPECT_NE(json.find("\"issue_slot_capacity\":12"), std::string::npos);
+  EXPECT_NE(json.find("\"issue_slot_utilization_pct\":50.000000"), std::string::npos);
+  EXPECT_NE(json.find("\"global_issue_slot_capacity\":40"), std::string::npos);
+  EXPECT_NE(json.find("\"global_issue_slot_utilization_pct\":15.000000"), std::string::npos);
+  EXPECT_NE(json.find("\"issued_type_total\":6"), std::string::npos);
+  EXPECT_NE(json.find("\"issue_stats_self_consistent\":true"), std::string::npos);
+  EXPECT_NE(json.find("\"selected_not_issued\":1"), std::string::npos);
+  EXPECT_NE(json.find("\"issued_not_executed\":2"), std::string::npos);
+  EXPECT_NE(json.find("\"issued_scalar_alu_or_memory\":2"), std::string::npos);
+  EXPECT_NE(json.find("\"issued_vector_alu\":3"), std::string::npos);
+  EXPECT_NE(json.find("\"issued_special\":1"), std::string::npos);
+  EXPECT_NE(json.find("\"launch_total_blocks\":3"), std::string::npos);
+  EXPECT_NE(json.find("\"launch_total_waves\":5"), std::string::npos);
+  EXPECT_NE(json.find("\"launch_max_waves_per_block\":2"), std::string::npos);
+  EXPECT_NE(json.find("\"launch_average_waves_per_block\":1.666667"),
+            std::string::npos);
+}
+
 // =============================================================================
 // Flow Export Gating
 // =============================================================================

@@ -90,6 +90,34 @@ LaunchOccupancyInfo ComputeLaunchOccupancy(
   return {.occupancy = calc.Calculate(usage), .resource_usage = usage};
 }
 
+uint64_t SumIssueGroupLimits(const ArchitecturalIssuePolicy& policy) {
+  uint64_t total = 0;
+  for (uint32_t limit : policy.group_limits) {
+    total += limit;
+  }
+  return total;
+}
+
+IssuePolicySummary SummaryIssuePolicy(const CycleTimingConfig& timing_config) {
+  const ArchitecturalIssuePolicy policy =
+      timing_config.issue_policy.has_value()
+          ? *timing_config.issue_policy
+          : ArchitecturalIssuePolicyFromLimits(timing_config.issue_limits);
+
+  IssuePolicySummary summary;
+  summary.theoretical_width = SumIssueGroupLimits(policy);
+  summary.eligible_wave_selection_policy =
+      std::string(ToString(timing_config.eligible_wave_selection_policy));
+  for (uint32_t limit : policy.group_limits) {
+    if (limit == 0) {
+      continue;
+    }
+    ++summary.active_groups;
+    summary.max_group_width = std::max<uint64_t>(summary.max_group_width, limit);
+  }
+  return summary;
+}
+
 }  // namespace
 
 class ExecEngineImpl {
@@ -118,6 +146,9 @@ class ExecEngineImpl {
   }
   void SetCycleIssuePolicy(const ArchitecturalIssuePolicy& policy) {
     cycle_timing_overrides_.issue_policy = policy;
+  }
+  void SetCycleEligibleWaveSelectionPolicy(EligibleWaveSelectionPolicy policy) {
+    cycle_timing_overrides_.eligible_wave_selection_policy = policy;
   }
   void SetFunctionalExecutionConfig(FunctionalExecutionConfig config) {
     functional_execution_config_ = config;
@@ -216,6 +247,10 @@ void ExecEngine::SetCycleIssuePolicy(const ArchitecturalIssuePolicy& policy) {
   impl_->SetCycleIssuePolicy(policy);
 }
 
+void ExecEngine::SetCycleEligibleWaveSelectionPolicy(EligibleWaveSelectionPolicy policy) {
+  impl_->SetCycleEligibleWaveSelectionPolicy(policy);
+}
+
 LaunchResult ExecEngineImpl::Launch(const LaunchRequest& request) {
   LaunchResult result;
 
@@ -270,7 +305,11 @@ LaunchResult ExecEngineImpl::Launch(const LaunchRequest& request) {
 
     result.ok = result.error_message.empty();
 
-    EmitLaunchTraceSummary(trace, request, result, occ_info.occupancy);
+    EmitLaunchTraceSummary(trace,
+                           request,
+                           result,
+                           SummaryIssuePolicy(timing_config),
+                           occ_info.occupancy);
   } catch (const std::exception& ex) {
     result.error_message = ex.what();
     result.ok = false;

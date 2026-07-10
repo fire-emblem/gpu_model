@@ -10,6 +10,7 @@
 #include "gpu_arch/chip_config/arch_registry.h"
 #include "gpu_arch/wave/wave_def.h"
 #include "instruction/isa/instruction_builder.h"
+#include "execution/stats/issue_stats_recorder.h"
 #include "execution/stats/program_cycle_tracker.h"
 #include "runtime/exec_engine/exec_engine.h"
 
@@ -802,6 +803,79 @@ TEST(ExecutedFlowProgramCycleStatsTest,
 }
 
 TEST(ExecutedFlowProgramCycleStatsTest,
+     ProgramCycleTrackerKeepsExecutedAndLegacyInstructionCountersInSync) {
+  ProgramCycleTracker agg;
+  agg.MarkWaveLaunched(/*wave_id=*/0);
+  agg.BeginWaveWork(/*wave_id=*/0, ExecutedStepClass::VectorAlu, /*cost_cycles=*/4);
+  for (int i = 0; i < 4; ++i) {
+    agg.AdvanceOneTick();
+  }
+  agg.MarkWaveCompleted(/*wave_id=*/0);
+
+  const auto stats = agg.Finish();
+  EXPECT_EQ(stats.executed_instructions, 1u);
+  EXPECT_EQ(stats.instructions_executed, 1u);
+}
+
+TEST(ExecutedFlowProgramCycleStatsTest,
+     ProgramCycleTrackerPreservesExplicitIssueTypeForVectorMemory) {
+  ProgramCycleTracker agg;
+  agg.MarkWaveLaunched(/*wave_id=*/0);
+  agg.BeginWaveWork(/*wave_id=*/0,
+                    ExecutedStepClass::VectorMem,
+                    /*cost_cycles=*/4,
+                    /*work_weight=*/1,
+                    /*bytes_transferred=*/0,
+                    /*flops=*/0,
+                    ArchitecturalIssueType::LocalDataShare);
+  for (int i = 0; i < 4; ++i) {
+    agg.AdvanceOneTick();
+  }
+  agg.MarkWaveCompleted(/*wave_id=*/0);
+
+  const auto stats = agg.Finish();
+  EXPECT_EQ(stats.issued_local_data_share, 1u);
+  EXPECT_EQ(stats.issued_vector_memory, 0u);
+  EXPECT_EQ(stats.IssuedTypeTotal(), stats.issued_instructions);
+}
+
+TEST(ExecutedFlowProgramCycleStatsTest,
+     ProgramCycleStatsCanRepresentSelectedIssuedExecutedNoStallFlow) {
+  ProgramCycleStats stats;
+  const InstructionIssueClass selected[] = {
+      {.step_class = ExecutedStepClass::VectorAlu,
+       .issue_type = ArchitecturalIssueType::VectorAlu},
+      {.step_class = ExecutedStepClass::ScalarAlu,
+       .issue_type = ArchitecturalIssueType::ScalarAluOrMemory},
+  };
+
+  RecordIssueBundle(stats, selected);
+  for (const auto& issue_class : selected) {
+    RecordIssuedInstruction(stats, issue_class);
+    RecordExecutedInstruction(stats);
+  }
+
+  EXPECT_EQ(stats.selected_instructions, 2u);
+  EXPECT_EQ(stats.issued_instructions, 2u);
+  EXPECT_EQ(stats.executed_instructions, 2u);
+  EXPECT_EQ(stats.instructions_executed, 2u);
+  EXPECT_EQ(stats.max_bundle_width, 2u);
+}
+
+TEST(ExecutedFlowProgramCycleStatsTest,
+     FunctionalModeRecordsWidthOneSyntheticIssueBundles) {
+  const auto result = LaunchSoftmaxStyleCase(ExecutionMode::Functional);
+  ASSERT_TRUE(result.ok) << result.error_message;
+  ASSERT_TRUE(result.program_cycle_stats.has_value());
+
+  const auto& stats = *result.program_cycle_stats;
+  EXPECT_GT(stats.issue_bundle_count, 0u);
+  EXPECT_EQ(stats.max_bundle_width, 1u);
+  EXPECT_EQ(stats.selected_instructions, stats.issued_instructions);
+  EXPECT_EQ(stats.issued_instructions, stats.executed_instructions);
+}
+
+TEST(ExecutedFlowProgramCycleStatsTest,
      WeightedProgramCycleTrackerKeepsBucketSumConsistent) {
   ProgramCycleTracker agg;
   agg.BeginWaveWork(/*wave_id=*/0, ExecutedStepClass::VectorAlu, /*cost_cycles=*/4,
@@ -1345,6 +1419,8 @@ TEST(ExecutedFlowProgramCycleStatsTest,
 
   // MLoadShared/MStoreShared are LocalDataShare (LDS), mapped to VectorMem -> global_mem_cycles
   EXPECT_GT(result.program_cycle_stats->global_mem_cycles, 0u);
+  EXPECT_EQ(result.program_cycle_stats->issued_local_data_share, 2u);
+  EXPECT_EQ(result.program_cycle_stats->issued_vector_memory, 0u);
 }
 
 TEST(ExecutedFlowProgramCycleStatsTest,

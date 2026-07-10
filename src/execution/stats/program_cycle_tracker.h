@@ -1,8 +1,10 @@
 #pragma once
 
 #include <cstdint>
+#include <optional>
 #include <unordered_map>
 
+#include "gpu_arch/issue_config/issue_config.h"
 #include "execution/stats/program_cycle_stats.h"
 
 namespace gpu_model {
@@ -27,7 +29,8 @@ class ProgramCycleTracker {
                      uint64_t cost_cycles,
                      uint64_t work_weight = 1,
                      uint64_t bytes_transferred = 0,
-                     uint64_t flops = 0);
+                     uint64_t flops = 0,
+                     std::optional<ArchitecturalIssueType> issue_type = std::nullopt);
   void MarkWaveWaiting(uint32_t wave_id,
                        ExecutedStepClass wait_class,
                        uint64_t cost_cycles,

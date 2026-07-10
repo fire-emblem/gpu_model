@@ -27,6 +27,8 @@
 #include "execution/internal/sync_ops/barrier_resource_pool.h"
 #include "execution/internal/cost_model/cycle_issue_policy.h"
 #include "execution/internal/issue_logic/encoded_issue_candidate.h"
+#include "execution/internal/issue_logic/instruction_issue_classification.h"
+#include "execution/stats/issue_stats_recorder.h"
 #include "gpu_arch/memory/memory_arrive_kind.h"
 #include "instruction/isa/tensor_isa_info.h"
 #include "instruction/semantics/internal/tensor_result_writer.h"
@@ -145,6 +147,7 @@ struct RawBlock {
 
 struct EncodedExecutedWaveStep {
   ExecutedStepClass step_class = ExecutedStepClass::ScalarAlu;
+  ArchitecturalIssueType issue_type = ArchitecturalIssueType::Special;
   uint64_t cost_cycles = 0;
   // Performance optimization metrics
   uint64_t bytes_transferred = 0;  // Memory bytes (for bandwidth analysis)
@@ -751,52 +754,6 @@ std::optional<uint64_t> EncodedSpecificOpCycleOverride(std::string_view mnemonic
   return std::nullopt;
 }
 
-ExecutedStepClass ClassifyEncodedInstructionStep(
-    const DecodedInstruction& instruction,
-    const EncodedInstructionDescriptor& descriptor) {
-  const std::string_view mnemonic(instruction.mnemonic);
-
-  // Sync instructions: s_barrier, s_waitcnt
-  if (mnemonic == "s_barrier" || mnemonic == "s_waitcnt") {
-    return ExecutedStepClass::Sync;
-  }
-
-  // Branch instructions: s_branch, s_cbranch_*
-  if (IsBranchMnemonic(mnemonic)) {
-    return ExecutedStepClass::Branch;
-  }
-
-  // Tensor instructions: v_mfma_*, v_accvgpr_*
-  if (IsTensorMnemonic(mnemonic)) {
-    return ExecutedStepClass::Tensor;
-  }
-
-  // Other/terminator instructions: s_endpgm, s_nop, mask operations
-  if (mnemonic == "s_endpgm" || mnemonic == "s_nop" || IsMaskMnemonic(mnemonic)) {
-    return ExecutedStepClass::Other;
-  }
-
-  // Classify by instruction category (hardware execution unit)
-  switch (descriptor.category) {
-    case EncodedInstructionCategory::ScalarMemory:
-      // SMRD, SMEM - scalar memory operations
-      return ExecutedStepClass::ScalarMem;
-    case EncodedInstructionCategory::Scalar:
-      // SOP1, SOP2, SOPC, SOPK - scalar ALU operations
-      return ExecutedStepClass::ScalarAlu;
-    case EncodedInstructionCategory::Vector:
-      // VOP1, VOP2, VOP3, VOPC, VINTRP - vector ALU operations
-      return ExecutedStepClass::VectorAlu;
-    case EncodedInstructionCategory::Memory:
-      // FLAT, MUBUF, MTBUF, MIMG, DS - vector memory operations
-      // All memory operations (global, shared, private) are vector memory
-      return ExecutedStepClass::VectorMem;
-    case EncodedInstructionCategory::Unknown:
-      return ExecutedStepClass::Other;
-  }
-  return ExecutedStepClass::Other;
-}
-
 uint64_t CostForEncodedStep(const DecodedInstruction& instruction,
                             const EncodedInstructionDescriptor& descriptor,
                             ExecutedStepClass step_class,
@@ -884,8 +841,13 @@ class EncodedExecutedFlowEventSource final : public ProgramCycleTickSource {
         wave.active = true;
         wave.current_cost_cycles = step.cost_cycles;
         wave.ticks_consumed = 0;
-        agg.BeginWaveWork(wave.agg_wave_id, step.step_class, step.cost_cycles,
-                          1, step.bytes_transferred, step.flops);
+        agg.BeginWaveWork(wave.agg_wave_id,
+                          step.step_class,
+                          step.cost_cycles,
+                          1,
+                          step.bytes_transferred,
+                          step.flops,
+                          step.issue_type);
         continue;
       }
       wave.completed = true;
@@ -917,6 +879,42 @@ ProgramCycleStats CollectProgramCycleStatsFromEncodedFlow(
     agg.AdvanceOneTick();
   }
   return agg.Finish();
+}
+
+void CopyIssueStats(ProgramCycleStats& dst, const ProgramCycleStats& src) {
+  dst.selected_instructions = src.selected_instructions;
+  dst.issued_instructions = src.issued_instructions;
+  dst.issue_bundle_count = src.issue_bundle_count;
+  dst.issue_cycles = src.issue_cycles;
+  dst.sum_bundle_width = src.sum_bundle_width;
+  dst.max_bundle_width = src.max_bundle_width;
+  dst.issue_selection_rounds = src.issue_selection_rounds;
+  dst.issue_ready_selection_rounds = src.issue_ready_selection_rounds;
+  dst.issue_selected_selection_rounds = src.issue_selected_selection_rounds;
+  dst.issue_candidate_count = src.issue_candidate_count;
+  dst.issue_ready_candidate_count = src.issue_ready_candidate_count;
+  dst.issue_selected_candidate_count = src.issue_selected_candidate_count;
+  dst.max_issue_candidates_per_selection_round =
+      src.max_issue_candidates_per_selection_round;
+  dst.max_ready_candidates_per_selection_round =
+      src.max_ready_candidates_per_selection_round;
+  dst.max_selected_candidates_per_selection_round =
+      src.max_selected_candidates_per_selection_round;
+  dst.issue_blocked_not_yet_eligible = src.issue_blocked_not_yet_eligible;
+  dst.issue_blocked_wave_waiting = src.issue_blocked_wave_waiting;
+  dst.issue_blocked_no_valid_instruction = src.issue_blocked_no_valid_instruction;
+  dst.issue_blocked_bundle_conflict = src.issue_blocked_bundle_conflict;
+  dst.issue_blocked_switch_penalty = src.issue_blocked_switch_penalty;
+  dst.issue_ready_not_selected_same_wave = src.issue_ready_not_selected_same_wave;
+  dst.issue_ready_not_selected_type_limit = src.issue_ready_not_selected_type_limit;
+  dst.issue_ready_not_selected_group_limit = src.issue_ready_not_selected_group_limit;
+  dst.issued_branch = src.issued_branch;
+  dst.issued_scalar_alu_or_memory = src.issued_scalar_alu_or_memory;
+  dst.issued_vector_alu = src.issued_vector_alu;
+  dst.issued_vector_memory = src.issued_vector_memory;
+  dst.issued_local_data_share = src.issued_local_data_share;
+  dst.issued_global_data_share_or_export = src.issued_global_data_share_or_export;
+  dst.issued_special = src.issued_special;
 }
 
 void MergeStats(ExecutionStats& dst, const ExecutionStats& src) {
@@ -1388,6 +1386,7 @@ class EncodedExecutionCore {
     result_.program_cycle_stats =
         CollectProgramCycleStatsFromEncodedFlow(executed_flow_steps_, cycle_stats_config_);
     if (execution_mode_ == ExecutionMode::Cycle) {
+      CopyIssueStats(*result_.program_cycle_stats, issue_stats_);
       result_.total_cycles = std::max(cycle_total_cycles_, max_execution_cycle_);
       result_.program_cycle_stats->total_cycles = result_.total_cycles;
     } else {
@@ -1416,6 +1415,7 @@ class EncodedExecutionCore {
   uint64_t kernarg_base_ = 0;
   std::vector<RawBlock> raw_blocks_;
   ProgramCycleStatsConfig cycle_stats_config_{};
+  ProgramCycleStats issue_stats_;
   std::unordered_map<uint64_t, std::deque<EncodedExecutedWaveStep>> executed_flow_steps_;
   std::mutex executed_flow_steps_mutex_;
   std::map<std::pair<uint32_t, uint32_t>, CacheModel> l1_caches_;
@@ -2119,11 +2119,13 @@ class EncodedExecutionCore {
               .barrier_slot_acquired = raw_blocks_[raw_wave->block_index].barrier_slot_acquired,
           });
         }
+        const auto candidates = BuildEncodedIssueCandidates(issue_inputs);
         const auto bundle = IssueScheduler::SelectIssueBundle(
-            BuildEncodedIssueCandidates(issue_inputs),
+            candidates,
             slot.next_rr,
             timing_config_.eligible_wave_selection_policy,
             ResolveIssuePolicy(timing_config_, spec_));
+        RecordIssueSelectionRound(issue_stats_, candidates, bundle);
         if (bundle.selected_candidate_indices.empty()) {
       if (const auto blocked = PickFirstBlockedWaveForCycleSlot(slot);
               blocked.has_value()) {
@@ -2151,7 +2153,7 @@ class EncodedExecutionCore {
         }
         if (const auto ready_unselected =
                 PickFirstReadyUnselectedWaveForCycleSlot(
-                    BuildEncodedIssueCandidates(issue_inputs), bundle, ordered_waves);
+                    candidates, bundle, ordered_waves);
             ready_unselected.has_value()) {
           TraceEventLocked(MakeTraceBlockedStallEvent(
               MakeRawTraceWaveView(*ready_unselected->first),
@@ -2160,6 +2162,20 @@ class EncodedExecutionCore {
               TraceSlotModelKind::ResidentFixed));
         }
         uint64_t slot_commit_cycle = cycle;
+        std::vector<InstructionIssueClass> selected_issue_classes;
+        selected_issue_classes.reserve(bundle.selected_candidate_indices.size());
+        for (size_t selected_index : bundle.selected_candidate_indices) {
+          RawWave* raw_wave = ordered_waves.at(selected_index);
+          const auto pc_it = pc_to_index_.find(raw_wave->wave.pc);
+          if (pc_it == pc_to_index_.end()) {
+            continue;
+          }
+          const auto& decoded = image_.decoded_instructions().at(pc_it->second);
+          const auto descriptor = DescribeEncodedInstruction(decoded);
+          selected_issue_classes.push_back(
+              ClassifyEncodedInstructionIssue(decoded, descriptor));
+        }
+        RecordIssueBundle(issue_stats_, selected_issue_classes);
         for (size_t selected_index : bundle.selected_candidate_indices) {
           RawWave* raw_wave = ordered_waves.at(selected_index);
           const uint64_t wave_tag = WaveTag(*raw_wave);
@@ -2659,13 +2675,15 @@ class EncodedExecutionCore {
                           ExecutedStepClass step_class,
                           uint64_t cost_cycles,
                           uint64_t bytes_transferred = 0,
-                          uint64_t flops = 0) {
+                          uint64_t flops = 0,
+                          ArchitecturalIssueType issue_type = ArchitecturalIssueType::Special) {
     if (cost_cycles == 0) {
       return;
     }
     std::lock_guard<std::mutex> lock(executed_flow_steps_mutex_);
     executed_flow_steps_[StableWaveKey(wave)].push_back(EncodedExecutedWaveStep{
         .step_class = step_class,
+        .issue_type = issue_type,
         .cost_cycles = cost_cycles,
         .bytes_transferred = bytes_transferred,
         .flops = flops,
@@ -2695,7 +2713,8 @@ class EncodedExecutionCore {
     ExecutionStats step_stats;
     ++step_stats.wave_steps;
     ++step_stats.instructions_issued;
-    const auto step_class = ClassifyEncodedInstructionStep(decoded, descriptor);
+    const auto issue_class = ClassifyEncodedInstructionIssue(decoded, descriptor);
+    const auto step_class = issue_class.step_class;
     // Calculate FLOPs for compute operations
     uint64_t flops = 0;
     if (step_class == ExecutedStepClass::VectorAlu || step_class == ExecutedStepClass::Tensor) {
@@ -2707,7 +2726,8 @@ class EncodedExecutionCore {
                                           timing_config_,
                                           cycle_stats_config_),
                        0,  // bytes_transferred (non-memory ops)
-                       flops);
+                       flops,
+                       issue_class.issue_type);
 
     const uint64_t issue_cycle = wave_state.next_issue_cycle;
     const uint64_t commit_cycle = issue_cycle + issue_duration;
@@ -2895,7 +2915,9 @@ class EncodedExecutionCore {
     ObserveExecutionCycle(cycle);
     ObserveExecutionCycle(commit_cycle);
     const auto maybe_domain = MemoryDomainForEncodedInstruction(decoded, descriptor);
-    const auto step_class = ClassifyEncodedInstructionStep(decoded, descriptor);
+    const auto issue_class = ClassifyEncodedInstructionIssue(decoded, descriptor);
+    const auto step_class = issue_class.step_class;
+    RecordIssuedInstruction(issue_stats_, issue_class);
     const uint64_t issue_pc = wave.pc;
     const WaveContext trace_wave = wave;
 
@@ -2914,7 +2936,8 @@ class EncodedExecutionCore {
                                             timing_config_,
                                             cycle_stats_config_),
                          0,  // bytes_transferred (non-memory ops)
-                         flops);
+                         flops,
+                         issue_class.issue_type);
     }
 
     const uint64_t duration = QuantizeIssueDuration(std::max<uint64_t>(1u, issue_cycles));
@@ -3107,7 +3130,12 @@ class EncodedExecutionCore {
           }
         }
       }
-      RecordExecutedStep(wave, step_class, ready_cycle - cycle, bytes_transferred, 0);
+      RecordExecutedStep(wave,
+                         step_class,
+                         ready_cycle - cycle,
+                         bytes_transferred,
+                         0,
+                         issue_class.issue_type);
     }
 
     CommitStats(step_stats);

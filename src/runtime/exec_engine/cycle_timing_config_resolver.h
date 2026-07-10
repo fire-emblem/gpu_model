@@ -26,6 +26,7 @@ struct CycleTimingConfigOverrides {
   std::optional<IssueCycleOpOverridesSpec> issue_cycle_op_overrides;
   std::optional<ArchitecturalIssueLimits> issue_limits;
   std::optional<ArchitecturalIssuePolicy> issue_policy;
+  std::optional<EligibleWaveSelectionPolicy> eligible_wave_selection_policy;
 };
 
 CycleTimingConfig ResolveCycleTimingConfigWithOverrides(

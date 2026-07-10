@@ -228,6 +228,87 @@ std::string RenderRecorderTextTrace(const Recorder& recorder) {
     text += "gpu_tot_sim_insn=" + std::to_string(summary.gpu_tot_sim_insn) + "\n";
     text += "gpu_tot_ipc=" + std::to_string(summary.gpu_tot_ipc) + "\n";
     text += "gpu_tot_wave_exits=" + std::to_string(summary.gpu_tot_wave_exits) + "\n";
+    text += "program_cycle_stats_available=" +
+            std::string(summary.program_cycle_stats_available ? "true" : "false") + "\n";
+    text += "selected_instructions=" + std::to_string(summary.selected_instructions) + "\n";
+    text += "issued_instructions=" + std::to_string(summary.issued_instructions) + "\n";
+    text += "executed_instructions=" + std::to_string(summary.executed_instructions) + "\n";
+    text += "issue_bundle_count=" + std::to_string(summary.issue_bundle_count) + "\n";
+    text += "issue_cycles=" + std::to_string(summary.issue_cycles) + "\n";
+    text += "sum_bundle_width=" + std::to_string(summary.sum_bundle_width) + "\n";
+    text += "max_bundle_width=" + std::to_string(summary.max_bundle_width) + "\n";
+    text += "average_bundle_width=" + std::to_string(summary.average_bundle_width) + "\n";
+    text += "issued_per_issue_cycle=" + std::to_string(summary.issued_per_issue_cycle) + "\n";
+    text += "issue_selection_rounds=" +
+            std::to_string(summary.issue_selection_rounds) + "\n";
+    text += "issue_ready_selection_rounds=" +
+            std::to_string(summary.issue_ready_selection_rounds) + "\n";
+    text += "issue_selected_selection_rounds=" +
+            std::to_string(summary.issue_selected_selection_rounds) + "\n";
+    text += "issue_candidate_count=" +
+            std::to_string(summary.issue_candidate_count) + "\n";
+    text += "issue_ready_candidate_count=" +
+            std::to_string(summary.issue_ready_candidate_count) + "\n";
+    text += "issue_selected_candidate_count=" +
+            std::to_string(summary.issue_selected_candidate_count) + "\n";
+    text += "max_issue_candidates_per_selection_round=" +
+            std::to_string(summary.max_issue_candidates_per_selection_round) + "\n";
+    text += "max_ready_candidates_per_selection_round=" +
+            std::to_string(summary.max_ready_candidates_per_selection_round) + "\n";
+    text += "max_selected_candidates_per_selection_round=" +
+            std::to_string(summary.max_selected_candidates_per_selection_round) + "\n";
+    text += "issue_not_ready_candidate_count=" +
+            std::to_string(summary.issue_not_ready_candidate_count) + "\n";
+    text += "issue_ready_not_selected_count=" +
+            std::to_string(summary.issue_ready_not_selected_count) + "\n";
+    text += "issue_blocked_not_yet_eligible=" +
+            std::to_string(summary.issue_blocked_not_yet_eligible) + "\n";
+    text += "issue_blocked_wave_waiting=" +
+            std::to_string(summary.issue_blocked_wave_waiting) + "\n";
+    text += "issue_blocked_no_valid_instruction=" +
+            std::to_string(summary.issue_blocked_no_valid_instruction) + "\n";
+    text += "issue_blocked_bundle_conflict=" +
+            std::to_string(summary.issue_blocked_bundle_conflict) + "\n";
+    text += "issue_blocked_switch_penalty=" +
+            std::to_string(summary.issue_blocked_switch_penalty) + "\n";
+    text += "issue_ready_not_selected_same_wave=" +
+            std::to_string(summary.issue_ready_not_selected_same_wave) + "\n";
+    text += "issue_ready_not_selected_type_limit=" +
+            std::to_string(summary.issue_ready_not_selected_type_limit) + "\n";
+    text += "issue_ready_not_selected_group_limit=" +
+            std::to_string(summary.issue_ready_not_selected_group_limit) + "\n";
+    text += "average_issue_candidates_per_selection_round=" +
+            std::to_string(summary.average_issue_candidates_per_selection_round) + "\n";
+    text += "average_ready_candidates_per_selection_round=" +
+            std::to_string(summary.average_ready_candidates_per_selection_round) + "\n";
+    text += "issue_round_ready_rate_pct=" +
+            std::to_string(summary.issue_round_ready_rate_pct) + "\n";
+    text += "issue_round_selected_rate_pct=" +
+            std::to_string(summary.issue_round_selected_rate_pct) + "\n";
+    text += "issue_ready_rate_pct=" +
+            std::to_string(summary.issue_ready_rate_pct) + "\n";
+    text += "issue_selection_rate_pct=" +
+            std::to_string(summary.issue_selection_rate_pct) + "\n";
+    text += "issue_slot_theoretical_width=" +
+            std::to_string(summary.issue_slot_theoretical_width) + "\n";
+    text += "issue_policy_active_groups=" +
+            std::to_string(summary.issue_policy_active_groups) + "\n";
+    text += "issue_policy_max_group_width=" +
+            std::to_string(summary.issue_policy_max_group_width) + "\n";
+    text += "eligible_wave_selection_policy=" +
+            summary.eligible_wave_selection_policy + "\n";
+    text += "issue_slot_capacity=" + std::to_string(summary.issue_slot_capacity) + "\n";
+    text += "issue_slot_utilization_pct=" +
+            std::to_string(summary.issue_slot_utilization_pct) + "\n";
+    text += "global_issue_slot_capacity=" +
+            std::to_string(summary.global_issue_slot_capacity) + "\n";
+    text += "global_issue_slot_utilization_pct=" +
+            std::to_string(summary.global_issue_slot_utilization_pct) + "\n";
+    text += "issued_type_total=" + std::to_string(summary.issued_type_total) + "\n";
+    text += "issue_stats_self_consistent=" +
+            std::string(summary.issue_stats_self_consistent ? "true" : "false") + "\n";
+    text += "selected_not_issued=" + std::to_string(summary.selected_not_issued) + "\n";
+    text += "issued_not_executed=" + std::to_string(summary.issued_not_executed) + "\n";
     text += "\n";
 
     // [STALL_SUMMARY] section
@@ -268,9 +349,25 @@ std::string RenderRecorderTextTrace(const Recorder& recorder) {
     text += "sync=" + std::to_string(summary.sync_insts) + " (" + pct(summary.sync_insts) + "%)\n";
     text += "tensor=" + std::to_string(summary.tensor_insts) + " (" + pct(summary.tensor_insts) + "%)\n";
     text += "other=" + std::to_string(summary.other_insts) + " (" + pct(summary.other_insts) + "%)\n";
+    text += "issued_branch=" + std::to_string(summary.issued_branch) + "\n";
+    text += "issued_scalar_alu_or_memory=" +
+            std::to_string(summary.issued_scalar_alu_or_memory) + "\n";
+    text += "issued_vector_alu=" + std::to_string(summary.issued_vector_alu) + "\n";
+    text += "issued_vector_memory=" + std::to_string(summary.issued_vector_memory) + "\n";
+    text += "issued_local_data_share=" +
+            std::to_string(summary.issued_local_data_share) + "\n";
+    text += "issued_global_data_share_or_export=" +
+            std::to_string(summary.issued_global_data_share_or_export) + "\n";
+    text += "issued_special=" + std::to_string(summary.issued_special) + "\n";
     text += "\n";
 
     // Wave statistics
+    text += "launch_total_blocks=" + std::to_string(summary.launch_total_blocks) + "\n";
+    text += "launch_total_waves=" + std::to_string(summary.launch_total_waves) + "\n";
+    text += "launch_max_waves_per_block=" +
+            std::to_string(summary.launch_max_waves_per_block) + "\n";
+    text += "launch_average_waves_per_block=" +
+            std::to_string(summary.launch_average_waves_per_block) + "\n";
     text += "waves_launched=" + std::to_string(summary.waves_launched) + "\n";
     text += "waves_completed=" + std::to_string(summary.waves_completed) + "\n";
     text += "max_concurrent_waves=" + std::to_string(summary.max_concurrent_waves) + "\n";
@@ -408,6 +505,103 @@ std::string RenderRecorderJsonTrace(const Recorder& recorder) {
             ",\"gpu_tot_sim_insn\":" + std::to_string(summary.gpu_tot_sim_insn) +
             ",\"gpu_tot_ipc\":" + std::to_string(summary.gpu_tot_ipc) +
             ",\"gpu_tot_wave_exits\":" + std::to_string(summary.gpu_tot_wave_exits) +
+            ",\"program_cycle_stats_available\":" +
+            (summary.program_cycle_stats_available ? "true" : "false") +
+            ",\"selected_instructions\":" + std::to_string(summary.selected_instructions) +
+            ",\"issued_instructions\":" + std::to_string(summary.issued_instructions) +
+            ",\"executed_instructions\":" + std::to_string(summary.executed_instructions) +
+            ",\"issue_bundle_count\":" + std::to_string(summary.issue_bundle_count) +
+            ",\"issue_cycles\":" + std::to_string(summary.issue_cycles) +
+            ",\"sum_bundle_width\":" + std::to_string(summary.sum_bundle_width) +
+            ",\"max_bundle_width\":" + std::to_string(summary.max_bundle_width) +
+            ",\"average_bundle_width\":" + std::to_string(summary.average_bundle_width) +
+            ",\"issued_per_issue_cycle\":" + std::to_string(summary.issued_per_issue_cycle) +
+            ",\"issue_selection_rounds\":" +
+            std::to_string(summary.issue_selection_rounds) +
+            ",\"issue_ready_selection_rounds\":" +
+            std::to_string(summary.issue_ready_selection_rounds) +
+            ",\"issue_selected_selection_rounds\":" +
+            std::to_string(summary.issue_selected_selection_rounds) +
+            ",\"issue_candidate_count\":" +
+            std::to_string(summary.issue_candidate_count) +
+            ",\"issue_ready_candidate_count\":" +
+            std::to_string(summary.issue_ready_candidate_count) +
+            ",\"issue_selected_candidate_count\":" +
+            std::to_string(summary.issue_selected_candidate_count) +
+            ",\"max_issue_candidates_per_selection_round\":" +
+            std::to_string(summary.max_issue_candidates_per_selection_round) +
+            ",\"max_ready_candidates_per_selection_round\":" +
+            std::to_string(summary.max_ready_candidates_per_selection_round) +
+            ",\"max_selected_candidates_per_selection_round\":" +
+            std::to_string(summary.max_selected_candidates_per_selection_round) +
+            ",\"issue_not_ready_candidate_count\":" +
+            std::to_string(summary.issue_not_ready_candidate_count) +
+            ",\"issue_ready_not_selected_count\":" +
+            std::to_string(summary.issue_ready_not_selected_count) +
+            ",\"issue_blocked_not_yet_eligible\":" +
+            std::to_string(summary.issue_blocked_not_yet_eligible) +
+            ",\"issue_blocked_wave_waiting\":" +
+            std::to_string(summary.issue_blocked_wave_waiting) +
+            ",\"issue_blocked_no_valid_instruction\":" +
+            std::to_string(summary.issue_blocked_no_valid_instruction) +
+            ",\"issue_blocked_bundle_conflict\":" +
+            std::to_string(summary.issue_blocked_bundle_conflict) +
+            ",\"issue_blocked_switch_penalty\":" +
+            std::to_string(summary.issue_blocked_switch_penalty) +
+            ",\"issue_ready_not_selected_same_wave\":" +
+            std::to_string(summary.issue_ready_not_selected_same_wave) +
+            ",\"issue_ready_not_selected_type_limit\":" +
+            std::to_string(summary.issue_ready_not_selected_type_limit) +
+            ",\"issue_ready_not_selected_group_limit\":" +
+            std::to_string(summary.issue_ready_not_selected_group_limit) +
+            ",\"average_issue_candidates_per_selection_round\":" +
+            std::to_string(summary.average_issue_candidates_per_selection_round) +
+            ",\"average_ready_candidates_per_selection_round\":" +
+            std::to_string(summary.average_ready_candidates_per_selection_round) +
+            ",\"issue_round_ready_rate_pct\":" +
+            std::to_string(summary.issue_round_ready_rate_pct) +
+            ",\"issue_round_selected_rate_pct\":" +
+            std::to_string(summary.issue_round_selected_rate_pct) +
+            ",\"issue_ready_rate_pct\":" +
+            std::to_string(summary.issue_ready_rate_pct) +
+            ",\"issue_selection_rate_pct\":" +
+            std::to_string(summary.issue_selection_rate_pct) +
+            ",\"issue_slot_theoretical_width\":" +
+            std::to_string(summary.issue_slot_theoretical_width) +
+            ",\"issue_policy_active_groups\":" +
+            std::to_string(summary.issue_policy_active_groups) +
+            ",\"issue_policy_max_group_width\":" +
+            std::to_string(summary.issue_policy_max_group_width) +
+            ",\"eligible_wave_selection_policy\":\"" +
+            JsonEscape(summary.eligible_wave_selection_policy) + "\"" +
+            ",\"issue_slot_capacity\":" + std::to_string(summary.issue_slot_capacity) +
+            ",\"issue_slot_utilization_pct\":" +
+            std::to_string(summary.issue_slot_utilization_pct) +
+            ",\"global_issue_slot_capacity\":" +
+            std::to_string(summary.global_issue_slot_capacity) +
+            ",\"global_issue_slot_utilization_pct\":" +
+            std::to_string(summary.global_issue_slot_utilization_pct) +
+            ",\"issued_type_total\":" + std::to_string(summary.issued_type_total) +
+            ",\"issue_stats_self_consistent\":" +
+            (summary.issue_stats_self_consistent ? "true" : "false") +
+            ",\"selected_not_issued\":" + std::to_string(summary.selected_not_issued) +
+            ",\"issued_not_executed\":" + std::to_string(summary.issued_not_executed) +
+            ",\"issued_branch\":" + std::to_string(summary.issued_branch) +
+            ",\"issued_scalar_alu_or_memory\":" +
+            std::to_string(summary.issued_scalar_alu_or_memory) +
+            ",\"issued_vector_alu\":" + std::to_string(summary.issued_vector_alu) +
+            ",\"issued_vector_memory\":" + std::to_string(summary.issued_vector_memory) +
+            ",\"issued_local_data_share\":" +
+            std::to_string(summary.issued_local_data_share) +
+            ",\"issued_global_data_share_or_export\":" +
+            std::to_string(summary.issued_global_data_share_or_export) +
+            ",\"issued_special\":" + std::to_string(summary.issued_special) +
+            ",\"launch_total_blocks\":" + std::to_string(summary.launch_total_blocks) +
+            ",\"launch_total_waves\":" + std::to_string(summary.launch_total_waves) +
+            ",\"launch_max_waves_per_block\":" +
+            std::to_string(summary.launch_max_waves_per_block) +
+            ",\"launch_average_waves_per_block\":" +
+            std::to_string(summary.launch_average_waves_per_block) +
             ",\"stall_waitcnt\":" + std::to_string(summary.stall_waitcnt_global) +
             ",\"stall_warp_switch\":" + std::to_string(summary.stall_warp_switch) +
             ",\"stall_barrier\":" + std::to_string(summary.stall_barrier_slot);

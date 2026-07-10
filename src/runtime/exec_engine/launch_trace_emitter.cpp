@@ -1,5 +1,6 @@
 #include "runtime/exec_engine/launch_trace_emitter.h"
 
+#include <algorithm>
 #include <sstream>
 #include <string>
 
@@ -9,6 +10,32 @@
 #include "utils/logging/log_macros.h"
 
 namespace gpu_model {
+
+namespace {
+
+struct LaunchShapeSummary {
+  uint64_t total_blocks = 0;
+  uint64_t total_waves = 0;
+  uint64_t max_waves_per_block = 0;
+
+  double AverageWavesPerBlock() const {
+    return total_blocks > 0 ? static_cast<double>(total_waves) / total_blocks : 0.0;
+  }
+};
+
+LaunchShapeSummary SummarizeLaunchShape(const PlacementMap& placement) {
+  LaunchShapeSummary summary;
+  summary.total_blocks = placement.blocks.size();
+  for (const auto& block : placement.blocks) {
+    const uint64_t block_waves = block.waves.size();
+    summary.total_waves += block_waves;
+    summary.max_waves_per_block =
+        std::max(summary.max_waves_per_block, block_waves);
+  }
+  return summary;
+}
+
+}  // namespace
 
 void EmitLaunchTracePreamble(TraceSink& trace,
                              const LaunchRequest& request,
@@ -87,8 +114,11 @@ void EmitLaunchTracePreamble(TraceSink& trace,
 void EmitLaunchTraceSummary(TraceSink& trace,
                             const LaunchRequest& request,
                             const LaunchResult& result,
+                            IssuePolicySummary issue_policy_summary,
                             const std::optional<OccupancyResult>& occupancy) {
   const auto& pcs = result.program_cycle_stats;
+  const uint64_t theoretical_issue_width = issue_policy_summary.theoretical_width;
+  const LaunchShapeSummary launch_shape = SummarizeLaunchShape(result.placement);
   TraceSummarySnapshot summary_snapshot{
       .kernel_status = result.ok ? "PASS" : "FAIL",
       .launch_index = request.launch_index,
@@ -102,6 +132,93 @@ void EmitLaunchTraceSummary(TraceSink& trace,
                                static_cast<double>(result.total_cycles)
                          : 0.0,
       .gpu_tot_wave_exits = pcs.has_value() ? pcs->waves_completed : 0,
+      .program_cycle_stats_available = pcs.has_value(),
+      .selected_instructions = pcs.has_value() ? pcs->selected_instructions : 0,
+      .issued_instructions = pcs.has_value() ? pcs->issued_instructions : 0,
+      .executed_instructions = pcs.has_value() ? pcs->executed_instructions : 0,
+      .issue_bundle_count = pcs.has_value() ? pcs->issue_bundle_count : 0,
+      .issue_cycles = pcs.has_value() ? pcs->issue_cycles : 0,
+      .sum_bundle_width = pcs.has_value() ? pcs->sum_bundle_width : 0,
+      .max_bundle_width = pcs.has_value() ? pcs->max_bundle_width : 0,
+      .average_bundle_width = pcs.has_value() ? pcs->AverageBundleWidth() : 0.0,
+      .issued_per_issue_cycle = pcs.has_value() ? pcs->IssuedPerIssueCycle() : 0.0,
+      .issue_selection_rounds = pcs.has_value() ? pcs->issue_selection_rounds : 0,
+      .issue_ready_selection_rounds =
+          pcs.has_value() ? pcs->issue_ready_selection_rounds : 0,
+      .issue_selected_selection_rounds =
+          pcs.has_value() ? pcs->issue_selected_selection_rounds : 0,
+      .issue_candidate_count = pcs.has_value() ? pcs->issue_candidate_count : 0,
+      .issue_ready_candidate_count =
+          pcs.has_value() ? pcs->issue_ready_candidate_count : 0,
+      .issue_selected_candidate_count =
+          pcs.has_value() ? pcs->issue_selected_candidate_count : 0,
+      .max_issue_candidates_per_selection_round =
+          pcs.has_value() ? pcs->max_issue_candidates_per_selection_round : 0,
+      .max_ready_candidates_per_selection_round =
+          pcs.has_value() ? pcs->max_ready_candidates_per_selection_round : 0,
+      .max_selected_candidates_per_selection_round =
+          pcs.has_value() ? pcs->max_selected_candidates_per_selection_round : 0,
+      .issue_not_ready_candidate_count =
+          pcs.has_value() ? pcs->IssueNotReadyCandidateCount() : 0,
+      .issue_ready_not_selected_count =
+          pcs.has_value() ? pcs->IssueReadyNotSelectedCount() : 0,
+      .issue_blocked_not_yet_eligible =
+          pcs.has_value() ? pcs->issue_blocked_not_yet_eligible : 0,
+      .issue_blocked_wave_waiting =
+          pcs.has_value() ? pcs->issue_blocked_wave_waiting : 0,
+      .issue_blocked_no_valid_instruction =
+          pcs.has_value() ? pcs->issue_blocked_no_valid_instruction : 0,
+      .issue_blocked_bundle_conflict =
+          pcs.has_value() ? pcs->issue_blocked_bundle_conflict : 0,
+      .issue_blocked_switch_penalty =
+          pcs.has_value() ? pcs->issue_blocked_switch_penalty : 0,
+      .issue_ready_not_selected_same_wave =
+          pcs.has_value() ? pcs->issue_ready_not_selected_same_wave : 0,
+      .issue_ready_not_selected_type_limit =
+          pcs.has_value() ? pcs->issue_ready_not_selected_type_limit : 0,
+      .issue_ready_not_selected_group_limit =
+          pcs.has_value() ? pcs->issue_ready_not_selected_group_limit : 0,
+      .average_issue_candidates_per_selection_round =
+          pcs.has_value() ? pcs->AverageIssueCandidatesPerSelectionRound() : 0.0,
+      .average_ready_candidates_per_selection_round =
+          pcs.has_value() ? pcs->AverageReadyCandidatesPerSelectionRound() : 0.0,
+      .issue_round_ready_rate_pct =
+          pcs.has_value() ? pcs->IssueRoundReadyRate() * 100.0 : 0.0,
+      .issue_round_selected_rate_pct =
+          pcs.has_value() ? pcs->IssueRoundSelectedRate() * 100.0 : 0.0,
+      .issue_ready_rate_pct = pcs.has_value() ? pcs->IssueReadyRate() * 100.0 : 0.0,
+      .issue_selection_rate_pct =
+          pcs.has_value() ? pcs->IssueSelectionRate() * 100.0 : 0.0,
+      .issue_slot_theoretical_width = theoretical_issue_width,
+      .issue_policy_active_groups = issue_policy_summary.active_groups,
+      .issue_policy_max_group_width = issue_policy_summary.max_group_width,
+      .eligible_wave_selection_policy =
+          issue_policy_summary.eligible_wave_selection_policy,
+      .issue_slot_capacity =
+          pcs.has_value() ? pcs->IssueSlotCapacity(theoretical_issue_width) : 0,
+      .issue_slot_utilization_pct =
+          pcs.has_value() && theoretical_issue_width > 0
+              ? pcs->IssueSlotUtilization(theoretical_issue_width) * 100.0
+              : 0.0,
+      .global_issue_slot_capacity =
+          pcs.has_value() ? pcs->GlobalIssueSlotCapacity(theoretical_issue_width) : 0,
+      .global_issue_slot_utilization_pct =
+          pcs.has_value() && theoretical_issue_width > 0
+              ? pcs->GlobalIssueSlotUtilization(theoretical_issue_width) * 100.0
+              : 0.0,
+      .issued_type_total = pcs.has_value() ? pcs->IssuedTypeTotal() : 0,
+      .issue_stats_self_consistent =
+          pcs.has_value() ? pcs->IssueStatsSelfConsistent() : true,
+      .selected_not_issued = pcs.has_value() ? pcs->SelectedNotIssued() : 0,
+      .issued_not_executed = pcs.has_value() ? pcs->IssuedNotExecuted() : 0,
+      .issued_branch = pcs.has_value() ? pcs->issued_branch : 0,
+      .issued_scalar_alu_or_memory = pcs.has_value() ? pcs->issued_scalar_alu_or_memory : 0,
+      .issued_vector_alu = pcs.has_value() ? pcs->issued_vector_alu : 0,
+      .issued_vector_memory = pcs.has_value() ? pcs->issued_vector_memory : 0,
+      .issued_local_data_share = pcs.has_value() ? pcs->issued_local_data_share : 0,
+      .issued_global_data_share_or_export =
+          pcs.has_value() ? pcs->issued_global_data_share_or_export : 0,
+      .issued_special = pcs.has_value() ? pcs->issued_special : 0,
       .stall_waitcnt_global = pcs.has_value() ? pcs->stall_waitcnt : 0,
       .stall_waitcnt_shared = 0,
       .stall_waitcnt_private = 0,
@@ -132,6 +249,10 @@ void EmitLaunchTraceSummary(TraceSink& trace,
       .fp64_ops = pcs.has_value() ? pcs->fp64_ops : 0,
       .int32_ops = pcs.has_value() ? pcs->int32_ops : 0,
       .tensor_ops = pcs.has_value() ? pcs->tensor_ops : 0,
+      .launch_total_blocks = launch_shape.total_blocks,
+      .launch_total_waves = launch_shape.total_waves,
+      .launch_max_waves_per_block = launch_shape.max_waves_per_block,
+      .launch_average_waves_per_block = launch_shape.AverageWavesPerBlock(),
       .waves_launched = pcs.has_value() ? pcs->waves_launched : 0,
       .waves_completed = pcs.has_value() ? pcs->waves_completed : 0,
       .max_concurrent_waves = pcs.has_value() ? pcs->max_concurrent_waves : 0,

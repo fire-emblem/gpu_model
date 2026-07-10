@@ -30,16 +30,26 @@ inline std::vector<IssueSchedulerCandidate> BuildEncodedIssueCandidates(
   for (const auto& input : inputs) {
     bool ready = false;
     auto issue_type = ArchitecturalIssueType::Special;
+    auto blocked_reason = IssueBlockedReason::NoValidInstruction;
     if (input.wave != nullptr && input.instruction != nullptr && input.has_descriptor) {
       issue_type = ArchitecturalIssueTypeForEncodedInstruction(*input.instruction, input.descriptor);
-      ready = input.dispatch_enabled &&
-              input.wave->status == WaveStatus::Active &&
-              input.wave->run_state == WaveRunState::Runnable &&
-              !input.wave->waiting_at_barrier;
+      if (!input.dispatch_enabled) {
+        blocked_reason = IssueBlockedReason::NotYetEligible;
+      } else if (input.wave->status != WaveStatus::Active ||
+                 input.wave->run_state != WaveRunState::Runnable ||
+                 input.wave->waiting_at_barrier) {
+        blocked_reason = IssueBlockedReason::WaveWaiting;
+      } else {
+        ready = true;
+        blocked_reason = IssueBlockedReason::None;
+      }
       if (ready && input.instruction->mnemonic == "s_barrier") {
         uint32_t slots_in_use = input.barrier_slots_in_use;
         bool acquired = input.barrier_slot_acquired;
         ready = TryAcquireBarrierSlot(input.barrier_slot_capacity, slots_in_use, acquired);
+        if (!ready) {
+          blocked_reason = IssueBlockedReason::WaveWaiting;
+        }
       }
     }
     candidates.push_back(IssueSchedulerCandidate{
@@ -48,6 +58,7 @@ inline std::vector<IssueSchedulerCandidate> BuildEncodedIssueCandidates(
         .age_order_key = input.age_order_key,
         .issue_type = issue_type,
         .ready = ready,
+        .blocked_reason = blocked_reason,
     });
   }
   return candidates;

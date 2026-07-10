@@ -1,6 +1,7 @@
 #pragma once
 
 #include <optional>
+#include <string>
 #include <string_view>
 
 #include "debug/trace/sink.h"
@@ -12,6 +13,13 @@
 namespace gpu_model {
 
 class ProgramObject;
+
+struct IssuePolicySummary {
+  uint64_t theoretical_width = 0;
+  uint64_t active_groups = 0;
+  uint64_t max_group_width = 0;
+  std::string eligible_wave_selection_policy;
+};
 
 void EmitLaunchTracePreamble(TraceSink& trace,
                              const LaunchRequest& request,
@@ -27,6 +35,7 @@ void EmitLaunchTracePreamble(TraceSink& trace,
 void EmitLaunchTraceSummary(TraceSink& trace,
                             const LaunchRequest& request,
                             const LaunchResult& result,
+                            IssuePolicySummary issue_policy_summary = {},
                             const std::optional<OccupancyResult>& occupancy = std::nullopt);
 
 }  // namespace gpu_model

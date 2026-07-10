@@ -143,15 +143,18 @@ IssueSchedulerResult IssueScheduler::SelectIssueBundle(
       continue;
     }
     if (used_waves.find(candidate.wave_id) != used_waves.end()) {
+      ++result.ready_not_selected_same_wave;
       continue;
     }
 
     const size_t type_index = IssueTypeIndex(candidate.issue_type);
     const size_t group_index = policy.type_to_group[type_index];
     if (used_per_type[type_index] >= remaining_limits[type_index]) {
+      ++result.ready_not_selected_type_limit;
       continue;
     }
     if (used_per_group[group_index] >= policy.group_limits[group_index]) {
+      ++result.ready_not_selected_group_limit;
       continue;
     }
 

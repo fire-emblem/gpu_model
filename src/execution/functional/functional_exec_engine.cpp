@@ -30,6 +30,7 @@
 #include "debug/trace/wave_launch_trace.h"
 #include "execution/internal/plan/semantics.h"
 #include "execution/internal/commit_logic/async_scoreboard.h"
+#include "execution/internal/issue_logic/instruction_issue_classification.h"
 #include "execution/internal/issue_logic/issue_eligibility.h"
 #include "gpu_arch/memory/memory_arrive_kind.h"
 #include "instruction/isa/opcode_info.h"
@@ -139,6 +140,7 @@ enum class ExecutedFlowEventKind {
 
 struct ExecutedFlowWorkItem {
   ExecutedStepClass step_class = ExecutedStepClass::ScalarAlu;
+  std::optional<ArchitecturalIssueType> issue_type;
   uint64_t cost_cycles = 0;
   uint64_t work_weight = 1;
 };
@@ -263,43 +265,6 @@ uint64_t StableWaveKey(const WaveContext& wave) {
   return (static_cast<uint64_t>(wave.block_id) << 32u) | wave.wave_id;
 }
 
-std::optional<ExecutedStepClass> ClassifyExecutedInstruction(const Instruction& instruction,
-                                                             const OpPlan& plan) {
-  // Sync instructions: barrier, waitcnt
-  if (plan.sync_barrier || plan.sync_wave_barrier || plan.wait_cnt) {
-    return ExecutedStepClass::Sync;
-  }
-
-  // Vector memory instructions: global, shared, private
-  if (plan.memory.has_value()) {
-    return ExecutedStepClass::VectorMem;
-  }
-
-  // Classify by semantic family (hardware execution unit)
-  switch (GetOpcodeExecutionInfo(instruction.opcode).family) {
-    case SemanticFamily::ScalarAlu:
-    case SemanticFamily::ScalarCompare:
-      return ExecutedStepClass::ScalarAlu;
-    case SemanticFamily::VectorAluInt:
-    case SemanticFamily::VectorAluFloat:
-    case SemanticFamily::VectorCompare:
-      return ExecutedStepClass::VectorAlu;
-    case SemanticFamily::ScalarMemory:
-      return ExecutedStepClass::ScalarMem;
-    case SemanticFamily::VectorMemory:
-    case SemanticFamily::LocalDataShare:
-      return ExecutedStepClass::VectorMem;
-    case SemanticFamily::Branch:
-      return ExecutedStepClass::Branch;
-    case SemanticFamily::Builtin:
-    case SemanticFamily::Mask:
-    case SemanticFamily::Sync:
-    case SemanticFamily::Special:
-      return ExecutedStepClass::Other;
-  }
-  return ExecutedStepClass::Other;
-}
-
 uint64_t CostForExecutedStep(const OpPlan& plan,
                              ExecutedStepClass step_class,
                              const ProgramCycleStatsConfig& config) {
@@ -378,7 +343,10 @@ class ExecutedFlowEventSource final : public ProgramCycleTickSource {
         agg.BeginWaveWork(wave.agg_wave_id,
                           step.step_class,
                           step.cost_cycles,
-                          step.work_weight);
+                          step.work_weight,
+                          /*bytes_transferred=*/0,
+                          /*flops=*/0,
+                          step.issue_type);
         continue;
       }
       if (wave.saw_completion) {
@@ -805,7 +773,8 @@ class FunctionalExecutionCoreImpl {
 
   void RecordExecutedWorkEvent(const WaveContext& wave,
                                ExecutedStepClass step_class,
-                               uint64_t cost_cycles) {
+                               uint64_t cost_cycles,
+                               std::optional<ArchitecturalIssueType> issue_type = std::nullopt) {
     if (cost_cycles == 0) {
       return;
     }
@@ -817,6 +786,7 @@ class FunctionalExecutionCoreImpl {
         .work_item =
             ExecutedFlowWorkItem{
                 .step_class = step_class,
+                .issue_type = issue_type,
                 .cost_cycles = cost_cycles,
                 .work_weight = work_weight,
             },
@@ -1453,10 +1423,12 @@ class FunctionalExecutionCoreImpl {
                                            issue_pc,
                                            QuantizeIssueDuration(issue_duration)));
     RememberScheduledWaveForPeu(block, wave);
-    if (const auto step_class = ClassifyExecutedInstruction(instruction, plan); step_class.has_value()) {
-      RecordExecutedWorkEvent(wave, *step_class,
-                              CostForExecutedStep(plan, *step_class, cycle_stats_config_));
-    }
+    const InstructionIssueClass issue_class =
+        ClassifyModeledInstructionIssue(instruction, plan);
+    RecordExecutedWorkEvent(wave,
+                            issue_class.step_class,
+                            CostForExecutedStep(plan, issue_class.step_class, cycle_stats_config_),
+                            issue_class.issue_type);
 
     ApplyExecutionPlanRegisterWrites(plan, wave);
     if (const auto mask_text = MaybeFormatExecutionMaskUpdate(plan, wave); mask_text.has_value()) {

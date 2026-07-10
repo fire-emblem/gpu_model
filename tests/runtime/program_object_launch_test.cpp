@@ -139,6 +139,34 @@ amdhsa.kernels:
   const auto result = runtime.Launch(request);
   ASSERT_TRUE(result.ok) << result.error_message;
   EXPECT_EQ(runtime.memory().LoadGlobalValue<uint32_t>(out_addr), 14u);
+  ASSERT_TRUE(result.program_cycle_stats.has_value());
+  const auto& stats = *result.program_cycle_stats;
+  EXPECT_GT(stats.issue_bundle_count, 0u);
+  EXPECT_GT(stats.selected_instructions, 0u);
+  EXPECT_EQ(stats.selected_instructions, stats.issued_instructions);
+  EXPECT_EQ(stats.issued_instructions, stats.executed_instructions);
+  EXPECT_EQ(stats.executed_instructions, stats.instructions_executed);
+  EXPECT_GE(stats.sum_bundle_width, stats.issue_bundle_count);
+  EXPECT_GE(stats.max_bundle_width, 1u);
+  EXPECT_GT(stats.issue_selection_rounds, 0u);
+  EXPECT_GT(stats.issue_ready_selection_rounds, 0u);
+  EXPECT_GT(stats.issue_selected_selection_rounds, 0u);
+  EXPECT_GE(stats.issue_selection_rounds, stats.issue_ready_selection_rounds);
+  EXPECT_GE(stats.issue_ready_selection_rounds, stats.issue_selected_selection_rounds);
+  EXPECT_GE(stats.issue_candidate_count, stats.issue_ready_candidate_count);
+  EXPECT_GE(stats.issue_ready_candidate_count, stats.issue_selected_candidate_count);
+  EXPECT_EQ(stats.issue_selected_candidate_count, stats.selected_instructions);
+  EXPECT_GT(stats.max_issue_candidates_per_selection_round, 0u);
+  EXPECT_GE(stats.max_issue_candidates_per_selection_round,
+            stats.max_ready_candidates_per_selection_round);
+  EXPECT_GE(stats.max_ready_candidates_per_selection_round,
+            stats.max_selected_candidates_per_selection_round);
+  EXPECT_EQ(stats.max_selected_candidates_per_selection_round, stats.max_bundle_width);
+  EXPECT_GT(stats.IssuedPerIssueCycle(), 0.0);
+  EXPECT_GT(stats.issued_scalar_alu_or_memory, 0u);
+  EXPECT_GT(stats.issued_vector_alu, 0u);
+  EXPECT_GT(stats.issued_vector_memory, 0u);
+  EXPECT_GT(stats.issued_special, 0u);
 
   size_t load_step = std::numeric_limits<size_t>::max();
   size_t add_step = std::numeric_limits<size_t>::max();

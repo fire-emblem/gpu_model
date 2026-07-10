@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <optional>
 
+#include "execution/stats/issue_stats_recorder.h"
 #include "execution/stats/program_cycle_stats.h"
 
 #include "execution/cycle/cycle_timing_config.h"  // CycleTimingConfig
@@ -87,6 +88,7 @@ void AccumulateProgramCycleStep(ProgramCycleStats& stats,
                                 ExecutedStepClass step_class,
                                 uint64_t cost_cycles,
                                 uint64_t work_weight) {
+  RecordExecutedInstruction(stats);
   const uint64_t weighted_cycles = cost_cycles * work_weight;
   stats.total_issued_work_cycles += weighted_cycles;
   switch (step_class) {

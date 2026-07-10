@@ -25,10 +25,12 @@
 #include "execution/internal/cost_model/cycle_issue_policy.h"
 #include "execution/internal/cost_model/cycle_types.h"
 #include "execution/internal/issue_logic/cycle_issue_schedule.h"
+#include "execution/internal/issue_logic/instruction_issue_classification.h"
 #include "execution/internal/wave_schedule/cycle_wave_schedule.h"
 #include "execution/internal/wave_schedule/event_queue.h"
 #include "gpu_arch/issue_config/issue_config.h"
 #include "execution/internal/issue_logic/issue_scheduler.h"
+#include "execution/stats/issue_stats_recorder.h"
 #include "instruction/isa/opcode_info.h"
 #include "execution/internal/commit_logic/async_scoreboard.h"
 #include "execution/internal/commit_logic/memory_ops.h"
@@ -278,6 +280,9 @@ uint64_t CycleExecEngine::Run(ExecutionContext& context) {
           slot.issue_round_robin_index,
           timing_config_.eligible_wave_selection_policy,
           ResolveIssuePolicy(timing_config_, context.spec));
+      if (program_cycle_stats_.has_value()) {
+        RecordIssueSelectionRound(*program_cycle_stats_, candidates, bundle);
+      }
       slot.issue_round_robin_index = bundle.next_round_robin_index;
 
       if (bundle.selected_candidate_indices.empty()) {
@@ -321,6 +326,8 @@ uint64_t CycleExecEngine::Run(ExecutionContext& context) {
 
       uint64_t bundle_commit_cycle = cycle;
       uint64_t bundle_last_wave_tag = slot.last_wave_tag;
+      std::vector<InstructionIssueClass> selected_issue_classes;
+      selected_issue_classes.reserve(bundle.selected_candidate_indices.size());
       for (const size_t selected_candidate_index : bundle.selected_candidate_indices) {
         ResidentIssueSlot& resident_slot = *ordered_resident_slots.at(selected_candidate_index);
         ScheduledWave* candidate = resident_slot.resident_wave;
@@ -336,18 +343,19 @@ uint64_t CycleExecEngine::Run(ExecutionContext& context) {
         // Calculate actual_issue_cycle considering switch penalty and wave timing
         const bool wave_switched = slot.last_wave_tag != std::numeric_limits<uint64_t>::max() &&
                                     slot.last_wave_tag != wave_tag;
-        const uint64_t switch_penalty = wave_switched 
-            ? timing_config_.launch_timing.warp_switch_cycles 
+        const uint64_t switch_penalty = wave_switched
+            ? timing_config_.launch_timing.warp_switch_cycles
             : 0;
-        
+
         // Update switch_ready_cycle if wave switched
         if (wave_switched && switch_penalty > 0) {
           slot.switch_ready_cycle = cycle + switch_penalty;
         }
-        
+
         // Calculate actual issue cycle
-        const uint64_t actual_issue_cycle = std::max({cycle, candidate->next_issue_cycle, slot.switch_ready_cycle});
-        
+        const uint64_t actual_issue_cycle =
+            std::max({cycle, candidate->next_issue_cycle, slot.switch_ready_cycle});
+
         // Emit switch events if penalty applies
         if (wave_switched && switch_penalty > 0 && slot.last_wave_trace.has_value()) {
           context.trace.OnEvent(MakeTraceWaveSwitchAwayEvent(
@@ -359,24 +367,25 @@ uint64_t CycleExecEngine::Run(ExecutionContext& context) {
                 *program_cycle_stats_, kTraceStallReasonWarpSwitch, counted_stall_this_cycle);
           }
         }
-        
-                context.trace.OnEvent(MakeTraceIssueSelectEvent(
+
+        context.trace.OnEvent(MakeTraceIssueSelectEvent(
             MakeTraceWaveView(*candidate, slot_id), cycle, TraceSlotModelKind::ResidentFixed));
         if (context.stats != nullptr) {
           ++context.stats->wave_steps;
           ++context.stats->instructions_issued;
         }
-  const OpPlan plan = semantics_->BuildPlan(instruction, wave, context);
+        const OpPlan plan = semantics_->BuildPlan(instruction, wave, context);
+        const InstructionIssueClass issue_class =
+            ClassifyModeledInstructionIssue(instruction, plan);
         if (program_cycle_stats_.has_value()) {
-          // Track total instructions
-          program_cycle_stats_->instructions_executed += 1;
-
-          if (const auto step_class = ClassifyCycleInstruction(instruction, plan); step_class.has_value()) {
-            AccumulateProgramCycleStep(*program_cycle_stats_,
-                                       *step_class,
-                                       CostForCycleStep(plan, *step_class, cycle_stats_config),
-                                       wave.exec.count());
-          }
+          selected_issue_classes.push_back(issue_class);
+          RecordIssuedInstruction(*program_cycle_stats_, issue_class);
+          AccumulateProgramCycleStep(*program_cycle_stats_,
+                                     issue_class.step_class,
+                                     CostForCycleStep(plan,
+                                                      issue_class.step_class,
+                                                      cycle_stats_config),
+                                     wave.exec.count());
         }
         context.trace.OnEvent(MakeTraceWaveStepEvent(MakeTraceWaveView(*candidate, slot_id),
                                                      actual_issue_cycle,
@@ -1118,6 +1127,9 @@ uint64_t CycleExecEngine::Run(ExecutionContext& context) {
                 },
         });
         issued_any = true;
+      }
+      if (program_cycle_stats_.has_value()) {
+        RecordIssueBundle(*program_cycle_stats_, selected_issue_classes);
       }
       // Update timing state:
       // - selection_ready_cycle: when PEU can next select

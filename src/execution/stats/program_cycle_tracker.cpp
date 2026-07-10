@@ -2,6 +2,8 @@
 
 #include <cstdio>
 
+#include "execution/stats/issue_stats_recorder.h"
+
 namespace gpu_model {
 namespace {
 
@@ -46,10 +48,17 @@ void ProgramCycleTracker::BeginWaveWork(uint32_t wave_id,
                                         uint64_t cost_cycles,
                                         uint64_t work_weight,
                                         uint64_t bytes_transferred,
-                                        uint64_t flops) {
+                                        uint64_t flops,
+                                        std::optional<ArchitecturalIssueType> issue_type) {
   AssignWaveWork(wave_id, step_class, cost_cycles, work_weight);
+  const InstructionIssueClass issue_class{
+      .step_class = step_class,
+      .issue_type = issue_type.value_or(IssueTypeForExecutedStepClass(step_class)),
+  };
+  RecordIssueBundle(stats_, std::span<const InstructionIssueClass>(&issue_class, 1));
+  RecordIssuedInstruction(stats_, issue_class);
   // Count instructions when work begins
-  ++stats_.instructions_executed;
+  RecordExecutedInstruction(stats_);
   // Track performance optimization metrics
   stats_.global_load_bytes += bytes_transferred;
   stats_.int32_ops += flops;  // Default to int32 ops
