@@ -312,6 +312,15 @@ target_include_directories(gpu_model_compiler_optimization_demo PRIVATE
 )
 gpu_model_enable_warnings(gpu_model_compiler_optimization_demo)
 
+add_executable(gpu_model_wave32_vs_wave64_demo
+  examples/22-wave32-vs-wave64/wave32_vs_wave64_demo.cpp
+)
+target_link_libraries(gpu_model_wave32_vs_wave64_demo PRIVATE gpu_model)
+target_include_directories(gpu_model_wave32_vs_wave64_demo PRIVATE
+  ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+gpu_model_enable_warnings(gpu_model_wave32_vs_wave64_demo)
+
 add_subdirectory(tests)
 
 # 支持自定义 ROCm 路径 (优先使用环境变量 ROCM_PATH)
