@@ -12,8 +12,8 @@ PlacementMap Mapper::Place(const GpuArchSpec& spec, const LaunchConfig& config) 
       config.block_dim_x == 0 || config.block_dim_y == 0 || config.block_dim_z == 0) {
     throw std::invalid_argument("grid and block dimensions must be non-zero");
   }
-  if (spec.wave_size != kWaveSize) {
-    throw std::invalid_argument("wave size mismatch with runtime wave state");
+  if (spec.wave_size == 0 || spec.wave_size > kMaxWaveSize) {
+    throw std::invalid_argument("wave_size must be between 1 and kMaxWaveSize (64)");
   }
 
   PlacementMap placement;

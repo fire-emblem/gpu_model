@@ -48,6 +48,11 @@ GPU_MODEL_TEST_PROFILE=full ./build-ninja/tests/gpu_model_tests
 
 # Run specific test pattern
 ./build-ninja/tests/gpu_model_tests --gtest_filter=*waitcnt*
+
+# Run by test category (see docs/test-matrix.md for full matrix)
+./build-ninja/tests/gpu_model_tests --gtest_filter='CycleSmokeTest.*:AsyncMemoryCycleTest.*:SharedBarrierCycleTest.*'
+./build-ninja/tests/gpu_model_tests --gtest_filter='HipLdPreloadTest.*:HipRuntimeTest.*:ExecEngineTest.*'
+./build-ninja/tests/gpu_model_tests --gtest_filter='InstructionDecoderTest.*:EncodedGcnInstFormatTest.*'
 ```
 
 ## Examples
@@ -314,6 +319,8 @@ Arch configs live in `configs/gpu_arch/` as JSON files. Load with `LoadArchConfi
 - `GPU_MODEL_GATE_LIGHT_GTEST_FILTER=...` - Override push gate filter
 - `GPU_MODEL_BUILD_DIR=...` - Override build directory detection
 - `GPU_MODEL_USE_HIPCC_CACHE=0` - Disable hipcc compilation cache
+- `GPU_MODEL_ROCM_PATH=...` - Custom ROCm installation path (default: `/opt/rocm`)
+- `GPU_MODEL_QUALITY_STRICT=1` - Treat quality check warnings as gate failures
 
 ## Development Workflow
 

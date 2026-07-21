@@ -1,0 +1,95 @@
+{
+  "name": "gfx1201",
+  "wave_size": 32,
+  "topology": {
+    "dpc_count": 4,
+    "ap_per_dpc": 16,
+    "peu_per_ap": 2
+  },
+  "wave_slots": {
+    "max_resident_waves_per_peu": 16,
+    "max_issuable_waves_per_peu": 8
+  },
+  "registers": {
+    "vgpr_count_per_peu": 1024,
+    "sgpr_count_per_peu": 800,
+    "agpr_count_per_peu": 0,
+    "vgpr_alloc_granule": 8,
+    "sgpr_alloc_granule": 16
+  },
+  "memory": {
+    "shared_memory_per_ap_bytes": 65536,
+    "private_memory_per_wave_bytes": 4096,
+    "shared_mem_per_block": 65536,
+    "shared_mem_per_multiprocessor": 65536,
+    "max_shared_mem_per_multiprocessor": 65536,
+    "barrier_slot_capacity": 32,
+    "max_resident_blocks_per_ap": 4
+  },
+  "cache": {
+    "enabled": true,
+    "l1_hit_latency": 19,
+    "l2_hit_latency": 42,
+    "dram_latency": 140,
+    "line_bytes": 64,
+    "l1_line_capacity": 128,
+    "l2_line_capacity": 512
+  },
+  "shared_bank": {
+    "enabled": true,
+    "bank_count": 32,
+    "bank_width_bytes": 4
+  },
+  "launch_timing": {
+    "kernel_launch_gap_cycles": 8,
+    "kernel_launch_cycles": 0,
+    "block_launch_cycles": 0,
+    "wave_generation_cycles": 64,
+    "wave_dispatch_cycles": 128,
+    "wave_launch_cycles": 0,
+    "warp_switch_cycles": 1,
+    "arg_load_cycles": 4
+  },
+  "issue": {
+    "default_issue_cycles": 4,
+    "store_latency_multiplier": 2.0,
+    "wave_selection_policy": "round_robin"
+  },
+  "issue_limits": {
+    "branch": 1,
+    "scalar_alu_or_memory": 1,
+    "vector_alu": 1,
+    "vector_memory": 1,
+    "local_data_share": 1,
+    "global_data_share_or_export": 1,
+    "special": 1
+  },
+  "cycle_resources": {
+    "resident_wave_slots_per_peu": 16,
+    "resident_block_limit_per_ap": 4,
+    "barrier_slots_per_ap": 32
+  },
+  "type_to_group": {
+    "branch": 0,
+    "scalar_alu_or_memory": 1,
+    "vector_alu": 2,
+    "vector_memory": 3,
+    "local_data_share": 4,
+    "global_data_share_or_export": 5,
+    "special": 0
+  },
+  "latency": {
+    "shared_load_latency": 4,
+    "shared_store_latency": 4,
+    "scalar_load_latency": 8,
+    "private_load_latency": 4,
+    "private_store_latency": 4
+  },
+  "features": {
+    "sync": true,
+    "barrier": true,
+    "mma": true,
+    "l1_cache": true,
+    "l2_cache": true
+  }
+}
