@@ -44,6 +44,7 @@
 | 19 | [operator-optimization](./19-operator-optimization) | 算子优化：全局内存合并 (pure C++) | 只跑 `cycle` |
 | 20 | [hardware-arch-exploration](./20-hardware-architecture-exploration) | 硬件架构探索：AP/SMEM/DRAM 扫参 (pure C++) | 只跑 `cycle` |
 | 21 | [compiler-optimization](./21-compiler-optimization) | 编译器优化：waitcnt/FMA/loop-unroll (pure C++) | 只跑 `cycle` |
+| 22 | [wave32-vs-wave64](./22-wave32-vs-wave64) | Wave32 vs Wave64 occupancy 对比 (pure C++) | wave 大小对编译程序的优化效果评估 |
 
 ## 阅读顺序
 
@@ -56,6 +57,7 @@
 7. **16**: Occupancy 分析，pure C++ 示例
 8. **17-18**: Cycle 正确性验证 + 性能反模式检测
 9. **19-21**: 算子优化 / 硬件架构探索 / 编译器优化 — GPU model 价值演示
+10. **22**: Wave32 vs Wave64 对比 — 架构设计决策依据
 
 ## 成功标准
 

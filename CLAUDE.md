@@ -76,7 +76,7 @@ cmake --build --preset dev-fast --target occupancy_analysis_demo
 ./build-ninja/occupancy_analysis_demo
 ```
 
-Key examples: 14-chip-design-sweep (hardware parameter sweep across AP count, SMEM size, DRAM latency), 16-occupancy-analysis (occupancy calculation with VGPR/SMEM/block-size sweeps, JSON export).
+Key examples: 14-chip-design-sweep (hardware parameter sweep across AP count, SMEM size, DRAM latency), 16-occupancy-analysis (occupancy calculation with VGPR/SMEM/block-size sweeps, JSON export), 22-wave32-vs-wave64 (wave32/wave64 occupancy comparison across RDNA and GCN/CDNA configs, text and JSON output).
 
 ## Key Scripts
 
