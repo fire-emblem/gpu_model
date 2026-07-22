@@ -25,6 +25,7 @@
 
 - [architecture/project_architecture_refactor_analysis.md](./architecture/project_architecture_refactor_analysis.md)
 - [architecture/src_quality_priority_analysis.md](./architecture/src_quality_priority_analysis.md)
+- [wave32-vs-wave64-research.md](./wave32-vs-wave64-research.md) — RDNA wave32 vs GCN wave64 架构研究报告 (LLVM 源码 + 实验数据)
 
 补充说明：
 
