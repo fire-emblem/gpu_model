@@ -368,6 +368,19 @@ std::string RenderRecorderTextTrace(const Recorder& recorder) {
             std::to_string(summary.launch_max_waves_per_block) + "\n";
     text += "launch_average_waves_per_block=" +
             std::to_string(summary.launch_average_waves_per_block) + "\n";
+    text += "launch_wave_stats_consistent=" +
+            std::string(summary.launch_wave_stats_consistent ? "true" : "false") + "\n";
+    text += "wave_completion_stats_consistent=" +
+            std::string(summary.wave_completion_stats_consistent ? "true" : "false") +
+            "\n";
+    text += "placement_waves_not_launched=" +
+            std::to_string(summary.placement_waves_not_launched) + "\n";
+    text += "launched_waves_not_placed=" +
+            std::to_string(summary.launched_waves_not_placed) + "\n";
+    text += "launched_waves_not_completed=" +
+            std::to_string(summary.launched_waves_not_completed) + "\n";
+    text += "completed_waves_not_launched=" +
+            std::to_string(summary.completed_waves_not_launched) + "\n";
     text += "waves_launched=" + std::to_string(summary.waves_launched) + "\n";
     text += "waves_completed=" + std::to_string(summary.waves_completed) + "\n";
     text += "max_concurrent_waves=" + std::to_string(summary.max_concurrent_waves) + "\n";
@@ -602,6 +615,22 @@ std::string RenderRecorderJsonTrace(const Recorder& recorder) {
             std::to_string(summary.launch_max_waves_per_block) +
             ",\"launch_average_waves_per_block\":" +
             std::to_string(summary.launch_average_waves_per_block) +
+            ",\"launch_wave_stats_consistent\":" +
+            (summary.launch_wave_stats_consistent ? "true" : "false") +
+            ",\"wave_completion_stats_consistent\":" +
+            (summary.wave_completion_stats_consistent ? "true" : "false") +
+            ",\"placement_waves_not_launched\":" +
+            std::to_string(summary.placement_waves_not_launched) +
+            ",\"launched_waves_not_placed\":" +
+            std::to_string(summary.launched_waves_not_placed) +
+            ",\"launched_waves_not_completed\":" +
+            std::to_string(summary.launched_waves_not_completed) +
+            ",\"completed_waves_not_launched\":" +
+            std::to_string(summary.completed_waves_not_launched) +
+            ",\"waves_launched\":" + std::to_string(summary.waves_launched) +
+            ",\"waves_completed\":" + std::to_string(summary.waves_completed) +
+            ",\"max_concurrent_waves\":" +
+            std::to_string(summary.max_concurrent_waves) +
             ",\"stall_waitcnt\":" + std::to_string(summary.stall_waitcnt_global) +
             ",\"stall_warp_switch\":" + std::to_string(summary.stall_warp_switch) +
             ",\"stall_barrier\":" + std::to_string(summary.stall_barrier_slot);

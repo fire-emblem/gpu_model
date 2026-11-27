@@ -310,6 +310,15 @@ TEST(TraceRecorderTest, ExportsIssueExecutionSummaryCounters) {
   summary.launch_total_waves = 5;
   summary.launch_max_waves_per_block = 2;
   summary.launch_average_waves_per_block = 5.0 / 3.0;
+  summary.launch_wave_stats_consistent = false;
+  summary.wave_completion_stats_consistent = false;
+  summary.placement_waves_not_launched = 1;
+  summary.launched_waves_not_placed = 2;
+  summary.launched_waves_not_completed = 3;
+  summary.completed_waves_not_launched = 4;
+  summary.waves_launched = 7;
+  summary.waves_completed = 6;
+  summary.max_concurrent_waves = 5;
   recorder.SetSummarySnapshot(summary);
 
   const std::string text = RenderRecorderTextTrace(recorder);
@@ -374,6 +383,16 @@ TEST(TraceRecorderTest, ExportsIssueExecutionSummaryCounters) {
   EXPECT_NE(text.find("launch_max_waves_per_block=2"), std::string::npos);
   EXPECT_NE(text.find("launch_average_waves_per_block=1.666667"),
             std::string::npos);
+  EXPECT_NE(text.find("launch_wave_stats_consistent=false"), std::string::npos);
+  EXPECT_NE(text.find("wave_completion_stats_consistent=false"),
+            std::string::npos);
+  EXPECT_NE(text.find("placement_waves_not_launched=1"), std::string::npos);
+  EXPECT_NE(text.find("launched_waves_not_placed=2"), std::string::npos);
+  EXPECT_NE(text.find("launched_waves_not_completed=3"), std::string::npos);
+  EXPECT_NE(text.find("completed_waves_not_launched=4"), std::string::npos);
+  EXPECT_NE(text.find("waves_launched=7"), std::string::npos);
+  EXPECT_NE(text.find("waves_completed=6"), std::string::npos);
+  EXPECT_NE(text.find("max_concurrent_waves=5"), std::string::npos);
 
   EXPECT_NE(json.find("\"selected_instructions\":6"), std::string::npos);
   EXPECT_NE(json.find("\"program_cycle_stats_available\":true"), std::string::npos);
@@ -434,6 +453,21 @@ TEST(TraceRecorderTest, ExportsIssueExecutionSummaryCounters) {
   EXPECT_NE(json.find("\"launch_max_waves_per_block\":2"), std::string::npos);
   EXPECT_NE(json.find("\"launch_average_waves_per_block\":1.666667"),
             std::string::npos);
+  EXPECT_NE(json.find("\"launch_wave_stats_consistent\":false"),
+            std::string::npos);
+  EXPECT_NE(json.find("\"wave_completion_stats_consistent\":false"),
+            std::string::npos);
+  EXPECT_NE(json.find("\"placement_waves_not_launched\":1"),
+            std::string::npos);
+  EXPECT_NE(json.find("\"launched_waves_not_placed\":2"),
+            std::string::npos);
+  EXPECT_NE(json.find("\"launched_waves_not_completed\":3"),
+            std::string::npos);
+  EXPECT_NE(json.find("\"completed_waves_not_launched\":4"),
+            std::string::npos);
+  EXPECT_NE(json.find("\"waves_launched\":7"), std::string::npos);
+  EXPECT_NE(json.find("\"waves_completed\":6"), std::string::npos);
+  EXPECT_NE(json.find("\"max_concurrent_waves\":5"), std::string::npos);
 }
 
 // =============================================================================

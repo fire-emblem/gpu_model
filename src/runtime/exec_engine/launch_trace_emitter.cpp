@@ -23,6 +23,19 @@ struct LaunchShapeSummary {
   }
 };
 
+struct WaveAccountingSummary {
+  bool launch_stats_consistent = true;
+  bool completion_stats_consistent = true;
+  uint64_t placement_waves_not_launched = 0;
+  uint64_t launched_waves_not_placed = 0;
+  uint64_t launched_waves_not_completed = 0;
+  uint64_t completed_waves_not_launched = 0;
+};
+
+uint64_t PositiveDifference(uint64_t lhs, uint64_t rhs) {
+  return lhs > rhs ? lhs - rhs : 0;
+}
+
 LaunchShapeSummary SummarizeLaunchShape(const PlacementMap& placement) {
   LaunchShapeSummary summary;
   summary.total_blocks = placement.blocks.size();
@@ -33,6 +46,29 @@ LaunchShapeSummary SummarizeLaunchShape(const PlacementMap& placement) {
         std::max(summary.max_waves_per_block, block_waves);
   }
   return summary;
+}
+
+WaveAccountingSummary SummarizeWaveAccounting(
+    const LaunchShapeSummary& launch_shape,
+    const std::optional<ProgramCycleStats>& program_cycle_stats) {
+  if (!program_cycle_stats.has_value()) {
+    return {};
+  }
+
+  const uint64_t waves_launched = program_cycle_stats->waves_launched;
+  const uint64_t waves_completed = program_cycle_stats->waves_completed;
+  return WaveAccountingSummary{
+      .launch_stats_consistent = launch_shape.total_waves == waves_launched,
+      .completion_stats_consistent = waves_launched == waves_completed,
+      .placement_waves_not_launched =
+          PositiveDifference(launch_shape.total_waves, waves_launched),
+      .launched_waves_not_placed =
+          PositiveDifference(waves_launched, launch_shape.total_waves),
+      .launched_waves_not_completed =
+          PositiveDifference(waves_launched, waves_completed),
+      .completed_waves_not_launched =
+          PositiveDifference(waves_completed, waves_launched),
+  };
 }
 
 }  // namespace
@@ -119,6 +155,8 @@ void EmitLaunchTraceSummary(TraceSink& trace,
   const auto& pcs = result.program_cycle_stats;
   const uint64_t theoretical_issue_width = issue_policy_summary.theoretical_width;
   const LaunchShapeSummary launch_shape = SummarizeLaunchShape(result.placement);
+  const WaveAccountingSummary wave_accounting =
+      SummarizeWaveAccounting(launch_shape, pcs);
   TraceSummarySnapshot summary_snapshot{
       .kernel_status = result.ok ? "PASS" : "FAIL",
       .launch_index = request.launch_index,
@@ -253,6 +291,16 @@ void EmitLaunchTraceSummary(TraceSink& trace,
       .launch_total_waves = launch_shape.total_waves,
       .launch_max_waves_per_block = launch_shape.max_waves_per_block,
       .launch_average_waves_per_block = launch_shape.AverageWavesPerBlock(),
+      .launch_wave_stats_consistent = wave_accounting.launch_stats_consistent,
+      .wave_completion_stats_consistent =
+          wave_accounting.completion_stats_consistent,
+      .placement_waves_not_launched =
+          wave_accounting.placement_waves_not_launched,
+      .launched_waves_not_placed = wave_accounting.launched_waves_not_placed,
+      .launched_waves_not_completed =
+          wave_accounting.launched_waves_not_completed,
+      .completed_waves_not_launched =
+          wave_accounting.completed_waves_not_launched,
       .waves_launched = pcs.has_value() ? pcs->waves_launched : 0,
       .waves_completed = pcs.has_value() ? pcs->waves_completed : 0,
       .max_concurrent_waves = pcs.has_value() ? pcs->max_concurrent_waves : 0,

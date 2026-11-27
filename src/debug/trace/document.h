@@ -185,6 +185,12 @@ struct TraceSummarySnapshot {
   uint64_t launch_total_waves = 0;
   uint64_t launch_max_waves_per_block = 0;
   double launch_average_waves_per_block = 0.0;
+  bool launch_wave_stats_consistent = true;
+  bool wave_completion_stats_consistent = true;
+  uint64_t placement_waves_not_launched = 0;
+  uint64_t launched_waves_not_placed = 0;
+  uint64_t launched_waves_not_completed = 0;
+  uint64_t completed_waves_not_launched = 0;
   uint32_t waves_launched = 0;
   uint32_t waves_completed = 0;
   uint32_t max_concurrent_waves = 0;

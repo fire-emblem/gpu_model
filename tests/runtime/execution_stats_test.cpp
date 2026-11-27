@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <filesystem>
+#include <optional>
 #include <tuple>
 #include <vector>
 
@@ -11,9 +12,21 @@
 #include "debug/trace/sink.h"
 #include "instruction/isa/instruction_builder.h"
 #include "runtime/exec_engine/exec_engine.h"
+#include "runtime/exec_engine/launch_trace_emitter.h"
 
 namespace gpu_model {
 namespace {
+
+class SummaryCaptureTraceSink final : public TraceSink {
+ public:
+  void OnEvent(const TraceEvent&) override {}
+
+  void OnSummarySnapshot(const TraceSummarySnapshot& snapshot) override {
+    summary = snapshot;
+  }
+
+  std::optional<TraceSummarySnapshot> summary;
+};
 
 ExecutableKernel BuildStatsFunctionalKernel() {
   InstructionBuilder builder;
@@ -136,6 +149,46 @@ TEST(ExecutionStatsTest, FunctionalLaunchReportsProgramCycleStats) {
             result.program_cycle_stats->total_cycles);
 }
 
+TEST(ExecutionStatsTest, LaunchSummaryReportsWaveAccountingGaps) {
+  LaunchRequest request;
+
+  LaunchResult under_accounted;
+  under_accounted.ok = true;
+  under_accounted.placement.blocks.resize(1);
+  under_accounted.placement.blocks.front().waves.resize(3);
+  under_accounted.program_cycle_stats.emplace();
+  under_accounted.program_cycle_stats->waves_launched = 2;
+  under_accounted.program_cycle_stats->waves_completed = 1;
+
+  SummaryCaptureTraceSink under_accounted_trace;
+  EmitLaunchTraceSummary(under_accounted_trace, request, under_accounted);
+  ASSERT_TRUE(under_accounted_trace.summary.has_value());
+  EXPECT_FALSE(under_accounted_trace.summary->launch_wave_stats_consistent);
+  EXPECT_FALSE(under_accounted_trace.summary->wave_completion_stats_consistent);
+  EXPECT_EQ(under_accounted_trace.summary->placement_waves_not_launched, 1u);
+  EXPECT_EQ(under_accounted_trace.summary->launched_waves_not_placed, 0u);
+  EXPECT_EQ(under_accounted_trace.summary->launched_waves_not_completed, 1u);
+  EXPECT_EQ(under_accounted_trace.summary->completed_waves_not_launched, 0u);
+
+  LaunchResult over_accounted;
+  over_accounted.ok = true;
+  over_accounted.placement.blocks.resize(1);
+  over_accounted.placement.blocks.front().waves.resize(1);
+  over_accounted.program_cycle_stats.emplace();
+  over_accounted.program_cycle_stats->waves_launched = 2;
+  over_accounted.program_cycle_stats->waves_completed = 3;
+
+  SummaryCaptureTraceSink over_accounted_trace;
+  EmitLaunchTraceSummary(over_accounted_trace, request, over_accounted);
+  ASSERT_TRUE(over_accounted_trace.summary.has_value());
+  EXPECT_FALSE(over_accounted_trace.summary->launch_wave_stats_consistent);
+  EXPECT_FALSE(over_accounted_trace.summary->wave_completion_stats_consistent);
+  EXPECT_EQ(over_accounted_trace.summary->placement_waves_not_launched, 0u);
+  EXPECT_EQ(over_accounted_trace.summary->launched_waves_not_placed, 1u);
+  EXPECT_EQ(over_accounted_trace.summary->launched_waves_not_completed, 0u);
+  EXPECT_EQ(over_accounted_trace.summary->completed_waves_not_launched, 1u);
+}
+
 TEST(ExecutionStatsTest, CycleLaunchSummaryExportsIssueExecutionStats) {
   const auto kernel = BuildStatsCycleKernel();
   const auto temp_dir = std::filesystem::temp_directory_path() /
@@ -176,6 +229,12 @@ TEST(ExecutionStatsTest, CycleLaunchSummaryExportsIssueExecutionStats) {
   EXPECT_DOUBLE_EQ(summary.launch_average_waves_per_block,
                    static_cast<double>(placement_wave_count) /
                        result.placement.blocks.size());
+  EXPECT_TRUE(summary.launch_wave_stats_consistent);
+  EXPECT_TRUE(summary.wave_completion_stats_consistent);
+  EXPECT_EQ(summary.placement_waves_not_launched, 0u);
+  EXPECT_EQ(summary.launched_waves_not_placed, 0u);
+  EXPECT_EQ(summary.launched_waves_not_completed, 0u);
+  EXPECT_EQ(summary.completed_waves_not_launched, 0u);
   EXPECT_EQ(summary.selected_instructions, stats.selected_instructions);
   EXPECT_EQ(summary.issued_instructions, stats.issued_instructions);
   EXPECT_EQ(summary.executed_instructions, stats.executed_instructions);
