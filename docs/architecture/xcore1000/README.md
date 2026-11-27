@@ -77,6 +77,7 @@ Golden 来源：本目录下的 `map500_ISA_golden_v1.5.xlsx`。
 - 详细分类见 [isa/opcode-classification.md](./isa/opcode-classification.md)
 - 7 个 MMA layout 名称；其中 5 个带布局图（共 10 张），BF16/TF64 复用对应 F16/F64 布局
 - `SHFL` 是 MTE1/MTE2A/MTE2B 后可跟的附加 dword；基础指令 8 字节，带 SHFL 时 16 字节
+- 原生 decoder 已覆盖全部 572 个 golden opcode（`XcoreDecodeCoverageTest`）：每条指令返回完整 `XcoreInstructionDef` / `XcoreOpcodeInfoDef` 元数据；GVM 按 `SEG[28:27]` 消除同 opcode 歧义，MTE1/MTE2A/MTE2B 的 `S0SEL=2` 会解析后续 SHFL dword
 
 生成与校验：
 

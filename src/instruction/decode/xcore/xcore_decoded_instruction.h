@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "instruction/decode/xcore/generated_xcore1000_opcodes.h"
+#include "instruction/decode/xcore/xcore_isa_table.h"
 
 namespace gpu_model::xcore {
 
@@ -56,9 +57,16 @@ struct DecodedInstruction {
   uint8_t encoding_id = 0;
   uint16_t encoding_opcode = 0;
   Opcode opcode = Opcode::SMOV_B64;
+  uint16_t instruction_index = 0;
+  /// Complete golden-ISA definition/category for this opcode.
+  const XcoreInstructionDef* definition = nullptr;
+  const XcoreOpcodeInfoDef* info = nullptr;
   std::string_view mnemonic;
   std::vector<DecodedOperand> operands;
   int64_t branch_target_pc = -1;
+  /// True when S0SEL selects a trailing SHFL dword; size_bytes becomes 16.
+  bool has_shfl_extension = false;
+  uint64_t shfl_word = 0;
 };
 
 }  // namespace gpu_model::xcore

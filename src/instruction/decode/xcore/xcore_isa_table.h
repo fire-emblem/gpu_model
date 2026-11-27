@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <span>
 #include <string_view>
@@ -243,8 +244,21 @@ const XcoreEncodingDef* FindXcoreEncodingById(const XcoreIsaTable& table,
 const XcoreInstructionDef* FindXcoreInstructionByName(const XcoreIsaTable& table,
                                                       std::string_view mnemonic);
 
+/// Finds one instruction definition by its native encoding/opcode pair.
+///
+/// GVM aliases three memory segments on the same opcode; pass the segment
+/// decoded from SEG[28:27] to disambiguate.  For non-GVM encodings the segment
+/// is ignored.  When a GVM segment is supplied but no exact match exists, the
+/// first definition with the same encoding/opcode is returned.
+const XcoreInstructionDef* FindXcoreInstructionByEncodingOpcode(
+    const XcoreIsaTable& table, uint8_t encoding_id, uint16_t opcode,
+    XcoreMemorySegment segment = XcoreMemorySegment::None);
+
 const XcoreOpcodeInfoDef* FindXcoreOpcodeInfo(const XcoreIsaTable& table,
                                               std::string_view mnemonic);
+
+const XcoreOpcodeInfoDef* FindXcoreOpcodeInfoByIndex(
+    const XcoreIsaTable& table, size_t instruction_index);
 
 std::string_view ToString(XcoreSemanticFamily family);
 std::string_view ToString(XcoreMemorySegment segment);

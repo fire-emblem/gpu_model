@@ -38,6 +38,25 @@ const XcoreInstructionDef* FindXcoreInstructionByName(const XcoreIsaTable& table
   return nullptr;
 }
 
+const XcoreInstructionDef* FindXcoreInstructionByEncodingOpcode(
+    const XcoreIsaTable& table, uint8_t encoding_id, uint16_t opcode,
+    XcoreMemorySegment segment) {
+  const XcoreInstructionDef* fallback = nullptr;
+  for (const XcoreInstructionDef& instruction : table.instructions) {
+    if (instruction.encoding_id != encoding_id || instruction.opcode != opcode) {
+      continue;
+    }
+    if (fallback == nullptr) {
+      fallback = &instruction;
+    }
+    if (segment != XcoreMemorySegment::None &&
+        instruction.segment == segment) {
+      return &instruction;
+    }
+  }
+  return fallback;
+}
+
 const XcoreOpcodeInfoDef* FindXcoreOpcodeInfo(const XcoreIsaTable& table,
                                               std::string_view mnemonic) {
   const size_t count = std::min(table.instructions.size(), table.opcode_info.size());
@@ -47,6 +66,14 @@ const XcoreOpcodeInfoDef* FindXcoreOpcodeInfo(const XcoreIsaTable& table,
     }
   }
   return nullptr;
+}
+
+const XcoreOpcodeInfoDef* FindXcoreOpcodeInfoByIndex(
+    const XcoreIsaTable& table, size_t instruction_index) {
+  if (instruction_index >= table.opcode_info.size()) {
+    return nullptr;
+  }
+  return &table.opcode_info[instruction_index];
 }
 
 std::string_view ToString(XcoreSemanticFamily family) {
