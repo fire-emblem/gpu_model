@@ -628,7 +628,8 @@ std::vector<DecodedInstruction> BinaryDecoder::Decode(
       instruction.size_bytes = 16;
     }
 
-    if (info->is_branch || info->opcode_class == XcoreOpcodeClass::Branch) {
+    if (info->is_branch || info->opcode_class == XcoreOpcodeClass::Branch ||
+        info->opcode_class == XcoreOpcodeClass::Call) {
       instruction.branch_target_pc =
           static_cast<int64_t>(offset) + 8 +
           static_cast<int64_t>(static_cast<int32_t>(high)) * 8;

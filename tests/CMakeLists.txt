@@ -12,6 +12,7 @@ add_executable(gpu_model_tests
   xcore/xcore_example_kernels_test.cpp
   xcore/xcore_decode_coverage_test.cpp
   xcore/xcore_generic_execution_test.cpp
+  xcore/xcore_execution_coverage_test.cpp
   arch/issue_config_test.cpp
   arch/gpu_arch_spec_test.cpp
   arch/topology_defaults_test.cpp
