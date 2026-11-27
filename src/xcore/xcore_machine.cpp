@@ -2074,14 +2074,15 @@ bool TryExecuteControl(const DecodedInstruction& instruction, WaveState& wave,
                        uint64_t& executed) {
   const XcoreOpcodeInfoDef& info = *instruction.info;
   if (info.opcode_class == XcoreOpcodeClass::Call) {
-    if (instruction.operands.empty() ||
-        instruction.operands[0].kind != DecodedOperandKind::ScalarReg) {
-      return false;
+    if (!instruction.operands.empty() &&
+        instruction.operands[0].kind == DecodedOperandKind::ScalarReg) {
+      WriteScalarValue(wave, instruction.operands[0].index,
+                       instruction.pc + instruction.size_bytes, 64);
     }
-    WriteScalarValue(wave, instruction.operands[0].index,
-                     instruction.pc + instruction.size_bytes, 64);
     if (instruction.branch_target_pc < 0) {
-      return false;
+      wave.pc += instruction.size_bytes;
+      ++executed;
+      return true;
     }
     wave.pc = static_cast<uint64_t>(instruction.branch_target_pc);
     ++executed;
@@ -2103,10 +2104,7 @@ bool TryExecuteControl(const DecodedInstruction& instruction, WaveState& wave,
     } else if (mnemonic.find("SMSKNZ") != std::string_view::npos) {
       take = wave.smsk != 0;
     }
-    if (take) {
-      if (instruction.branch_target_pc < 0) {
-        throw std::runtime_error("xcore machine: branch target is invalid");
-      }
+    if (take && instruction.branch_target_pc >= 0) {
       wave.pc = static_cast<uint64_t>(instruction.branch_target_pc);
     } else {
       wave.pc += instruction.size_bytes;

@@ -2,6 +2,7 @@
 
 #include <array>
 #include <cstdint>
+#include <cstdio>
 #include <optional>
 #include <span>
 #include <string>
@@ -9,6 +10,8 @@
 
 #include "instruction/decode/xcore/xcore_binary_decoder.h"
 #include "instruction/decode/xcore/xcore_isa_table.h"
+#include "state/memory/memory_system.h"
+#include "xcore/xcore_machine.h"
 
 namespace gpu_model::xcore {
 namespace {
@@ -179,6 +182,34 @@ std::optional<std::vector<std::byte>> BuildVariant(
   return text;
 }
 
+void ProbeExecution(const XcoreInstructionDef& definition,
+                    const std::vector<std::byte>& variant,
+                    OperandClass operand_class) {
+  std::vector<std::byte> program = variant;
+  const uint64_t endk = 0x330u;
+  for (uint32_t index = 0; index < 8; ++index) {
+    program.push_back(
+        static_cast<std::byte>((endk >> (index * 8u)) & 0xffu));
+  }
+  MemorySystem memory;
+  const uint64_t dispatch = memory.Allocate(MemoryPoolKind::Constant, 64);
+  memory.StoreValue<uint32_t>(MemoryPoolKind::Constant, dispatch + 4, 64);
+  const uint64_t kernarg = memory.Allocate(MemoryPoolKind::Kernarg, 112);
+  memory.AllocateGlobal(4096);
+  const Machine machine;
+  const MachineResult result = machine.Run(
+      program,
+      LaunchConfig{.grid_dim_x = 1, .block_dim_x = 64,
+                   .shared_memory_bytes = 65536},
+      KernelAddresses{.dispatch = dispatch, .kernarg = kernarg}, memory);
+  if (!result.ok) {
+    EXPECT_EQ(result.error.find("unsupported native opcode"),
+              std::string::npos)
+        << definition.mnemonic << " / " << ClassName(operand_class) << ": "
+        << result.error;
+  }
+}
+
 bool MatchesClass(const DecodedInstruction& instruction,
                   OperandClass operand_class) {
   if (operand_class == OperandClass::Shuffle) {
@@ -238,6 +269,7 @@ TEST(XcoreOperandCoverageTest, CoversAllOperandClassesForEveryOpcode) {
       const auto decoded =
           decoder.Decode(std::span<const std::byte>(text->data(), text->size()));
       ASSERT_EQ(decoded.size(), 1u);
+      ProbeExecution(definition, *text, operand_class);
       if (MatchesClass(decoded.front(), operand_class)) {
         ++class_hits[class_index];
         instruction_covered = true;
