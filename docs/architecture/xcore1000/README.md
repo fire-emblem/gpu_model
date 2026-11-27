@@ -78,7 +78,7 @@ Golden 来源：本目录下的 `map500_ISA_golden_v1.5.xlsx`。
 - 7 个 MMA layout 名称；其中 5 个带布局图（共 10 张），BF16/TF64 复用对应 F16/F64 布局
 - `SHFL` 是 MTE1/MTE2A/MTE2B 后可跟的附加 dword；基础指令 8 字节，带 SHFL 时 16 字节
 - 原生 decoder 已覆盖全部 572 个 golden opcode（`XcoreDecodeCoverageTest`）：每条指令返回完整 `XcoreInstructionDef` / `XcoreOpcodeInfoDef` 元数据；GVM 按 `SEG[28:27]` 消除同 opcode 歧义，MTE1/MTE2A/MTE2B 的 `S0SEL=2` 会解析后续 SHFL dword
-- 原生 Machine 执行：全部当前 xcore examples 通过；通用执行路径覆盖 scalar/vector ALU、compare/mask、8/16/32/64/96/128/256-bit LDU/BSM/GVM load/store、32/64-bit 整数与 F32 atomics、branch/control。Tensor/MMA 与少数 conversion/bitfield/special 语义仍显式返回 unsupported，后续按 example 需求逐步补齐
+- 原生 Machine 执行：全部当前 xcore examples 通过；通用执行路径覆盖 scalar/vector ALU、compare/mask、conversion/rounding/unary math、8/16/32/64/96/128/256-bit LDU/BSM/GVM load/store、32/64-bit 整数与 F32 atomics、branch/control。Tensor/MMA、division、bitfield 与少数 special 语义仍显式返回 unsupported，后续按 example 需求逐步补齐
 
 生成与校验：
 
