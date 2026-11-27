@@ -4,10 +4,12 @@
 #include <array>
 #include <bit>
 #include <bitset>
+#include <cmath>
 #include <cstdint>
 #include <cstring>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "instruction/decode/xcore/xcore_binary_decoder.h"
@@ -23,6 +25,8 @@ struct WaveState {
   std::array<uint64_t, 128> s{};
   std::array<std::array<uint64_t, 64>, 256> r{};
   std::bitset<64> xmsk;
+  uint64_t smsk = 0;
+  uint64_t cmsk = 0;
   uint32_t thread_count = 0;
   uint64_t pc = 0;
   bool exited = false;
@@ -86,6 +90,826 @@ void WriteGlobalU32(MemorySystem& memory, uint64_t address, uint32_t value) {
   std::array<std::byte, 4> bytes{};
   std::memcpy(bytes.data(), &value, sizeof(value));
   memory.WriteGlobal(address, std::span<const std::byte>(bytes.data(), bytes.size()));
+}
+
+bool HasFloatType(const XcoreOpcodeInfoDef& info) {
+  const uint32_t mask = static_cast<uint32_t>(info.data_type_mask);
+  return (mask & (static_cast<uint32_t>(XcoreDataTypeMask::F16) |
+                  static_cast<uint32_t>(XcoreDataTypeMask::F32) |
+                  static_cast<uint32_t>(XcoreDataTypeMask::F64) |
+                  static_cast<uint32_t>(XcoreDataTypeMask::BF16))) != 0;
+}
+
+bool HasSignedType(const XcoreOpcodeInfoDef& info) {
+  const uint32_t mask = static_cast<uint32_t>(info.data_type_mask);
+  return (mask & (static_cast<uint32_t>(XcoreDataTypeMask::I8) |
+                  static_cast<uint32_t>(XcoreDataTypeMask::I16) |
+                  static_cast<uint32_t>(XcoreDataTypeMask::I24) |
+                  static_cast<uint32_t>(XcoreDataTypeMask::I32) |
+                  static_cast<uint32_t>(XcoreDataTypeMask::I64))) != 0;
+}
+
+uint32_t ValueWidth(const XcoreOpcodeInfoDef& info) {
+  if (info.element_width_bits != 0) {
+    return info.element_width_bits;
+  }
+  if (info.width_bits != 0) {
+    return info.width_bits;
+  }
+  return 32;
+}
+
+uint64_t WidthMask(uint32_t bits) {
+  if (bits >= 64) {
+    return ~0ull;
+  }
+  return (1ull << bits) - 1ull;
+}
+
+uint64_t ReadScalarValue(const DecodedOperand& operand, const WaveState& wave,
+                         uint32_t bits) {
+  if (operand.kind == DecodedOperandKind::Immediate) {
+    return operand.value;
+  }
+  if (operand.kind == DecodedOperandKind::MaskReg) {
+    if (operand.index == 124 || operand.index == 125) {
+      return wave.xmsk.to_ullong();
+    }
+    return wave.smsk;
+  }
+  const uint32_t index = operand.index;
+  if (bits <= 32) {
+    return wave.s.at(index);
+  }
+  return wave.s.at(index) | (wave.s.at(index + 1) << 32u);
+}
+
+uint64_t ReadLaneValue(const DecodedOperand& operand, const WaveState& wave,
+                       uint32_t lane, uint32_t bits) {
+  if (operand.kind == DecodedOperandKind::ScalarReg ||
+      operand.kind == DecodedOperandKind::Immediate ||
+      operand.kind == DecodedOperandKind::MaskReg) {
+    return ReadScalarValue(operand, wave, bits);
+  }
+  const uint32_t index = operand.index;
+  if (bits <= 32) {
+    return wave.r.at(index).at(lane);
+  }
+  return wave.r.at(index).at(lane) | (wave.r.at(index + 1).at(lane) << 32u);
+}
+
+void WriteScalarValue(WaveState& wave, uint32_t index, uint64_t value,
+                      uint32_t bits) {
+  if (bits <= 32) {
+    wave.s.at(index) = value & WidthMask(bits);
+    return;
+  }
+  wave.s.at(index) = value & 0xffffffffu;
+  wave.s.at(index + 1) = value >> 32u;
+}
+
+void WriteLaneValue(WaveState& wave, uint32_t index, uint32_t lane,
+                    uint64_t value, uint32_t bits) {
+  if (bits <= 32) {
+    wave.r.at(index).at(lane) = value & WidthMask(bits);
+    return;
+  }
+  wave.r.at(index).at(lane) = value & 0xffffffffu;
+  wave.r.at(index + 1).at(lane) = value >> 32u;
+}
+
+bool CompareValues(std::string_view predicate, bool is_float, bool is_signed,
+                   uint64_t lhs, uint64_t rhs, uint32_t bits) {
+  if (is_float) {
+    double a = 0.0;
+    double b = 0.0;
+    if (bits == 64) {
+      a = std::bit_cast<double>(lhs);
+      b = std::bit_cast<double>(rhs);
+    } else {
+      a = static_cast<double>(std::bit_cast<float>(static_cast<uint32_t>(lhs)));
+      b = static_cast<double>(std::bit_cast<float>(static_cast<uint32_t>(rhs)));
+    }
+    if (predicate == "EQ") {
+      return a == b;
+    }
+    if (predicate == "NE" || predicate == "NEQ") {
+      return a != b;
+    }
+    if (predicate == "LT" || predicate == "NGE") {
+      return a < b;
+    }
+    if (predicate == "LE" || predicate == "NGT") {
+      return a <= b;
+    }
+    if (predicate == "GT" || predicate == "NLE") {
+      return a > b;
+    }
+    if (predicate == "GE" || predicate == "NLT") {
+      return a >= b;
+    }
+    if (predicate == "LG" || predicate == "NLG") {
+      return a < b || a > b;
+    }
+    if (predicate == "O") {
+      return !std::isnan(a) && !std::isnan(b);
+    }
+    if (predicate == "U") {
+      return std::isnan(a) || std::isnan(b);
+    }
+    if (predicate == "T") {
+      return true;
+    }
+    if (predicate == "F") {
+      return false;
+    }
+    return false;
+  }
+  int64_t signed_lhs =
+      static_cast<int64_t>(bits < 64 ? static_cast<int64_t>(lhs << (64 - bits)) >> (64 - bits)
+                                     : lhs);
+  int64_t signed_rhs =
+      static_cast<int64_t>(bits < 64 ? static_cast<int64_t>(rhs << (64 - bits)) >> (64 - bits)
+                                     : rhs);
+  if (predicate == "EQ") {
+    return lhs == rhs;
+  }
+  if (predicate == "NE" || predicate == "NEQ") {
+    return lhs != rhs;
+  }
+  if (predicate == "LT") {
+    return is_signed ? signed_lhs < signed_rhs : lhs < rhs;
+  }
+  if (predicate == "LE") {
+    return is_signed ? signed_lhs <= signed_rhs : lhs <= rhs;
+  }
+  if (predicate == "GT") {
+    return is_signed ? signed_lhs > signed_rhs : lhs > rhs;
+  }
+  if (predicate == "GE") {
+    return is_signed ? signed_lhs >= signed_rhs : lhs >= rhs;
+  }
+  if (predicate == "LG" || predicate == "NLG") {
+    return lhs != rhs;
+  }
+  return false;
+}
+
+bool ApplyOperation(std::string_view operation, bool is_float,
+                    bool is_signed, uint32_t bits, uint64_t a, uint64_t b,
+                    uint64_t c, uint64_t& result) {
+  const uint64_t mask = WidthMask(bits);
+  if (is_float) {
+    if (bits == 64) {
+      const double lhs = std::bit_cast<double>(a);
+      const double rhs = std::bit_cast<double>(b);
+      const double third = std::bit_cast<double>(c);
+      double value = 0.0;
+      if (operation == "Move") {
+        value = lhs;
+      } else if (operation == "Add") {
+        value = lhs + rhs;
+      } else if (operation == "Sub") {
+        value = lhs - rhs;
+      } else if (operation == "Mul") {
+        value = lhs * rhs;
+      } else if (operation == "Fma" || operation == "Mad") {
+        value = lhs * rhs + third;
+      } else if (operation == "Min") {
+        value = std::min(lhs, rhs);
+      } else if (operation == "Max") {
+        value = std::max(lhs, rhs);
+      } else {
+        return false;
+      }
+      result = std::bit_cast<uint64_t>(value);
+      return true;
+    }
+    if (bits == 32) {
+      const float lhs = std::bit_cast<float>(static_cast<uint32_t>(a));
+      const float rhs = std::bit_cast<float>(static_cast<uint32_t>(b));
+      const float third = std::bit_cast<float>(static_cast<uint32_t>(c));
+      float value = 0.0f;
+      if (operation == "Move") {
+        value = lhs;
+      } else if (operation == "Add") {
+        value = lhs + rhs;
+      } else if (operation == "Sub") {
+        value = lhs - rhs;
+      } else if (operation == "Mul") {
+        value = lhs * rhs;
+      } else if (operation == "Fma" || operation == "Mad") {
+        value = lhs * rhs + third;
+      } else if (operation == "Min") {
+        value = std::min(lhs, rhs);
+      } else if (operation == "Max") {
+        value = std::max(lhs, rhs);
+      } else {
+        return false;
+      }
+      result = std::bit_cast<uint32_t>(value);
+      return true;
+    }
+    return false;
+  }
+
+  const uint64_t lhs = a & mask;
+  const uint64_t rhs = b & mask;
+  const uint64_t third = c & mask;
+  if (operation == "Move") {
+    result = lhs;
+  } else if (operation == "Add" || operation == "AddCarry") {
+    result = lhs + rhs;
+  } else if (operation == "Sub" || operation == "SubBorrow") {
+    result = lhs - rhs;
+  } else if (operation == "Mul") {
+    result = lhs * rhs;
+  } else if (operation == "And") {
+    result = lhs & rhs;
+  } else if (operation == "Or") {
+    result = lhs | rhs;
+  } else if (operation == "Xor") {
+    result = lhs ^ rhs;
+  } else if (operation == "Nand") {
+    result = ~(lhs & rhs);
+  } else if (operation == "Nor") {
+    result = ~(lhs | rhs);
+  } else if (operation == "Xnor") {
+    result = ~(lhs ^ rhs);
+  } else if (operation == "Not") {
+    result = ~lhs;
+  } else if (operation == "ShiftLeft") {
+    result = lhs << (rhs & (bits - 1));
+  } else if (operation == "ShiftRight") {
+    result = is_signed
+                 ? static_cast<uint64_t>(static_cast<int64_t>(lhs << (64 - bits)) >>
+                                         ((rhs & (bits - 1)) + (64 - bits)))
+                 : lhs >> (rhs & (bits - 1));
+  } else if (operation == "ArithmeticShiftRight") {
+    result = static_cast<uint64_t>(static_cast<int64_t>(lhs << (64 - bits)) >>
+                                   ((rhs & (bits - 1)) + (64 - bits)));
+  } else if (operation == "Min") {
+    if (is_signed) {
+      const int64_t slhs = static_cast<int64_t>(lhs << (64 - bits)) >> (64 - bits);
+      const int64_t srhs = static_cast<int64_t>(rhs << (64 - bits)) >> (64 - bits);
+      result = static_cast<uint64_t>(std::min(slhs, srhs));
+    } else {
+      result = std::min(lhs, rhs);
+    }
+  } else if (operation == "Max") {
+    if (is_signed) {
+      const int64_t slhs = static_cast<int64_t>(lhs << (64 - bits)) >> (64 - bits);
+      const int64_t srhs = static_cast<int64_t>(rhs << (64 - bits)) >> (64 - bits);
+      result = static_cast<uint64_t>(std::max(slhs, srhs));
+    } else {
+      result = std::max(lhs, rhs);
+    }
+  } else if (operation == "MulHigh") {
+    if (bits == 32) {
+      result = (static_cast<uint64_t>(lhs) * static_cast<uint64_t>(rhs)) >> 32u;
+    } else if (bits == 16) {
+      result = (static_cast<uint64_t>(lhs) * static_cast<uint64_t>(rhs)) >> 16u;
+    } else {
+      return false;
+    }
+  } else if (operation == "Fma" || operation == "Mad") {
+    result = lhs * rhs + third;
+  } else if (operation == "Select" || operation == "ConditionalMove") {
+    result = lhs != 0 ? rhs : third;
+  } else if (operation == "CountOne" || operation == "BitCount") {
+    result = std::popcount(lhs);
+  } else if (operation == "CountZero") {
+    result = bits - std::popcount(lhs);
+  } else if (operation == "CountLeadingZero") {
+    result = bits == 64
+                 ? std::countl_zero(lhs)
+                 : std::countl_zero(static_cast<uint32_t>(lhs & mask)) -
+                       static_cast<int>(32 - bits);
+  } else if (operation == "CountLeadingOne") {
+    result = bits == 64
+                 ? std::countl_one(lhs)
+                 : std::countl_one(static_cast<uint32_t>(lhs << (32 - bits)));
+  } else if (operation == "FindFirstSet") {
+    result = std::countr_zero(static_cast<uint32_t>(lhs & mask));
+  } else if (operation == "FindFirstZero") {
+    result = std::countr_zero(static_cast<uint32_t>(~lhs) & mask);
+  } else {
+    return false;
+  }
+  result &= mask;
+  return true;
+}
+
+bool TryExecuteCompare(const DecodedInstruction& instruction, WaveState& wave,
+                       uint64_t& executed) {
+  const XcoreOpcodeInfoDef& info = *instruction.info;
+  if (!info.is_compare || instruction.operands.empty()) {
+    return false;
+  }
+  const std::string_view predicate = info.compare_predicate;
+  if (predicate == "Classify" || predicate == "Zero" || predicate == "Set") {
+    return false;
+  }
+  const bool is_float = HasFloatType(info);
+  const bool is_signed = HasSignedType(info);
+  const uint32_t bits = ValueWidth(info);
+  std::vector<const DecodedOperand*> sources;
+  for (size_t index = 1; index < instruction.operands.size(); ++index) {
+    sources.push_back(&instruction.operands[index]);
+  }
+  if (sources.size() < 2) {
+    return false;
+  }
+  const bool has_destination = !instruction.operands.empty() &&
+                               instruction.operands[0].kind !=
+                                   DecodedOperandKind::Immediate;
+  uint64_t mask = 0;
+  if (info.is_vector) {
+    for (uint32_t lane = 0; lane < wave.thread_count && lane < 64; ++lane) {
+      if (!wave.xmsk.test(lane)) {
+        continue;
+      }
+      const uint64_t lhs = ReadLaneValue(*sources[0], wave, lane, bits);
+      const uint64_t rhs = ReadLaneValue(*sources[1], wave, lane, bits);
+      if (CompareValues(predicate, is_float, is_signed, lhs, rhs, bits)) {
+        mask |= (1ull << lane);
+      }
+    }
+  } else {
+    const uint64_t lhs = ReadScalarValue(*sources[0], wave, bits);
+    const uint64_t rhs = ReadScalarValue(*sources[1], wave, bits);
+    mask = CompareValues(predicate, is_float, is_signed, lhs, rhs, bits)
+               ? ~0ull
+               : 0ull;
+  }
+  if (has_destination) {
+    const DecodedOperand& destination = instruction.operands[0];
+    if (destination.kind == DecodedOperandKind::VectorReg) {
+      for (uint32_t lane = 0; lane < wave.thread_count && lane < 64; ++lane) {
+        wave.r.at(destination.index).at(lane) = (mask >> lane) & 1u;
+      }
+    } else {
+      wave.s.at(destination.index) = mask;
+      if (destination.index < 2) {
+        wave.cmsk = mask;
+      }
+    }
+  } else {
+    wave.smsk = mask;
+  }
+  ++executed;
+  wave.pc += instruction.size_bytes;
+  return true;
+}
+
+bool TryExecuteMaskOperation(const DecodedInstruction& instruction,
+                             WaveState& wave, uint64_t& executed) {
+  const XcoreOpcodeInfoDef& info = *instruction.info;
+  if (info.opcode_class != XcoreOpcodeClass::Mask ||
+      instruction.operands.size() < 2) {
+    return false;
+  }
+  const std::string_view operation = info.operation;
+  const uint64_t old_mask = wave.xmsk.to_ullong();
+  const uint64_t source = ReadScalarValue(instruction.operands[1], wave, 64);
+  uint64_t next = old_mask;
+  if (operation == "XmskAnd") {
+    next &= source;
+  } else if (operation == "XmskOr") {
+    next |= source;
+  } else if (operation == "XmskXor" || operation == "Xmsk") {
+    next ^= source;
+  } else if (operation == "XmskNand") {
+    next = ~(old_mask & source);
+  } else if (operation == "XmskNor") {
+    next = ~(old_mask | source);
+  } else if (operation == "XmskXnor") {
+    next = ~(old_mask ^ source);
+  } else if (operation == "XmskAndn" || operation == "XmskAndn1") {
+    next = old_mask & ~source;
+  } else if (operation == "XmskOrn") {
+    next = old_mask | ~source;
+  } else {
+    return false;
+  }
+  wave.s.at(instruction.operands[0].index) = old_mask;
+  wave.xmsk = std::bitset<64>(next);
+  ++executed;
+  wave.pc += instruction.size_bytes;
+  return true;
+}
+
+bool TryExecuteAlu(const DecodedInstruction& instruction, WaveState& wave,
+                   uint64_t& executed) {
+  const XcoreOpcodeInfoDef& info = *instruction.info;
+  if (info.is_memory || info.is_branch || info.is_tensor ||
+      instruction.operands.empty()) {
+    return false;
+  }
+  if (TryExecuteCompare(instruction, wave, executed)) {
+    return true;
+  }
+  if (TryExecuteMaskOperation(instruction, wave, executed)) {
+    return true;
+  }
+  const bool is_float = HasFloatType(info);
+  const bool is_signed = HasSignedType(info);
+  const uint32_t bits = ValueWidth(info);
+  std::vector<const DecodedOperand*> sources;
+  for (size_t index = 1; index < instruction.operands.size(); ++index) {
+    sources.push_back(&instruction.operands[index]);
+  }
+  if (sources.empty()) {
+    return false;
+  }
+  const DecodedOperand& destination = instruction.operands[0];
+  const uint64_t a = ReadLaneValue(*sources[0], wave, 0, bits);
+  const uint64_t b =
+      sources.size() > 1 ? ReadLaneValue(*sources[1], wave, 0, bits) : 0;
+  const uint64_t c =
+      sources.size() > 2 ? ReadLaneValue(*sources[2], wave, 0, bits) : 0;
+  if (destination.kind == DecodedOperandKind::VectorReg) {
+    for (uint32_t lane = 0; lane < wave.thread_count && lane < 64; ++lane) {
+      if (!wave.xmsk.test(lane)) {
+        continue;
+      }
+      const uint64_t lane_a = ReadLaneValue(*sources[0], wave, lane, bits);
+      const uint64_t lane_b =
+          sources.size() > 1 ? ReadLaneValue(*sources[1], wave, lane, bits) : 0;
+      const uint64_t lane_c =
+          sources.size() > 2 ? ReadLaneValue(*sources[2], wave, lane, bits) : 0;
+      uint64_t value = 0;
+      if (!ApplyOperation(info.operation, is_float, is_signed, bits, lane_a,
+                          lane_b, lane_c, value)) {
+        return false;
+      }
+      WriteLaneValue(wave, destination.index, lane, value, bits);
+    }
+  } else {
+    uint64_t value = 0;
+    if (!ApplyOperation(info.operation, is_float, is_signed, bits, a, b, c,
+                        value)) {
+      return false;
+    }
+    WriteScalarValue(wave, destination.index, value, bits);
+  }
+  ++executed;
+  wave.pc += instruction.size_bytes;
+  return true;
+}
+
+std::array<std::byte, 32> ReadGlobalBytes(MemorySystem& memory,
+                                          uint64_t address, uint32_t bytes) {
+  std::array<std::byte, 32> buffer{};
+  memory.ReadGlobal(address, std::span<std::byte>(buffer.data(), bytes));
+  return buffer;
+}
+
+void WriteGlobalBytes(MemorySystem& memory, uint64_t address,
+                      std::span<const std::byte> bytes) {
+  memory.WriteGlobal(address, bytes);
+}
+
+void WriteVectorBytes(WaveState& wave, uint32_t reg, uint32_t lane,
+                      std::span<const std::byte> bytes) {
+  for (size_t offset = 0; offset < bytes.size(); offset += 4) {
+    std::array<std::byte, 4> chunk{};
+    const size_t count = std::min<size_t>(4, bytes.size() - offset);
+    std::memcpy(chunk.data(), bytes.data() + offset, count);
+    uint32_t value = 0;
+    std::memcpy(&value, chunk.data(), sizeof(value));
+    wave.r.at(reg + static_cast<uint32_t>(offset / 4)).at(lane) = value;
+  }
+}
+
+void ReadVectorBytes(const WaveState& wave, uint32_t reg, uint32_t lane,
+                     uint32_t bytes, std::span<std::byte> out) {
+  for (size_t offset = 0; offset < bytes; offset += 4) {
+    const uint32_t value =
+        static_cast<uint32_t>(wave.r.at(reg + static_cast<uint32_t>(offset / 4))
+                                  .at(lane));
+    const size_t count = std::min<size_t>(4, bytes - offset);
+    std::memcpy(out.data() + offset, &value, count);
+  }
+}
+
+bool TryExecuteMemory(const DecodedInstruction& instruction, WaveState& wave,
+                      MemorySystem& memory,
+                      std::span<std::byte> shared_memory, uint64_t& executed) {
+  const XcoreOpcodeInfoDef& info = *instruction.info;
+  if (!info.is_memory || info.is_atomic || instruction.operands.size() < 3) {
+    return false;
+  }
+  const uint32_t bits = ValueWidth(info);
+  const uint32_t bytes = std::min<uint32_t>((bits + 7u) / 8u, 32u);
+  if (bytes == 0) {
+    return false;
+  }
+  const std::string_view kind = info.memory_kind;
+  if (kind != "Load" && kind != "Store") {
+    return false;
+  }
+
+  if (instruction.encoding_id == 11) {
+    if (shared_memory.empty()) {
+      throw std::runtime_error("xcore machine: no shared memory allocated");
+    }
+    if (instruction.operands.size() != 3) {
+      return false;
+    }
+    const bool is_load = kind == "Load";
+    const uint32_t address_reg = is_load ? instruction.operands[1].index
+                                         : instruction.operands[0].index;
+    const uint64_t offset = is_load ? instruction.operands[2].value
+                                    : instruction.operands[1].value;
+    const uint32_t data_reg = is_load ? instruction.operands[0].index
+                                      : instruction.operands[2].index;
+    for (uint32_t lane = 0; lane < wave.thread_count && lane < 64; ++lane) {
+      if (!wave.xmsk.test(lane)) {
+        continue;
+      }
+      const uint64_t address =
+          static_cast<uint32_t>(wave.r.at(address_reg).at(lane)) + offset;
+      if (address + bytes > shared_memory.size()) {
+        throw std::runtime_error("xcore machine: shared access out of range");
+      }
+      if (is_load) {
+        std::array<std::byte, 32> value{};
+        std::memcpy(value.data(), shared_memory.data() + address, bytes);
+        WriteVectorBytes(wave, data_reg, lane,
+                         std::span<const std::byte>(value.data(), bytes));
+      } else {
+        std::array<std::byte, 32> value{};
+        ReadVectorBytes(wave, data_reg, lane, bytes, value);
+        std::memcpy(shared_memory.data() + address, value.data(), bytes);
+      }
+    }
+    ++executed;
+    wave.pc += instruction.size_bytes;
+    return true;
+  }
+
+  if (instruction.encoding_id != 12) {
+    return false;
+  }
+  const bool is_load = kind == "Load";
+  const bool has_saddr =
+      instruction.operands.size() >= 4 &&
+      instruction.operands[is_load ? 1 : 0].kind ==
+          DecodedOperandKind::ScalarReg;
+  const uint64_t shared_base =
+      has_saddr ? (wave.s.at(instruction.operands[is_load ? 1 : 0].index) |
+                   (wave.s.at(instruction.operands[is_load ? 1 : 0].index + 1)
+                    << 32u))
+                : 0;
+  const uint32_t address_reg =
+      is_load ? instruction.operands[has_saddr ? 2 : 1].index
+              : instruction.operands[has_saddr ? 1 : 0].index;
+  const uint64_t offset = is_load
+                              ? instruction.operands[has_saddr ? 3 : 2].value
+                              : instruction.operands[has_saddr ? 2 : 1].value;
+  const uint32_t data_reg = is_load ? instruction.operands[0].index
+                                    : instruction.operands.back().index;
+  for (uint32_t lane = 0; lane < wave.thread_count && lane < 64; ++lane) {
+    if (!wave.xmsk.test(lane)) {
+      continue;
+    }
+    const uint64_t vector_address =
+        wave.r.at(address_reg).at(lane) |
+        (wave.r.at(address_reg + 1).at(lane) << 32u);
+    const uint64_t address = shared_base + vector_address + offset;
+    if (is_load) {
+      const auto value = ReadGlobalBytes(memory, address, bytes);
+      WriteVectorBytes(wave, data_reg, lane,
+                       std::span<const std::byte>(value.data(), bytes));
+    } else {
+      std::array<std::byte, 32> value{};
+      ReadVectorBytes(wave, data_reg, lane, bytes, value);
+      WriteGlobalBytes(memory, address,
+                       std::span<const std::byte>(value.data(), bytes));
+    }
+  }
+  ++executed;
+  wave.pc += instruction.size_bytes;
+  return true;
+}
+
+bool TryExecuteAtomic(const DecodedInstruction& instruction, WaveState& wave,
+                      MemorySystem& memory, std::span<std::byte> shared_memory,
+                      uint64_t& executed) {
+  const XcoreOpcodeInfoDef& info = *instruction.info;
+  if (!info.is_atomic || instruction.operands.size() < 3) {
+    return false;
+  }
+  const uint32_t bits = ValueWidth(info);
+  if (bits != 32 && bits != 64) {
+    return false;
+  }
+  const uint32_t bytes = bits / 8u;
+  if (instruction.encoding_id != 11 && instruction.encoding_id != 12) {
+    return false;
+  }
+
+  const bool shared_segment = instruction.encoding_id == 11;
+  const bool has_return = info.atomic_return;
+  const auto& operands = instruction.operands;
+  uint32_t address_index = 0;
+  uint32_t offset_index = 1;
+  uint32_t data_index = static_cast<uint32_t>(operands.size() - 1);
+  uint32_t destination_index = 0;
+  bool has_scalar_base = false;
+  uint32_t scalar_base_index = 0;
+  if (shared_segment) {
+    if (has_return) {
+      destination_index = 0;
+      address_index = 1;
+      offset_index = 2;
+    } else {
+      address_index = 0;
+      offset_index = 1;
+    }
+  } else {
+    destination_index = 0;
+    has_scalar_base = operands.size() == 5;
+    address_index = has_scalar_base ? 2u : 1u;
+    offset_index = has_scalar_base ? 3u : 2u;
+    scalar_base_index = has_scalar_base ? 1u : 0u;
+  }
+
+  const std::string_view operation = info.atomic_op;
+  bool is_float = operation.find("F32") != std::string_view::npos ||
+                  operation.find("F64") != std::string_view::npos;
+  bool is_signed = operation.find("I32") != std::string_view::npos ||
+                   operation.find("I64") != std::string_view::npos;
+  bool cmpswap = operation.starts_with("Cmpswap");
+  bool supported = cmpswap || operation.starts_with("Add") ||
+                   operation.starts_with("Sub") || operation.starts_with("And") ||
+                   operation.starts_with("Or") || operation.starts_with("Xor") ||
+                   operation.starts_with("Min") || operation.starts_with("Max") ||
+                   operation.starts_with("Swap") || operation.starts_with("Inc") ||
+                   operation.starts_with("Dec");
+  if (!supported || (cmpswap && (bits != 32 || shared_segment))) {
+    return false;
+  }
+
+  for (uint32_t lane = 0; lane < wave.thread_count && lane < 64; ++lane) {
+    if (!wave.xmsk.test(lane)) {
+      continue;
+    }
+    const uint64_t scalar_base =
+        has_scalar_base
+            ? (wave.s.at(operands[scalar_base_index].index) |
+               (wave.s.at(operands[scalar_base_index].index + 1) << 32u))
+            : 0;
+    const uint32_t address_reg = operands[address_index].index;
+    const uint64_t vector_address =
+        wave.r.at(address_reg).at(lane) |
+        (wave.r.at(address_reg + 1).at(lane) << 32u);
+    const uint64_t address = scalar_base + vector_address +
+                             static_cast<uint64_t>(operands[offset_index].value);
+    if (shared_segment) {
+      if (shared_memory.empty() || address + bytes > shared_memory.size()) {
+        throw std::runtime_error("xcore machine: shared atomic out of range");
+      }
+    }
+
+    std::array<std::byte, 32> buffer{};
+    if (shared_segment) {
+      std::memcpy(buffer.data(), shared_memory.data() + address, bytes);
+    } else {
+      buffer = ReadGlobalBytes(memory, address, bytes);
+    }
+    uint64_t old_value = 0;
+    std::memcpy(&old_value, buffer.data(), bytes);
+    const uint64_t data =
+        ReadLaneValue(operands[data_index], wave, lane, bits);
+
+    uint64_t new_value = old_value;
+    if (is_float) {
+      if (bits != 32) {
+        return false;
+      }
+      const float lhs = std::bit_cast<float>(static_cast<uint32_t>(old_value));
+      const float rhs = std::bit_cast<float>(static_cast<uint32_t>(data));
+      if (operation.starts_with("Add")) {
+        new_value = std::bit_cast<uint32_t>(lhs + rhs);
+      } else if (operation.starts_with("Max")) {
+        new_value = std::bit_cast<uint32_t>(std::max(lhs, rhs));
+      } else if (operation.starts_with("Min")) {
+        new_value = std::bit_cast<uint32_t>(std::min(lhs, rhs));
+      } else {
+        return false;
+      }
+    } else if (cmpswap) {
+      const uint64_t compare =
+          ReadLaneValue(operands[data_index], wave, lane, 32);
+      const uint64_t replacement =
+          operands.size() > data_index + 1
+              ? ReadLaneValue(operands[data_index + 1], wave, lane, 32)
+              : 0;
+      new_value = old_value == compare ? replacement : old_value;
+    } else if (operation.starts_with("Add")) {
+      new_value = old_value + data;
+    } else if (operation.starts_with("Sub")) {
+      new_value = old_value - data;
+    } else if (operation.starts_with("And")) {
+      new_value = old_value & data;
+    } else if (operation.starts_with("Or")) {
+      new_value = old_value | data;
+    } else if (operation.starts_with("Xor")) {
+      new_value = old_value ^ data;
+    } else if (operation.starts_with("Swap")) {
+      new_value = data;
+    } else if (operation.starts_with("Inc")) {
+      new_value = old_value + 1u;
+    } else if (operation.starts_with("Dec")) {
+      new_value = old_value - 1u;
+    } else if (operation.starts_with("Min")) {
+      if (is_signed) {
+        const int64_t lhs = static_cast<int64_t>(
+            bits == 64 ? old_value
+                       : static_cast<int32_t>(static_cast<uint32_t>(old_value)));
+        const int64_t rhs = static_cast<int64_t>(
+            bits == 64 ? data
+                       : static_cast<int32_t>(static_cast<uint32_t>(data)));
+        new_value = static_cast<uint64_t>(std::min(lhs, rhs));
+      } else {
+        new_value = std::min(old_value, data);
+      }
+    } else if (operation.starts_with("Max")) {
+      if (is_signed) {
+        const int64_t lhs = static_cast<int64_t>(
+            bits == 64 ? old_value
+                       : static_cast<int32_t>(static_cast<uint32_t>(old_value)));
+        const int64_t rhs = static_cast<int64_t>(
+            bits == 64 ? data
+                       : static_cast<int32_t>(static_cast<uint32_t>(data)));
+        new_value = static_cast<uint64_t>(std::max(lhs, rhs));
+      } else {
+        new_value = std::max(old_value, data);
+      }
+    } else {
+      return false;
+    }
+
+    const uint64_t width_mask = WidthMask(bits);
+    new_value &= width_mask;
+    std::memcpy(buffer.data(), &new_value, bytes);
+    if (shared_segment) {
+      std::memcpy(shared_memory.data() + address, buffer.data(), bytes);
+    } else {
+      WriteGlobalBytes(memory, address, std::span<const std::byte>(buffer.data(), bytes));
+    }
+    if (has_return) {
+      WriteLaneValue(wave, destination_index, lane, old_value, bits);
+    }
+  }
+  ++executed;
+  wave.pc += instruction.size_bytes;
+  return true;
+}
+
+bool TryExecuteControl(const DecodedInstruction& instruction, WaveState& wave,
+                       uint64_t& executed) {
+  const XcoreOpcodeInfoDef& info = *instruction.info;
+  if (info.is_branch) {
+    const std::string_view mnemonic = instruction.mnemonic;
+    bool take = true;
+    if (mnemonic.find("XMSKZ") != std::string_view::npos) {
+      take = wave.xmsk.none();
+    } else if (mnemonic.find("XMSKNZ") != std::string_view::npos) {
+      take = wave.xmsk.any();
+    } else if (mnemonic.find("CMSKZ") != std::string_view::npos) {
+      take = wave.cmsk == 0;
+    } else if (mnemonic.find("SMSKZ") != std::string_view::npos) {
+      take = wave.smsk == 0;
+    } else if (mnemonic.find("CMSKNZ") != std::string_view::npos) {
+      take = wave.cmsk != 0;
+    } else if (mnemonic.find("SMSKNZ") != std::string_view::npos) {
+      take = wave.smsk != 0;
+    }
+    if (take) {
+      if (instruction.branch_target_pc < 0) {
+        throw std::runtime_error("xcore machine: branch target is invalid");
+      }
+      wave.pc = static_cast<uint64_t>(instruction.branch_target_pc);
+    } else {
+      wave.pc += instruction.size_bytes;
+    }
+    ++executed;
+    return true;
+  }
+  if (info.is_sync || info.opcode_class == XcoreOpcodeClass::Barrier ||
+      info.opcode_class == XcoreOpcodeClass::Arrive ||
+      info.opcode_class == XcoreOpcodeClass::Control ||
+      info.opcode_class == XcoreOpcodeClass::Special ||
+      info.opcode_class == XcoreOpcodeClass::Timer ||
+      info.opcode_class == XcoreOpcodeClass::CacheControl) {
+    ++executed;
+    wave.pc += instruction.size_bytes;
+    return true;
+  }
+  return false;
 }
 
 void ExecuteInstruction(const DecodedInstruction& instruction,
@@ -452,6 +1276,18 @@ void ExecuteInstruction(const DecodedInstruction& instruction,
       return;
     }
     default:
+      if (TryExecuteAlu(instruction, wave, executed)) {
+        return;
+      }
+      if (TryExecuteAtomic(instruction, wave, memory, shared_memory, executed)) {
+        return;
+      }
+      if (TryExecuteMemory(instruction, wave, memory, shared_memory, executed)) {
+        return;
+      }
+      if (TryExecuteControl(instruction, wave, executed)) {
+        return;
+      }
       throw std::runtime_error("xcore machine: unsupported native opcode " +
                                std::string(instruction.mnemonic));
   }

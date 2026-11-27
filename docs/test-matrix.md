@@ -79,6 +79,19 @@
 | `execution/encoded_semantic_handler_registry_test.cpp` | Handler 注册 | P0 |
 | `execution/encoded_semantic_execute_test.cpp` | Handler 执行 | P0 |
 
+### 4.4 xcore1000 原生命令解码与执行
+
+| 测试文件 | 覆盖范围 | 优先级 |
+|----------|----------|--------|
+| `xcore/xcore_decode_coverage_test.cpp` | 全部 572 个 golden opcode 解码、classification/metadata、GVM segment、SHFL 扩展 | P0 |
+| `xcore/xcore_vecadd_test.cpp` | 真实 mxcc vecadd 文本解码与功能执行 | P0 |
+| `xcore/xcore_example_kernels_test.cpp` | fma-loop / shared-reverse / atomic-reduction 示例执行 | P0 |
+| `xcore/xcore_generic_execution_test.cpp` | generic 向量 ALU、宽 global store、通用执行路径 | P1 |
+
+```bash
+./build-ninja/tests/gpu_model_tests --gtest_filter='XcoreDecodeCoverageTest.*:XcoreVecaddTest.*:XcoreExampleKernelsTest.*:XcoreGenericExecutionTest.*'
+```
+
 **运行命令：**
 ```bash
 # Functional

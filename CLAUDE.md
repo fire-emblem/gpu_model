@@ -278,6 +278,8 @@ The MAP500 golden ISA lives in `docs/architecture/xcore1000/map500_ISA_golden_v1
 
 The compiler-visible view is cross-checked against the MetaXGPU LLVM backend for xcore1000 only. Regenerate with `python3 tools/xcore_isa/extract_metaxgpu_backend.py` and verify with `--check`; outputs are `configs/isa/xcore1000/metaxgpu_backend.json`, `metaxgpu_backend_isa.csv`, and `docs/architecture/xcore1000/llvm-metaxgpu-backend.md`. The extract reports 598 LLVM mnemonics vs 572 golden instructions (570 common, 0 opcode mismatches for common instructions) plus register/scheduler/async-counter facts. Later generations are intentionally left blank.
 
+The native `gpu_model::xcore` decoder covers all 572 golden opcodes (`XcoreDecodeCoverageTest`), including GVM segment disambiguation and SHFL extension dwords. Functional execution passes the xcore examples; verify with `./build-ninja/tests/gpu_model_tests --gtest_filter='XcoreDecodeCoverageTest.*:XcoreVecaddTest.*:XcoreExampleKernelsTest.*:XcoreGenericExecutionTest.*'` and `./build-ninja/gpu_model_xcore_examples_demo`.
+
 ## Engineering Constraints (from AGENTS.md)
 
 **Important:** See `AGENTS.md` for the complete engineering constraints. Key points:
