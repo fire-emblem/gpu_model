@@ -110,11 +110,16 @@ std::vector<DecodedInstruction> BinaryDecoder::Decode(std::span<const std::byte>
       word |= static_cast<uint64_t>(std::to_integer<uint8_t>(text[offset + byte]))
               << (byte * 8);
     }
+    if (word == 0) {
+      break;  // trailing padding after ENDK
+    }
     const uint32_t low = static_cast<uint32_t>(word & 0xffffffffu);
     const uint32_t high = static_cast<uint32_t>(word >> 32u);
     const uint8_t encoding_id = static_cast<uint8_t>(low & 0xfu);
+    const uint16_t opcode_mask =
+        encoding_id == 11 ? 0x7fu : (encoding_id == 8 ? 0x7u : 0x1ffu);
     const uint16_t encoding_opcode =
-        static_cast<uint16_t>((low >> 4u) & (encoding_id == 11 ? 0x7fu : 0x1ffu));
+        static_cast<uint16_t>((low >> 4u) & opcode_mask);
     const uint8_t segment = static_cast<uint8_t>((low >> 27u) & 0x3u);
     const auto match = FindInstruction(table, encoding_id, encoding_opcode, segment);
     const std::string_view mnemonic = match.definition->mnemonic;
@@ -132,12 +137,17 @@ std::vector<DecodedInstruction> BinaryDecoder::Decode(std::span<const std::byte>
     const uint8_t s0sel = static_cast<uint8_t>((low >> 13u) & 0x3u);
     const uint32_t scalar_src0 = high & 0xffu;
 
-    if (mnemonic == "LDU_B32" || mnemonic == "LDU_B256") {
+    if (mnemonic == "LDU_B32" || mnemonic == "LDU_B64" ||
+        mnemonic == "LDU_B128" || mnemonic == "LDU_B256") {
       const uint8_t sdata = static_cast<uint8_t>((low >> 21u) & 0x7fu);
       const uint8_t sbase = static_cast<uint8_t>((low >> 14u) & 0x7fu);
       const int64_t offset_value = SignExtend(high & 0x1fffffu, 21);
+      const uint8_t count = mnemonic == "LDU_B256" ? 8
+                            : mnemonic == "LDU_B128" ? 4
+                            : mnemonic == "LDU_B64" ? 2
+                                                     : 1;
       instruction.operands = {
-          DecodedOperand::ScalarReg(sdata, mnemonic == "LDU_B256" ? 8 : 1),
+          DecodedOperand::ScalarReg(sdata, count),
           DecodedOperand::ScalarReg(sbase),
           DecodedOperand::Immediate(static_cast<uint64_t>(offset_value)),
       };
@@ -194,6 +204,20 @@ std::vector<DecodedInstruction> BinaryDecoder::Decode(std::span<const std::byte>
           DecodeSourceCode(src1_code, 0, 0),
           src2,
       };
+    } else if (mnemonic == "ATOM_GLOBAL_ADD_I32" ||
+               mnemonic == "ATOM_GLOBAL_ADD_U32") {
+      const uint8_t rdst = static_cast<uint8_t>((high >> 23u) & 0xffu);
+      const uint8_t saddr = static_cast<uint8_t>((high >> 16u) & 0x7fu);
+      const uint8_t addr = static_cast<uint8_t>(high & 0xffu);
+      const uint8_t data = static_cast<uint8_t>((high >> 8u) & 0xffu);
+      const int64_t offset_value = SignExtend((low >> 13u) & 0x1fffu, 13);
+      instruction.operands = {
+          DecodedOperand::VectorReg(rdst),
+          DecodedOperand::ScalarReg(saddr, 2),
+          DecodedOperand::VectorReg(addr, 2),
+          DecodedOperand::Immediate(static_cast<uint64_t>(offset_value)),
+          DecodedOperand::VectorReg(data),
+      };
     } else if (mnemonic == "LDG_B32" || mnemonic == "STG_B32") {
       const uint8_t data = static_cast<uint8_t>((high >> 8u) & 0xffu);
       const uint8_t addr = static_cast<uint8_t>(high & 0xffu);
@@ -215,6 +239,62 @@ std::vector<DecodedInstruction> BinaryDecoder::Decode(std::span<const std::byte>
             DecodedOperand::VectorReg(data),
         };
       }
+    } else if (mnemonic == "MOV_B32") {
+      const uint8_t rdst = static_cast<uint8_t>((low >> 15u) & 0xffu);
+      instruction.operands = {
+          DecodedOperand::VectorReg(rdst),
+          DecodeSourceCode(high & 0x1ffu, high, s0sel),
+      };
+    } else if (mnemonic == "FMKA_F32") {
+      const uint8_t rdst = static_cast<uint8_t>((low >> 24u) & 0xffu);
+      const uint8_t rsrc1 = static_cast<uint8_t>((low >> 16u) & 0xffu);
+      const uint8_t rsrc0 = static_cast<uint8_t>((low >> 8u) & 0xffu);
+      instruction.operands = {
+          DecodedOperand::VectorReg(rdst),
+          DecodedOperand::VectorReg(rsrc0),
+          DecodedOperand::Immediate(high),
+          DecodedOperand::VectorReg(rsrc1),
+      };
+    } else if (mnemonic == "FMA_F32" || mnemonic == "SHL_ADD_U32" ||
+               mnemonic == "XADD_U32") {
+      const uint8_t rdst = static_cast<uint8_t>((low >> 16u) & 0xffu);
+      const uint32_t src0_code = high & 0x1ffu;
+      const uint32_t src1_code = (high >> 9u) & 0x1ffu;
+      const uint32_t src2_code = (high >> 18u) & 0x1ffu;
+      instruction.operands = {
+          DecodedOperand::VectorReg(rdst),
+          DecodeSourceCode(src0_code, 0, 0),
+          DecodeSourceCode(src1_code, 0, 0),
+          DecodeSourceCode(src2_code, 0, 0),
+      };
+    } else if (mnemonic == "FMAC_F32") {
+      const uint8_t rdst = static_cast<uint8_t>((low >> 24u) & 0xffu);
+      const uint32_t src1_code = (low >> 15u) & 0x1ffu;
+      instruction.operands = {
+          DecodedOperand::VectorReg(rdst),
+          DecodeSourceCode(high & 0x1ffu, high, s0sel),
+          DecodeSourceCode(src1_code, 0, 0),
+      };
+    } else if (mnemonic == "LDS_B32" || mnemonic == "STS_B32") {
+      const uint8_t rdst = static_cast<uint8_t>((high >> 24u) & 0xffu);
+      const uint8_t data0 = static_cast<uint8_t>((high >> 8u) & 0xffu);
+      const uint8_t addr = static_cast<uint8_t>(high & 0xffu);
+      const uint8_t offset0 = static_cast<uint8_t>((low >> 16u) & 0xffu);
+      if (mnemonic == "LDS_B32") {
+        instruction.operands = {
+            DecodedOperand::VectorReg(rdst),
+            DecodedOperand::VectorReg(addr),
+            DecodedOperand::Immediate(offset0),
+        };
+      } else {
+        instruction.operands = {
+            DecodedOperand::VectorReg(addr),
+            DecodedOperand::Immediate(offset0),
+            DecodedOperand::VectorReg(data0),
+        };
+      }
+    } else if (mnemonic == "BARRIER") {
+      instruction.operands = {};
     } else if (mnemonic == "ENDK") {
       instruction.operands = {};
     } else {

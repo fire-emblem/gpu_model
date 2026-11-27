@@ -8,6 +8,7 @@
 #include <cstring>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 #include "instruction/decode/xcore/xcore_binary_decoder.h"
 #include "state/memory/memory_system.h"
@@ -90,10 +91,13 @@ void WriteGlobalU32(MemorySystem& memory, uint64_t address, uint32_t value) {
 void ExecuteInstruction(const DecodedInstruction& instruction,
                         WaveState& wave,
                         MemorySystem& memory,
+                        std::span<std::byte> shared_memory,
                         uint64_t& executed) {
   const auto& operands = instruction.operands;
   switch (instruction.opcode) {
     case Opcode::LDU_B32:
+    case Opcode::LDU_B64:
+    case Opcode::LDU_B128:
     case Opcode::LDU_B256: {
       if (operands.size() < 3) {
         throw std::runtime_error("xcore machine: malformed LDU");
@@ -101,7 +105,10 @@ void ExecuteInstruction(const DecodedInstruction& instruction,
       const uint32_t dest = operands.at(0).index;
       const uint32_t base = operands.at(1).index;
       const int64_t offset = static_cast<int64_t>(operands.at(2).value);
-      const uint32_t bytes = instruction.opcode == Opcode::LDU_B256 ? 32u : 4u;
+      const uint32_t bytes = instruction.opcode == Opcode::LDU_B256 ? 32u
+                            : instruction.opcode == Opcode::LDU_B128 ? 16u
+                            : instruction.opcode == Opcode::LDU_B64 ? 8u
+                                                                    : 4u;
       const uint64_t address = wave.s.at(base) + static_cast<uint64_t>(offset);
       const auto buffer = ReadPoolBytes(memory, address, bytes);
       for (uint32_t index = 0; index < bytes / 4; ++index) {
@@ -272,6 +279,167 @@ void ExecuteInstruction(const DecodedInstruction& instruction,
       wave.pc += instruction.size_bytes;
       return;
     }
+    case Opcode::MOV_B32: {
+      const uint32_t dest = operands.at(0).index;
+      for (uint32_t lane = 0; lane < wave.thread_count && lane < 64; ++lane) {
+        if (!wave.xmsk.test(lane)) {
+          continue;
+        }
+        wave.r.at(dest).at(lane) = ReadLane(operands.at(1), wave, lane);
+      }
+      ++executed;
+      wave.pc += instruction.size_bytes;
+      return;
+    }
+    case Opcode::FMKA_F32: {
+      const uint32_t dest = operands.at(0).index;
+      const uint32_t lhs_reg = operands.at(1).index;
+      const uint32_t rhs_reg = operands.at(3).index;
+      const float constant = std::bit_cast<float>(static_cast<uint32_t>(operands.at(2).value));
+      for (uint32_t lane = 0; lane < wave.thread_count && lane < 64; ++lane) {
+        if (!wave.xmsk.test(lane)) {
+          continue;
+        }
+        const float lhs = std::bit_cast<float>(
+            static_cast<uint32_t>(wave.r.at(lhs_reg).at(lane)));
+        const float rhs = std::bit_cast<float>(
+            static_cast<uint32_t>(wave.r.at(rhs_reg).at(lane)));
+        wave.r.at(dest).at(lane) = std::bit_cast<uint32_t>(lhs * constant + rhs);
+      }
+      ++executed;
+      wave.pc += instruction.size_bytes;
+      return;
+    }
+    case Opcode::FMA_F32: {
+      const uint32_t dest = operands.at(0).index;
+      for (uint32_t lane = 0; lane < wave.thread_count && lane < 64; ++lane) {
+        if (!wave.xmsk.test(lane)) {
+          continue;
+        }
+        const float src0 = std::bit_cast<float>(
+            static_cast<uint32_t>(ReadLane(operands.at(1), wave, lane)));
+        const float src1 = std::bit_cast<float>(
+            static_cast<uint32_t>(ReadLane(operands.at(2), wave, lane)));
+        const float src2 = std::bit_cast<float>(
+            static_cast<uint32_t>(ReadLane(operands.at(3), wave, lane)));
+        wave.r.at(dest).at(lane) = std::bit_cast<uint32_t>(src0 * src1 + src2);
+      }
+      ++executed;
+      wave.pc += instruction.size_bytes;
+      return;
+    }
+    case Opcode::FMAC_F32: {
+      const uint32_t dest = operands.at(0).index;
+      for (uint32_t lane = 0; lane < wave.thread_count && lane < 64; ++lane) {
+        if (!wave.xmsk.test(lane)) {
+          continue;
+        }
+        const float accumulator = std::bit_cast<float>(
+            static_cast<uint32_t>(wave.r.at(dest).at(lane)));
+        const float src0 = std::bit_cast<float>(
+            static_cast<uint32_t>(ReadLane(operands.at(1), wave, lane)));
+        const float src1 = std::bit_cast<float>(
+            static_cast<uint32_t>(ReadLane(operands.at(2), wave, lane)));
+        wave.r.at(dest).at(lane) = std::bit_cast<uint32_t>(src0 * src1 + accumulator);
+      }
+      ++executed;
+      wave.pc += instruction.size_bytes;
+      return;
+    }
+    case Opcode::SHL_ADD_U32:
+    case Opcode::XADD_U32: {
+      const uint32_t dest = operands.at(0).index;
+      for (uint32_t lane = 0; lane < wave.thread_count && lane < 64; ++lane) {
+        if (!wave.xmsk.test(lane)) {
+          continue;
+        }
+        const uint32_t src0 = static_cast<uint32_t>(
+            ReadLane(operands.at(1), wave, lane));
+        const uint32_t src1 = static_cast<uint32_t>(
+            ReadLane(operands.at(2), wave, lane));
+        const uint32_t src2 = static_cast<uint32_t>(
+            ReadLane(operands.at(3), wave, lane));
+        if (instruction.opcode == Opcode::SHL_ADD_U32) {
+          wave.r.at(dest).at(lane) = (src1 << (src0 & 31u)) + src2;
+        } else {
+          wave.r.at(dest).at(lane) = (src0 ^ src1) + src2;
+        }
+      }
+      ++executed;
+      wave.pc += instruction.size_bytes;
+      return;
+    }
+    case Opcode::ATOM_GLOBAL_ADD_I32:
+    case Opcode::ATOM_GLOBAL_ADD_U32: {
+      const uint32_t rdst = operands.at(0).index;
+      const uint32_t saddr = operands.at(1).index;
+      const uint32_t addr_reg = operands.at(2).index;
+      const int64_t offset = static_cast<int64_t>(operands.at(3).value);
+      const uint32_t data_reg = operands.at(4).index;
+      const uint64_t scalar_base =
+          wave.s.at(saddr) | (wave.s.at(saddr + 1) << 32u);
+      for (uint32_t lane = 0; lane < wave.thread_count && lane < 64; ++lane) {
+        if (!wave.xmsk.test(lane)) {
+          continue;
+        }
+        const uint64_t vector_offset =
+            wave.r.at(addr_reg).at(lane) |
+            (wave.r.at(addr_reg + 1).at(lane) << 32u);
+        const uint64_t address =
+            scalar_base + vector_offset + static_cast<uint64_t>(offset);
+        const uint32_t old_value = ReadGlobalU32(memory, address);
+        const uint32_t data = static_cast<uint32_t>(wave.r.at(data_reg).at(lane));
+        WriteGlobalU32(memory, address, old_value + data);
+        wave.r.at(rdst).at(lane) = old_value;
+      }
+      ++executed;
+      wave.pc += instruction.size_bytes;
+      return;
+    }
+    case Opcode::LDS_B32:
+    case Opcode::STS_B32: {
+      if (shared_memory.empty()) {
+        throw std::runtime_error("xcore machine: no shared memory allocated");
+      }
+      if (instruction.opcode == Opcode::LDS_B32) {
+        const uint32_t dest = operands.at(0).index;
+        const uint32_t addr_reg = operands.at(1).index;
+        const uint32_t offset = static_cast<uint32_t>(operands.at(2).value);
+        for (uint32_t lane = 0; lane < wave.thread_count && lane < 64; ++lane) {
+          if (!wave.xmsk.test(lane)) {
+            continue;
+          }
+          const uint64_t address =
+              static_cast<uint32_t>(wave.r.at(addr_reg).at(lane)) + offset;
+          if (address + 4 > shared_memory.size()) {
+            throw std::runtime_error("xcore machine: shared load out of range");
+          }
+          uint32_t value = 0;
+          std::memcpy(&value, shared_memory.data() + address, sizeof(value));
+          wave.r.at(dest).at(lane) = value;
+        }
+      } else {
+        const uint32_t addr_reg = operands.at(0).index;
+        const uint32_t offset = static_cast<uint32_t>(operands.at(1).value);
+        const uint32_t data_reg = operands.at(2).index;
+        for (uint32_t lane = 0; lane < wave.thread_count && lane < 64; ++lane) {
+          if (!wave.xmsk.test(lane)) {
+            continue;
+          }
+          const uint64_t address =
+              static_cast<uint32_t>(wave.r.at(addr_reg).at(lane)) + offset;
+          if (address + 4 > shared_memory.size()) {
+            throw std::runtime_error("xcore machine: shared store out of range");
+          }
+          const uint32_t value = static_cast<uint32_t>(wave.r.at(data_reg).at(lane));
+          std::memcpy(shared_memory.data() + address, &value, sizeof(value));
+        }
+      }
+      ++executed;
+      wave.pc += instruction.size_bytes;
+      return;
+    }
+    case Opcode::BARRIER:
     case Opcode::SNOP:
     case Opcode::ARRIVE: {
       ++executed;
@@ -305,6 +473,7 @@ MachineResult Machine::Run(std::span<const std::byte> text,
     const uint32_t waves_per_block =
         (launch.block_dim_x + 63u) / 64u;
     for (uint32_t block = 0; block < launch.grid_dim_x; ++block) {
+      std::vector<std::byte> shared_memory(launch.shared_memory_bytes);
       for (uint32_t wave_id = 0; wave_id < waves_per_block; ++wave_id) {
         WaveState wave;
         const uint32_t first_thread = wave_id * 64u;
@@ -335,6 +504,8 @@ MachineResult Machine::Run(std::span<const std::byte> text,
             throw std::runtime_error("xcore machine: instruction step limit");
           }
           ExecuteInstruction(instructions[index], wave, memory,
+                             std::span<std::byte>(shared_memory.data(),
+                                                  shared_memory.size()),
                              result.instructions_executed);
         }
       }

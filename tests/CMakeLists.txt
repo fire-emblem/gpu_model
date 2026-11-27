@@ -9,6 +9,7 @@ add_executable(gpu_model_tests
   occupancy/occupancy_calculator_test.cpp
   isa/xcore_isa_table_test.cpp
   xcore/xcore_vecadd_test.cpp
+  xcore/xcore_example_kernels_test.cpp
   arch/issue_config_test.cpp
   arch/gpu_arch_spec_test.cpp
   arch/topology_defaults_test.cpp

@@ -331,6 +331,18 @@ target_include_directories(gpu_model_wave32_vs_wave64_demo PRIVATE
 )
 gpu_model_enable_warnings(gpu_model_wave32_vs_wave64_demo)
 
+add_executable(gpu_model_xcore_examples_demo
+  examples/xcore/xcore_examples_demo.cpp
+)
+target_link_libraries(gpu_model_xcore_examples_demo PRIVATE gpu_model)
+target_include_directories(gpu_model_xcore_examples_demo PRIVATE
+  ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+target_compile_definitions(gpu_model_xcore_examples_demo PRIVATE
+  GPU_MODEL_EXAMPLES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/examples/xcore"
+)
+gpu_model_enable_warnings(gpu_model_xcore_examples_demo)
+
 add_subdirectory(tests)
 
 # 支持自定义 ROCm 路径 (优先使用环境变量 ROCM_PATH)
