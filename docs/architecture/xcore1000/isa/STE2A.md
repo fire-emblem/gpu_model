@@ -13,56 +13,56 @@ Single Thread Encoding 2A. This is an instruction for a single thread with two i
 
 ## Instructions
 
-| Opcode | Global | Mnemonic | Family | Segment | SHFL | Syntax |
-|---:|---:|---|---|---|---|---|
-| 0 | — | `SADD_CO_U32` | ScalarAlu | None |  | `sadd_co_u32    sdst,            ssrc0,              ssrc1` |
-| 1 | — | `SADD_CO_I32` | ScalarAlu | None |  | `sadd_co_i32    sdst,            ssrc0,              ssrc1` |
-| 2 | — | `SSUB_CO_U32` | ScalarAlu | None |  | `ssub_co_u32    sdst,            ssrc0,              ssrc1` |
-| 3 | — | `SSUB_CO_I32` | ScalarAlu | None |  | `ssub_co_i32    sdst,            ssrc0,              ssrc1` |
-| 4 | — | `SADDC_CO_U32` | ScalarAlu | None |  | `saddc_co_u32   sdst,            ssrc0,              ssrc1` |
-| 5 | — | `SSUBB_CO_U32` | ScalarAlu | None |  | `ssubb_co_u32   sdst,            ssrc0,              ssrc1` |
-| 6 | — | `SMIN_U32` | ScalarAlu | None |  | `smin_u32       sdst,            ssrc0,              ssrc1` |
-| 7 | — | `SMIN_I32` | ScalarAlu | None |  | `smin_i32       sdst,            ssrc0,              ssrc1` |
-| 8 | — | `SMAX_U32` | ScalarAlu | None |  | `smax_u32       sdst,            ssrc0,              ssrc1` |
-| 9 | — | `SMAX_I32` | ScalarAlu | None |  | `smax_i32       sdst,            ssrc0,              ssrc1` |
-| 10 | — | `SCSEL_B32` | ScalarAlu | None |  | `scsel_b32      sdst,            ssrc0,              ssrc1` |
-| 11 | — | `SCSEL_B64` | ScalarAlu | None |  | `scsel_b64      sdst[2],         ssrc0[2],          ssrc1[2]` |
-| 12 | — | `SAND_B32` | ScalarAlu | None |  | `sand_b32       sdst,            ssrc0,             ssrc1` |
-| 13 | — | `SAND_B64` | ScalarAlu | None |  | `sand_b64       sdst[2],         ssrc0[2],          ssrc1[2]` |
-| 14 | — | `SOR_B32` | ScalarAlu | None |  | `sor_b32        sdst,            ssrc0,             ssrc1` |
-| 15 | — | `SOR_B64` | ScalarAlu | None |  | `sor_b64        sdst[2],         ssrc0[2],          ssrc1[2]` |
-| 16 | — | `SXOR_B32` | ScalarAlu | None |  | `sxor_b32       sdst,            ssrc0,             ssrc1` |
-| 17 | — | `SXOR_B64` | ScalarAlu | None |  | `sxor_b64       sdst[2],         ssrc0[2],          ssrc1[2]` |
-| 18 | — | `SANDN_B32` | ScalarAlu | None |  | `sandn_b32      sdst,            ssrc0,             ssrc1` |
-| 19 | — | `SANDN_B64` | ScalarAlu | None |  | `sandn_b64      sdst[2],         ssrc0[2],          ssrc1[2]` |
-| 20 | — | `SORN_B32` | ScalarAlu | None |  | `sorn_b32       sdst,            ssrc0,             ssrc1` |
-| 21 | — | `SORN_B64` | ScalarAlu | None |  | `sorn_b64       sdst[2],         ssrc0[2],          ssrc1[2]` |
-| 22 | — | `SNAND_B32` | ScalarAlu | None |  | `snand_b32      sdst,            ssrc0,             ssrc1` |
-| 23 | — | `SNAND_B64` | ScalarAlu | None |  | `snand_b64      sdst[2],         ssrc0[2],          ssrc1[2]` |
-| 24 | — | `SNOR_B32` | ScalarAlu | None |  | `snor_b32       sdst,            ssrc0,             ssrc1` |
-| 25 | — | `SNOR_B64` | ScalarAlu | None |  | `snor_b64       sdst[2],         ssrc0[2],          ssrc1[2]` |
-| 26 | — | `SNXOR_B32` | ScalarAlu | None |  | `snxor_b32      sdst,            ssrc0,             ssrc1` |
-| 27 | — | `SNXOR_B64` | ScalarAlu | None |  | `snxor_b64      sdst[2],         ssrc0[2],          ssrc1[2]` |
-| 28 | — | `SSHL_B32` | ScalarAlu | None |  | `sshl_b32       sdst,            ssrc0,             ssrc1` |
-| 29 | — | `SSHL_B64` | ScalarAlu | None |  | `sshl_b64       sdst[2],         ssrc0,             ssrc1[2]` |
-| 30 | — | `SSHR_B32` | ScalarAlu | None |  | `sshr_b32       sdst,            ssrc0,             ssrc1` |
-| 31 | — | `SSHR_B64` | ScalarAlu | None |  | `sshr_b64       sdst[2],         ssrc0,             ssrc1[2]` |
-| 32 | — | `SASHR_I32` | ScalarAlu | None |  | `sashr_i32      sdst,            ssrc0,             ssrc1` |
-| 33 | — | `SASHR_I64` | ScalarAlu | None |  | `sashr_i64      sdst[2],         ssrc0,             ssrc1[2]` |
-| 34 | — | `SBFM_B32` | ScalarAlu | None |  | `sbfm_b32       sdst,            ssrc0,             ssrc1` |
-| 35 | — | `SBFM_B64` | ScalarAlu | None |  | `sbfm_b64       sdst[2],         ssrc0,             ssrc1` |
-| 36 | — | `SBFE_U32` | ScalarAlu | None |  | `sbfe_u32       sdst,            ssrc0,              ssrc1` |
-| 37 | — | `SBFE_I32` | ScalarAlu | None |  | `sbfe_i32       sdst,            ssrc0,              ssrc1` |
-| 38 | — | `SBFE_U64` | ScalarAlu | None |  | `sbfe_u64       sdst[2],         ssrc0[2],             ssrc1` |
-| 39 | — | `SBFE_I64` | ScalarAlu | None |  | `sbfe_i64       sdst[2],         ssrc0[2],             ssrc1` |
-| 40 | — | `SMUL_I32` | ScalarAlu | None |  | `smul_i32       sdst,            ssrc0,             ssrc1` |
-| 41 | — | `SMUL_HI_U32` | ScalarAlu | None |  | `smul_hi_u32    sdst,            ssrc0,             ssrc1` |
-| 42 | — | `SMUL_HI_I32` | ScalarAlu | None |  | `smul_hi_i32    sdst,            ssrc0,             ssrc1` |
-| 43 | — | `SSHL1_ADD_U32` | ScalarAlu | None |  | `sshl1_add_u32     sdst,            ssrc0,          ssrc1` |
-| 44 | — | `SSHL2_ADD_U32` | ScalarAlu | None |  | `sshl2_add_u32     sdst,            ssrc0,          ssrc1` |
-| 45 | — | `SSHL3_ADD_U32` | ScalarAlu | None |  | `sshl3_add_u32     sdst,            ssrc0,          ssrc1` |
-| 46 | — | `SSHL4_ADD_U32` | ScalarAlu | None |  | `sshl4_add_u32     sdst,            ssrc0,          ssrc1` |
-| 48 | — | `SET_HWREG` | Special | None |  | `set_hwreg         ssrc0,                           ssrc1` |
+| Opcode | Global | Mnemonic | Category | Operation | Types | Width | Segment | SHFL |
+|---:|---:|---|---|---|---|---:|---|---|
+| 0 | — | `SADD_CO_U32` | Arithmetic | AddCarry | U32 | 32 | — |  |
+| 1 | — | `SADD_CO_I32` | Arithmetic | AddCarry | I32 | 32 | — |  |
+| 2 | — | `SSUB_CO_U32` | Arithmetic | SubBorrow | U32 | 32 | — |  |
+| 3 | — | `SSUB_CO_I32` | Arithmetic | SubBorrow | I32 | 32 | — |  |
+| 4 | — | `SADDC_CO_U32` | Arithmetic | AddCarry | U32 | 32 | — |  |
+| 5 | — | `SSUBB_CO_U32` | Arithmetic | SubBorrow | U32 | 32 | — |  |
+| 6 | — | `SMIN_U32` | MinMax | Min | U32 | 32 | — |  |
+| 7 | — | `SMIN_I32` | MinMax | Min | I32 | 32 | — |  |
+| 8 | — | `SMAX_U32` | MinMax | Max | U32 | 32 | — |  |
+| 9 | — | `SMAX_I32` | MinMax | Max | I32 | 32 | — |  |
+| 10 | — | `SCSEL_B32` | Select | Select | B32 | 32 | — |  |
+| 11 | — | `SCSEL_B64` | Select | Select | B64 | 64 | — |  |
+| 12 | — | `SAND_B32` | Bitwise | And | B32 | 32 | — |  |
+| 13 | — | `SAND_B64` | Bitwise | And | B64 | 64 | — |  |
+| 14 | — | `SOR_B32` | Bitwise | Or | B32 | 32 | — |  |
+| 15 | — | `SOR_B64` | Bitwise | Or | B64 | 64 | — |  |
+| 16 | — | `SXOR_B32` | Bitwise | Xor | B32 | 32 | — |  |
+| 17 | — | `SXOR_B64` | Bitwise | Xor | B64 | 64 | — |  |
+| 18 | — | `SANDN_B32` | Bitwise | And | B32 | 32 | — |  |
+| 19 | — | `SANDN_B64` | Bitwise | And | B64 | 64 | — |  |
+| 20 | — | `SORN_B32` | Bitwise | Or | B32 | 32 | — |  |
+| 21 | — | `SORN_B64` | Bitwise | Or | B64 | 64 | — |  |
+| 22 | — | `SNAND_B32` | Bitwise | Nand | B32 | 32 | — |  |
+| 23 | — | `SNAND_B64` | Bitwise | Nand | B64 | 64 | — |  |
+| 24 | — | `SNOR_B32` | Bitwise | Nor | B32 | 32 | — |  |
+| 25 | — | `SNOR_B64` | Bitwise | Nor | B64 | 64 | — |  |
+| 26 | — | `SNXOR_B32` | Bitwise | Xnor | B32 | 32 | — |  |
+| 27 | — | `SNXOR_B64` | Bitwise | Xnor | B64 | 64 | — |  |
+| 28 | — | `SSHL_B32` | Shift | ShiftLeft | B32 | 32 | — |  |
+| 29 | — | `SSHL_B64` | Shift | ShiftLeft | B64 | 64 | — |  |
+| 30 | — | `SSHR_B32` | Shift | ShiftRight | B32 | 32 | — |  |
+| 31 | — | `SSHR_B64` | Shift | ShiftRight | B64 | 64 | — |  |
+| 32 | — | `SASHR_I32` | Shift | ArithmeticShiftRight | I32 | 32 | — |  |
+| 33 | — | `SASHR_I64` | Shift | ArithmeticShiftRight | I64 | 64 | — |  |
+| 34 | — | `SBFM_B32` | Bitfield | BitFieldMask | B32 | 32 | — |  |
+| 35 | — | `SBFM_B64` | Bitfield | BitFieldMask | B64 | 64 | — |  |
+| 36 | — | `SBFE_U32` | Bitfield | SignedBitFieldExtract | U32 | 32 | — |  |
+| 37 | — | `SBFE_I32` | Bitfield | SignedBitFieldExtract | I32 | 32 | — |  |
+| 38 | — | `SBFE_U64` | Bitfield | SignedBitFieldExtract | U64 | 64 | — |  |
+| 39 | — | `SBFE_I64` | Bitfield | SignedBitFieldExtract | I64 | 64 | — |  |
+| 40 | — | `SMUL_I32` | Arithmetic | Mul | I32 | 32 | — |  |
+| 41 | — | `SMUL_HI_U32` | Arithmetic | MulHigh | U32 | 32 | — |  |
+| 42 | — | `SMUL_HI_I32` | Arithmetic | MulHigh | I32 | 32 | — |  |
+| 43 | — | `SSHL1_ADD_U32` | Shift | ShiftLeft | U32 | 32 | — |  |
+| 44 | — | `SSHL2_ADD_U32` | Shift | ShiftLeft | U32 | 32 | — |  |
+| 45 | — | `SSHL3_ADD_U32` | Shift | ShiftLeft | U32 | 32 | — |  |
+| 46 | — | `SSHL4_ADD_U32` | Shift | ShiftLeft | U32 | 32 | — |  |
+| 48 | — | `SET_HWREG` | Special | SetHwReg | B16 / B32 | 32 | — |  |
 
 ## Instruction Details
 

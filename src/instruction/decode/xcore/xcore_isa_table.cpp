@@ -1,5 +1,7 @@
 #include "instruction/decode/xcore/xcore_isa_table.h"
 
+#include <algorithm>
+
 #include "instruction/decode/xcore/internal/generated_xcore1000_isa_table.h"
 
 namespace gpu_model {
@@ -31,6 +33,17 @@ const XcoreInstructionDef* FindXcoreInstructionByName(const XcoreIsaTable& table
   for (const XcoreInstructionDef& instruction : table.instructions) {
     if (instruction.mnemonic == mnemonic) {
       return &instruction;
+    }
+  }
+  return nullptr;
+}
+
+const XcoreOpcodeInfoDef* FindXcoreOpcodeInfo(const XcoreIsaTable& table,
+                                              std::string_view mnemonic) {
+  const size_t count = std::min(table.instructions.size(), table.opcode_info.size());
+  for (size_t index = 0; index < count; ++index) {
+    if (table.instructions[index].mnemonic == mnemonic) {
+      return &table.opcode_info[index];
     }
   }
   return nullptr;
@@ -78,8 +91,94 @@ std::string_view ToString(XcoreMemorySegment segment) {
       return "Private";
     case XcoreMemorySegment::Global:
       return "Global";
+    case XcoreMemorySegment::Shared:
+      return "Shared";
+    case XcoreMemorySegment::Scalar:
+      return "Scalar";
   }
   return "None";
+}
+
+std::string_view ToString(XcoreOpcodeClass opcode_class) {
+  switch (opcode_class) {
+    case XcoreOpcodeClass::Other:
+      return "Other";
+    case XcoreOpcodeClass::Move:
+      return "Move";
+    case XcoreOpcodeClass::Arithmetic:
+      return "Arithmetic";
+    case XcoreOpcodeClass::MinMax:
+      return "MinMax";
+    case XcoreOpcodeClass::Bitwise:
+      return "Bitwise";
+    case XcoreOpcodeClass::Shift:
+      return "Shift";
+    case XcoreOpcodeClass::Bitfield:
+      return "Bitfield";
+    case XcoreOpcodeClass::BitManip:
+      return "BitManip";
+    case XcoreOpcodeClass::Conversion:
+      return "Conversion";
+    case XcoreOpcodeClass::Rounding:
+      return "Rounding";
+    case XcoreOpcodeClass::UnaryMath:
+      return "UnaryMath";
+    case XcoreOpcodeClass::Division:
+      return "Division";
+    case XcoreOpcodeClass::Select:
+      return "Select";
+    case XcoreOpcodeClass::Permute:
+      return "Permute";
+    case XcoreOpcodeClass::Compare:
+      return "Compare";
+    case XcoreOpcodeClass::Load:
+      return "Load";
+    case XcoreOpcodeClass::Store:
+      return "Store";
+    case XcoreOpcodeClass::Atomic:
+      return "Atomic";
+    case XcoreOpcodeClass::CacheControl:
+      return "CacheControl";
+    case XcoreOpcodeClass::Branch:
+      return "Branch";
+    case XcoreOpcodeClass::Call:
+      return "Call";
+    case XcoreOpcodeClass::Control:
+      return "Control";
+    case XcoreOpcodeClass::Special:
+      return "Special";
+    case XcoreOpcodeClass::Barrier:
+      return "Barrier";
+    case XcoreOpcodeClass::Arrive:
+      return "Arrive";
+    case XcoreOpcodeClass::Mask:
+      return "Mask";
+    case XcoreOpcodeClass::Timer:
+      return "Timer";
+    case XcoreOpcodeClass::Mma:
+      return "Mma";
+  }
+  return "Other";
+}
+
+std::string_view ToString(XcoreOperandKind kind) {
+  switch (kind) {
+    case XcoreOperandKind::Unknown:
+      return "Unknown";
+    case XcoreOperandKind::ScalarReg:
+      return "ScalarReg";
+    case XcoreOperandKind::VectorReg:
+      return "VectorReg";
+    case XcoreOperandKind::MaskReg:
+      return "MaskReg";
+    case XcoreOperandKind::SpecialReg:
+      return "SpecialReg";
+    case XcoreOperandKind::Immediate:
+      return "Immediate";
+    case XcoreOperandKind::Predicate:
+      return "Predicate";
+  }
+  return "Unknown";
 }
 
 }  // namespace gpu_model

@@ -61,6 +61,40 @@
 | VectorCompare | 99 |
 | VectorMemory | 97 |
 
+## Opcode Classification
+
+| Category | Count |
+|---|---:|
+| Arithmetic | 59 |
+| Arrive | 1 |
+| Atomic | 84 |
+| Barrier | 1 |
+| BitManip | 21 |
+| Bitfield | 18 |
+| Bitwise | 28 |
+| Branch | 7 |
+| CacheControl | 5 |
+| Call | 1 |
+| Compare | 117 |
+| Control | 10 |
+| Conversion | 23 |
+| Division | 7 |
+| Load | 40 |
+| Mask | 12 |
+| MinMax | 18 |
+| Mma | 7 |
+| Move | 12 |
+| Permute | 4 |
+| Rounding | 12 |
+| Select | 4 |
+| Shift | 19 |
+| Special | 8 |
+| Store | 28 |
+| Timer | 2 |
+| UnaryMath | 24 |
+
+详见 [opcode-classification.md](opcode-classification.md)。
+
 ## Duplicate Opcodes
 
 | Encoding | Opcode | Discriminator | Names |
@@ -101,6 +135,7 @@ GVM 的重复 opcode 由 `SEG[28:27]` 区分：0=generic、1=private、2=global�
 
 ## Documents
 
+- [opcode-classification.md](opcode-classification.md) — 完整 opcode 分类、operand schema、数据类型/宽度/标志
 - [encodings.md](encodings.md) — 每种 encoding 的 bitfield、字段值表、共享布局与 SHFL 表
 - [operands.md](operands.md) — operand grammar
 - [mma.md](mma.md) — MMA layout 与图片

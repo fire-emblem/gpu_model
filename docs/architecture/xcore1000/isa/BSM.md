@@ -13,64 +13,64 @@ Block Share Memory instructions
 
 ## Instructions
 
-| Opcode | Global | Mnemonic | Family | Segment | SHFL | Syntax |
-|---:|---:|---|---|---|---|---|
-| 0 | — | `LDS_U8` | LocalDataShare | None |  | `lds_u8          rdst,                addr,             offset` |
-| 1 | — | `LDS_I8` | LocalDataShare | None |  | `lds_i8          rdst,                addr,             offset` |
-| 2 | — | `LDS_U16` | LocalDataShare | None |  | `lds_u16         rdst,                addr,             offset` |
-| 3 | — | `LDS_I16` | LocalDataShare | None |  | `lds_i16         rdst,                addr,             offset` |
-| 4 | — | `LDS_B32` | LocalDataShare | None |  | `lds_b32         rdst,                addr,             offset` |
-| 5 | — | `LDS_B32X2` | LocalDataShare | None |  | `lds_b32x2       rdst[2],            addr,            offset0,           offset1` |
-| 6 | — | `LDS_ST_B32X2` | LocalDataShare | None |  | `lds_st_b32x2    rdst[2],             addr,            offset0,           offset1` |
-| 7 | — | `LDS_B64` | LocalDataShare | None |  | `lds_b64         rdst[2],             addr,            offset` |
-| 8 | — | `LDS_B64X2` | LocalDataShare | None |  | `lds_b64x2        rdst[4],             addr,           offset0,           offset1` |
-| 9 | — | `LDS_ST_B64X2` | LocalDataShare | None |  | `lds_st_b64x2     rdst[4],             addr,            offset0,           offset1` |
-| 10 | — | `LDS_B96` | LocalDataShare | None |  | `lds_b96          rdst[3],              addr             offset` |
-| 11 | — | `LDS_B128` | LocalDataShare | None |  | `lds_b128         rdst[4],              addr             offset` |
-| 21 | — | `STS_B8` | LocalDataShare | None |  | `sts_b8           addr,                 offset           data` |
-| 23 | — | `STS_B16` | LocalDataShare | None |  | `sts_b16          addr,                 offset           data` |
-| 25 | — | `STS_B32` | LocalDataShare | None |  | `sts_b32          addr,                 offset           data` |
-| 26 | — | `STS_B32X2` | LocalDataShare | None |  | `sts_b32x2        addr,                 offset0,           offset1          data0,            data1` |
-| 27 | — | `STS_ST_B32X2` | LocalDataShare | None |  | `sts_st_b32x2     addr,                 offset0,           offset1          data0,            data1` |
-| 28 | — | `STS_B64` | LocalDataShare | None |  | `sts_b64         addr,                offset             data[2]` |
-| 29 | — | `STS_B64X2` | LocalDataShare | None |  | `sts_b64x2        addr,                offset0,           offset1,             data0[2],              data1[2]` |
-| 30 | — | `STS_ST_B64X2` | LocalDataShare | None |  | `sts_st_b64x2    addr,                offset0,           offset1,              data0[2],            data1[2]` |
-| 31 | — | `STS_B96` | LocalDataShare | None |  | `sts_b96         addr,                offset             data[3]` |
-| 32 | — | `STS_B128` | LocalDataShare | None |  | `sts_b128        addr,              offset             data[4]` |
-| 33 | — | `SM_CMPSWAP_U32` | LocalDataShare | None |  | `sm_cmpswap_u32           rdst,             addr,                offset              data[2]` |
-| 34 | — | `SM_CMPSWAP_U64` | LocalDataShare | None |  | `sm_cmpswap_u64           rdst[2],           addr,                offset              data[4]` |
-| 36 | — | `SM_ADD_U32` | LocalDataShare | None |  | `sm_add_u32                               addr,                offset              data` |
-| 37 | — | `SM_ADD_RET_U32` | LocalDataShare | None |  | `sm_add_ret_u32      rdst,                addr,                offset,             data` |
-| 38 | — | `SM_ADD_U64` | LocalDataShare | None |  | `sm_add_u64                               addr,                offset              data[2]` |
-| 39 | — | `SM_ADD_F32` | LocalDataShare | None |  | `sm_add_f32                               addr,                offset              data` |
-| 40 | — | `SM_ADD_RET_F32` | LocalDataShare | None |  | `sm_add_ret_f32      rdst,                addr,                offset,             data` |
-| 41 | — | `SM_ADD_F64` | LocalDataShare | None |  | `sm_add_f64                               addr,                offset              data[2]` |
-| 42 | — | `SM_ADD_RET_F64` | LocalDataShare | None |  | `sm_add_ret_f64      rdst[2],             addr,                offset,             data[2]` |
-| 43 | — | `SM_ADD_RET_U64` | LocalDataShare | None |  | `sm_add_ret_u64      rdst[2],             addr,                offset,             data[2]` |
-| 76 | — | `SM_MIN_I32` | LocalDataShare | None |  | `sm_min_i32                               addr,                offset              data` |
-| 77 | — | `SM_MIN_RET_I32` | LocalDataShare | None |  | `sm_min_ret_i32         rdst,             addr,                offset              data` |
-| 78 | — | `SM_MAX_I32` | LocalDataShare | None |  | `sm_max_i32                               addr,                offset              data` |
-| 79 | — | `SM_MAX_RET_I32` | LocalDataShare | None |  | `sm_max_ret_i32         rdst,             addr,                offset              data` |
-| 80 | — | `SM_MIN_U32` | LocalDataShare | None |  | `sm_min_u32                               addr,                offset              data` |
-| 81 | — | `SM_MIN_RET_U32` | LocalDataShare | None |  | `sm_min_ret_u32         rdst,             addr,                offset              data` |
-| 82 | — | `SM_MAX_U32` | LocalDataShare | None |  | `sm_max_u32                               addr,                offset              data` |
-| 83 | — | `SM_MAX_RET_U32` | LocalDataShare | None |  | `sm_max_ret_u32         rdst,             addr,                offset              data` |
-| 84 | — | `SM_MIN_I64` | LocalDataShare | None |  | `sm_min_i64                               addr,                offset              data[2]` |
-| 85 | — | `SM_MIN_RET_I64` | LocalDataShare | None |  | `sm_min_ret_i64         rdst[2],          addr,                offset              data[2]` |
-| 86 | — | `SM_MAX_I64` | LocalDataShare | None |  | `sm_max_i64                               addr,                offset              data[2]` |
-| 87 | — | `SM_MAX_RET_I64` | LocalDataShare | None |  | `sm_max_ret_i64         rdst[2],          addr,                offset              data[2]` |
-| 88 | — | `SM_MIN_U64` | LocalDataShare | None |  | `sm_min_u64                               addr,                offset              data[2]` |
-| 89 | — | `SM_MIN_RET_U64` | LocalDataShare | None |  | `sm_min_ret_u64         rdst[2],          addr,                offset              data[2]` |
-| 90 | — | `SM_MAX_U64` | LocalDataShare | None |  | `sm_max_u64                               addr,                offset              data[2]` |
-| 91 | — | `SM_MAX_RET_U64` | LocalDataShare | None |  | `sm_max_ret_u64         rdst[2],          addr,                offset              data[2]` |
-| 112 | — | `SM_PERM_B32` | LocalDataShare | None |  | `sm_perm_b32       rdst,                  addr,                offset,             data` |
-| 113 | — | `SM_BPERM_B32` | LocalDataShare | None |  | `sm_bperm_b32      rdst,                  addr,                offset,             data` |
-| 114 | — | `SM_AND_B32` | LocalDataShare | None |  | `sm_and_b32                                 addr,                offset              data` |
-| 115 | — | `SM_AND_RET_B32` | LocalDataShare | None |  | `sm_and_ret_b32            rdst             addr,                offset              data` |
-| 116 | — | `SM_OR_B32` | LocalDataShare | None |  | `sm_or_b32                                  addr,                offset              data` |
-| 117 | — | `SM_OR_RET_B32` | LocalDataShare | None |  | `sm_or_ret_b32             rdst             addr,                offset              data` |
-| 118 | — | `SM_XOR_B32` | LocalDataShare | None |  | `sm_xor_b32                                 addr,                offset              data` |
-| 119 | — | `SM_XOR_RET_B32` | LocalDataShare | None |  | `sm_xor_ret_b32            rdst             addr,                offset              data` |
+| Opcode | Global | Mnemonic | Category | Operation | Types | Width | Segment | SHFL |
+|---:|---:|---|---|---|---|---:|---|---|
+| 0 | — | `LDS_U8` | Load | Load | U8 | 8 | Shared |  |
+| 1 | — | `LDS_I8` | Load | Load | I8 | 8 | Shared |  |
+| 2 | — | `LDS_U16` | Load | Load | U16 | 16 | Shared |  |
+| 3 | — | `LDS_I16` | Load | Load | I16 | 16 | Shared |  |
+| 4 | — | `LDS_B32` | Load | Load | B32 | 32 | Shared |  |
+| 5 | — | `LDS_B32X2` | Load | Load | B32 | 64 | Shared |  |
+| 6 | — | `LDS_ST_B32X2` | Load | Load | B32 | 64 | Shared |  |
+| 7 | — | `LDS_B64` | Load | Load | B64 | 64 | Shared |  |
+| 8 | — | `LDS_B64X2` | Load | Load | B64 | 128 | Shared |  |
+| 9 | — | `LDS_ST_B64X2` | Load | Load | B64 | 128 | Shared |  |
+| 10 | — | `LDS_B96` | Load | Load | B96 | 96 | Shared |  |
+| 11 | — | `LDS_B128` | Load | Load | B128 | 128 | Shared |  |
+| 21 | — | `STS_B8` | Store | Store | B8 | 8 | Shared |  |
+| 23 | — | `STS_B16` | Store | Store | B16 | 16 | Shared |  |
+| 25 | — | `STS_B32` | Store | Store | B32 | 32 | Shared |  |
+| 26 | — | `STS_B32X2` | Store | Store | B32 | 64 | Shared |  |
+| 27 | — | `STS_ST_B32X2` | Store | Store | B32 | 64 | Shared |  |
+| 28 | — | `STS_B64` | Store | Store | B64 | 64 | Shared |  |
+| 29 | — | `STS_B64X2` | Store | Store | B64 | 128 | Shared |  |
+| 30 | — | `STS_ST_B64X2` | Store | Store | B64 | 128 | Shared |  |
+| 31 | — | `STS_B96` | Store | Store | B96 | 96 | Shared |  |
+| 32 | — | `STS_B128` | Store | Store | B128 | 128 | Shared |  |
+| 33 | — | `SM_CMPSWAP_U32` | Atomic | AtomicCmpswapU32 | U32 | 32 | Shared |  |
+| 34 | — | `SM_CMPSWAP_U64` | Atomic | AtomicCmpswapU64 | U64 | 64 | Shared |  |
+| 36 | — | `SM_ADD_U32` | Atomic | AtomicAddU32 | U32 | 32 | Shared |  |
+| 37 | — | `SM_ADD_RET_U32` | Atomic | AtomicAddU32 | U32 | 32 | Shared |  |
+| 38 | — | `SM_ADD_U64` | Atomic | AtomicAddU64 | U64 | 64 | Shared |  |
+| 39 | — | `SM_ADD_F32` | Atomic | AtomicAddF32 | F32 | 32 | Shared |  |
+| 40 | — | `SM_ADD_RET_F32` | Atomic | AtomicAddF32 | F32 | 32 | Shared |  |
+| 41 | — | `SM_ADD_F64` | Atomic | AtomicAddF64 | F64 | 64 | Shared |  |
+| 42 | — | `SM_ADD_RET_F64` | Atomic | AtomicAddF64 | F64 | 64 | Shared |  |
+| 43 | — | `SM_ADD_RET_U64` | Atomic | AtomicAddU64 | U64 | 64 | Shared |  |
+| 76 | — | `SM_MIN_I32` | Atomic | AtomicMinI32 | I32 | 32 | Shared |  |
+| 77 | — | `SM_MIN_RET_I32` | Atomic | AtomicMinI32 | I32 | 32 | Shared |  |
+| 78 | — | `SM_MAX_I32` | Atomic | AtomicMaxI32 | I32 | 32 | Shared |  |
+| 79 | — | `SM_MAX_RET_I32` | Atomic | AtomicMaxI32 | I32 | 32 | Shared |  |
+| 80 | — | `SM_MIN_U32` | Atomic | AtomicMinU32 | U32 | 32 | Shared |  |
+| 81 | — | `SM_MIN_RET_U32` | Atomic | AtomicMinU32 | U32 | 32 | Shared |  |
+| 82 | — | `SM_MAX_U32` | Atomic | AtomicMaxU32 | U32 | 32 | Shared |  |
+| 83 | — | `SM_MAX_RET_U32` | Atomic | AtomicMaxU32 | U32 | 32 | Shared |  |
+| 84 | — | `SM_MIN_I64` | Atomic | AtomicMinI64 | I64 | 64 | Shared |  |
+| 85 | — | `SM_MIN_RET_I64` | Atomic | AtomicMinI64 | I64 | 64 | Shared |  |
+| 86 | — | `SM_MAX_I64` | Atomic | AtomicMaxI64 | I64 | 64 | Shared |  |
+| 87 | — | `SM_MAX_RET_I64` | Atomic | AtomicMaxI64 | I64 | 64 | Shared |  |
+| 88 | — | `SM_MIN_U64` | Atomic | AtomicMinU64 | U64 | 64 | Shared |  |
+| 89 | — | `SM_MIN_RET_U64` | Atomic | AtomicMinU64 | U64 | 64 | Shared |  |
+| 90 | — | `SM_MAX_U64` | Atomic | AtomicMaxU64 | U64 | 64 | Shared |  |
+| 91 | — | `SM_MAX_RET_U64` | Atomic | AtomicMaxU64 | U64 | 64 | Shared |  |
+| 112 | — | `SM_PERM_B32` | Permute | SharedPermute | B32 | 32 | Shared |  |
+| 113 | — | `SM_BPERM_B32` | Permute | SharedBitPermute | B32 | 32 | Shared |  |
+| 114 | — | `SM_AND_B32` | Atomic | AtomicAndB32 | B32 | 32 | Shared |  |
+| 115 | — | `SM_AND_RET_B32` | Atomic | AtomicAndB32 | B32 | 32 | Shared |  |
+| 116 | — | `SM_OR_B32` | Atomic | AtomicOrB32 | B32 | 32 | Shared |  |
+| 117 | — | `SM_OR_RET_B32` | Atomic | AtomicOrB32 | B32 | 32 | Shared |  |
+| 118 | — | `SM_XOR_B32` | Atomic | AtomicXorB32 | B32 | 32 | Shared |  |
+| 119 | — | `SM_XOR_RET_B32` | Atomic | AtomicXorB32 | B32 | 32 | Shared |  |
 
 ## Instruction Details
 

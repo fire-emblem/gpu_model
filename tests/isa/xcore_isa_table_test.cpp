@@ -237,5 +237,141 @@ TEST(XcoreIsaTableTest, ShflCompatibilityIsMarked) {
   EXPECT_FALSE(lds_b32->can_follow_shfl);
 }
 
+TEST(XcoreIsaTableTest, OpcodeInfoExposesDetailedClassification) {
+  const XcoreIsaTable& table = RequireXcore1000Table();
+
+  const XcoreOpcodeInfoDef* add_f32 = FindXcoreOpcodeInfo(table, "ADD_F32");
+  ASSERT_NE(add_f32, nullptr);
+  EXPECT_EQ(add_f32->opcode_class, XcoreOpcodeClass::Arithmetic);
+  EXPECT_EQ(add_f32->operation, "Add");
+  EXPECT_EQ(add_f32->element_width_bits, 32u);
+  EXPECT_EQ(add_f32->width_bits, 32u);
+  EXPECT_EQ(add_f32->operand_count, 3u);
+  EXPECT_EQ(add_f32->destination_count, 1u);
+  EXPECT_EQ(add_f32->source_count, 2u);
+  EXPECT_TRUE(add_f32->is_vector);
+  EXPECT_FALSE(add_f32->is_scalar);
+  EXPECT_NE(static_cast<uint32_t>(add_f32->data_type_mask) & (1u << 18), 0u);
+  ASSERT_EQ(add_f32->operands.size(), 3u);
+  EXPECT_EQ(add_f32->operands[0].role, XcoreOperandRole::Dest);
+  EXPECT_EQ(add_f32->operands[0].kind, XcoreOperandKind::VectorReg);
+  EXPECT_EQ(add_f32->operands[0].position, "D0");
+  EXPECT_EQ(add_f32->operands[0].data_type, "F32");
+
+  const XcoreOpcodeInfoDef* ldg_b32 = FindXcoreOpcodeInfo(table, "LDG_B32");
+  ASSERT_NE(ldg_b32, nullptr);
+  EXPECT_EQ(ldg_b32->opcode_class, XcoreOpcodeClass::Load);
+  EXPECT_EQ(ldg_b32->operation, "Load");
+  EXPECT_EQ(ldg_b32->memory_segment, XcoreMemorySegment::Global);
+  EXPECT_EQ(ldg_b32->memory_kind, "Load");
+  EXPECT_TRUE(ldg_b32->is_memory);
+  EXPECT_EQ(ldg_b32->width_bits, 32u);
+  EXPECT_EQ(ldg_b32->operand_count, 4u);
+  ASSERT_EQ(ldg_b32->operands.size(), 4u);
+  EXPECT_EQ(ldg_b32->operands[1].kind, XcoreOperandKind::ScalarReg);
+  EXPECT_EQ(ldg_b32->operands[2].kind, XcoreOperandKind::VectorReg);
+
+  const XcoreOpcodeInfoDef* atom =
+      FindXcoreOpcodeInfo(table, "ATOM_GLOBAL_ADD_U32");
+  ASSERT_NE(atom, nullptr);
+  EXPECT_EQ(atom->opcode_class, XcoreOpcodeClass::Atomic);
+  EXPECT_EQ(atom->operation, "AtomicAddU32");
+  EXPECT_EQ(atom->atomic_op, "AddU32");
+  EXPECT_TRUE(atom->atomic_return);
+  EXPECT_TRUE(atom->is_atomic);
+  EXPECT_EQ(atom->memory_segment, XcoreMemorySegment::Global);
+  EXPECT_EQ(atom->memory_kind, "Atomic");
+
+  const XcoreOpcodeInfoDef* mma = FindXcoreOpcodeInfo(table, "MMA_16X16X4F32");
+  ASSERT_NE(mma, nullptr);
+  EXPECT_EQ(mma->opcode_class, XcoreOpcodeClass::Mma);
+  EXPECT_EQ(mma->operation, "Mma16x16x4F32");
+  EXPECT_TRUE(mma->is_tensor);
+  EXPECT_EQ(mma->mma_shape, "16x16x4");
+  EXPECT_EQ(mma->mma_input_type, "F32");
+  EXPECT_EQ(mma->mma_accum_type, "F32");
+  EXPECT_EQ(mma->width_bits, 32u);
+  ASSERT_EQ(mma->operands.size(), 4u);
+  EXPECT_EQ(mma->operands[0].register_count, 4u);
+
+  const XcoreOpcodeInfoDef* cmp = FindXcoreOpcodeInfo(table, "CMP_LT_I32");
+  ASSERT_NE(cmp, nullptr);
+  EXPECT_EQ(cmp->opcode_class, XcoreOpcodeClass::Compare);
+  EXPECT_EQ(cmp->operation, "CompareLt");
+  EXPECT_TRUE(cmp->is_compare);
+  EXPECT_EQ(cmp->compare_predicate, "LT");
+  EXPECT_EQ(cmp->compare_type, "I32");
+  ASSERT_EQ(cmp->operands.size(), 3u);
+  EXPECT_EQ(cmp->operands[0].kind, XcoreOperandKind::MaskReg);
+
+  const XcoreOpcodeInfoDef* cvt = FindXcoreOpcodeInfo(table, "CVT_I32TOF32");
+  ASSERT_NE(cvt, nullptr);
+  EXPECT_EQ(cvt->opcode_class, XcoreOpcodeClass::Conversion);
+  EXPECT_EQ(cvt->operation, "ConvertI32ToF32");
+  EXPECT_TRUE(cvt->is_conversion);
+  EXPECT_EQ(cvt->conversion, "ConvertI32ToF32");
+
+  const XcoreOpcodeInfoDef* branch = FindXcoreOpcodeInfo(table, "BRA_XMSKZ");
+  ASSERT_NE(branch, nullptr);
+  EXPECT_EQ(branch->opcode_class, XcoreOpcodeClass::Branch);
+  EXPECT_EQ(branch->operation, "BranchXmskZero");
+  EXPECT_TRUE(branch->is_branch);
+  EXPECT_EQ(branch->branch_kind, "XmskZero");
+  EXPECT_EQ(branch->width_bits, 0u);
+  EXPECT_EQ(branch->operand_count, 1u);
+
+  const XcoreOpcodeInfoDef* barrier = FindXcoreOpcodeInfo(table, "BARRIER");
+  ASSERT_NE(barrier, nullptr);
+  EXPECT_EQ(barrier->opcode_class, XcoreOpcodeClass::Barrier);
+  EXPECT_TRUE(barrier->is_sync);
+  EXPECT_EQ(barrier->sync_kind, "Barrier");
+
+  const XcoreOpcodeInfoDef* snop = FindXcoreOpcodeInfo(table, "SNOP");
+  ASSERT_NE(snop, nullptr);
+  EXPECT_EQ(snop->opcode_class, XcoreOpcodeClass::Control);
+  EXPECT_EQ(snop->control_kind, "Nop");
+  EXPECT_EQ(snop->width_bits, 0u);
+
+  const XcoreOpcodeInfoDef* pk_fma = FindXcoreOpcodeInfo(table, "PK_FMA_F32");
+  ASSERT_NE(pk_fma, nullptr);
+  EXPECT_EQ(pk_fma->opcode_class, XcoreOpcodeClass::Arithmetic);
+  EXPECT_EQ(pk_fma->operation, "PackedFma");
+  EXPECT_EQ(pk_fma->packed_count, 2u);
+  EXPECT_EQ(pk_fma->width_bits, 64u);
+
+  const XcoreOpcodeInfoDef* ldu = FindXcoreOpcodeInfo(table, "LDU_B256");
+  ASSERT_NE(ldu, nullptr);
+  EXPECT_EQ(ldu->opcode_class, XcoreOpcodeClass::Load);
+  EXPECT_EQ(ldu->memory_segment, XcoreMemorySegment::Scalar);
+  EXPECT_EQ(ldu->width_bits, 256u);
+
+  const XcoreOpcodeInfoDef* lds = FindXcoreOpcodeInfo(table, "LDS_B32X2");
+  ASSERT_NE(lds, nullptr);
+  EXPECT_EQ(lds->opcode_class, XcoreOpcodeClass::Load);
+  EXPECT_EQ(lds->memory_segment, XcoreMemorySegment::Shared);
+  EXPECT_EQ(lds->packed_count, 2u);
+  EXPECT_EQ(lds->width_bits, 64u);
+}
+
+TEST(XcoreIsaTableTest, OpcodeInfoCoversEveryInstructionInOrder) {
+  const XcoreIsaTable& table = RequireXcore1000Table();
+  ASSERT_EQ(table.opcode_info.size(), table.instructions.size());
+  for (size_t index = 0; index < table.instructions.size(); ++index) {
+    const XcoreOpcodeInfoDef& info = table.opcode_info[index];
+    EXPECT_EQ(info.instruction_index, index);
+    EXPECT_FALSE(table.instructions[index].mnemonic.empty());
+    EXPECT_NE(info.opcode_class, XcoreOpcodeClass::Other)
+        << table.instructions[index].mnemonic;
+    EXPECT_FALSE(info.operation.empty()) << table.instructions[index].mnemonic;
+    EXPECT_LE(info.operands.size(), info.operand_count);
+    EXPECT_LE(info.destination_count + info.source_count, info.operand_count);
+  }
+}
+
+TEST(XcoreIsaTableTest, UnknownOpcodeInfoIsRejected) {
+  const XcoreIsaTable& table = RequireXcore1000Table();
+  EXPECT_EQ(FindXcoreOpcodeInfo(table, "NOT_AN_INSTRUCTION"), nullptr);
+}
+
 }  // namespace
 }  // namespace gpu_model

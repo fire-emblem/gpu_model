@@ -13,107 +13,107 @@ Multiple Threads Encoding 2B. Multiple threads instructions taking two inputs an
 
 ## Instructions
 
-| Opcode | Global | Mnemonic | Family | Segment | SHFL | Syntax |
-|---:|---:|---|---|---|---|---|
-| 16 | 784 | `KINDOF_F32` | VectorCompare | None | yes | `kindof_f32      sdst,              src0,                 src1` |
-| 18 | 786 | `KINDOF_F64` | VectorCompare | None | yes | `kindof_f64      sdst,             src0[2],              src1` |
-| 20 | 788 | `KINDOF_F16` | VectorCompare | None | yes | `kindof_f16      sdst,             src0,                 src1` |
-| 32 | 800 | `CMP_F_F16` | VectorCompare | None | yes | `cmp_f_f16       sdst,             src0,                 src1` |
-| 33 | 801 | `CMP_LT_F16` | VectorCompare | None | yes | `cmp_lt_f16      sdst,             src0,                 src1` |
-| 34 | 802 | `CMP_EQ_F16` | VectorCompare | None | yes | `cmp_eq_f16      sdst,             src0,                 src1` |
-| 35 | 803 | `CMP_LE_F16` | VectorCompare | None | yes | `cmp_le_f16      sdst,             src0,                 src1` |
-| 36 | 804 | `CMP_GT_F16` | VectorCompare | None | yes | `cmp_gt_f16      sdst,             src0,                 src1` |
-| 37 | 805 | `CMP_LG_F16` | VectorCompare | None | yes | `cmp_lg_f16      sdst,             src0,                 src1` |
-| 38 | 806 | `CMP_GE_F16` | VectorCompare | None | yes | `cmp_ge_f16      sdst,             src0,                 src1` |
-| 39 | 807 | `CMP_O_F16` | VectorCompare | None | yes | `cmp_o_f16       sdst,             src0,                 src1` |
-| 40 | 808 | `CMP_U_F16` | VectorCompare | None | yes | `cmp_u_f16       sdst,             src0,                 src1` |
-| 41 | 809 | `CMP_NGE_F16` | VectorCompare | None | yes | `cmp_nge_f16     sdst,             src0,                 src1` |
-| 42 | 810 | `CMP_NLG_F16` | VectorCompare | None | yes | `cmp_nlg_f16     sdst,             src0,                 src1` |
-| 43 | 811 | `CMP_NGT_F16` | VectorCompare | None | yes | `cmp_ngt_f16     sdst,             src0,                 src1` |
-| 44 | 812 | `CMP_NLE_F16` | VectorCompare | None | yes | `cmp_nle_f16     sdst,             src0,                 src1` |
-| 45 | 813 | `CMP_NEQ_F16` | VectorCompare | None | yes | `cmp_neq_f16     sdst,             src0,                 src1` |
-| 46 | 814 | `CMP_NLT_F16` | VectorCompare | None | yes | `cmp_nlt_f16     sdst,             src0,                 src1` |
-| 47 | 815 | `CMP_T_F16` | VectorCompare | None | yes | `cmp_t_f16       sdst,             src0,                 src1` |
-| 64 | 832 | `CMP_F_F32` | VectorCompare | None | yes | `cmp_f_f32       sdst,             src0,                 src1` |
-| 65 | 833 | `CMP_LT_F32` | VectorCompare | None | yes | `cmp_lt_f32      sdst,             src0,                 src1` |
-| 66 | 834 | `CMP_EQ_F32` | VectorCompare | None | yes | `cmp_eq_f32      sdst,             src0,                 src1` |
-| 67 | 835 | `CMP_LE_F32` | VectorCompare | None | yes | `cmp_Le_f32      sdst,             src0,                 src1` |
-| 68 | 836 | `CMP_GT_F32` | VectorCompare | None | yes | `cmp_gt_f32      sdst,             src0,                 src1` |
-| 69 | 837 | `CMP_LG_F32` | VectorCompare | None | yes | `cmp_lg_f32      sdst,             src0,                 src1` |
-| 70 | 838 | `CMP_GE_F32` | VectorCompare | None | yes | `cmp_ge_f32      sdst,             src0,                 src1` |
-| 71 | 839 | `CMP_O_F32` | VectorCompare | None | yes | `cmp_o_f32       sdst,             src0,                 src1` |
-| 72 | 840 | `CMP_U_F32` | VectorCompare | None | yes | `cmp_u_f32       sdst,             src0,                 src1` |
-| 73 | 841 | `CMP_NGE_F32` | VectorCompare | None | yes | `cmp_nge_f32     sdst,             src0,                 src1` |
-| 74 | 842 | `CMP_NLG_F32` | VectorCompare | None | yes | `cmp_nlg_f32     sdst,             src0,                 src1` |
-| 75 | 843 | `CMP_NGT_F32` | VectorCompare | None | yes | `cmp_ngt_f32     sdst,             src0,                 src1` |
-| 76 | 844 | `CMP_NLE_F32` | VectorCompare | None | yes | `cmp_nle_f32     sdst,             src0,                 src1` |
-| 77 | 845 | `CMP_NEQ_F32` | VectorCompare | None | yes | `cmp_neq_f32     sdst,             src0,                 src1` |
-| 78 | 846 | `CMP_NLT_F32` | VectorCompare | None | yes | `cmp_nlt_f32     sdst,             src0,                 src1` |
-| 79 | 847 | `CMP_T_F32` | VectorCompare | None | yes | `cmp_t_f32       sdst,             src0,                 src1` |
-| 96 | 864 | `CMP_F_F64` | VectorCompare | None | yes | `cmp_f_f64       sdst,             src0[2],              src1[2]` |
-| 97 | 865 | `CMP_LT_F64` | VectorCompare | None | yes | `cmp_lt_f64      sdst,             src0[2],              src1[2]` |
-| 98 | 866 | `CMP_EQ_F64` | VectorCompare | None | yes | `cmp_eq_f64      sdst,             src0[2],              src1[2]` |
-| 99 | 867 | `CMP_LE_F64` | VectorCompare | None | yes | `cmp_le_f64      sdst,             src0[2],              src1[2]` |
-| 100 | 868 | `CMP_GT_F64` | VectorCompare | None | yes | `cmp_gt_f64      sdst,             src0[2],              src1[2]` |
-| 101 | 869 | `CMP_LG_F64` | VectorCompare | None | yes | `cmp_lg_f64      sdst,             src0[2],              src1[2]` |
-| 102 | 870 | `CMP_GE_F64` | VectorCompare | None | yes | `cmp_ge_f64      sdst,             src0[2],              src1[2]` |
-| 103 | 871 | `CMP_O_F64` | VectorCompare | None | yes | `cmp_o_f64       sdst,             src0[2],              src1[2]` |
-| 104 | 872 | `CMP_U_F64` | VectorCompare | None | yes | `cmp_u_f64       sdst,             src0[2],              src1[2]` |
-| 105 | 873 | `CMP_NGE_F64` | VectorCompare | None | yes | `cmp_nge_f64     sdst,             src0[2],              src1[2]` |
-| 106 | 874 | `CMP_NLG_F64` | VectorCompare | None | yes | `cmp_nlg_f64     sdst,             src0[2],              src1[2]` |
-| 107 | 875 | `CMP_NGT_F64` | VectorCompare | None | yes | `cmp_ngt_f64     sdst,             src0[2],              src1[2]` |
-| 108 | 876 | `CMP_NLE_F64` | VectorCompare | None | yes | `cmp_nle_f64     sdst,             src0[2],              src1[2]` |
-| 109 | 877 | `CMP_NEQ_F64` | VectorCompare | None | yes | `cmp_neq_f64     sdst,             src0[2],              src1[2]` |
-| 110 | 878 | `CMP_NLT_F64` | VectorCompare | None | yes | `cmp_nlt_f64     sdst,             src0[2],              src1[2]` |
-| 111 | 879 | `CMP_T_F64` | VectorCompare | None | yes | `cmp_t_f64       sdst,             src0[2],              src1[2],` |
-| 160 | 928 | `CMP_F_I16` | VectorCompare | None | yes | `cmp_f_i16       sdst,             src0,                 src1,` |
-| 161 | 929 | `CMP_LT_I16` | VectorCompare | None | yes | `cmp_lt_i16      sdst,             src0,                 src1,` |
-| 162 | 930 | `CMP_EQ_I16` | VectorCompare | None | yes | `cmp_eq_i16      sdst,             src0,                 src1,` |
-| 163 | 931 | `CMP_LE_I16` | VectorCompare | None | yes | `cmp_le_i16      sdst,             src0,                 src1` |
-| 164 | 932 | `CMP_GT_I16` | VectorCompare | None | yes | `cmp_gt_i16      sdst,             src0,                 src1` |
-| 165 | 933 | `CMP_LG_I16` | VectorCompare | None | yes | `cmp_lg_i16      sdst,             src0,                 src1` |
-| 166 | 934 | `CMP_GE_I16` | VectorCompare | None | yes | `cmp_ge_i16      sdst,             src0,                 src1` |
-| 167 | 935 | `CMP_T_I16` | VectorCompare | None | yes | `cmp_t_i16       sdst,             src0,                 src1` |
-| 168 | 936 | `CMP_F_U16` | VectorCompare | None | yes | `cmp_f_u16       sdst,             src0,                 src1` |
-| 169 | 937 | `CMP_LT_U16` | VectorCompare | None | yes | `cmp_lt_u16      sdst,             src0,                 src1` |
-| 170 | 938 | `CMP_EQ_U16` | VectorCompare | None | yes | `cmp_eq_u16      sdst,             src0,                 src1` |
-| 171 | 939 | `CMP_LE_U16` | VectorCompare | None | yes | `cmp_le_u16      sdst,             src0,                 src1` |
-| 172 | 940 | `CMP_GT_U16` | VectorCompare | None | yes | `cmp_gt_u16      sdst,             src0,                 src1` |
-| 173 | 941 | `CMP_LG_U16` | VectorCompare | None | yes | `cmp_lg_u16      sdst,             src0,                 src1` |
-| 174 | 942 | `CMP_GE_U16` | VectorCompare | None | yes | `cmp_ge_u16      sdst,             src0,                 src1` |
-| 175 | 943 | `CMP_T_U16` | VectorCompare | None | yes | `cmp_t_u16       sdst,             src0,                 src1` |
-| 192 | 960 | `CMP_F_I32` | VectorCompare | None | yes | `cmp_f_i32       sdst,             src0,                 src1` |
-| 193 | 961 | `CMP_LT_I32` | VectorCompare | None | yes | `cmp_lt_i32      sdst,             src0,                 src1` |
-| 194 | 962 | `CMP_EQ_I32` | VectorCompare | None | yes | `cmp_eq_i32      sdst,             src0,                 src1` |
-| 195 | 963 | `CMP_LE_I32` | VectorCompare | None | yes | `cmp_le_i32      sdst,             src0,                 src1` |
-| 196 | 964 | `CMP_GT_I32` | VectorCompare | None | yes | `cmp_gt_i32      sdst,             src0,                 src1` |
-| 197 | 965 | `CMP_LG_I32` | VectorCompare | None | yes | `cmp_lg_i32      sdst,             src0,                 src1` |
-| 198 | 966 | `CMP_GE_I32` | VectorCompare | None | yes | `cmp_ge_i32      sdst,             src0,                 src1` |
-| 199 | 967 | `CMP_T_I32` | VectorCompare | None | yes | `cmp_t_i32       sdst,             src0,                 src1` |
-| 200 | 968 | `CMP_F_U32` | VectorCompare | None | yes | `cmp_f_u32       sdst,             src0,                 src1` |
-| 201 | 969 | `CMP_LT_U32` | VectorCompare | None | yes | `cmp_lt_u32      sdst,             src0,                 src1` |
-| 202 | 970 | `CMP_EQ_U32` | VectorCompare | None | yes | `cmp_eq_u32      sdst,             src0,                 src1` |
-| 203 | 971 | `CMP_LE_U32` | VectorCompare | None | yes | `cmp_le_u32      sdst,             src0,                 src1` |
-| 204 | 972 | `CMP_GT_U32` | VectorCompare | None | yes | `cmp_gt_u32      sdst,             src0,                 src1` |
-| 205 | 973 | `CMP_LG_U32` | VectorCompare | None | yes | `cmp_lg_u32      sdst,             src0,                 src1` |
-| 206 | 974 | `CMP_GE_U32` | VectorCompare | None | yes | `cmp_ge_u32      sdst,             src0,                 src1` |
-| 207 | 975 | `CMP_T_U32` | VectorCompare | None | yes | `cmp_t_u32       sdst,             src0,                 src1` |
-| 224 | 992 | `CMP_F_I64` | VectorCompare | None | yes | `cmp_f_i64       sdst,             src0[2],              src1[2]` |
-| 225 | 993 | `CMP_LT_I64` | VectorCompare | None | yes | `cmp_lt_i64      sdst,             src0[2],              src1[2]` |
-| 226 | 994 | `CMP_EQ_I64` | VectorCompare | None | yes | `cmp_eq_i64      sdst,             src0[2],              src1[2]` |
-| 227 | 995 | `CMP_LE_I64` | VectorCompare | None | yes | `cmp_le_i64      sdst,             src0[2],              src1[2]` |
-| 228 | 996 | `CMP_GT_I64` | VectorCompare | None | yes | `cmp_gt_i64      sdst,             src0[2],              src1[2]` |
-| 229 | 997 | `CMP_LG_I64` | VectorCompare | None | yes | `cmp_lg_i64      sdst,             src0[2],              src1[2]` |
-| 230 | 998 | `CMP_GE_I64` | VectorCompare | None | yes | `cmp_ge_i64      sdst,             src0[2],              src1[2]` |
-| 231 | 999 | `CMP_T_I64` | VectorCompare | None | yes | `cmp_t_i64       sdst,             src0[2],              src1[2]` |
-| 232 | 1000 | `CMP_F_U64` | VectorCompare | None | yes | `cmp_f_u64       sdst,             src0[2],              src1[2]` |
-| 233 | 1001 | `CMP_LT_U64` | VectorCompare | None | yes | `cmp_lt_u64      sdst,             src0[2],              src1[2]` |
-| 234 | 1002 | `CMP_EQ_U64` | VectorCompare | None | yes | `cmp_eq_u64      sdst,             src0[2],              src1[2]` |
-| 235 | 1003 | `CMP_LE_U64` | VectorCompare | None | yes | `cmp_le_u64      sdst,             src0[2],              src1[2]` |
-| 236 | 1004 | `CMP_GT_U64` | VectorCompare | None | yes | `cmp_gt_u64      sdst,             src0[2],              src1[2]` |
-| 237 | 1005 | `CMP_LG_U64` | VectorCompare | None | yes | `cmp_lg_u64      sdst,             src0[2],              src1[2]` |
-| 238 | 1006 | `CMP_GE_U64` | VectorCompare | None | yes | `cmp_ge_u64      sdst,             src0[2],              src1[2]` |
-| 239 | 1007 | `CMP_T_U64` | VectorCompare | None | yes | `cmp_t_u64       sdst,             src0[2],              src1[2]` |
+| Opcode | Global | Mnemonic | Category | Operation | Types | Width | Segment | SHFL |
+|---:|---:|---|---|---|---|---:|---|---|
+| 16 | 784 | `KINDOF_F32` | Compare | Classify | F32 | 32 | — | yes |
+| 18 | 786 | `KINDOF_F64` | Compare | Classify | F64 | 64 | — | yes |
+| 20 | 788 | `KINDOF_F16` | Compare | Classify | F16 | 16 | — | yes |
+| 32 | 800 | `CMP_F_F16` | Compare | CompareF | F16 | 16 | — | yes |
+| 33 | 801 | `CMP_LT_F16` | Compare | CompareLt | F16 | 16 | — | yes |
+| 34 | 802 | `CMP_EQ_F16` | Compare | CompareEq | F16 | 16 | — | yes |
+| 35 | 803 | `CMP_LE_F16` | Compare | CompareLe | F16 | 16 | — | yes |
+| 36 | 804 | `CMP_GT_F16` | Compare | CompareGt | F16 | 16 | — | yes |
+| 37 | 805 | `CMP_LG_F16` | Compare | CompareLg | F16 | 16 | — | yes |
+| 38 | 806 | `CMP_GE_F16` | Compare | CompareGe | F16 | 16 | — | yes |
+| 39 | 807 | `CMP_O_F16` | Compare | CompareO | F16 | 16 | — | yes |
+| 40 | 808 | `CMP_U_F16` | Compare | CompareU | F16 | 16 | — | yes |
+| 41 | 809 | `CMP_NGE_F16` | Compare | CompareNge | F16 | 16 | — | yes |
+| 42 | 810 | `CMP_NLG_F16` | Compare | CompareNlg | F16 | 16 | — | yes |
+| 43 | 811 | `CMP_NGT_F16` | Compare | CompareNgt | F16 | 16 | — | yes |
+| 44 | 812 | `CMP_NLE_F16` | Compare | CompareNle | F16 | 16 | — | yes |
+| 45 | 813 | `CMP_NEQ_F16` | Compare | CompareNeq | F16 | 16 | — | yes |
+| 46 | 814 | `CMP_NLT_F16` | Compare | CompareNlt | F16 | 16 | — | yes |
+| 47 | 815 | `CMP_T_F16` | Compare | CompareT | F16 | 16 | — | yes |
+| 64 | 832 | `CMP_F_F32` | Compare | CompareF | F32 | 32 | — | yes |
+| 65 | 833 | `CMP_LT_F32` | Compare | CompareLt | F32 | 32 | — | yes |
+| 66 | 834 | `CMP_EQ_F32` | Compare | CompareEq | F32 | 32 | — | yes |
+| 67 | 835 | `CMP_LE_F32` | Compare | CompareLe | F32 | 32 | — | yes |
+| 68 | 836 | `CMP_GT_F32` | Compare | CompareGt | F32 | 32 | — | yes |
+| 69 | 837 | `CMP_LG_F32` | Compare | CompareLg | F32 | 32 | — | yes |
+| 70 | 838 | `CMP_GE_F32` | Compare | CompareGe | F32 | 32 | — | yes |
+| 71 | 839 | `CMP_O_F32` | Compare | CompareO | F32 | 32 | — | yes |
+| 72 | 840 | `CMP_U_F32` | Compare | CompareU | F32 | 32 | — | yes |
+| 73 | 841 | `CMP_NGE_F32` | Compare | CompareNge | F32 | 32 | — | yes |
+| 74 | 842 | `CMP_NLG_F32` | Compare | CompareNlg | F32 | 32 | — | yes |
+| 75 | 843 | `CMP_NGT_F32` | Compare | CompareNgt | F32 | 32 | — | yes |
+| 76 | 844 | `CMP_NLE_F32` | Compare | CompareNle | F32 | 32 | — | yes |
+| 77 | 845 | `CMP_NEQ_F32` | Compare | CompareNeq | F32 | 32 | — | yes |
+| 78 | 846 | `CMP_NLT_F32` | Compare | CompareNlt | F32 | 32 | — | yes |
+| 79 | 847 | `CMP_T_F32` | Compare | CompareT | F32 | 32 | — | yes |
+| 96 | 864 | `CMP_F_F64` | Compare | CompareF | F64 | 64 | — | yes |
+| 97 | 865 | `CMP_LT_F64` | Compare | CompareLt | F64 | 64 | — | yes |
+| 98 | 866 | `CMP_EQ_F64` | Compare | CompareEq | F64 | 64 | — | yes |
+| 99 | 867 | `CMP_LE_F64` | Compare | CompareLe | F64 | 64 | — | yes |
+| 100 | 868 | `CMP_GT_F64` | Compare | CompareGt | F64 | 64 | — | yes |
+| 101 | 869 | `CMP_LG_F64` | Compare | CompareLg | F64 | 64 | — | yes |
+| 102 | 870 | `CMP_GE_F64` | Compare | CompareGe | F64 | 64 | — | yes |
+| 103 | 871 | `CMP_O_F64` | Compare | CompareO | F64 | 64 | — | yes |
+| 104 | 872 | `CMP_U_F64` | Compare | CompareU | F64 | 64 | — | yes |
+| 105 | 873 | `CMP_NGE_F64` | Compare | CompareNge | F64 | 64 | — | yes |
+| 106 | 874 | `CMP_NLG_F64` | Compare | CompareNlg | F64 | 64 | — | yes |
+| 107 | 875 | `CMP_NGT_F64` | Compare | CompareNgt | F64 | 64 | — | yes |
+| 108 | 876 | `CMP_NLE_F64` | Compare | CompareNle | F64 | 64 | — | yes |
+| 109 | 877 | `CMP_NEQ_F64` | Compare | CompareNeq | F64 | 64 | — | yes |
+| 110 | 878 | `CMP_NLT_F64` | Compare | CompareNlt | F64 | 64 | — | yes |
+| 111 | 879 | `CMP_T_F64` | Compare | CompareT | F64 | 64 | — | yes |
+| 160 | 928 | `CMP_F_I16` | Compare | CompareF | I16 | 16 | — | yes |
+| 161 | 929 | `CMP_LT_I16` | Compare | CompareLt | I16 | 16 | — | yes |
+| 162 | 930 | `CMP_EQ_I16` | Compare | CompareEq | I16 | 16 | — | yes |
+| 163 | 931 | `CMP_LE_I16` | Compare | CompareLe | I16 | 16 | — | yes |
+| 164 | 932 | `CMP_GT_I16` | Compare | CompareGt | I16 | 16 | — | yes |
+| 165 | 933 | `CMP_LG_I16` | Compare | CompareLg | I16 | 16 | — | yes |
+| 166 | 934 | `CMP_GE_I16` | Compare | CompareGe | I16 | 16 | — | yes |
+| 167 | 935 | `CMP_T_I16` | Compare | CompareT | I16 | 16 | — | yes |
+| 168 | 936 | `CMP_F_U16` | Compare | CompareF | U16 | 16 | — | yes |
+| 169 | 937 | `CMP_LT_U16` | Compare | CompareLt | U16 | 16 | — | yes |
+| 170 | 938 | `CMP_EQ_U16` | Compare | CompareEq | U16 | 16 | — | yes |
+| 171 | 939 | `CMP_LE_U16` | Compare | CompareLe | U16 | 16 | — | yes |
+| 172 | 940 | `CMP_GT_U16` | Compare | CompareGt | U16 | 16 | — | yes |
+| 173 | 941 | `CMP_LG_U16` | Compare | CompareLg | U16 | 16 | — | yes |
+| 174 | 942 | `CMP_GE_U16` | Compare | CompareGe | U16 | 16 | — | yes |
+| 175 | 943 | `CMP_T_U16` | Compare | CompareT | U16 | 16 | — | yes |
+| 192 | 960 | `CMP_F_I32` | Compare | CompareF | I32 | 32 | — | yes |
+| 193 | 961 | `CMP_LT_I32` | Compare | CompareLt | I32 | 32 | — | yes |
+| 194 | 962 | `CMP_EQ_I32` | Compare | CompareEq | I32 | 32 | — | yes |
+| 195 | 963 | `CMP_LE_I32` | Compare | CompareLe | I32 | 32 | — | yes |
+| 196 | 964 | `CMP_GT_I32` | Compare | CompareGt | I32 | 32 | — | yes |
+| 197 | 965 | `CMP_LG_I32` | Compare | CompareLg | I32 | 32 | — | yes |
+| 198 | 966 | `CMP_GE_I32` | Compare | CompareGe | I32 | 32 | — | yes |
+| 199 | 967 | `CMP_T_I32` | Compare | CompareT | I32 | 32 | — | yes |
+| 200 | 968 | `CMP_F_U32` | Compare | CompareF | U32 | 32 | — | yes |
+| 201 | 969 | `CMP_LT_U32` | Compare | CompareLt | U32 | 32 | — | yes |
+| 202 | 970 | `CMP_EQ_U32` | Compare | CompareEq | U32 | 32 | — | yes |
+| 203 | 971 | `CMP_LE_U32` | Compare | CompareLe | U32 | 32 | — | yes |
+| 204 | 972 | `CMP_GT_U32` | Compare | CompareGt | U32 | 32 | — | yes |
+| 205 | 973 | `CMP_LG_U32` | Compare | CompareLg | U32 | 32 | — | yes |
+| 206 | 974 | `CMP_GE_U32` | Compare | CompareGe | U32 | 32 | — | yes |
+| 207 | 975 | `CMP_T_U32` | Compare | CompareT | U32 | 32 | — | yes |
+| 224 | 992 | `CMP_F_I64` | Compare | CompareF | I64 | 64 | — | yes |
+| 225 | 993 | `CMP_LT_I64` | Compare | CompareLt | I64 | 64 | — | yes |
+| 226 | 994 | `CMP_EQ_I64` | Compare | CompareEq | I64 | 64 | — | yes |
+| 227 | 995 | `CMP_LE_I64` | Compare | CompareLe | I64 | 64 | — | yes |
+| 228 | 996 | `CMP_GT_I64` | Compare | CompareGt | I64 | 64 | — | yes |
+| 229 | 997 | `CMP_LG_I64` | Compare | CompareLg | I64 | 64 | — | yes |
+| 230 | 998 | `CMP_GE_I64` | Compare | CompareGe | I64 | 64 | — | yes |
+| 231 | 999 | `CMP_T_I64` | Compare | CompareT | I64 | 64 | — | yes |
+| 232 | 1000 | `CMP_F_U64` | Compare | CompareF | U64 | 64 | — | yes |
+| 233 | 1001 | `CMP_LT_U64` | Compare | CompareLt | U64 | 64 | — | yes |
+| 234 | 1002 | `CMP_EQ_U64` | Compare | CompareEq | U64 | 64 | — | yes |
+| 235 | 1003 | `CMP_LE_U64` | Compare | CompareLe | U64 | 64 | — | yes |
+| 236 | 1004 | `CMP_GT_U64` | Compare | CompareGt | U64 | 64 | — | yes |
+| 237 | 1005 | `CMP_LG_U64` | Compare | CompareLg | U64 | 64 | — | yes |
+| 238 | 1006 | `CMP_GE_U64` | Compare | CompareGe | U64 | 64 | — | yes |
+| 239 | 1007 | `CMP_T_U64` | Compare | CompareT | U64 | 64 | — | yes |
 
 ## Instruction Details
 

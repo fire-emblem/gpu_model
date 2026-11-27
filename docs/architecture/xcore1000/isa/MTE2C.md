@@ -13,11 +13,11 @@ Multiple Threads Encoding 2C. Multiple threads ALU format with two operands and 
 
 ## Instructions
 
-| Opcode | Global | Mnemonic | Family | Segment | SHFL | Syntax |
-|---:|---:|---|---|---|---|---|
-| 0 | 384 | `FMKA_F32` | VectorAlu | None |  | `fmka_f32        rdst,            rsrc0,               K,                  rsrc1` |
-| 1 | 385 | `FMAK_F32` | VectorAlu | None |  | `fmak_f32        rdst,            rsrc0,               rsrc1,              K` |
-| 2 | 386 | `FMKS_F32` | VectorAlu | None |  | `fmks_f32        rdst,            rsrc0,               K,                  rsrc1` |
+| Opcode | Global | Mnemonic | Category | Operation | Types | Width | Segment | SHFL |
+|---:|---:|---|---|---|---|---:|---|---|
+| 0 | 384 | `FMKA_F32` | Arithmetic | Fma | F32 | 32 | — |  |
+| 1 | 385 | `FMAK_F32` | Arithmetic | Fma | F32 | 32 | — |  |
+| 2 | 386 | `FMKS_F32` | Arithmetic | Fma | F32 | 32 | — |  |
 
 ## Instruction Details
 

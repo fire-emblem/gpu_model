@@ -13,48 +13,48 @@ Multiple Threads Encoding 3. Multiple threads ALU format with three operands
 
 ## Instructions
 
-| Opcode | Global | Mnemonic | Family | Segment | SHFL | Syntax |
-|---:|---:|---|---|---|---|---|
-| 0 | 448 | `CSEL_B32` | VectorAlu | None |  | `csel_b32        rdst,            src0,                    src1,                   src2[2]` |
-| 1 | 449 | `MAD_I24` | VectorAlu | None |  | `mad_i24         rdst,           src0,                src1,                src2` |
-| 2 | 450 | `MAD_U24` | VectorAlu | None |  | `mad_u24         rdst,           src0,                src1,                src2` |
-| 3 | 451 | `BFE_U32` | VectorAlu | None |  | `bfe_u32         rdst,           src0,                src1,                src2` |
-| 4 | 452 | `BFE_I32` | VectorAlu | None |  | `bfe_i32         rdst,           src0,                src1,                src2` |
-| 5 | 453 | `BFI_B32` | VectorAlu | None |  | `bfi_b32         rdst,           src0,                src1,                src2` |
-| 6 | 454 | `ALIGNBIT_B32` | VectorAlu | None |  | `alignbit_b32    rdst,           src0,                src1,                src2` |
-| 7 | 455 | `ALIGNBYTE_B32` | VectorAlu | None |  | `alignbyte_b32   rdst,           src0,                src1,                src2` |
-| 8 | 456 | `CVT_PK_F32TOU8` | VectorAlu | None |  | `cvt_pk_f32tou8  rdst,           src0,                src1,                src2` |
-| 9 | 457 | `SHL_ADD_U32` | VectorAlu | None |  | `shl_add_u32     rdst,           src0,                src1,                src2` |
-| 10 | 458 | `ADD_SHL_U32` | VectorAlu | None |  | `add_shl_u32     rdst,           src0,                src1,                src2` |
-| 11 | 459 | `SHL_OR_B32` | VectorAlu | None |  | `shl_or_b32      rdst,           src0,                src1,                src2` |
-| 12 | 460 | `AND_OR_B32` | VectorAlu | None |  | `and_or_b32      rdst,           src0,                src1,                src2` |
-| 13 | 461 | `OR3_B32` | VectorAlu | None |  | `or3_b32         rdst,           src0,                src1,                src2` |
-| 14 | 462 | `XADD_U32` | VectorAlu | None |  | `xadd_u32        rdst,           src0,                src1,                src2` |
-| 15 | 463 | `MAD_U32` | VectorAlu | None |  | `mad_u32     rdst[2],         src0,                src1,                 src2[2]` |
-| 16 | 464 | `MAD_I32` | VectorAlu | None |  | `mad_i32     rdst[2],         src0,                src1,                 src2[2]` |
-| 17 | 465 | `PERM_B32` | VectorAlu | None |  | `perm_b32        rdst,           src0,                src1,                src2` |
-| 18 | 466 | `FMA_F32` | VectorAlu | None |  | `fma_f32         rdst,           src0,                src1,                src2` |
-| 19 | 467 | `FMA_F64` | VectorAlu | None |  | `fma_f64         rdst[2],        src0[2],             src1[2],             src2[2]` |
-| 20 | 468 | `DIV_FIXUP_F32` | VectorAlu | None |  | `div_fixup_f32   rdst,           src0,                src1,                src2` |
-| 21 | 469 | `DIV_FIXUP_F64` | VectorAlu | None |  | `div_fixup_f64   rdst[2],        src0[2],             src1[2],             src2[2]` |
-| 22 | 470 | `DIV_SCALE_F32` | VectorAlu | None |  | `div_scale_f32   rdst,           src0,                src1,                src2` |
-| 23 | 471 | `DIV_SCALE_F64` | VectorAlu | None |  | `div_scale_f64   rdst[2],        src_0[2],            src_1[2],            src_2[2]` |
-| 24 | 472 | `DIV_FMAS_F32` | VectorAlu | None |  | `div_fmas_f32    rdst,           src0,                    src1,                    src2` |
-| 25 | 473 | `DIV_FMAS_F64` | VectorAlu | None |  | `div_fmas_f64    rdst[2],        src0[2],                 src1[2],                 src2[2]` |
-| 26 | 474 | `FMA_F16` | VectorAlu | None |  | `fma_f16         rdst,           src0,                src1,                src2` |
-| 27 | 475 | `DIV_FIXUP_F16` | VectorAlu | None |  | `div_fixup_f16   rdst,           src0,                src1,                src2` |
-| 28 | 476 | `AND_XOR_B32` | VectorAlu | None |  | `and_xor_b32     rdst,           src0,                src1,                src2` |
-| 29 | 477 | `XOR_XOR_B32` | VectorAlu | None |  | `xor_xor_b32     rdst,           src0,                src1,                src2` |
-| 30 | 478 | `PK_FMA_F32` | VectorAlu | None |  | `pk_fma_f32      rdst[2],                src0[2],                    src1[2],                    src2[2]` |
-| 31 | 479 | `MMA_16X16X4F32` | Tensor | None |  | `mma_16x16x4f32   rdst[4],           src0,            src1,            src2[4]` |
-| 32 | 480 | `MMA_16X16X16F16` | Tensor | None |  | `mma_16x16x16f16  rdst[4],           src0[2],         src1[2],         src2[4]` |
-| 33 | 481 | `MMA_16X16X16BF16` | Tensor | None |  | `mma_16x16x16bf16 rdst[4],           src0[2],         src1[2],         src2[4]` |
-| 34 | 482 | `MMA_16X16X16I8` | Tensor | None |  | `mma_16x16x16i8   rdst[4],           src0,            src1,            src2[4]` |
-| 35 | 483 | `MMA_16X16X4F64` | Tensor | None |  | `mma_16x16x4f64   rdst[8],           src0[2],         src1[2],         src2[8]` |
-| 36 | 484 | `MMA_16X16X8TF32` | Tensor | None |  | `mma_16x16x8tf32  rdst[4],           src0[2],         src1[2],         src2[4]` |
-| 37 | 485 | `MMA_16X16X4TF64` | Tensor | None |  | `mma_16x16x4tf64  rdst[8],           src0[2],         src1[2],         src2[8]` |
-| 71 | 519 | `MAD_I16` | VectorAlu | None |  | `mad_i16         rdst,           src0,                src1,                src2` |
-| 72 | 520 | `MAD_U16` | VectorAlu | None |  | `mad_u16         rdst,           src0,                src1,                src2` |
+| Opcode | Global | Mnemonic | Category | Operation | Types | Width | Segment | SHFL |
+|---:|---:|---|---|---|---|---:|---|---|
+| 0 | 448 | `CSEL_B32` | Select | Select | B32 | 32 | — |  |
+| 1 | 449 | `MAD_I24` | Arithmetic | Mad | I24 | 24 | — |  |
+| 2 | 450 | `MAD_U24` | Arithmetic | Mad | U24 | 24 | — |  |
+| 3 | 451 | `BFE_U32` | Bitfield | BitFieldExtract | U32 | 32 | — |  |
+| 4 | 452 | `BFE_I32` | Bitfield | BitFieldExtract | I32 | 32 | — |  |
+| 5 | 453 | `BFI_B32` | Bitfield | BitFieldInsert | B32 | 32 | — |  |
+| 6 | 454 | `ALIGNBIT_B32` | Bitfield | AlignBits | B32 | 32 | — |  |
+| 7 | 455 | `ALIGNBYTE_B32` | Bitfield | AlignBytes | B32 | 32 | — |  |
+| 8 | 456 | `CVT_PK_F32TOU8` | Conversion | ConvertF32ToU8 | F32 / U8 | 32 | — |  |
+| 9 | 457 | `SHL_ADD_U32` | Arithmetic | FusedShiftAdd | U32 | 32 | — |  |
+| 10 | 458 | `ADD_SHL_U32` | Arithmetic | FusedShiftAdd | U32 | 32 | — |  |
+| 11 | 459 | `SHL_OR_B32` | Bitwise | FusedLogic | B32 | 32 | — |  |
+| 12 | 460 | `AND_OR_B32` | Bitwise | FusedLogic | B32 | 32 | — |  |
+| 13 | 461 | `OR3_B32` | Bitwise | FusedLogic | B32 | 32 | — |  |
+| 14 | 462 | `XADD_U32` | Arithmetic | Add | U32 | 32 | — |  |
+| 15 | 463 | `MAD_U32` | Arithmetic | Mad | U32 | 32 | — |  |
+| 16 | 464 | `MAD_I32` | Arithmetic | Mad | I32 | 32 | — |  |
+| 17 | 465 | `PERM_B32` | Permute | Permute | B32 | 32 | — |  |
+| 18 | 466 | `FMA_F32` | Arithmetic | Fma | F32 | 32 | — |  |
+| 19 | 467 | `FMA_F64` | Arithmetic | Fma | F64 | 64 | — |  |
+| 20 | 468 | `DIV_FIXUP_F32` | Division | DivideFixup | F32 | 32 | — |  |
+| 21 | 469 | `DIV_FIXUP_F64` | Division | DivideFixup | F64 | 64 | — |  |
+| 22 | 470 | `DIV_SCALE_F32` | Division | DivideScale | F32 | 32 | — |  |
+| 23 | 471 | `DIV_SCALE_F64` | Division | DivideScale | F64 | 64 | — |  |
+| 24 | 472 | `DIV_FMAS_F32` | Division | DivideFmas | F32 | 32 | — |  |
+| 25 | 473 | `DIV_FMAS_F64` | Division | DivideFmas | F64 | 64 | — |  |
+| 26 | 474 | `FMA_F16` | Arithmetic | Fma | F16 | 16 | — |  |
+| 27 | 475 | `DIV_FIXUP_F16` | Division | DivideFixup | F16 | 16 | — |  |
+| 28 | 476 | `AND_XOR_B32` | Bitwise | FusedLogic | B32 | 32 | — |  |
+| 29 | 477 | `XOR_XOR_B32` | Bitwise | FusedLogic | B32 | 32 | — |  |
+| 30 | 478 | `PK_FMA_F32` | Arithmetic | PackedFma | F32 | 64 | — |  |
+| 31 | 479 | `MMA_16X16X4F32` | Mma | Mma16x16x4F32 | F32 | 32 | — |  |
+| 32 | 480 | `MMA_16X16X16F16` | Mma | Mma16x16x16F16 | F16 / F32 | 32 | — |  |
+| 33 | 481 | `MMA_16X16X16BF16` | Mma | Mma16x16x16BF16 | BF16 / F32 | 32 | — |  |
+| 34 | 482 | `MMA_16X16X16I8` | Mma | Mma16x16x16I8 | I8 / F32 | 32 | — |  |
+| 35 | 483 | `MMA_16X16X4F64` | Mma | Mma16x16x4F64 | F64 | 64 | — |  |
+| 36 | 484 | `MMA_16X16X8TF32` | Mma | Mma16x16x8TF32 | TF32 / F32 | 32 | — |  |
+| 37 | 485 | `MMA_16X16X4TF64` | Mma | Mma16x16x4TF64 | TF64 / F64 | 64 | — |  |
+| 71 | 519 | `MAD_I16` | Arithmetic | Mad | I16 | 16 | — |  |
+| 72 | 520 | `MAD_U16` | Arithmetic | Mad | U16 | 16 | — |  |
 
 ## Instruction Details
 

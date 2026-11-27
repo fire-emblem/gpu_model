@@ -13,77 +13,77 @@ Single Thread Encoding 1. This is an instruction for a single thread with one in
 
 ## Instructions
 
-| Opcode | Global | Mnemonic | Family | Segment | SHFL | Syntax |
-|---:|---:|---|---|---|---|---|
-| 1 | — | `SMOV_B64` | ScalarAlu | None |  | `smov_b64            sdst[2],              ssrc0[2]` |
-| 2 | — | `SCMOV_B32` | ScalarAlu | None |  | `scmov_b32           sdst,                 ssrc0` |
-| 3 | — | `SCMOV_B64` | ScalarAlu | None |  | `scmov_b64           sdst[2],              ssrc0[2]` |
-| 4 | — | `SNOT_B32` | ScalarAlu | None |  | `snot_b32            sdst,                 ssrc0` |
-| 5 | — | `SNOT_B64` | ScalarAlu | None |  | `snot_b64            sdst[2],              ssrc0[2]` |
-| 6 | — | `SBREV_B32` | ScalarAlu | None |  | `sbrev_b32           sdst,                 ssrc0` |
-| 7 | — | `SBREV_B64` | ScalarAlu | None |  | `sbrev_b64           sdst[2],              ssrc0[2]` |
-| 8 | — | `SBCZ_B32` | ScalarAlu | None |  | `sbcz_b32            sdst,                 ssrc0` |
-| 9 | — | `SBCZ_B64` | ScalarAlu | None |  | `sbcz_b64            sdst,                 ssrc0[2]` |
-| 10 | — | `SBCS_B32` | ScalarAlu | None |  | `sbcs_b32            sdst,                 ssrc0` |
-| 11 | — | `SBCS_B64` | ScalarAlu | None |  | `sbcs_b64            sdst,                 ssrc0[2]` |
-| 12 | — | `SFFZ_B32` | ScalarAlu | None |  | `sffz_b32            sdst,                 ssrc0` |
-| 13 | — | `SFFZ_B64` | ScalarAlu | None |  | `sffz_b64            sdst,                 ssrc0[2]` |
-| 14 | — | `SFFS_B32` | ScalarAlu | None |  | `sffs_b32            sdst,                 ssrc0` |
-| 15 | — | `SFFS_B64` | ScalarAlu | None |  | `sffs_b64            sdst,                 ssrc0[2]` |
-| 16 | — | `SCLZ_B32` | ScalarAlu | None |  | `sclz_b32            sdst,                 ssrc0` |
-| 17 | — | `SCLZ_B64` | ScalarAlu | None |  | `sclz_b64            sdst,                 ssrc0[2]` |
-| 18 | — | `SCLS_I32` | ScalarAlu | None |  | `scls_I32           sdst,                  ssrc0` |
-| 19 | — | `SCLS_I64` | ScalarAlu | None |  | `scls_i64            sdst,                 ssrc0[2]` |
-| 20 | — | `SSEXT_I8` | ScalarAlu | None |  | `ssext_i8            sdst,                 ssrc0` |
-| 21 | — | `SSEXT_I16` | ScalarAlu | None |  | `ssext_i16           sdst,                 ssrc0` |
-| 22 | — | `SBSZ_B32` | ScalarAlu | None |  | `sbsz_b32            sdst,                 ssrc0` |
-| 23 | — | `SBSZ_B64` | ScalarAlu | None |  | `sbsz_b64            sdst[2],              ssrc0` |
-| 24 | — | `SBSS_B32` | ScalarAlu | None |  | `sbss_b32            sdst,                 ssrc0` |
-| 25 | — | `SBSS_B64` | ScalarAlu | None |  | `sbss_b64            sdst[2],              ssrc0` |
-| 26 | — | `GET_PC` | Special | None |  | `get_pc              sdst[2]` |
-| 27 | — | `SET_PC` | Special | None |  | `set_pc              ssrc[2]` |
-| 29 | — | `RFT` | Special | None |  | `rft                 ssrc[2]` |
-| 30 | — | `AND_XMSK` | Mask | None |  | `and_xmsk            sdst[2],              ssrc0[2]` |
-| 31 | — | `OR_XMSK` | Mask | None |  | `or_xmsk             sdst[2],              ssrc0[2]` |
-| 32 | — | `XOR_XMSK` | Mask | None |  | `xor_xmsk            sdst[2],              ssrc0[2]` |
-| 33 | — | `ANDN_XMSK` | Mask | None |  | `andn_xmsk            sdst[2],            ssrc0[2]` |
-| 34 | — | `ORN_XMSK` | Mask | None |  | `orn_xmsk              sdst[2],            ssrc0[2]` |
-| 35 | — | `NAND_XMSK` | Mask | None |  | `nand_xmsk             sdst[2],            ssrc0[2]` |
-| 36 | — | `NOR_XMSK` | Mask | None |  | `nor_xmsk              sdst[2],            ssrc0[2]` |
-| 37 | — | `XNOR_XMSK` | Mask | None |  | `xnor_xmsk             sdst[2],            ssrc0[2]` |
-| 38 | — | `ANDN1_XMSK` | Mask | None |  | `andn1_xmsk            sdst[2],            ssrc0[2]` |
-| 39 | — | `ORN1_XMSK` | Mask | None |  | `orn1_xmsk             sdst[2],            ssrc0[2]` |
-| 40 | — | `ANDN1_WXMSK` | Mask | None |  | `andn1_wxmsk           sdst[2],            ssrc0[2]` |
-| 41 | — | `ANDN_WXMSK` | Mask | None |  | `andn_wxmsk            sdst[2],            ssrc0[2]` |
-| 42 | — | `SMOVRS_B32` | ScalarAlu | None |  | `smovrs_b32            sdst,               ssrc0` |
-| 43 | — | `SMOVRS_B64` | ScalarAlu | None |  | `smovrs_b64            sdst[2],            ssrc0[2]` |
-| 44 | — | `SMOVRD_B32` | ScalarAlu | None |  | `smovrd_b32            sdst,               ssrc0` |
-| 45 | — | `SMOVRD_B64` | ScalarAlu | None |  | `smovrd_b64            sdst[2],            ssrc0[2]` |
-| 46 | — | `SET_REL_IDX` | Special | None |  | `set_rel_idx           ssrc0` |
-| 47 | — | `GET_HWREG` | Special | None |  | `get_hwreg           sdst,                 lconst` |
-| 49 | — | `CALL` | Special | None |  | `call                sdst[2],              label` |
-| 50 | — | `SNOP` | Special | None |  | `snop                    lconst` |
-| 51 | — | `ENDK` | Special | None |  | `endk` |
-| 52 | — | `BRA` | Branch | None |  | `bra                     label` |
-| 54 | — | `BRA_SMSKZ` | Branch | None |  | `bra_smskz               label` |
-| 55 | — | `BRA_SMSKS` | Branch | None |  | `bra_smsks               label` |
-| 56 | — | `BRA_CMSKZ` | Branch | None |  | `bra_cmskz               label` |
-| 57 | — | `BRA_CMSKS` | Branch | None |  | `bra_cmsks               label` |
-| 58 | — | `BRA_XMSKZ` | Branch | None |  | `bra_xmskz               label` |
-| 59 | — | `BRA_XMSKS` | Branch | None |  | `bra_xmsks               label` |
-| 60 | — | `BARRIER` | Sync | None |  | `barrier` |
-| 61 | — | `KILL` | Special | None |  | `kill` |
-| 62 | — | `ARRIVE` | Sync | None |  | `arrive                 lconst` |
-| 63 | — | `HALT` | Special | None |  | `halt                   lconst` |
-| 64 | — | `SLEEP` | Special | None |  | `sleep                  lconst` |
-| 65 | — | `SET_PRIO` | Special | None |  | `set_prio               lconst` |
-| 66 | — | `TRAP` | Special | None |  | `trap                   lconst` |
-| 67 | — | `INV_IL1` | Special | None |  | `inv_il1` |
-| 68 | — | `STRACE_ST` | Special | None |  | `strace_st            ssrc0` |
-| 70 | — | `SET_REL_OFF` | Special | None |  | `set_rel_off` |
-| 71 | — | `SET_REL_MOD` | Special | None |  | `set_rel_mod             lconst` |
-| 72 | — | `MSG` | Special | None |  | `msg                     lconst` |
-| 73 | — | `SMOV_B32` | ScalarAlu | None |  | `smov_b32       sdst,            ssrc0` |
+| Opcode | Global | Mnemonic | Category | Operation | Types | Width | Segment | SHFL |
+|---:|---:|---|---|---|---|---:|---|---|
+| 1 | — | `SMOV_B64` | Move | Move | B64 | 64 | — |  |
+| 2 | — | `SCMOV_B32` | Move | ConditionalMove | B32 | 32 | — |  |
+| 3 | — | `SCMOV_B64` | Move | ConditionalMove | B64 | 64 | — |  |
+| 4 | — | `SNOT_B32` | Bitwise | Not | B32 | 32 | — |  |
+| 5 | — | `SNOT_B64` | Bitwise | Not | B64 | 64 | — |  |
+| 6 | — | `SBREV_B32` | BitManip | ReverseBits | B32 | 32 | — |  |
+| 7 | — | `SBREV_B64` | BitManip | ReverseBits | B64 | 64 | — |  |
+| 8 | — | `SBCZ_B32` | BitManip | CountZero | B32 | 32 | — |  |
+| 9 | — | `SBCZ_B64` | BitManip | CountZero | B64 | 64 | — |  |
+| 10 | — | `SBCS_B32` | BitManip | CountOne | B32 | 32 | — |  |
+| 11 | — | `SBCS_B64` | BitManip | CountOne | B64 | 64 | — |  |
+| 12 | — | `SFFZ_B32` | BitManip | FindFirstZero | B32 | 32 | — |  |
+| 13 | — | `SFFZ_B64` | BitManip | FindFirstZero | B64 | 64 | — |  |
+| 14 | — | `SFFS_B32` | BitManip | FindFirstSet | B32 | 32 | — |  |
+| 15 | — | `SFFS_B64` | BitManip | FindFirstSet | B64 | 64 | — |  |
+| 16 | — | `SCLZ_B32` | BitManip | CountLeadingZero | B32 | 32 | — |  |
+| 17 | — | `SCLZ_B64` | BitManip | CountLeadingZero | B64 | 64 | — |  |
+| 18 | — | `SCLS_I32` | BitManip | CountLeadingOne | I32 | 32 | — |  |
+| 19 | — | `SCLS_I64` | BitManip | CountLeadingOne | I64 | 64 | — |  |
+| 20 | — | `SSEXT_I8` | Bitfield | SignExtend | I8 | 8 | — |  |
+| 21 | — | `SSEXT_I16` | Bitfield | SignExtend | I16 | 16 | — |  |
+| 22 | — | `SBSZ_B32` | Bitfield | BitSetZero | B32 | 32 | — |  |
+| 23 | — | `SBSZ_B64` | Bitfield | BitSetZero | B64 | 64 | — |  |
+| 24 | — | `SBSS_B32` | Bitfield | BitSetOne | B32 | 32 | — |  |
+| 25 | — | `SBSS_B64` | Bitfield | BitSetOne | B64 | 64 | — |  |
+| 26 | — | `GET_PC` | Control | GetPc | B64 | — | — |  |
+| 27 | — | `SET_PC` | Control | SetPc | B64 | — | — |  |
+| 29 | — | `RFT` | Control | ReturnFromTrap | B64 | — | — |  |
+| 30 | — | `AND_XMSK` | Mask | XmskAnd | B64 | 64 | — |  |
+| 31 | — | `OR_XMSK` | Mask | XmskOr | B64 | 64 | — |  |
+| 32 | — | `XOR_XMSK` | Mask | XmskOr | B64 | 64 | — |  |
+| 33 | — | `ANDN_XMSK` | Mask | XmskAndn | B64 | 64 | — |  |
+| 34 | — | `ORN_XMSK` | Mask | XmskOrn | B64 | 64 | — |  |
+| 35 | — | `NAND_XMSK` | Mask | XmskNand | B64 | 64 | — |  |
+| 36 | — | `NOR_XMSK` | Mask | XmskNor | B64 | 64 | — |  |
+| 37 | — | `XNOR_XMSK` | Mask | XmskNor | B64 | 64 | — |  |
+| 38 | — | `ANDN1_XMSK` | Mask | XmskAndn1 | B64 | 64 | — |  |
+| 39 | — | `ORN1_XMSK` | Mask | Xmsk | B64 | 64 | — |  |
+| 40 | — | `ANDN1_WXMSK` | Mask | XmskAndn1 | B64 | 64 | — |  |
+| 41 | — | `ANDN_WXMSK` | Mask | XmskAndn | B64 | 64 | — |  |
+| 42 | — | `SMOVRS_B32` | Move | MoveRelative | B32 | 32 | — |  |
+| 43 | — | `SMOVRS_B64` | Move | MoveRelative | B64 | 64 | — |  |
+| 44 | — | `SMOVRD_B32` | Move | MoveRelative | B32 | 32 | — |  |
+| 45 | — | `SMOVRD_B64` | Move | MoveRelative | B64 | 64 | — |  |
+| 46 | — | `SET_REL_IDX` | Special | SetRelativeIndex | B32 | 32 | — |  |
+| 47 | — | `GET_HWREG` | Special | GetHwReg | B32 / I16 | 32 | — |  |
+| 49 | — | `CALL` | Call | Call | B64 | — | — |  |
+| 50 | — | `SNOP` | Control | Nop | I32 | — | — |  |
+| 51 | — | `ENDK` | Control | End | — | — | — |  |
+| 52 | — | `BRA` | Branch | BranchUnconditional | — | — | — |  |
+| 54 | — | `BRA_SMSKZ` | Branch | BranchSmskZero | — | — | — |  |
+| 55 | — | `BRA_SMSKS` | Branch | BranchSmskSet | — | — | — |  |
+| 56 | — | `BRA_CMSKZ` | Branch | BranchCmskZero | — | — | — |  |
+| 57 | — | `BRA_CMSKS` | Branch | BranchCmskSet | — | — | — |  |
+| 58 | — | `BRA_XMSKZ` | Branch | BranchXmskZero | — | — | — |  |
+| 59 | — | `BRA_XMSKS` | Branch | BranchXmskSet | — | — | — |  |
+| 60 | — | `BARRIER` | Barrier | Barrier | — | — | — |  |
+| 61 | — | `KILL` | Control | Kill | — | — | — |  |
+| 62 | — | `ARRIVE` | Arrive | Arrive | I32 | — | — |  |
+| 63 | — | `HALT` | Control | Halt | I32 | — | — |  |
+| 64 | — | `SLEEP` | Control | Sleep | I32 | — | — |  |
+| 65 | — | `SET_PRIO` | Control | SetPriority | I32 | — | — |  |
+| 66 | — | `TRAP` | Control | Trap | I32 | — | — |  |
+| 67 | — | `INV_IL1` | CacheControl | InvalidateInstructionL1 | — | — | — |  |
+| 68 | — | `STRACE_ST` | Special | TraceStore | B32 | 32 | — |  |
+| 70 | — | `SET_REL_OFF` | Special | SetRelativeOffset | — | — | — |  |
+| 71 | — | `SET_REL_MOD` | Special | SetRelativeMode | I32 | 32 | — |  |
+| 72 | — | `MSG` | Special | Message | I32 | 32 | — |  |
+| 73 | — | `SMOV_B32` | Move | Move | B32 | 32 | — |  |
 
 ## Instruction Details
 

@@ -65,7 +65,7 @@ Golden 来源：本目录下的 `map500_ISA_golden_v1.5.xlsx`。
 - `configs/isa/xcore1000/map500_isa_coverage.json` — 覆盖报告（逐 encoding 数量/opcode 范围/位覆盖/重复 opcode/语义分类统计）
 - `configs/isa/xcore1000/map500_isa_index.csv` — 逐指令扁平索引
 - `src/instruction/decode/xcore/internal/generated_xcore1000_isa_table.{h,cpp}` — C++ 查表数据（含语义分类、GVM segment、字段值表、opcode range）
-- `docs/architecture/xcore1000/isa/` — 可读参考：[README](./isa/README.md)、逐 encoding 文档、`encodings.md`、`operands.md`、`mma.md` 与 MMA layout 图片
+- `docs/architecture/xcore1000/isa/` — 可读参考：[README](./isa/README.md)、逐 encoding 文档、`opcode-classification.md`（完整 opcode/operand 分类）、`encodings.md`、`operands.md`、`mma.md` 与 MMA layout 图片
 
 覆盖结论：
 
@@ -73,6 +73,8 @@ Golden 来源：本目录下的 `map500_ISA_golden_v1.5.xlsx`。
 - 11 种 encoding 的 64 位字段均被完整覆盖，无未定义 bit
 - 31 个重复 opcode 组全部位于 GVM，可由 `SEG[28:27]` 区分（generic/private/global）
 - 12 个语义族：ScalarAlu/ScalarCompare/ScalarMemory/VectorAlu/VectorCompare/VectorMemory/LocalDataShare/Mask/Branch/Sync/Special/Tensor
+- opcode 细分类：26 个 category、0 条 unclassified；556/572 条指令有结构化 operand schema（1697 个 operand）；含 operation、数据类型、宽度、memory segment、atomic/branch/sync/tensor/conversion/compare 标志
+- 详细分类见 [isa/opcode-classification.md](./isa/opcode-classification.md)
 - 7 个 MMA layout 名称；其中 5 个带布局图（共 10 张），BF16/TF64 复用对应 F16/F64 布局
 - `SHFL` 是 MTE1/MTE2A/MTE2B 后可跟的附加 dword；基础指令 8 字节，带 SHFL 时 16 字节
 

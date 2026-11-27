@@ -13,76 +13,76 @@ Multiple Threads Encoding 2A. Multiple threads ALU format with two operands
 
 ## Instructions
 
-| Opcode | Global | Mnemonic | Family | Segment | SHFL | Syntax |
-|---:|---:|---|---|---|---|---|
-| 2 | 98 | `MUL_F32` | VectorAlu | None | yes | `mul_f32          rdst,            src0,                src1` |
-| 3 | 99 | `FMAC_F32` | VectorAlu | None | yes | `fmac_f32         rdst,            src0,                src1` |
-| 6 | 102 | `FMAC_F64` | VectorAlu | None | yes | `fmac_f64         rdst[2],         src0[2],             src1[2]` |
-| 7 | 103 | `ADD_U32` | VectorAlu | None | yes | `add_u32          rdst,            src0,                src1` |
-| 8 | 104 | `SUB_U32` | VectorAlu | None | yes | `sub_u32          rdst,            src0,                src1` |
-| 10 | 106 | `ADD_CO_U32` | VectorAlu | None | yes | `add_co_u32       rdst,            src0,                src1` |
-| 11 | 107 | `SUB_CO_U32` | VectorAlu | None | yes | `sub_co_u32       rdst,            src0,                src1` |
-| 13 | 109 | `ADDC_CO_U32` | VectorAlu | None | yes | `addc_co_u32      rdst,            src0,                    src1` |
-| 14 | 110 | `SUBB_CO_U32` | VectorAlu | None | yes | `subb_co_u32      rdst,            src0,                    src1` |
-| 16 | 112 | `MUL_I24` | VectorAlu | None | yes | `mul_i24          rdst,            src0,                src1` |
-| 17 | 113 | `MUL_HI_I24` | VectorAlu | None | yes | `mul_hi_i24       rdst,            src0,                src1` |
-| 18 | 114 | `MUL_U24` | VectorAlu | None | yes | `mul_u24          rdst,            src0,                src1` |
-| 19 | 115 | `MUL_HI_U24` | VectorAlu | None | yes | `mul_hi_u24       rdst,            src0,                src1` |
-| 20 | 116 | `SHR_B32` | VectorAlu | None | yes | `shr_b32          rdst,            src0,                src1` |
-| 21 | 117 | `ASHR_I32` | VectorAlu | None | yes | `ashr_i32         rdst,            src0,                src1` |
-| 22 | 118 | `SHL_B32` | VectorAlu | None | yes | `shl_b32          rdst,            src0,                src1` |
-| 23 | 119 | `AND_B32` | VectorAlu | None | yes | `and_b32          rdst,            src0,                src1` |
-| 24 | 120 | `OR_B32` | VectorAlu | None | yes | `or_b32           rdst,            src0,                src1` |
-| 25 | 121 | `XOR_B32` | VectorAlu | None | yes | `xor_b32          rdst,            src0,                src1` |
-| 26 | 122 | `XNOR_B32` | VectorAlu | None | yes | `xnor_b32         rdst,            src0,                src1` |
-| 28 | 124 | `MIN_F32` | VectorAlu | None | yes | `min_f32          rdst,            src0,                src1` |
-| 29 | 125 | `MAX_F32` | VectorAlu | None | yes | `max_f32          rdst,            src0,                src1` |
-| 30 | 126 | `MIN_I32` | VectorAlu | None | yes | `min_i32          rdst,            src0,                src1` |
-| 31 | 127 | `MAX_I32` | VectorAlu | None | yes | `max_i32          rdst,            src0,                src1` |
-| 32 | 128 | `MIN_U32` | VectorAlu | None | yes | `min_u32          rdst,            src0,                src1` |
-| 33 | 129 | `MAX_U32` | VectorAlu | None | yes | `max_u32          rdst,            src0,                src1` |
-| 34 | 130 | `ADD_F16` | VectorAlu | None | yes | `add_f16          rdst,            src0,                src1` |
-| 35 | 131 | `SUB_F16` | VectorAlu | None | yes | `sub_f16          rdst,            src0,                src1` |
-| 37 | 133 | `MUL_F16` | VectorAlu | None | yes | `mul_f16          rdst,            src0,                src1` |
-| 38 | 134 | `FMAC_F16` | VectorAlu | None | yes | `fmac_f16         rdst,            src0,                src1` |
-| 39 | 135 | `ADD_U16` | VectorAlu | None | yes | `add_u16          rdst,            src0,                src1` |
-| 40 | 136 | `SUB_U16` | VectorAlu | None | yes | `sub_u16          rdst,            src0,                src1` |
-| 41 | 137 | `ADD_I16` | VectorAlu | None | yes | `add_i16          rdst,            src0,                src1` |
-| 42 | 138 | `SUB_I16` | VectorAlu | None | yes | `sub_i16          rdst,            src0,                src1` |
-| 43 | 139 | `SHL_B16` | VectorAlu | None | yes | `shl_b16          rdst,            src0,                src1` |
-| 44 | 140 | `SHR_B16` | VectorAlu | None | yes | `shr_b16          rdst,            src0,                src1` |
-| 45 | 141 | `ASHR_I16` | VectorAlu | None | yes | `ashr_i16         rdst,            src0,                src1` |
-| 46 | 142 | `MAX_F16` | VectorAlu | None | yes | `max_f16          rdst,            src0,                src1` |
-| 47 | 143 | `MIN_F16` | VectorAlu | None | yes | `min_f16          rdst,            src0,                src1` |
-| 48 | 144 | `MAX_U16` | VectorAlu | None | yes | `max_u16          rdst,            src0,                src1` |
-| 49 | 145 | `MAX_I16` | VectorAlu | None | yes | `max_i16          rdst,            src0,                src1` |
-| 50 | 146 | `MIN_U16` | VectorAlu | None | yes | `min_u16          rdst,            src0,                src1` |
-| 51 | 147 | `MIN_I16` | VectorAlu | None | yes | `min_i16          rdst,            src0,                src1` |
-| 52 | 148 | `EXPADD_F16` | VectorAlu | None | yes | `expadd_f16       rdst,            src0,                src1` |
-| 53 | 149 | `MUL_U16` | VectorAlu | None | yes | `mul_u16          rdst,            src0,                src1` |
-| 54 | 150 | `ADD_F32` | VectorAlu | None | yes | `add_f32          rdst,            src0,                src1` |
-| 55 | 151 | `SUB_F32` | VectorAlu | None | yes | `sub_f32          rdst,            src0,                src1` |
-| 57 | 153 | `MUL_U32` | VectorAlu | None | yes | `mul_u32          rdst,            src0,                src1` |
-| 58 | 154 | `MUL_HI_U32` | VectorAlu | None | yes | `mul_hi_u32       rdst,            src0,                src1` |
-| 59 | 155 | `MUL_HI_I32` | VectorAlu | None | yes | `mul_hi_i32       rdst,            src0,                src1` |
-| 60 | 156 | `EXPADD_F32` | VectorAlu | None | yes | `expadd_f32       rdst,            src0,                src1` |
-| 61 | 157 | `ADD_I32` | VectorAlu | None | yes | `add_i32          rdst,            src0,                src1` |
-| 62 | 158 | `SUB_I32` | VectorAlu | None | yes | `sub_i32          rdst,            src0,                src1` |
-| 63 | 159 | `RL_B32` | VectorAlu | None | yes | `rl_b32           rdst,            src0,                src1` |
-| 64 | 160 | `WL_B32` | VectorAlu | None | yes | `wl_b32           rdst,            src0,                src1` |
-| 65 | 161 | `BCNT_B32` | VectorAlu | None | yes | `bcnt_b32         rdst,            src0,                src1` |
-| 66 | 162 | `MBCNT_LO_B32` | VectorAlu | None | yes | `mbcnt_lo_b32    rdst,             src0,                src1` |
-| 67 | 163 | `MBCNT_HI_B32` | VectorAlu | None | yes | `mbcnt_hi_b32    rdst,             src0,                src1` |
-| 68 | 164 | `BFM_B32` | VectorAlu | None | yes | `bfm_b32         rdst,              src0,               src1` |
-| 69 | 165 | `ADD_F64` | VectorAlu | None | yes | `add_f64         rdst[2],           src0[2],            src1[2]` |
-| 70 | 166 | `MUL_F64` | VectorAlu | None | yes | `mul_f64         rdst[2],           src0[2],            src1[2]` |
-| 71 | 167 | `MIN_F64` | VectorAlu | None | yes | `min_f64         rdst[2],           src0[2],            src1[2]` |
-| 72 | 168 | `MAX_F64` | VectorAlu | None | yes | `max_f64         rdst[2],           src0[2],             src1[2]` |
-| 73 | 169 | `EXPADD_F64` | VectorAlu | None | yes | `expadd_f64      rdst[2],           src0[2],            src1` |
-| 74 | 170 | `SHL_B64` | VectorAlu | None | yes | `shl_b64         rdst[2],           src0,               src1[2]` |
-| 75 | 171 | `SHR_B64` | VectorAlu | None | yes | `shr_b64         rdst[2],           src0,               src1[2]` |
-| 76 | 172 | `ASHR_I64` | VectorAlu | None | yes | `ashr_i64        rdst[2],           src0,               src1[2]` |
-| 77 | 173 | `PI_SEG_SEL_F64` | VectorAlu | None | yes | `pi_seg_sel_f64  rdst[2],           src0[2],            src1` |
+| Opcode | Global | Mnemonic | Category | Operation | Types | Width | Segment | SHFL |
+|---:|---:|---|---|---|---|---:|---|---|
+| 2 | 98 | `MUL_F32` | Arithmetic | Mul | F32 | 32 | — | yes |
+| 3 | 99 | `FMAC_F32` | Arithmetic | Fma | F32 | 32 | — | yes |
+| 6 | 102 | `FMAC_F64` | Arithmetic | Fma | F64 | 64 | — | yes |
+| 7 | 103 | `ADD_U32` | Arithmetic | Add | U32 | 32 | — | yes |
+| 8 | 104 | `SUB_U32` | Arithmetic | Sub | U32 | 32 | — | yes |
+| 10 | 106 | `ADD_CO_U32` | Arithmetic | AddCarry | U32 | 32 | — | yes |
+| 11 | 107 | `SUB_CO_U32` | Arithmetic | SubBorrow | U32 | 32 | — | yes |
+| 13 | 109 | `ADDC_CO_U32` | Arithmetic | AddCarry | U32 | 32 | — | yes |
+| 14 | 110 | `SUBB_CO_U32` | Arithmetic | SubBorrow | U32 | 32 | — | yes |
+| 16 | 112 | `MUL_I24` | Arithmetic | Mul | I24 | 24 | — | yes |
+| 17 | 113 | `MUL_HI_I24` | Arithmetic | MulHigh | I24 | 24 | — | yes |
+| 18 | 114 | `MUL_U24` | Arithmetic | Mul | U24 | 24 | — | yes |
+| 19 | 115 | `MUL_HI_U24` | Arithmetic | MulHigh | U24 | 24 | — | yes |
+| 20 | 116 | `SHR_B32` | Shift | ShiftRight | B32 | 32 | — | yes |
+| 21 | 117 | `ASHR_I32` | Shift | ArithmeticShiftRight | I32 | 32 | — | yes |
+| 22 | 118 | `SHL_B32` | Shift | ShiftLeft | B32 | 32 | — | yes |
+| 23 | 119 | `AND_B32` | Bitwise | And | B32 | 32 | — | yes |
+| 24 | 120 | `OR_B32` | Bitwise | Or | B32 | 32 | — | yes |
+| 25 | 121 | `XOR_B32` | Bitwise | Xor | B32 | 32 | — | yes |
+| 26 | 122 | `XNOR_B32` | Bitwise | Xnor | B32 | 32 | — | yes |
+| 28 | 124 | `MIN_F32` | MinMax | Min | F32 | 32 | — | yes |
+| 29 | 125 | `MAX_F32` | MinMax | Max | F32 | 32 | — | yes |
+| 30 | 126 | `MIN_I32` | MinMax | Min | I32 | 32 | — | yes |
+| 31 | 127 | `MAX_I32` | MinMax | Max | I32 | 32 | — | yes |
+| 32 | 128 | `MIN_U32` | MinMax | Min | U32 | 32 | — | yes |
+| 33 | 129 | `MAX_U32` | MinMax | Max | U32 | 32 | — | yes |
+| 34 | 130 | `ADD_F16` | Arithmetic | Add | F16 | 16 | — | yes |
+| 35 | 131 | `SUB_F16` | Arithmetic | Sub | F16 | 16 | — | yes |
+| 37 | 133 | `MUL_F16` | Arithmetic | Mul | F16 | 16 | — | yes |
+| 38 | 134 | `FMAC_F16` | Arithmetic | Fma | F16 | 16 | — | yes |
+| 39 | 135 | `ADD_U16` | Arithmetic | Add | U16 | 16 | — | yes |
+| 40 | 136 | `SUB_U16` | Arithmetic | Sub | U16 | 16 | — | yes |
+| 41 | 137 | `ADD_I16` | Arithmetic | Add | I16 | 16 | — | yes |
+| 42 | 138 | `SUB_I16` | Arithmetic | Sub | I16 | 16 | — | yes |
+| 43 | 139 | `SHL_B16` | Shift | ShiftLeft | B16 | 16 | — | yes |
+| 44 | 140 | `SHR_B16` | Shift | ShiftRight | B16 | 16 | — | yes |
+| 45 | 141 | `ASHR_I16` | Shift | ArithmeticShiftRight | I16 | 16 | — | yes |
+| 46 | 142 | `MAX_F16` | MinMax | Max | F16 | 16 | — | yes |
+| 47 | 143 | `MIN_F16` | MinMax | Min | F16 | 16 | — | yes |
+| 48 | 144 | `MAX_U16` | MinMax | Max | U16 | 16 | — | yes |
+| 49 | 145 | `MAX_I16` | MinMax | Max | I16 | 16 | — | yes |
+| 50 | 146 | `MIN_U16` | MinMax | Min | U16 | 16 | — | yes |
+| 51 | 147 | `MIN_I16` | MinMax | Min | I16 | 16 | — | yes |
+| 52 | 148 | `EXPADD_F16` | Arithmetic | ExpAdd | F16 | 16 | — | yes |
+| 53 | 149 | `MUL_U16` | Arithmetic | Mul | U16 | 16 | — | yes |
+| 54 | 150 | `ADD_F32` | Arithmetic | Add | F32 | 32 | — | yes |
+| 55 | 151 | `SUB_F32` | Arithmetic | Sub | F32 | 32 | — | yes |
+| 57 | 153 | `MUL_U32` | Arithmetic | Mul | U32 | 32 | — | yes |
+| 58 | 154 | `MUL_HI_U32` | Arithmetic | MulHigh | U32 | 32 | — | yes |
+| 59 | 155 | `MUL_HI_I32` | Arithmetic | MulHigh | I32 | 32 | — | yes |
+| 60 | 156 | `EXPADD_F32` | Arithmetic | ExpAdd | F32 | 32 | — | yes |
+| 61 | 157 | `ADD_I32` | Arithmetic | Add | I32 | 32 | — | yes |
+| 62 | 158 | `SUB_I32` | Arithmetic | Sub | I32 | 32 | — | yes |
+| 63 | 159 | `RL_B32` | Move | ReadLane | B32 | 32 | — | yes |
+| 64 | 160 | `WL_B32` | Move | WriteLane | B32 | 32 | — | yes |
+| 65 | 161 | `BCNT_B32` | BitManip | BitCount | B32 | 32 | — | yes |
+| 66 | 162 | `MBCNT_LO_B32` | BitManip | MaskedBitCount | B32 | 32 | — | yes |
+| 67 | 163 | `MBCNT_HI_B32` | BitManip | MaskedBitCount | B32 | 32 | — | yes |
+| 68 | 164 | `BFM_B32` | Bitfield | BitFieldMask | B32 | 32 | — | yes |
+| 69 | 165 | `ADD_F64` | Arithmetic | Add | F64 | 64 | — | yes |
+| 70 | 166 | `MUL_F64` | Arithmetic | Mul | F64 | 64 | — | yes |
+| 71 | 167 | `MIN_F64` | MinMax | Min | F64 | 64 | — | yes |
+| 72 | 168 | `MAX_F64` | MinMax | Max | F64 | 64 | — | yes |
+| 73 | 169 | `EXPADD_F64` | Arithmetic | ExpAdd | F64 | 64 | — | yes |
+| 74 | 170 | `SHL_B64` | Shift | ShiftLeft | B64 | 64 | — | yes |
+| 75 | 171 | `SHR_B64` | Shift | ShiftRight | B64 | 64 | — | yes |
+| 76 | 172 | `ASHR_I64` | Shift | ArithmeticShiftRight | I64 | 64 | — | yes |
+| 77 | 173 | `PI_SEG_SEL_F64` | Select | PartialSegmentSelect | F64 | 64 | — | yes |
 
 ## Instruction Details
 

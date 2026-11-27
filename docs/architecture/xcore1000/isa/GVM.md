@@ -13,105 +13,105 @@ Generic Virtual Memory Access
 
 ## Instructions
 
-| Opcode | Global | Mnemonic | Family | Segment | SHFL | Syntax |
-|---:|---:|---|---|---|---|---|
-| 0 | — | `LDG_U8` | VectorMemory | Global |  | `ldg_u8                  data,           saddr[2],          addr[2],             offset` |
-| 0 | — | `LDP_U8` | VectorMemory | Private |  | `ldp_u8                  data,           saddr,          addr,              offset` |
-| 0 | — | `LDX_U8` | VectorMemory | Generic |  | `ldx_u8                  data,              addr[2],            offset` |
-| 1 | — | `LDG_I8` | VectorMemory | Global |  | `ldg_i8                  data,           saddr[2],          addr[2],             offset` |
-| 1 | — | `LDP_I8` | VectorMemory | Private |  | `ldp_i8                  data,           saddr,          addr,              offset` |
-| 1 | — | `LDX_I8` | VectorMemory | Generic |  | `ldx_i8                  data,              addr[2],            offset` |
-| 2 | — | `LDG_U16` | VectorMemory | Global |  | `ldg_u16                 data,           saddr[2],          addr[2],             offset` |
-| 2 | — | `LDP_U16` | VectorMemory | Private |  | `ldp_u16                 data,           saddr,          addr,              offset` |
-| 2 | — | `LDX_U16` | VectorMemory | Generic |  | `ldx_u16                 data,              addr[2],            offset` |
-| 3 | — | `LDG_I16` | VectorMemory | Global |  | `ldg_i16                 data,           saddr[2],          addr[2],             offset` |
-| 3 | — | `LDP_I16` | VectorMemory | Private |  | `ldp_i16                 data,           saddr,          addr,              offset` |
-| 3 | — | `LDX_I16` | VectorMemory | Generic |  | `ldx_i16                 data,              addr[2],            offset` |
-| 4 | — | `LDG_B32` | VectorMemory | Global |  | `ldg_b32                 data,           saddr[2],          addr[2],             offset` |
-| 4 | — | `LDP_B32` | VectorMemory | Private |  | `ldp_b32                 data,           saddr,          addr,              offset` |
-| 4 | — | `LDX_B32` | VectorMemory | Generic |  | `ldx_b32                 data,              addr[2],            offset` |
-| 5 | — | `LDG_B64` | VectorMemory | Global |  | `ldg_b64                 data[2],        saddr[2],          addr[2],             offset` |
-| 5 | — | `LDP_B64` | VectorMemory | Private |  | `ldp_b64                 data[2],        saddr,          addr,              offset` |
-| 5 | — | `LDX_B64` | VectorMemory | Generic |  | `ldx_b64                 data[2],           addr[2],            offset` |
-| 6 | — | `LDG_B96` | VectorMemory | Global |  | `ldg_b96                 data[3],        saddr[2],          addr[2],             offset` |
-| 6 | — | `LDP_B96` | VectorMemory | Private |  | `ldp_b96                 data[3],        saddr,          addr,              offset` |
-| 6 | — | `LDX_B96` | VectorMemory | Generic |  | `ldx_b96                 data[3],           addr[2],            offset` |
-| 7 | — | `LDG_B128` | VectorMemory | Global |  | `ldg_b128                data[4],        saddr[2],          addr[2],             offset` |
-| 7 | — | `LDP_B128` | VectorMemory | Private |  | `ldp_b128                data[4],        saddr,          addr,              offset` |
-| 7 | — | `LDX_B128` | VectorMemory | Generic |  | `ldx_b128                data[4],           addr[2],            offset` |
-| 8 | — | `STG_B8` | VectorMemory | Global |  | `stg_b8                  saddr[2],          addr[2],           offset,           data` |
-| 8 | — | `STP_B8` | VectorMemory | Private |  | `stp_b8                  saddr,             addr,             offset,           data` |
-| 8 | — | `STX_B8` | VectorMemory | Generic |  | `stx_b8                  addr[2],           offset,             data` |
-| 9 | — | `STG_B16` | VectorMemory | Global |  | `stg_b16                 saddr[2],          addr[2],           offset,           data` |
-| 9 | — | `STP_B16` | VectorMemory | Private |  | `stp_b16                 saddr,             addr,             offset,           data` |
-| 9 | — | `STX_B16` | VectorMemory | Generic |  | `stx_b16                 addr[2],           offset,             data` |
-| 10 | — | `STG_B32` | VectorMemory | Global |  | `stg_b32                 saddr[2],          addr[2],           offset,           data` |
-| 10 | — | `STP_B32` | VectorMemory | Private |  | `stp_b32                 saddr,             addr,             offset,           data` |
-| 10 | — | `STX_B32` | VectorMemory | Generic |  | `stx_b32                 addr[2],           offset,             data` |
-| 11 | — | `STG_B64` | VectorMemory | Global |  | `stg_b64                 saddr[2],          addr[2],           offset,           data[2]` |
-| 11 | — | `STP_B64` | VectorMemory | Private |  | `stp_b64                 saddr,             addr,             offset,           data[2]` |
-| 11 | — | `STX_B64` | VectorMemory | Generic |  | `stx_b64                 addr[2],           offset,             data[2]` |
-| 12 | — | `STG_B96` | VectorMemory | Global |  | `stg_b96                 saddr[2],          addr[2],           offset,           data[3]` |
-| 12 | — | `STP_B96` | VectorMemory | Private |  | `stp_b96                 saddr,             addr,             offset,           data[3]` |
-| 12 | — | `STX_B96` | VectorMemory | Generic |  | `stx_b96                 addr[2],           offset,             data[3]` |
-| 13 | — | `STG_B128` | VectorMemory | Global |  | `stg_b128                saddr[2],          addr[2],           offset,           data[4]` |
-| 13 | — | `STP_B128` | VectorMemory | Private |  | `stp_b128                saddr,             addr,             offset,           data[4]` |
-| 13 | — | `STX_B128` | VectorMemory | Generic |  | `stx_b128                addr[2],           offset,             data[4]` |
-| 16 | — | `INV_VL1` | VectorMemory | None |  | `inv_vl1` |
-| 18 | — | `INV_L2` | VectorMemory | None |  | `inv_l2` |
-| 19 | — | `WB_L2` | VectorMemory | None |  | `wb_l2` |
-| 32 | — | `ATOM_GLOBAL_SWAP_U32` | VectorMemory | Global |  | `atom_global_swap_u32       rdst,           saddr[2],         addr[2],           offset,            data` |
-| 33 | — | `ATOM_GENERIC_CMPSWAP_U32` | VectorMemory | Generic |  | `atom_generic_cmpswap_u32   rdst,           addr[2],           offset,            data[2]` |
-| 33 | — | `ATOM_GLOBAL_CMPSWAP_U32` | VectorMemory | Global |  | `atom_global_cmpswap_u32    rdst,           saddr[2],         addr[2],           offset,            data[2]` |
-| 34 | — | `ATOM_GENERIC_ADD_U32` | VectorMemory | Generic |  | `atom_generic_add_u32       rdst,           addr[2],           offset,            data` |
-| 34 | — | `ATOM_GLOBAL_ADD_U32` | VectorMemory | Global |  | `atom_global_add_u32        rdst,           saddr[2],         addr[2],           offset,            data` |
-| 35 | — | `ATOM_GLOBAL_ADD_I32` | VectorMemory | Global |  | `atom_global_add_i32        rdst,           saddr[2],         addr[2],           offset,            data` |
-| 36 | — | `ATOM_GLOBAL_SUB_U32` | VectorMemory | Global |  | `atom_global_sub_u32        rdst,           saddr[2],         addr[2],           offset,            data` |
-| 37 | — | `ATOM_GLOBAL_SUB_I32` | VectorMemory | Global |  | `atom_global_sub_i32        rdst,           saddr[2],         addr[2],           offset,            data` |
-| 38 | — | `ATOM_GENERIC_MIN_U32` | VectorMemory | Generic |  | `atom_generic_min_u32       rdst,           addr[2],           offset,            data` |
-| 38 | — | `ATOM_GLOBAL_MIN_U32` | VectorMemory | Global |  | `atom_global_min_u32        rdst,           saddr[2],         addr[2],           offset,            data` |
-| 39 | — | `ATOM_GENERIC_MIN_I32` | VectorMemory | Generic |  | `atom_generic_min_i32       rdst,           addr[2],           offset,            data` |
-| 39 | — | `ATOM_GLOBAL_MIN_I32` | VectorMemory | Global |  | `atom_global_min_i32        rdst,           saddr[2],         addr[2],           offset,            data` |
-| 40 | — | `ATOM_GENERIC_MAX_U32` | VectorMemory | Generic |  | `atom_generic_max_u32       rdst,           addr[2],           offset,            data` |
-| 40 | — | `ATOM_GLOBAL_MAX_U32` | VectorMemory | Global |  | `atom_global_max_u32        rdst,           saddr[2],         addr[2],           offset,            data` |
-| 41 | — | `ATOM_GENERIC_MAX_I32` | VectorMemory | Generic |  | `atom_generic_max_i32       rdst,           addr[2],           offset,            data` |
-| 41 | — | `ATOM_GLOBAL_MAX_I32` | VectorMemory | Global |  | `atom_global_max_i32        rdst,           saddr[2],         addr[2],           offset,            data` |
-| 42 | — | `ATOM_GENERIC_AND_B32` | VectorMemory | Generic |  | `atom_generic_and_b32       rdst,           addr[2],           offset,            data` |
-| 42 | — | `ATOM_GLOBAL_AND_B32` | VectorMemory | Global |  | `atom_global_and_b32        rdst,           saddr[2],         addr[2],           offset,            data` |
-| 43 | — | `ATOM_GENERIC_OR_B32` | VectorMemory | Generic |  | `atom_generic_or_b32        rdst,           addr[2],           offset,            data` |
-| 43 | — | `ATOM_GLOBAL_OR_B32` | VectorMemory | Global |  | `atom_global_or_b32         rdst,           saddr[2],         addr[2],           offset,            data` |
-| 44 | — | `ATOM_GENERIC_XOR_B32` | VectorMemory | Generic |  | `atom_generic_xor_b32       rdst,           addr[2],           offset,            data` |
-| 44 | — | `ATOM_GLOBAL_XOR_B32` | VectorMemory | Global |  | `atom_global_xor_b32        rdst,           saddr[2],         addr[2],           offset,            data` |
-| 45 | — | `ATOM_GLOBAL_INC_U32` | VectorMemory | Global |  | `atom_global_inc_u32        rdst,           saddr[2],         addr[2],           offset,            data` |
-| 46 | — | `ATOM_GLOBAL_DEC_U32` | VectorMemory | Global |  | `atom_global_dec_u32        rdst,           saddr[2],         addr[2],           offset,            data` |
-| 47 | — | `ATOM_GENERIC_ADD_F32` | VectorMemory | Generic |  | `atom_generic_add_f32       rdst,           addr[2],           offset,            data` |
-| 47 | — | `ATOM_GLOBAL_ADD_F32` | VectorMemory | Global |  | `atom_global_add_f32        rdst,           saddr[2],         addr[2],           offset,            data` |
-| 48 | — | `ATOM_GLOBAL_ADD_F16` | VectorMemory | Global |  | `atom_global_add_f16        rdst,           saddr[2],         addr[2],           offset,            data` |
-| 49 | — | `ATOM_GLOBAL_ADD_BF16` | VectorMemory | Global |  | `atom_global_add_bf16       rdst,           saddr[2],         addr[2],           offset,            data` |
-| 50 | — | `ATOM_GENERIC_ADD_F64` | VectorMemory | Generic |  | `atom_generic_add_f64       rdst[2],        addr[2],           offset,            data[2]` |
-| 50 | — | `ATOM_GLOBAL_ADD_F64` | VectorMemory | Global |  | `atom_global_add_f64        rdst[2],        saddr[2],         addr[2],           offset,            data[2]` |
-| 51 | — | `ATOM_GLOBAL_MAX_F64` | VectorMemory | Global |  | `atom_global_max_f64        rdst[2],        saddr[2],         addr[2],           offset,            data[2]` |
-| 52 | — | `ATOM_GLOBAL_MIN_F64` | VectorMemory | Global |  | `atom_global_min_f64        rdst[2],        saddr[2],         addr[2],           offset,            data[2]` |
-| 64 | — | `ATOM_GLOBAL_SWAP_U64` | VectorMemory | Global |  | `atom_global_swap_u64       rdst[2],        saddr[2],         addr[2],           offset,            data[2]` |
-| 65 | — | `ATOM_GENERIC_CMPSWAP_U64` | VectorMemory | Generic |  | `atom_generic_cmpswap_u64   rdst[2],        addr[2],           offset,            data[4]` |
-| 65 | — | `ATOM_GLOBAL_CMPSWAP_U64` | VectorMemory | Global |  | `atom_global_cmpswap_u64    rdst[2],        saddr[2],         addr[2],           offset,            data[4]` |
-| 66 | — | `ATOM_GENERIC_ADD_U64` | VectorMemory | Generic |  | `atom_generic_add_u64       rdst[2],        addr[2],           offset,            data[2]` |
-| 66 | — | `ATOM_GLOBAL_ADD_U64` | VectorMemory | Global |  | `atom_global_add_u64        rdst[2],        saddr[2],         addr[2],           offset,            data[2]` |
-| 67 | — | `ATOM_GLOBAL_SUB_U64` | VectorMemory | Global |  | `atom_global_sub_u64        rdst[2],        saddr[2],         addr[2],           offset,            data[2]` |
-| 68 | — | `ATOM_GENERIC_MIN_I64` | VectorMemory | Generic |  | `atom_generic_min_i64       rdst[2],        addr[2],           offset,            data[2]` |
-| 68 | — | `ATOM_GLOBAL_MIN_I64` | VectorMemory | Global |  | `atom_global_min_i64        rdst[2],        saddr[2],         addr[2],           offset,            data[2]` |
-| 69 | — | `ATOM_GENERIC_MIN_U64` | VectorMemory | Generic |  | `atom_generic_min_u64       rdst[2],        addr[2],           offset,            data[2]` |
-| 69 | — | `ATOM_GLOBAL_MIN_U64` | VectorMemory | Global |  | `atom_global_min_u64        rdst[2],        saddr[2],         addr[2],           offset,            data[2]` |
-| 70 | — | `ATOM_GENERIC_MAX_I64` | VectorMemory | Generic |  | `atom_generic_max_i64       rdst[2],        addr[2],           offset,            data[2]` |
-| 70 | — | `ATOM_GLOBAL_MAX_I64` | VectorMemory | Global |  | `atom_global_max_i64        rdst[2],        saddr[2],         addr[2],           offset,            data[2]` |
-| 71 | — | `ATOM_GENERIC_MAX_U64` | VectorMemory | Generic |  | `atom_generic_max_u64       rdst[2],        addr[2],           offset,            data[2]` |
-| 71 | — | `ATOM_GLOBAL_MAX_U64` | VectorMemory | Global |  | `atom_global_max_u64        rdst[2],        saddr[2],         addr[2],           offset,            data[2]` |
-| 72 | — | `ATOM_GLOBAL_AND_B64` | VectorMemory | Global |  | `atom_global_and_b64        rdst[2],        saddr[2],         addr[2],           offset,            data[2]` |
-| 73 | — | `ATOM_GLOBAL_OR_B64` | VectorMemory | Global |  | `atom_global_or_b64         rdst[2],        saddr[2],         addr[2],           offset,            data[2]` |
-| 74 | — | `ATOM_GLOBAL_XOR_B64` | VectorMemory | Global |  | `atom_global_xor_b64        rdst[2],        saddr[2],         addr[2],           offset,            data[2]` |
-| 75 | — | `ATOM_GLOBAL_INC_U64` | VectorMemory | Global |  | `atom_global_inc_u64        rdst[2],        saddr[2],         addr[2],           offset,            data[2]` |
-| 76 | — | `ATOM_GLOBAL_DEC_U64` | VectorMemory | Global |  | `atom_global_dec_u64        rdst[2],        saddr[2],         addr[2],           offset,            data[2]` |
-| 77 | — | `ATOM_GLOBAL_CMPSWAP_U16` | VectorMemory | Global |  | `atom_global_cmpswap_u16    rdst,           saddr[2],         addr[2],           offset,            data[2]` |
+| Opcode | Global | Mnemonic | Category | Operation | Types | Width | Segment | SHFL |
+|---:|---:|---|---|---|---|---:|---|---|
+| 0 | — | `LDG_U8` | Load | Load | U8 | 8 | Global |  |
+| 0 | — | `LDP_U8` | Load | Load | U8 | 8 | Private |  |
+| 0 | — | `LDX_U8` | Load | Load | U8 | 8 | Generic |  |
+| 1 | — | `LDG_I8` | Load | Load | I8 | 8 | Global |  |
+| 1 | — | `LDP_I8` | Load | Load | I8 | 8 | Private |  |
+| 1 | — | `LDX_I8` | Load | Load | I8 | 8 | Generic |  |
+| 2 | — | `LDG_U16` | Load | Load | U16 | 16 | Global |  |
+| 2 | — | `LDP_U16` | Load | Load | U16 | 16 | Private |  |
+| 2 | — | `LDX_U16` | Load | Load | U16 | 16 | Generic |  |
+| 3 | — | `LDG_I16` | Load | Load | I16 | 16 | Global |  |
+| 3 | — | `LDP_I16` | Load | Load | I16 | 16 | Private |  |
+| 3 | — | `LDX_I16` | Load | Load | I16 | 16 | Generic |  |
+| 4 | — | `LDG_B32` | Load | Load | B32 | 32 | Global |  |
+| 4 | — | `LDP_B32` | Load | Load | B32 | 32 | Private |  |
+| 4 | — | `LDX_B32` | Load | Load | B32 | 32 | Generic |  |
+| 5 | — | `LDG_B64` | Load | Load | B64 | 64 | Global |  |
+| 5 | — | `LDP_B64` | Load | Load | B64 | 64 | Private |  |
+| 5 | — | `LDX_B64` | Load | Load | B64 | 64 | Generic |  |
+| 6 | — | `LDG_B96` | Load | Load | B96 | 96 | Global |  |
+| 6 | — | `LDP_B96` | Load | Load | B96 | 96 | Private |  |
+| 6 | — | `LDX_B96` | Load | Load | B96 | 96 | Generic |  |
+| 7 | — | `LDG_B128` | Load | Load | B128 | 128 | Global |  |
+| 7 | — | `LDP_B128` | Load | Load | B128 | 128 | Private |  |
+| 7 | — | `LDX_B128` | Load | Load | B128 | 128 | Generic |  |
+| 8 | — | `STG_B8` | Store | Store | B8 | 8 | Global |  |
+| 8 | — | `STP_B8` | Store | Store | B8 | 8 | Private |  |
+| 8 | — | `STX_B8` | Store | Store | B8 | 8 | Generic |  |
+| 9 | — | `STG_B16` | Store | Store | B16 | 16 | Global |  |
+| 9 | — | `STP_B16` | Store | Store | B16 | 16 | Private |  |
+| 9 | — | `STX_B16` | Store | Store | B16 | 16 | Generic |  |
+| 10 | — | `STG_B32` | Store | Store | B32 | 32 | Global |  |
+| 10 | — | `STP_B32` | Store | Store | B32 | 32 | Private |  |
+| 10 | — | `STX_B32` | Store | Store | B32 | 32 | Generic |  |
+| 11 | — | `STG_B64` | Store | Store | B64 | 64 | Global |  |
+| 11 | — | `STP_B64` | Store | Store | B64 | 64 | Private |  |
+| 11 | — | `STX_B64` | Store | Store | B64 | 64 | Generic |  |
+| 12 | — | `STG_B96` | Store | Store | B96 | 96 | Global |  |
+| 12 | — | `STP_B96` | Store | Store | B96 | 96 | Private |  |
+| 12 | — | `STX_B96` | Store | Store | B96 | 96 | Generic |  |
+| 13 | — | `STG_B128` | Store | Store | B128 | 128 | Global |  |
+| 13 | — | `STP_B128` | Store | Store | B128 | 128 | Private |  |
+| 13 | — | `STX_B128` | Store | Store | B128 | 128 | Generic |  |
+| 16 | — | `INV_VL1` | CacheControl | InvalidateVL1 | — | — | Global |  |
+| 18 | — | `INV_L2` | CacheControl | InvalidateL2 | — | — | Global |  |
+| 19 | — | `WB_L2` | CacheControl | WritebackL2 | — | — | Global |  |
+| 32 | — | `ATOM_GLOBAL_SWAP_U32` | Atomic | AtomicSwapU32 | U32 | 32 | Global |  |
+| 33 | — | `ATOM_GENERIC_CMPSWAP_U32` | Atomic | AtomicCmpswapU32 | U32 | 32 | Generic |  |
+| 33 | — | `ATOM_GLOBAL_CMPSWAP_U32` | Atomic | AtomicCmpswapU32 | U32 | 32 | Global |  |
+| 34 | — | `ATOM_GENERIC_ADD_U32` | Atomic | AtomicAddU32 | U32 | 32 | Generic |  |
+| 34 | — | `ATOM_GLOBAL_ADD_U32` | Atomic | AtomicAddU32 | U32 | 32 | Global |  |
+| 35 | — | `ATOM_GLOBAL_ADD_I32` | Atomic | AtomicAddI32 | I32 | 32 | Global |  |
+| 36 | — | `ATOM_GLOBAL_SUB_U32` | Atomic | AtomicSubU32 | U32 | 32 | Global |  |
+| 37 | — | `ATOM_GLOBAL_SUB_I32` | Atomic | AtomicSubI32 | I32 | 32 | Global |  |
+| 38 | — | `ATOM_GENERIC_MIN_U32` | Atomic | AtomicMinU32 | U32 | 32 | Generic |  |
+| 38 | — | `ATOM_GLOBAL_MIN_U32` | Atomic | AtomicMinU32 | U32 | 32 | Global |  |
+| 39 | — | `ATOM_GENERIC_MIN_I32` | Atomic | AtomicMinI32 | I32 | 32 | Generic |  |
+| 39 | — | `ATOM_GLOBAL_MIN_I32` | Atomic | AtomicMinI32 | I32 | 32 | Global |  |
+| 40 | — | `ATOM_GENERIC_MAX_U32` | Atomic | AtomicMaxU32 | U32 | 32 | Generic |  |
+| 40 | — | `ATOM_GLOBAL_MAX_U32` | Atomic | AtomicMaxU32 | U32 | 32 | Global |  |
+| 41 | — | `ATOM_GENERIC_MAX_I32` | Atomic | AtomicMaxI32 | I32 | 32 | Generic |  |
+| 41 | — | `ATOM_GLOBAL_MAX_I32` | Atomic | AtomicMaxI32 | I32 | 32 | Global |  |
+| 42 | — | `ATOM_GENERIC_AND_B32` | Atomic | AtomicAndB32 | B32 | 32 | Generic |  |
+| 42 | — | `ATOM_GLOBAL_AND_B32` | Atomic | AtomicAndB32 | B32 | 32 | Global |  |
+| 43 | — | `ATOM_GENERIC_OR_B32` | Atomic | AtomicOrB32 | B32 | 32 | Generic |  |
+| 43 | — | `ATOM_GLOBAL_OR_B32` | Atomic | AtomicOrB32 | B32 | 32 | Global |  |
+| 44 | — | `ATOM_GENERIC_XOR_B32` | Atomic | AtomicXorB32 | B32 | 32 | Generic |  |
+| 44 | — | `ATOM_GLOBAL_XOR_B32` | Atomic | AtomicXorB32 | B32 | 32 | Global |  |
+| 45 | — | `ATOM_GLOBAL_INC_U32` | Atomic | AtomicIncU32 | U32 | 32 | Global |  |
+| 46 | — | `ATOM_GLOBAL_DEC_U32` | Atomic | AtomicDecU32 | U32 | 32 | Global |  |
+| 47 | — | `ATOM_GENERIC_ADD_F32` | Atomic | AtomicAddF32 | F32 | 32 | Generic |  |
+| 47 | — | `ATOM_GLOBAL_ADD_F32` | Atomic | AtomicAddF32 | F32 | 32 | Global |  |
+| 48 | — | `ATOM_GLOBAL_ADD_F16` | Atomic | AtomicAddF16 | F16 | 16 | Global |  |
+| 49 | — | `ATOM_GLOBAL_ADD_BF16` | Atomic | AtomicAddBf16 | BF16 | 16 | Global |  |
+| 50 | — | `ATOM_GENERIC_ADD_F64` | Atomic | AtomicAddF64 | F64 | 64 | Generic |  |
+| 50 | — | `ATOM_GLOBAL_ADD_F64` | Atomic | AtomicAddF64 | F64 | 64 | Global |  |
+| 51 | — | `ATOM_GLOBAL_MAX_F64` | Atomic | AtomicMaxF64 | F64 | 64 | Global |  |
+| 52 | — | `ATOM_GLOBAL_MIN_F64` | Atomic | AtomicMinF64 | F64 | 64 | Global |  |
+| 64 | — | `ATOM_GLOBAL_SWAP_U64` | Atomic | AtomicSwapU64 | U64 | 64 | Global |  |
+| 65 | — | `ATOM_GENERIC_CMPSWAP_U64` | Atomic | AtomicCmpswapU64 | U64 | 64 | Generic |  |
+| 65 | — | `ATOM_GLOBAL_CMPSWAP_U64` | Atomic | AtomicCmpswapU64 | U64 | 64 | Global |  |
+| 66 | — | `ATOM_GENERIC_ADD_U64` | Atomic | AtomicAddU64 | U64 | 64 | Generic |  |
+| 66 | — | `ATOM_GLOBAL_ADD_U64` | Atomic | AtomicAddU64 | U64 | 64 | Global |  |
+| 67 | — | `ATOM_GLOBAL_SUB_U64` | Atomic | AtomicSubU64 | U64 | 64 | Global |  |
+| 68 | — | `ATOM_GENERIC_MIN_I64` | Atomic | AtomicMinI64 | I64 | 64 | Generic |  |
+| 68 | — | `ATOM_GLOBAL_MIN_I64` | Atomic | AtomicMinI64 | I64 | 64 | Global |  |
+| 69 | — | `ATOM_GENERIC_MIN_U64` | Atomic | AtomicMinU64 | U64 | 64 | Generic |  |
+| 69 | — | `ATOM_GLOBAL_MIN_U64` | Atomic | AtomicMinU64 | U64 | 64 | Global |  |
+| 70 | — | `ATOM_GENERIC_MAX_I64` | Atomic | AtomicMaxI64 | I64 | 64 | Generic |  |
+| 70 | — | `ATOM_GLOBAL_MAX_I64` | Atomic | AtomicMaxI64 | I64 | 64 | Global |  |
+| 71 | — | `ATOM_GENERIC_MAX_U64` | Atomic | AtomicMaxU64 | U64 | 64 | Generic |  |
+| 71 | — | `ATOM_GLOBAL_MAX_U64` | Atomic | AtomicMaxU64 | U64 | 64 | Global |  |
+| 72 | — | `ATOM_GLOBAL_AND_B64` | Atomic | AtomicAndB64 | B64 | 64 | Global |  |
+| 73 | — | `ATOM_GLOBAL_OR_B64` | Atomic | AtomicOrB64 | B64 | 64 | Global |  |
+| 74 | — | `ATOM_GLOBAL_XOR_B64` | Atomic | AtomicXorB64 | B64 | 64 | Global |  |
+| 75 | — | `ATOM_GLOBAL_INC_U64` | Atomic | AtomicIncU64 | U64 | 64 | Global |  |
+| 76 | — | `ATOM_GLOBAL_DEC_U64` | Atomic | AtomicDecU64 | U64 | 64 | Global |  |
+| 77 | — | `ATOM_GLOBAL_CMPSWAP_U16` | Atomic | AtomicCmpswapU16 | U16 | 16 | Global |  |
 
 ## Instruction Details
 

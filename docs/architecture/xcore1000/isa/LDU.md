@@ -13,15 +13,15 @@ LoaD Uniform Memory Data
 
 ## Instructions
 
-| Opcode | Global | Mnemonic | Family | Segment | SHFL | Syntax |
-|---:|---:|---|---|---|---|---|
-| 0 | — | `LDU_B32` | ScalarMemory | None |  | `ldu_b32         sdata,          sbase[2],       offset` |
-| 1 | — | `LDU_B64` | ScalarMemory | None |  | `ldu_b64         sdata[2],       sbase[2],       offset` |
-| 2 | — | `LDU_B128` | ScalarMemory | None |  | `ldu_b128        sdata[4],       sbase[2],       offset` |
-| 3 | — | `LDU_B256` | ScalarMemory | None |  | `ldu_b256        sdata[8],       sbase[2],       offset` |
-| 4 | — | `INV_KL1` | ScalarMemory | None |  | `inv_kl1` |
-| 6 | — | `GET_TIME` | ScalarMemory | None |  | `get_time                sdata[2]` |
-| 7 | — | `GET_REALTIME` | ScalarMemory | None |  | `get_realtime            sdata[2]` |
+| Opcode | Global | Mnemonic | Category | Operation | Types | Width | Segment | SHFL |
+|---:|---:|---|---|---|---|---:|---|---|
+| 0 | — | `LDU_B32` | Load | Load | B32 | 32 | Scalar |  |
+| 1 | — | `LDU_B64` | Load | Load | B64 | 64 | Scalar |  |
+| 2 | — | `LDU_B128` | Load | Load | B128 | 128 | Scalar |  |
+| 3 | — | `LDU_B256` | Load | Load | B256 | 256 | Scalar |  |
+| 4 | — | `INV_KL1` | CacheControl | InvalidateScalarL1 | — | — | Scalar |  |
+| 6 | — | `GET_TIME` | Timer | GetTime | B64 | 64 | — |  |
+| 7 | — | `GET_REALTIME` | Timer | GetRealtime | B64 | 64 | — |  |
 
 ## Instruction Details
 

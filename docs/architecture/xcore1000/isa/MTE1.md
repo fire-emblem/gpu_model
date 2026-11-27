@@ -13,74 +13,74 @@ Multiple Threads Encoding 1. Multiple threads ALU format with one operand
 
 ## Instructions
 
-| Opcode | Global | Mnemonic | Family | Segment | SHFL | Syntax |
-|---:|---:|---|---|---|---|---|
-| 0 | 0 | `MOV_B32` | VectorAlu | None | yes | `mov_b32              rdst,            src0` |
-| 1 | 1 | `RFL_B32` | VectorAlu | None | yes | `rfl_b32              rdst,            src0` |
-| 2 | 2 | `CVT_F64TOI32` | VectorAlu | None | yes | `cvt_f64toi32             rdst,             src0[2]` |
-| 3 | 3 | `CVT_I32TOF64` | VectorAlu | None | yes | `cvt_i32tof64             rdst[2],          src0` |
-| 4 | 4 | `CVT_I32TOF32` | VectorAlu | None | yes | `cvt_i32tof32             rdst,             src0` |
-| 5 | 5 | `CVT_U32TOF32` | VectorAlu | None | yes | `cvt_u32tof32             rdst,             src0` |
-| 6 | 6 | `CVT_F32TOU32` | VectorAlu | None | yes | `cvt_f32tou32             rdst,             src0` |
-| 7 | 7 | `CVT_F32TOI32` | VectorAlu | None | yes | `cvt_f32toi32             rdst,             src0` |
-| 8 | 8 | `CVT_F32TOF16` | VectorAlu | None | yes | `cvt_f32tof16             rdst,             src0` |
-| 9 | 9 | `CVT_F16TOF32` | VectorAlu | None | yes | `cvt_f16tof32             rdst,             src0` |
-| 10 | 10 | `CVT_RPI_F32TOI32` | VectorAlu | None | yes | `cvt_rpi_f32toi32                 rdst,            src0` |
-| 11 | 11 | `CVT_FLR_F32TOI32` | VectorAlu | None | yes | `cvt_flr_f32toi32                 rdst,            src0` |
-| 12 | 12 | `CVT_F64TOF32` | VectorAlu | None | yes | `cvt_f64tof32                     rdst,            src0[2]` |
-| 13 | 13 | `CVT_F32TOF64` | VectorAlu | None | yes | `cvt_f32tof64                     rdst[2],         src0` |
-| 14 | 14 | `CVT_B0TOF32` | VectorAlu | None | yes | `cvt_b0tof32                      rdst,            src0` |
-| 15 | 15 | `CVT_B1TOF32` | VectorAlu | None | yes | `cvt_b1tof32                      rdst,            src0` |
-| 16 | 16 | `CVT_B2TOF32` | VectorAlu | None | yes | `cvt_b2tof32                      rdst,            src0` |
-| 17 | 17 | `CVT_B3TOF32` | VectorAlu | None | yes | `cvt_b3tof32                      rdst,            src0` |
-| 18 | 18 | `CVT_F64TOU32` | VectorAlu | None | yes | `cvt_f64tou32                     rdst,            src0[2]` |
-| 19 | 19 | `CVT_U32TOF64` | VectorAlu | None | yes | `cvt_u32tof64                     rdst[2],         src0` |
-| 20 | 20 | `TRUNC_F64` | VectorAlu | None | yes | `trunc_f64                        rdst[2],         src0[2]` |
-| 21 | 21 | `CEIL_F64` | VectorAlu | None | yes | `ceil_f64                         rdst[2],         src0[2]` |
-| 22 | 22 | `RNDNE_F64` | VectorAlu | None | yes | `rndne_f64                        rdst[2],        src0[2]` |
-| 23 | 23 | `FLOOR_F64` | VectorAlu | None | yes | `floor_f64                        rdst[2],        src0[2]` |
-| 24 | 24 | `FRACT_F32` | VectorAlu | None | yes | `fract_f32                        rdst,           src0` |
-| 25 | 25 | `TRUNC_F32` | VectorAlu | None | yes | `trunc_f32                        rdst,           src0` |
-| 26 | 26 | `CEIL_F32` | VectorAlu | None | yes | `ceil_f32                         rdst,           src0` |
-| 27 | 27 | `RNDNE_F32` | VectorAlu | None | yes | `rndne_f32                        rdst,           src0` |
-| 28 | 28 | `FLOOR_F32` | VectorAlu | None | yes | `floor_f32                        rdst,           src0` |
-| 29 | 29 | `EXP_F32` | VectorAlu | None | yes | `exp_f32                          rdst,           src0` |
-| 30 | 30 | `LOG_F32` | VectorAlu | None | yes | `log_f32                          rdst,           src0` |
-| 31 | 31 | `RCP_F32` | VectorAlu | None | yes | `rcp_f32                          rdst,           src0` |
-| 32 | 32 | `RCPI_F32` | VectorAlu | None | yes | `rcpi_f32                         rdst,           src0` |
-| 33 | 33 | `RSQ_F32` | VectorAlu | None | yes | `rsq_f32                          rdst,           src0` |
-| 36 | 36 | `SQRT_F32` | VectorAlu | None | yes | `sqrt_f32                         rdst,           src0` |
-| 38 | 38 | `SIN_F32` | VectorAlu | None | yes | `sin_f32                          rdst,           src0` |
-| 39 | 39 | `COS_F32` | VectorAlu | None | yes | `cos_f32                          rdst,           src0` |
-| 40 | 40 | `NOT_B32` | VectorAlu | None | yes | `not_b32                          rdst,           src0` |
-| 41 | 41 | `BFREV_B32` | VectorAlu | None | yes | `bfrev_b32                        rdst,           src0` |
-| 42 | 42 | `CLZH_U32` | VectorAlu | None | yes | `clzh_u32                         rdst,           src0` |
-| 43 | 43 | `CLZL_B32` | VectorAlu | None | yes | `clzl_b32                         rdst,           src0` |
-| 44 | 44 | `CLZH_I32` | VectorAlu | None | yes | `clzh_i32                         rdst,           src0` |
-| 45 | 45 | `GET_EXP_F64` | VectorAlu | None | yes | `get_exp_f64                      rdst,           src0[2]` |
-| 46 | 46 | `GET_MANT_F64` | VectorAlu | None | yes | `get_mant_f64                     rdst[2],        src0[2]` |
-| 47 | 47 | `FRACT_F64` | VectorAlu | None | yes | `fract_f64                        rdst[2],        src0[2]` |
-| 48 | 48 | `GET_EXP_F32` | VectorAlu | None | yes | `get_exp_f32                      rdst,           src0` |
-| 49 | 49 | `GET_MANT_F32` | VectorAlu | None | yes | `get_mant_f32                     rdst,           src0` |
-| 51 | 51 | `CVT_U16TOF16` | VectorAlu | None | yes | `cvt_u16tof16                     rdst,           src0` |
-| 52 | 52 | `CVT_I16TOF16` | VectorAlu | None | yes | `cvt_i16tof16                     rdst,           src0` |
-| 53 | 53 | `CVT_F16TOU16` | VectorAlu | None | yes | `cvt_f16tou16                     rdst,           src0` |
-| 54 | 54 | `CVT_F16TOI16` | VectorAlu | None | yes | `cvt_f16toi16                     rdst,           src0` |
-| 55 | 55 | `RCP_F16` | VectorAlu | None | yes | `rcp_f16                          rdst,           src0` |
-| 56 | 56 | `SQRT_F16` | VectorAlu | None | yes | `sqrt_f16                         rdst,           src0` |
-| 57 | 57 | `RSQ_F16` | VectorAlu | None | yes | `rsq_f16                          rdst,           src0` |
-| 58 | 58 | `LOG_F16` | VectorAlu | None | yes | `log_f16                          rdst,           src0` |
-| 59 | 59 | `EXP_F16` | VectorAlu | None | yes | `exp_f16                          rdst,           src0` |
-| 60 | 60 | `GET_MANT_F16` | VectorAlu | None | yes | `get_mant_f16                     rdst,           src0` |
-| 61 | 61 | `GET_EXP_F16` | VectorAlu | None | yes | `get_exp_f16                      rdst,           src0` |
-| 62 | 62 | `FLOOR_F16` | VectorAlu | None | yes | `floor_f16                        rdst,           src0` |
-| 63 | 63 | `CEIL_F16` | VectorAlu | None | yes | `ceil_f16                         rdst,           src0` |
-| 64 | 64 | `TRUNC_F16` | VectorAlu | None | yes | `trunc_f16                        rdst,           src0` |
-| 65 | 65 | `RNDNE_F16` | VectorAlu | None | yes | `rndne_f16                        rdst,           src0` |
-| 66 | 66 | `FRACT_F16` | VectorAlu | None | yes | `fract_f16                        rdst,           src0` |
-| 67 | 67 | `SIN_F16` | VectorAlu | None | yes | `sin_f16                          rdst,           src0` |
-| 68 | 68 | `COS_F16` | VectorAlu | None | yes | `cos_f16                          rdst,           src0` |
-| 69 | 69 | `SWAP_B32` | VectorAlu | None | yes | `swap_b32                         rdst,           src0` |
+| Opcode | Global | Mnemonic | Category | Operation | Types | Width | Segment | SHFL |
+|---:|---:|---|---|---|---|---:|---|---|
+| 0 | 0 | `MOV_B32` | Move | Move | B32 | 32 | — | yes |
+| 1 | 1 | `RFL_B32` | Move | ReadLane | B32 | 32 | — | yes |
+| 2 | 2 | `CVT_F64TOI32` | Conversion | ConvertF64ToI32 | F64 / I32 | 64 | — | yes |
+| 3 | 3 | `CVT_I32TOF64` | Conversion | ConvertI32ToF64 | I32 / F64 | 64 | — | yes |
+| 4 | 4 | `CVT_I32TOF32` | Conversion | ConvertI32ToF32 | I32 / F32 | 32 | — | yes |
+| 5 | 5 | `CVT_U32TOF32` | Conversion | ConvertU32ToF32 | U32 / F32 | 32 | — | yes |
+| 6 | 6 | `CVT_F32TOU32` | Conversion | ConvertF32ToU32 | F32 / U32 | 32 | — | yes |
+| 7 | 7 | `CVT_F32TOI32` | Conversion | ConvertF32ToI32 | F32 / I32 | 32 | — | yes |
+| 8 | 8 | `CVT_F32TOF16` | Conversion | ConvertF32ToF16 | F32 / F16 | 32 | — | yes |
+| 9 | 9 | `CVT_F16TOF32` | Conversion | ConvertF16ToF32 | F16 / F32 | 32 | — | yes |
+| 10 | 10 | `CVT_RPI_F32TOI32` | Conversion | Convert | F32 / I32 | 32 | — | yes |
+| 11 | 11 | `CVT_FLR_F32TOI32` | Conversion | Convert | F32 / I32 | 32 | — | yes |
+| 12 | 12 | `CVT_F64TOF32` | Conversion | ConvertF64ToF32 | F64 / F32 | 64 | — | yes |
+| 13 | 13 | `CVT_F32TOF64` | Conversion | ConvertF32ToF64 | F32 / F64 | 64 | — | yes |
+| 14 | 14 | `CVT_B0TOF32` | Conversion | ConvertB0ToF32 | F32 | 32 | — | yes |
+| 15 | 15 | `CVT_B1TOF32` | Conversion | ConvertB1ToF32 | F32 | 32 | — | yes |
+| 16 | 16 | `CVT_B2TOF32` | Conversion | ConvertB2ToF32 | F32 | 32 | — | yes |
+| 17 | 17 | `CVT_B3TOF32` | Conversion | ConvertB3ToF32 | F32 | 32 | — | yes |
+| 18 | 18 | `CVT_F64TOU32` | Conversion | ConvertF64ToU32 | F64 / U32 | 64 | — | yes |
+| 19 | 19 | `CVT_U32TOF64` | Conversion | ConvertU32ToF64 | U32 / F64 | 64 | — | yes |
+| 20 | 20 | `TRUNC_F64` | Rounding | Truncate | F64 | 64 | — | yes |
+| 21 | 21 | `CEIL_F64` | Rounding | Ceil | F64 | 64 | — | yes |
+| 22 | 22 | `RNDNE_F64` | Rounding | RoundNearest | F64 | 64 | — | yes |
+| 23 | 23 | `FLOOR_F64` | Rounding | Floor | F64 | 64 | — | yes |
+| 24 | 24 | `FRACT_F32` | UnaryMath | Fract | F32 | 32 | — | yes |
+| 25 | 25 | `TRUNC_F32` | Rounding | Truncate | F32 | 32 | — | yes |
+| 26 | 26 | `CEIL_F32` | Rounding | Ceil | F32 | 32 | — | yes |
+| 27 | 27 | `RNDNE_F32` | Rounding | RoundNearest | F32 | 32 | — | yes |
+| 28 | 28 | `FLOOR_F32` | Rounding | Floor | F32 | 32 | — | yes |
+| 29 | 29 | `EXP_F32` | UnaryMath | Exp | F32 | 32 | — | yes |
+| 30 | 30 | `LOG_F32` | UnaryMath | Log | F32 | 32 | — | yes |
+| 31 | 31 | `RCP_F32` | UnaryMath | Rcp | F32 | 32 | — | yes |
+| 32 | 32 | `RCPI_F32` | UnaryMath | RcpI | F32 | 32 | — | yes |
+| 33 | 33 | `RSQ_F32` | UnaryMath | Rsq | F32 | 32 | — | yes |
+| 36 | 36 | `SQRT_F32` | UnaryMath | Sqrt | F32 | 32 | — | yes |
+| 38 | 38 | `SIN_F32` | UnaryMath | Sin | F32 | 32 | — | yes |
+| 39 | 39 | `COS_F32` | UnaryMath | Cos | F32 | 32 | — | yes |
+| 40 | 40 | `NOT_B32` | Bitwise | Not | B32 | 32 | — | yes |
+| 41 | 41 | `BFREV_B32` | BitManip | ReverseBits | B32 | 32 | — | yes |
+| 42 | 42 | `CLZH_U32` | BitManip | CountLeadingZero | U32 | 32 | — | yes |
+| 43 | 43 | `CLZL_B32` | BitManip | CountLeadingOne | B32 | 32 | — | yes |
+| 44 | 44 | `CLZH_I32` | BitManip | CountLeadingZero | I32 | 32 | — | yes |
+| 45 | 45 | `GET_EXP_F64` | UnaryMath | GetExponent | F64 | 64 | — | yes |
+| 46 | 46 | `GET_MANT_F64` | UnaryMath | GetMantissa | F64 | 64 | — | yes |
+| 47 | 47 | `FRACT_F64` | UnaryMath | Fract | F64 | 64 | — | yes |
+| 48 | 48 | `GET_EXP_F32` | UnaryMath | GetExponent | F32 | 32 | — | yes |
+| 49 | 49 | `GET_MANT_F32` | UnaryMath | GetMantissa | F32 | 32 | — | yes |
+| 51 | 51 | `CVT_U16TOF16` | Conversion | ConvertU16ToF16 | U16 / F16 | 16 | — | yes |
+| 52 | 52 | `CVT_I16TOF16` | Conversion | ConvertI16ToF16 | I16 / F16 | 16 | — | yes |
+| 53 | 53 | `CVT_F16TOU16` | Conversion | ConvertF16ToU16 | F16 / U16 | 16 | — | yes |
+| 54 | 54 | `CVT_F16TOI16` | Conversion | ConvertF16ToI16 | F16 / I16 | 16 | — | yes |
+| 55 | 55 | `RCP_F16` | UnaryMath | Rcp | F16 | 16 | — | yes |
+| 56 | 56 | `SQRT_F16` | UnaryMath | Sqrt | F16 | 16 | — | yes |
+| 57 | 57 | `RSQ_F16` | UnaryMath | Rsq | F16 | 16 | — | yes |
+| 58 | 58 | `LOG_F16` | UnaryMath | Log | F16 | 16 | — | yes |
+| 59 | 59 | `EXP_F16` | UnaryMath | Exp | F16 | 16 | — | yes |
+| 60 | 60 | `GET_MANT_F16` | UnaryMath | GetMantissa | F16 | 16 | — | yes |
+| 61 | 61 | `GET_EXP_F16` | UnaryMath | GetExponent | F16 | 16 | — | yes |
+| 62 | 62 | `FLOOR_F16` | Rounding | Floor | F16 | 16 | — | yes |
+| 63 | 63 | `CEIL_F16` | Rounding | Ceil | F16 | 16 | — | yes |
+| 64 | 64 | `TRUNC_F16` | Rounding | Truncate | F16 | 16 | — | yes |
+| 65 | 65 | `RNDNE_F16` | Rounding | RoundNearest | F16 | 16 | — | yes |
+| 66 | 66 | `FRACT_F16` | UnaryMath | Fract | F16 | 16 | — | yes |
+| 67 | 67 | `SIN_F16` | UnaryMath | Sin | F16 | 16 | — | yes |
+| 68 | 68 | `COS_F16` | UnaryMath | Cos | F16 | 16 | — | yes |
+| 69 | 69 | `SWAP_B32` | Permute | Swap | B32 | 32 | — | yes |
 
 ## Instruction Details
 

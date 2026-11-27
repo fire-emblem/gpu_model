@@ -16,7 +16,7 @@
 - [architecture/high-level-design.md](./architecture/high-level-design.md)
 - [architecture/low-level-design.md](./architecture/low-level-design.md)
 - [architecture/xcore1000/README.md](./architecture/xcore1000/README.md) — MetaX C500 / xcore1000 Golden ISA 与代际接口
-- [architecture/xcore1000/isa/README.md](./architecture/xcore1000/isa/README.md) — MAP500 完整 ISA 参考（572 指令 / 11 encoding，生成物）
+- [architecture/xcore1000/isa/README.md](./architecture/xcore1000/isa/README.md) — MAP500 完整 ISA 参考（572 指令 / 11 encoding / opcode 分类，生成物）
 
 补充说明：
 

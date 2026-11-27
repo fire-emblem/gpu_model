@@ -13,27 +13,27 @@ Single Thread Encoding 2B. This is a scalar instruction with two inputs which ar
 
 ## Instructions
 
-| Opcode | Global | Mnemonic | Family | Segment | SHFL | Syntax |
-|---:|---:|---|---|---|---|---|
-| 3 | — | `SCMP_GE_U32` | ScalarCompare | None |  | `scmp_ge_u32             ssrc0,                ssrc1` |
-| 6 | — | `SCMP_GT_U32` | ScalarCompare | None |  | `scmp_gt_u32             ssrc0,                ssrc1` |
-| 7 | — | `SCMP_NE_U32` | ScalarCompare | None |  | `scmp_ne_u32             ssrc0,                ssrc1` |
-| 8 | — | `SCMP_EQ_U32` | ScalarCompare | None |  | `scmp_eq_u32             ssrc0,                ssrc1` |
-| 9 | — | `SCMP_LE_U32` | ScalarCompare | None |  | `scmp_le_u32             ssrc0,                ssrc1` |
-| 10 | — | `SCMP_LT_U32` | ScalarCompare | None |  | `scmp_lt_u32             ssrc0,                ssrc1` |
-| 11 | — | `SCMP_GE_I32` | ScalarCompare | None |  | `scmp_ge_i32             ssrc0,                ssrc1` |
-| 14 | — | `SCMP_GT_I32` | ScalarCompare | None |  | `scmp_gt_i32             ssrc0,                ssrc1` |
-| 15 | — | `SCMP_NE_I32` | ScalarCompare | None |  | `scmp_ne_i32             ssrc0,                ssrc1` |
-| 16 | — | `SCMP_EQ_I32` | ScalarCompare | None |  | `scmp_eq_i32             ssrc0,                ssrc1` |
-| 17 | — | `SCMP_LE_I32` | ScalarCompare | None |  | `scmp_le_i32             ssrc0,                ssrc1` |
-| 18 | — | `SCMP_LT_I32` | ScalarCompare | None |  | `scmp_lt_i32             ssrc0,                ssrc1` |
-| 20 | — | `SCMP_EQ_U64` | ScalarCompare | None |  | `scmp_eq_u64             ssrc0[2],             ssrc1[2]` |
-| 24 | — | `SCMP_NE_U64` | ScalarCompare | None |  | `scmp_ne_u64             ssrc0[2],             ssrc1[2]` |
-| 25 | — | `SBCMPZ_B32` | ScalarCompare | None |  | `sbcmpz_b32              ssrc0,                ssrc1` |
-| 26 | — | `SBCMPZ_B64` | ScalarCompare | None |  | `sbcmpz_b64              ssrc0[2],             ssrc1` |
-| 27 | — | `SBCMPS_B32` | ScalarCompare | None |  | `sbcmps_b32              ssrc0,                ssrc1` |
-| 28 | — | `SBCMPS_B64` | ScalarCompare | None |  | `sbcmps_b64              ssrc0[2],             ssrc1` |
-| 29 | — | `SET_REL_ON` | Special | None |  | `set_rel_on              ssrc0,                ssrc1` |
+| Opcode | Global | Mnemonic | Category | Operation | Types | Width | Segment | SHFL |
+|---:|---:|---|---|---|---|---:|---|---|
+| 3 | — | `SCMP_GE_U32` | Compare | CompareGe | U32 | 32 | — |  |
+| 6 | — | `SCMP_GT_U32` | Compare | CompareGt | U32 | 32 | — |  |
+| 7 | — | `SCMP_NE_U32` | Compare | CompareNe | U32 | 32 | — |  |
+| 8 | — | `SCMP_EQ_U32` | Compare | CompareEq | U32 | 32 | — |  |
+| 9 | — | `SCMP_LE_U32` | Compare | CompareLe | U32 | 32 | — |  |
+| 10 | — | `SCMP_LT_U32` | Compare | CompareLt | U32 | 32 | — |  |
+| 11 | — | `SCMP_GE_I32` | Compare | CompareGe | I32 | 32 | — |  |
+| 14 | — | `SCMP_GT_I32` | Compare | CompareGt | I32 | 32 | — |  |
+| 15 | — | `SCMP_NE_I32` | Compare | CompareNe | I32 | 32 | — |  |
+| 16 | — | `SCMP_EQ_I32` | Compare | CompareEq | I32 | 32 | — |  |
+| 17 | — | `SCMP_LE_I32` | Compare | CompareLe | I32 | 32 | — |  |
+| 18 | — | `SCMP_LT_I32` | Compare | CompareLt | I32 | 32 | — |  |
+| 20 | — | `SCMP_EQ_U64` | Compare | CompareEq | U64 | 64 | — |  |
+| 24 | — | `SCMP_NE_U64` | Compare | CompareNe | U64 | 64 | — |  |
+| 25 | — | `SBCMPZ_B32` | Compare | CompareZero | B32 | 32 | — |  |
+| 26 | — | `SBCMPZ_B64` | Compare | CompareZero | B64 | 64 | — |  |
+| 27 | — | `SBCMPS_B32` | Compare | CompareSet | B32 | 32 | — |  |
+| 28 | — | `SBCMPS_B64` | Compare | CompareSet | B64 | 64 | — |  |
+| 29 | — | `SET_REL_ON` | Special | SetRelativeOn | B32 | 32 | — |  |
 
 ## Instruction Details
 

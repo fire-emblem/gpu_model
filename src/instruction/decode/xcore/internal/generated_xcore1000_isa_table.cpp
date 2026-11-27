@@ -301,6 +301,3371 @@ constexpr XcoreOpcodeRangeDef kXcore1000OpcodeRanges[] = {
     {7, 768, 768, 1023},
 };
 
+constexpr XcoreOperandInfoDef kXcore1000Operands_000[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 2, 64, "D0", "sdst", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "ssrc", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_001[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_002[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 2, 64, "D0", "sdst", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "ssrc", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_003[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_004[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 2, 64, "D0", "sdst", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "ssrc", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_005[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_006[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 2, 64, "D0", "sdst", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "ssrc", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_007[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_008[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "ssrc", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_009[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_010[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "ssrc", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_011[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_012[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "ssrc", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_013[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_014[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "ssrc", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_015[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_016[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "ssrc", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_017[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_018[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "ssrc", "I64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_019[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 8, "S0", "ssrc", "I8"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_020[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 16, "S0", "ssrc", "I16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_021[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_022[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 2, 64, "D0", "sdst", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_023[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_024[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 2, 64, "D0", "sdst", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_025[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 2, 64, "D0", "sdst", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_026[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "ssrc", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_027[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "ssrc", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_028[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 2, 64, "D0", "sdst", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "ssrc", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_029[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 2, 64, "D0", "sdst", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "ssrc", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_030[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 2, 64, "D0", "sdst", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "ssrc", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_031[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 2, 64, "D0", "sdst", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "ssrc", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_032[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 2, 64, "D0", "sdst", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "ssrc", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_033[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 2, 64, "D0", "sdst", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "ssrc", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_034[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 2, 64, "D0", "sdst", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "ssrc", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_035[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 2, 64, "D0", "sdst", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "ssrc", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_036[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 2, 64, "D0", "sdst", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "ssrc", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_037[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 2, 64, "D0", "sdst", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "ssrc", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_038[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 2, 64, "D0", "sdst", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "ssrc", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_039[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 2, 64, "D0", "sdst", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "ssrc", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_040[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "streg", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_041[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 2, 64, "D0", "sdst", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "streg", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_042[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "streg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_043[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 2, 64, "D0", "streg", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "ssrc", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_044[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_045[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 16, "S0", "lconst[15:0]", "I16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_046[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 2, 64, "D0", "sdst", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 0, "S0", "lconst", "label"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_047[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 32, "S0", "lconst", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_058[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 32, "S0", "lconst", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_059[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 32, "S0", "lconst", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_060[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 32, "S0", "lconst", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_061[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 32, "S0", "lconst", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_062[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 32, "S0", "lconst", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_064[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_066[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 32, "S0", "lconst", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_067[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 32, "S0", "lconst", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_068[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_069[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_070[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_071[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_072[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_073[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_074[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_075[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_076[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_077[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_078[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_079[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_080[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 2, 64, "D0", "sdst", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "ssrc", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S1", "ssrc_nolit", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_081[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_082[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 2, 64, "D0", "sdst", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "ssrc", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S1", "ssrc_nolit", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_083[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_084[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 2, 64, "D0", "sdst", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "ssrc", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S1", "ssrc_nolit", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_085[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_086[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 2, 64, "D0", "sdst", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "ssrc", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S1", "ssrc_nolit", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_087[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_088[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 2, 64, "D0", "sdst", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "ssrc", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S1", "ssrc_nolit", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_089[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_090[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 2, 64, "D0", "sdst", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "ssrc", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S1", "ssrc_nolit", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_091[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_092[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 2, 64, "D0", "sdst", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "ssrc", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S1", "ssrc_nolit", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_093[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_094[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 2, 64, "D0", "sdst", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "ssrc", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S1", "ssrc_nolit", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_095[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_096[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 2, 64, "D0", "sdst", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "ssrc", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S1", "ssrc_nolit", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_097[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_098[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 2, 64, "D0", "sdst", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S1", "ssrc_nolit", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_099[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_100[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 2, 64, "D0", "sdst", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S1", "ssrc_nolit", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_101[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_102[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 2, 64, "D0", "sdst", "I64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S1", "ssrc_nolit", "I64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_103[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_104[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 2, 64, "D0", "sdst", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_105[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_106[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_107[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 2, 64, "D0", "sdst", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "ssrc", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_108[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 2, 64, "D0", "sdst", "I64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "ssrc", "I64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_109[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_110[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_111[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_112[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_113[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_114[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_115[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "sdst", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_116[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 16, "S0", "lconst[15:0]", "B16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_117[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_118[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_119[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_120[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_121[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_122[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_123[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_124[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_125[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_126[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_127[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_128[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_129[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "ssrc", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S1", "ssrc_nolit", "U64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_130[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "ssrc", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S1", "ssrc_nolit", "U64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_131[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_132[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "ssrc", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_133[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_134[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "ssrc", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_135[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 32, "S0", "simm4", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S1", "ssrc_nolit", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_136[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "streg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "streg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 21, "S1", "simm21", "I21"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_137[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 2, 64, "D0", "streg", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "streg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 21, "S1", "simm21", "I21"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_138[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 4, 128, "D0", "streg", "B128"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "streg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 21, "S1", "simm21", "I21"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_139[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 8, 256, "D0", "streg", "B256"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "streg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 21, "S1", "simm21", "I21"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_141[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 2, 64, "D0", "streg", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_142[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 2, 64, "D0", "streg", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_143[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_144[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "streg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_145[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src", "F64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_146[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_147[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_148[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_149[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_150[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_151[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 16, "D0", "mtreg", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_152[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "F16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_153[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_154[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_155[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src", "F64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_156[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_157[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_158[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_159[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_160[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_161[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src", "F64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_162[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_163[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src", "F64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_164[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src", "F64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_165[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src", "F64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_166[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src", "F64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_167[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_168[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_169[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_170[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_171[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_172[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_173[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_174[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_175[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_176[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_177[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_178[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_179[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_180[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_181[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_182[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_183[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_184[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_185[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src", "F64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_186[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src", "F64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_187[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src", "F64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_188[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_189[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_190[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 16, "D0", "mtreg", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "U16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_191[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 16, "D0", "mtreg", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "I16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_192[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 16, "D0", "mtreg", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "F16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_193[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 16, "D0", "mtreg", "I16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "F16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_194[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 16, "D0", "mtreg", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "F16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_195[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 16, "D0", "mtreg", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "F16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_196[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 16, "D0", "mtreg", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "F16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_197[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 16, "D0", "mtreg", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "F16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_198[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 16, "D0", "mtreg", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "F16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_199[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 16, "D0", "mtreg", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "F16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_200[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 16, "D0", "mtreg", "I16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "F16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_201[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 16, "D0", "mtreg", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "F16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_202[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 16, "D0", "mtreg", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "F16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_203[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 16, "D0", "mtreg", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "F16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_204[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 16, "D0", "mtreg", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "F16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_205[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 16, "D0", "mtreg", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "F16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_206[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 16, "D0", "mtreg", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "F16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_207[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 16, "D0", "mtreg", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "F16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_208[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src_mtreg", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_209[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_210[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_211[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "src_nolit", "F64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_212[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_213[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_214[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_215[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_216[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 32, "S0", "mtreg_inlines", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 32, "S1", "mtreg_inlines", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_217[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 32, "S0", "mtreg_inlines", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 0, "S1", "mtreg_inlines", ""},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_218[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_219[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_220[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_221[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_222[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_223[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_224[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_225[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_226[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_227[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_228[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_229[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_230[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_231[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_232[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_233[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_234[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_235[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 16, "D0", "mtreg", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "F16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_236[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 16, "D0", "mtreg", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "F16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_237[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 16, "D0", "mtreg", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "F16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_238[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 16, "D0", "mtreg", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "F16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_239[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 16, "D0", "mtreg", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "U16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_240[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 16, "D0", "mtreg", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "U16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_241[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 16, "D0", "mtreg", "I16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "I16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "I16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_242[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 16, "D0", "mtreg", "I16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "I16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "I16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_243[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 16, "D0", "mtreg", "B16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "B16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_244[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 16, "D0", "mtreg", "B16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "B16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_245[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 16, "D0", "mtreg", "I16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "I16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_246[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 16, "D0", "mtreg", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "F16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_247[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 16, "D0", "mtreg", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "F16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_248[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 16, "D0", "mtreg", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "U16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_249[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 16, "D0", "mtreg", "I16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "I16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "I16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_250[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 16, "D0", "mtreg", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "U16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_251[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 16, "D0", "mtreg", "I16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "I16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "I16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_252[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 16, "D0", "mtreg", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "I16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_253[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 16, "D0", "mtreg", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "U16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_254[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_255[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_256[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_257[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_258[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_259[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_260[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_261[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_262[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "streg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Unknown, 1, 32, "S1", "", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_263[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "ssrc", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Unknown, 1, 32, "S1", "", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_264[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_265[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_266[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_267[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_268[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "src_nolit", "F64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_269[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "src_nolit", "F64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_270[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "src_nolit", "F64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_271[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "src_nolit", "F64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_272[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_273[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "src_nolit", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_274[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "src_nolit", "U64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_275[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "I64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "src_nolit", "I64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_276[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_277[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_278[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_279[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "B16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_280[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "F16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_281[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "F16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_282[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "F16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_283[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "F16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_284[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "F16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_285[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "F16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_286[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "F16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_287[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "F16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_288[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "F16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_289[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "F16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_290[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "F16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_291[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "F16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_292[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "F16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_293[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "F16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_294[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "F16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_295[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "F16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_296[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_297[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_298[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_299[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_300[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_301[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_302[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_303[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_304[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_305[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_306[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_307[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_308[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_309[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_310[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_311[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_312[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "src_nolit", "F64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_313[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "src_nolit", "F64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_314[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "src_nolit", "F64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_315[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "src_nolit", "F64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_316[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "src_nolit", "F64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_317[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "src_nolit", "F64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_318[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "src_nolit", "F64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_319[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "src_nolit", "F64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_320[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "src_nolit", "F64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_321[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "src_nolit", "F64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_322[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "src_nolit", "F64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_323[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "src_nolit", "F64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_324[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "src_nolit", "F64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_325[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "src_nolit", "F64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_326[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "src_nolit", "F64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_327[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "src_nolit", "F64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_328[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "I16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "I16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_329[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "I16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "I16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_330[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "I16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "I16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_331[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "I16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "I16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_332[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "I16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "I16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_333[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "I16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "I16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_334[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "I16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "I16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_335[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "I16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "I16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_336[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "U16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_337[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "U16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_338[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "U16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_339[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "U16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_340[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "U16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_341[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "U16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_342[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "U16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_343[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "U16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_344[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_345[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_346[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_347[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_348[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_349[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_350[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_351[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_352[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_353[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_354[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_355[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_356[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_357[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_358[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_359[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_360[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src", "I64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "src_nolit", "I64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_361[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src", "I64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "src_nolit", "I64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_362[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src", "I64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "src_nolit", "I64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_363[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src", "I64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "src_nolit", "I64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_364[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src", "I64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "src_nolit", "I64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_365[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src", "I64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "src_nolit", "I64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_366[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src", "I64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "src_nolit", "I64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_367[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src", "I64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "src_nolit", "I64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_368[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "src_nolit", "U64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_369[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "src_nolit", "U64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_370[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "src_nolit", "U64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_371[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "src_nolit", "U64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_372[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "src_nolit", "U64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_373[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "src_nolit", "U64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_374[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "src_nolit", "U64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_375[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::MaskReg, 1, 64, "D0", "dst_cmp", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "src_nolit", "U64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_376[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "mtreg", "F32"},
+    {XcoreOperandRole::Constant, XcoreOperandKind::Immediate, 1, 32, "K", "simm32", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_377[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "mtreg", "F32"},
+    {XcoreOperandRole::Constant, XcoreOperandKind::Immediate, 1, 32, "K", "simm32", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_378[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "mtreg", "F32"},
+    {XcoreOperandRole::Constant, XcoreOperandKind::Immediate, 1, 32, "K", "simm32", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_379[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 32, "S0", "mtreg_inlines", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 32, "S1", "mtreg_inlines", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::MaskReg, 2, 64, "S2", "streg_cmsk", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_380[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src_nolit", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S2", "src_nolit", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_381[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src_nolit", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S2", "src_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_382[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src_nolit", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S2", "src_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_383[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src_nolit", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S2", "src_nolit", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_384[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src_nolit", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S2", "src_nolit", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_385[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src_nolit", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S2", "src_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_386[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src_nolit", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S2", "src_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_387[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src_nolit", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S2", "src_nolit", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_388[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src_nolit", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S2", "src_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_389[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src_nolit", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S2", "src_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_390[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src_nolit", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S2", "src_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_391[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src_nolit", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S2", "src_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_392[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src_nolit", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S2", "src_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_393[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src_nolit", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S2", "src_nolit", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_394[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src_nolit", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S2", "src_nolit", "U64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_395[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "I64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src_nolit", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S2", "src_nolit", "I64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_396[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src_nolit", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S2", "src_nolit", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_397[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src_nolit", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S2", "src_nolit", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_398[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src_nolit", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "src_nolit", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S2", "src_nolit", "F64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_399[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src_nolit", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S2", "src_nolit", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_400[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src_nolit", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "src_nolit", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S2", "src_nolit", "F64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_401[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src_nolit", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S2", "src_nolit", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_402[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "src_nolit", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "src_nolit", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S2", "src_nolit", "F64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_403[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 32, "S0", "mtreg_inlines", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 32, "S1", "mtreg_inlines", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 32, "S2", "mtreg_inlines", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_404[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 2, 64, "S0", "mtreg_inlines", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 2, 64, "S1", "mtreg_inlines", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 2, 64, "S2", "mtreg_inlines", "F64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_405[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 16, "D0", "mtreg", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src_nolit", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S2", "src_nolit", "F16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_406[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 16, "D0", "mtreg", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src_nolit", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S2", "src_nolit", "F16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_407[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src_nolit", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S2", "src_nolit", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_408[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "src_nolit", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "src_nolit", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S2", "src_nolit", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_409[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 32, "D0", "mtreg(pair)", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 32, "S0", "src_nolit(pair)", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 32, "S1", "src_nolit(pair)", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 32, "S2", "src_nolit(pair)", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_410[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 4, 32, "D0", "mtreg", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "mtreg", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 4, 32, "S2", "mtreg", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_411[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 4, 32, "D0", "mtreg", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 16, "S0", "mtreg", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 16, "S1", "mtreg", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 4, 32, "S2", "mtreg", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_412[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 4, 32, "D0", "mtreg", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 16, "S0", "mtreg", "BF16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 16, "S1", "mtreg", "BF16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 4, 32, "S2", "mtreg", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_413[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 4, 32, "D0", "mtreg", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 8, "S0", "mtreg", "I8"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 8, "S1", "mtreg", "I8"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 4, 32, "S2", "mtreg", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_414[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 8, 64, "D0", "mtreg", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "mtreg", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "mtreg", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 8, 64, "S2", "mtreg", "F64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_415[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 4, 32, "D0", "mtreg", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 32, "S0", "mtreg", "TF32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 32, "S1", "mtreg", "TF32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 4, 32, "S2", "mtreg", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_416[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 8, 64, "D0", "mtreg", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "mtreg", "TF64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "mtreg", "TF64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 8, 64, "S2", "mtreg", "F64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_417[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 16, "D0", "mtreg", "I16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src_nolit", "I16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "I16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S2", "src_nolit", "I16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_418[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 16, "D0", "mtreg", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S0", "src_nolit", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S1", "src_nolit", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S2", "src_nolit", "U16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_419[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 16, "S1", "imm16", "U16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_420[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 16, "S1", "imm16", "U16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_421[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 16, "S1", "imm16", "U16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_422[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 16, "S1", "imm16", "U16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_423[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 16, "S1", "imm16", "U16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_424[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 8, "S1", "imm8", "U8"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 8, "S2", "imm8", "U8"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_425[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 8, "S1", "imm8", "U8"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 8, "S2", "imm8", "U8"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_426[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 16, "S1", "imm16", "U16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_427[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 4, 128, "D0", "mtreg", "B128"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 8, "S1", "imm8", "U8"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 8, "S2", "imm8", "U8"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_428[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 4, 128, "D0", "mtreg", "B128"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 8, "S1", "imm8", "U8"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 8, "S2", "imm8", "U8"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_429[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 3, 96, "D0", "mtreg", "B96"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 16, "S2", "imm16", "U16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_430[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 4, 128, "D0", "mtreg", "B128"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 16, "S2", "imm16", "U16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_431[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 16, "S1", "imm16", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 8, "S2", "mtreg", "B8"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_432[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 16, "S1", "imm16", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S2", "mtreg", "B16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_433[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 16, "S1", "imm16", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S2", "mtreg", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_434[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 8, "S1", "imm8", "U8"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 8, "S2", "imm8", "U8"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S3", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S4", "mtreg", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_435[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 8, "S1", "imm8", "U8"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 8, "S2", "imm8", "U8"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S3", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S4", "mtreg", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_436[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 16, "S1", "imm16", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S2", "mtreg", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_437[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 8, "S1", "imm8", "U8"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 8, "S2", "imm8", "U8"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S3", "mtreg", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S4", "mtreg", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_438[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 8, "S1", "imm8", "U8"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 8, "S2", "imm8", "U8"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S3", "mtreg", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S4", "mtreg", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_439[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 16, "S1", "imm16", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 3, 96, "S2", "mtreg", "B96"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_440[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 16, "S1", "imm16", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 4, 128, "S2", "mtreg", "B128"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_441[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 16, "S2", "imm16", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S3", "mtreg", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_442[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "mtreg", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 16, "S2", "imm16", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 4, 128, "S3", "mtreg", "B128"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_443[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 16, "S1", "imm16", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S2", "mtreg", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_444[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 16, "S1", "imm16", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S2", "mtreg", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_445[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 16, "S1", "imm16", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S2", "mtreg", "U64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_446[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 16, "S1", "imm16", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S2", "mtreg", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_447[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 16, "S1", "imm16", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S2", "mtreg", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_448[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 16, "S1", "imm16", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S2", "mtreg", "F64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_449[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 16, "S1", "imm16", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S2", "mtreg", "F64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_450[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 16, "S1", "imm16", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S2", "mtreg", "U64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_451[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 16, "S1", "imm16", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S2", "mtreg", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_452[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 16, "S1", "imm16", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S2", "mtreg", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_453[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 16, "S1", "imm16", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S2", "mtreg", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_454[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 16, "S1", "imm16", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S2", "mtreg", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_455[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 16, "S1", "imm16", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S2", "mtreg", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_456[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 16, "S1", "imm16", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S2", "mtreg", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_457[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 16, "S1", "imm16", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S2", "mtreg", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_458[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 16, "S1", "imm16", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S2", "mtreg", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_459[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 16, "S1", "imm16", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S2", "mtreg", "I64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_460[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "I64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 16, "S1", "imm16", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S2", "mtreg", "I64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_461[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 16, "S1", "imm16", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S2", "mtreg", "I64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_462[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "I64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 16, "S1", "imm16", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S2", "mtreg", "I64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_463[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 16, "S1", "imm16", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S2", "mtreg", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_464[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 16, "S1", "imm16", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S2", "mtreg", "U64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_465[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 16, "S1", "imm16", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S2", "mtreg", "U64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_466[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 16, "S1", "imm16", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S2", "mtreg", "U64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_467[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 16, "S1", "imm16", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S2", "mtreg", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_468[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 16, "S1", "imm16", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S2", "mtreg", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_469[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 16, "S1", "imm16", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S2", "mtreg", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_470[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 16, "S1", "imm16", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S2", "mtreg", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_471[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 16, "S1", "imm16", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S2", "mtreg", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_472[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 16, "S1", "imm16", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S2", "mtreg", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_473[] = {
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 16, "S1", "imm16", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S2", "mtreg", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_474[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 16, "S1", "imm16", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S2", "mtreg", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_475[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "streg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_476[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "streg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_477[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 12, "S1", "imm12", "U12"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_478[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "streg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_479[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "streg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_480[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 12, "S1", "imm12", "U12"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_481[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "streg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_482[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "streg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_483[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 12, "S1", "imm12", "U12"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_484[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "streg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_485[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "streg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_486[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 12, "S1", "imm12", "U12"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_487[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "streg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_488[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "streg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_489[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 12, "S1", "imm12", "U12"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_490[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "streg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_491[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "streg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_492[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 12, "S1", "imm12", "U12"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_493[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 3, 96, "D0", "mtreg", "B96"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "streg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_494[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 3, 96, "D0", "mtreg", "B96"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "streg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_495[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 3, 96, "D0", "mtreg", "B96"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 12, "S1", "imm12", "U12"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_496[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 4, 128, "D0", "mtreg", "B128"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "streg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_497[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 4, 128, "D0", "mtreg", "B128"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 1, 32, "S0", "streg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S1", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_498[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 4, 128, "D0", "mtreg", "B128"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 12, "S1", "imm12", "U12"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_499[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 2, 64, "D0", "streg", "U64"},
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D1", "mtreg", "U64"},
+    {XcoreOperandRole::Dest, XcoreOperandKind::Immediate, 1, 13, "D2", "simm13", "I13"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_500[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "streg", "U32"},
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D1", "mtreg", "U32"},
+    {XcoreOperandRole::Dest, XcoreOperandKind::Immediate, 1, 13, "D2", "simm13", "I13"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_501[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "U64"},
+    {XcoreOperandRole::Dest, XcoreOperandKind::Immediate, 1, 12, "D1", "imm12", "U12"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_502[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 2, 64, "D0", "streg", "U64"},
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D1", "mtreg", "U64"},
+    {XcoreOperandRole::Dest, XcoreOperandKind::Immediate, 1, 13, "D2", "simm13", "I13"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_503[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "streg", "U32"},
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D1", "mtreg", "U32"},
+    {XcoreOperandRole::Dest, XcoreOperandKind::Immediate, 1, 13, "D2", "simm13", "I13"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_504[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "U64"},
+    {XcoreOperandRole::Dest, XcoreOperandKind::Immediate, 1, 12, "D1", "imm12", "U12"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_505[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 2, 64, "D0", "streg", "U64"},
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D1", "mtreg", "U64"},
+    {XcoreOperandRole::Dest, XcoreOperandKind::Immediate, 1, 13, "D2", "simm13", "I13"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_506[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "streg", "U32"},
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D1", "mtreg", "U32"},
+    {XcoreOperandRole::Dest, XcoreOperandKind::Immediate, 1, 13, "D2", "simm13", "I13"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_507[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "U64"},
+    {XcoreOperandRole::Dest, XcoreOperandKind::Immediate, 1, 12, "D1", "imm12", "U12"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S0", "mtreg", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_508[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 2, 64, "D0", "streg", "U64"},
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D1", "mtreg", "U64"},
+    {XcoreOperandRole::Dest, XcoreOperandKind::Immediate, 1, 13, "D2", "simm13", "I13"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "mtreg", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_509[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "streg", "U32"},
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D1", "mtreg", "U32"},
+    {XcoreOperandRole::Dest, XcoreOperandKind::Immediate, 1, 13, "D2", "simm13", "I13"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "mtreg", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_510[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "U64"},
+    {XcoreOperandRole::Dest, XcoreOperandKind::Immediate, 1, 12, "D1", "imm12", "U12"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "mtreg", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_511[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 2, 64, "D0", "streg", "U64"},
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D1", "mtreg", "U64"},
+    {XcoreOperandRole::Dest, XcoreOperandKind::Immediate, 1, 13, "D2", "simm13", "I13"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 3, 96, "S0", "mtreg", "B96"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_512[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "streg", "U32"},
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D1", "mtreg", "U32"},
+    {XcoreOperandRole::Dest, XcoreOperandKind::Immediate, 1, 13, "D2", "simm13", "I13"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 3, 96, "S0", "mtreg", "B96"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_513[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "U64"},
+    {XcoreOperandRole::Dest, XcoreOperandKind::Immediate, 1, 12, "D1", "imm12", "U12"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 3, 96, "S0", "mtreg", "B96"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_514[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 2, 64, "D0", "streg", "U64"},
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D1", "mtreg", "U64"},
+    {XcoreOperandRole::Dest, XcoreOperandKind::Immediate, 1, 13, "D2", "simm13", "I13"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 4, 128, "S0", "mtreg", "B128"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_515[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::ScalarReg, 1, 32, "D0", "streg", "U32"},
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D1", "mtreg", "U32"},
+    {XcoreOperandRole::Dest, XcoreOperandKind::Immediate, 1, 13, "D2", "simm13", "I13"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 4, 128, "S0", "mtreg", "B128"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_516[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "U64"},
+    {XcoreOperandRole::Dest, XcoreOperandKind::Immediate, 1, 12, "D1", "imm12", "U12"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 4, 128, "S0", "mtreg", "B128"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_520[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "streg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S3", "mtreg", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_521[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 12, "S1", "imm12", "U12"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S2", "mtreg", "U64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_522[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "streg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S3", "mtreg", "U64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_523[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 12, "S1", "imm12", "U12"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S2", "mtreg", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_524[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "streg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S3", "mtreg", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_525[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "streg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S3", "mtreg", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_526[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "streg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S3", "mtreg", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_527[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "streg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S3", "mtreg", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_528[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 12, "S1", "imm12", "U12"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S2", "mtreg", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_529[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "streg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S3", "mtreg", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_530[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 12, "S1", "imm12", "U12"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S2", "mtreg", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_531[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "streg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S3", "mtreg", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_532[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 12, "S1", "imm12", "U12"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S2", "mtreg", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_533[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "streg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S3", "mtreg", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_534[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 12, "S1", "imm12", "U12"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S2", "mtreg", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_535[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "I32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "streg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S3", "mtreg", "I32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_536[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 12, "S1", "imm12", "U12"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S2", "mtreg", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_537[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "streg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S3", "mtreg", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_538[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 12, "S1", "imm12", "U12"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S2", "mtreg", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_539[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "streg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S3", "mtreg", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_540[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 12, "S1", "imm12", "U12"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S2", "mtreg", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_541[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "B32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "streg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S3", "mtreg", "B32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_542[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "streg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S3", "mtreg", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_543[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "U32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "streg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S3", "mtreg", "U32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_544[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 12, "S1", "imm12", "U12"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S2", "mtreg", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_545[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 32, "D0", "mtreg", "F32"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "streg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 32, "S3", "mtreg", "F32"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_546[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 16, "D0", "mtreg", "F16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "streg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S3", "mtreg", "F16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_547[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 16, "D0", "mtreg", "BF16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "streg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 1, 16, "S3", "mtreg", "BF16"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_548[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 12, "S1", "imm12", "U12"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S2", "mtreg", "F64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_549[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "streg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S3", "mtreg", "F64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_550[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "streg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S3", "mtreg", "F64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_551[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "F64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "streg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S3", "mtreg", "F64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_552[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "streg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S3", "mtreg", "U64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_553[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 12, "S1", "imm12", "U12"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 4, 12, "S2", "mtreg", "U12"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_554[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "streg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 4, 12, "S3", "mtreg", "U12"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_555[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 12, "S1", "imm12", "U12"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S2", "mtreg", "U64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_556[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "streg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S3", "mtreg", "U64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_557[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "streg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S3", "mtreg", "U64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_558[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "I64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 12, "S1", "imm12", "U12"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S2", "mtreg", "I64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_559[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "I64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "streg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S3", "mtreg", "I64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_560[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 12, "S1", "imm12", "U12"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S2", "mtreg", "U64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_561[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "streg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S3", "mtreg", "U64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_562[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "I64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 12, "S1", "imm12", "U12"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S2", "mtreg", "I64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_563[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "I64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "streg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S3", "mtreg", "I64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_564[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S0", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 12, "S1", "imm12", "U12"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S2", "mtreg", "U64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_565[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "streg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S3", "mtreg", "U64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_566[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "streg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S3", "mtreg", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_567[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "streg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S3", "mtreg", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_568[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "B64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "streg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S3", "mtreg", "B64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_569[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "streg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S3", "mtreg", "U64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_570[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 2, 64, "D0", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "streg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S3", "mtreg", "U64"},
+};
+
+constexpr XcoreOperandInfoDef kXcore1000Operands_571[] = {
+    {XcoreOperandRole::Dest, XcoreOperandKind::VectorReg, 1, 16, "D0", "mtreg", "U16"},
+    {XcoreOperandRole::Source, XcoreOperandKind::ScalarReg, 2, 64, "S0", "streg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S1", "mtreg", "U64"},
+    {XcoreOperandRole::Source, XcoreOperandKind::Immediate, 1, 13, "S2", "simm13", "I13"},
+    {XcoreOperandRole::Source, XcoreOperandKind::VectorReg, 2, 64, "S3", "mtreg", "U64"},
+};
+
 constexpr XcoreInstructionDef kXcore1000Instructions[] = {
     {0, 1, 8, XcoreSemanticFamily::ScalarAlu, XcoreMemorySegment::None, false, "SMOV_B64", "smov_b64            sdst[2],              ssrc0[2]"},
     {0, 2, 8, XcoreSemanticFamily::ScalarAlu, XcoreMemorySegment::None, false, "SCMOV_B32", "scmov_b32           sdst,                 ssrc0"},
@@ -876,6 +4241,581 @@ constexpr XcoreInstructionDef kXcore1000Instructions[] = {
     {12, 77, 8, XcoreSemanticFamily::VectorMemory, XcoreMemorySegment::Global, false, "ATOM_GLOBAL_CMPSWAP_U16", "atom_global_cmpswap_u16    rdst,           saddr[2],         addr[2],           offset,            data[2]"},
 };
 
+constexpr XcoreOpcodeInfoDef kXcore1000OpcodeInfo[] = {
+    {0, XcoreOpcodeClass::Move, "Move", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 2, 1, 1, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_000)},
+    {1, XcoreOpcodeClass::Move, "ConditionalMove", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 2, 1, 1, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_001)},
+    {2, XcoreOpcodeClass::Move, "ConditionalMove", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 2, 1, 1, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_002)},
+    {3, XcoreOpcodeClass::Bitwise, "Not", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 2, 1, 1, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_003)},
+    {4, XcoreOpcodeClass::Bitwise, "Not", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 2, 1, 1, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_004)},
+    {5, XcoreOpcodeClass::BitManip, "ReverseBits", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 2, 1, 1, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_005)},
+    {6, XcoreOpcodeClass::BitManip, "ReverseBits", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 2, 1, 1, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_006)},
+    {7, XcoreOpcodeClass::BitManip, "CountZero", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 2, 1, 1, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_007)},
+    {8, XcoreOpcodeClass::BitManip, "CountZero", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 2, 1, 1, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_008)},
+    {9, XcoreOpcodeClass::BitManip, "CountOne", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 2, 1, 1, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_009)},
+    {10, XcoreOpcodeClass::BitManip, "CountOne", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 2, 1, 1, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_010)},
+    {11, XcoreOpcodeClass::BitManip, "FindFirstZero", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 2, 1, 1, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_011)},
+    {12, XcoreOpcodeClass::BitManip, "FindFirstZero", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 2, 1, 1, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_012)},
+    {13, XcoreOpcodeClass::BitManip, "FindFirstSet", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 2, 1, 1, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_013)},
+    {14, XcoreOpcodeClass::BitManip, "FindFirstSet", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 2, 1, 1, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_014)},
+    {15, XcoreOpcodeClass::BitManip, "CountLeadingZero", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 2, 1, 1, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_015)},
+    {16, XcoreOpcodeClass::BitManip, "CountLeadingZero", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 2, 1, 1, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_016)},
+    {17, XcoreOpcodeClass::BitManip, "CountLeadingOne", static_cast<XcoreDataTypeMask>(0x8000u), 32, 32, 2, 1, 1, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_017)},
+    {18, XcoreOpcodeClass::BitManip, "CountLeadingOne", static_cast<XcoreDataTypeMask>(0x10000u), 64, 64, 2, 1, 1, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_018)},
+    {19, XcoreOpcodeClass::Bitfield, "SignExtend", static_cast<XcoreDataTypeMask>(0x1000u), 8, 8, 2, 1, 1, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_019)},
+    {20, XcoreOpcodeClass::Bitfield, "SignExtend", static_cast<XcoreDataTypeMask>(0x2000u), 16, 16, 2, 1, 1, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_020)},
+    {21, XcoreOpcodeClass::Bitfield, "BitSetZero", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 2, 1, 1, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_021)},
+    {22, XcoreOpcodeClass::Bitfield, "BitSetZero", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 2, 1, 1, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_022)},
+    {23, XcoreOpcodeClass::Bitfield, "BitSetOne", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 2, 1, 1, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_023)},
+    {24, XcoreOpcodeClass::Bitfield, "BitSetOne", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 2, 1, 1, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_024)},
+    {25, XcoreOpcodeClass::Control, "GetPc", static_cast<XcoreDataTypeMask>(0x8u), 0, 0, 1, 1, 0, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "GetPc", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_025)},
+    {26, XcoreOpcodeClass::Control, "SetPc", static_cast<XcoreDataTypeMask>(0x8u), 0, 0, 1, 0, 1, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "SetPc", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_026)},
+    {27, XcoreOpcodeClass::Control, "ReturnFromTrap", static_cast<XcoreDataTypeMask>(0x8u), 0, 0, 1, 0, 1, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "ReturnFromTrap", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_027)},
+    {28, XcoreOpcodeClass::Mask, "XmskAnd", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 2, 1, 1, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "XmskAnd", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_028)},
+    {29, XcoreOpcodeClass::Mask, "XmskOr", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 2, 1, 1, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "XmskOr", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_029)},
+    {30, XcoreOpcodeClass::Mask, "XmskOr", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 2, 1, 1, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "XmskOr", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_030)},
+    {31, XcoreOpcodeClass::Mask, "XmskAndn", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 2, 1, 1, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "XmskAndn", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_031)},
+    {32, XcoreOpcodeClass::Mask, "XmskOrn", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 2, 1, 1, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "XmskOrn", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_032)},
+    {33, XcoreOpcodeClass::Mask, "XmskNand", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 2, 1, 1, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "XmskNand", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_033)},
+    {34, XcoreOpcodeClass::Mask, "XmskNor", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 2, 1, 1, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "XmskNor", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_034)},
+    {35, XcoreOpcodeClass::Mask, "XmskNor", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 2, 1, 1, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "XmskNor", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_035)},
+    {36, XcoreOpcodeClass::Mask, "XmskAndn1", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 2, 1, 1, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "XmskAndn1", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_036)},
+    {37, XcoreOpcodeClass::Mask, "Xmsk", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 2, 1, 1, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "Xmsk", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_037)},
+    {38, XcoreOpcodeClass::Mask, "XmskAndn1", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 2, 1, 1, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "XmskAndn1", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_038)},
+    {39, XcoreOpcodeClass::Mask, "XmskAndn", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 2, 1, 1, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "XmskAndn", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_039)},
+    {40, XcoreOpcodeClass::Move, "MoveRelative", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 2, 1, 1, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_040)},
+    {41, XcoreOpcodeClass::Move, "MoveRelative", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 2, 1, 1, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_041)},
+    {42, XcoreOpcodeClass::Move, "MoveRelative", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 2, 1, 1, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_042)},
+    {43, XcoreOpcodeClass::Move, "MoveRelative", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 2, 1, 1, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_043)},
+    {44, XcoreOpcodeClass::Special, "SetRelativeIndex", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 1, 0, 1, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "SetRelativeIndex", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_044)},
+    {45, XcoreOpcodeClass::Special, "GetHwReg", static_cast<XcoreDataTypeMask>(0x2004u), 32, 32, 2, 1, 1, 1, false, false, false, false, false, false, false, true, false, true, true, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "GetHwReg", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_045)},
+    {46, XcoreOpcodeClass::Call, "Call", static_cast<XcoreDataTypeMask>(0x8u), 0, 0, 2, 1, 1, 1, false, false, true, false, false, false, false, true, false, true, true, false, XcoreMemorySegment::None, "", false, "", "Call", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_046)},
+    {47, XcoreOpcodeClass::Control, "Nop", static_cast<XcoreDataTypeMask>(0x8000u), 0, 0, 1, 0, 1, 1, false, false, false, false, false, false, false, true, false, true, true, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "Nop", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_047)},
+    {48, XcoreOpcodeClass::Control, "End", XcoreDataTypeMask::None, 0, 0, 0, 0, 0, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "End", "", "", std::span<const XcoreOperandInfoDef>()},
+    {49, XcoreOpcodeClass::Branch, "BranchUnconditional", XcoreDataTypeMask::None, 0, 0, 1, 0, 0, 1, false, false, true, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "Unconditional", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>()},
+    {50, XcoreOpcodeClass::Branch, "BranchSmskZero", XcoreDataTypeMask::None, 0, 0, 1, 0, 0, 1, false, false, true, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "SmskZero", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>()},
+    {51, XcoreOpcodeClass::Branch, "BranchSmskSet", XcoreDataTypeMask::None, 0, 0, 1, 0, 0, 1, false, false, true, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "SmskSet", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>()},
+    {52, XcoreOpcodeClass::Branch, "BranchCmskZero", XcoreDataTypeMask::None, 0, 0, 1, 0, 0, 1, false, false, true, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "CmskZero", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>()},
+    {53, XcoreOpcodeClass::Branch, "BranchCmskSet", XcoreDataTypeMask::None, 0, 0, 1, 0, 0, 1, false, false, true, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "CmskSet", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>()},
+    {54, XcoreOpcodeClass::Branch, "BranchXmskZero", XcoreDataTypeMask::None, 0, 0, 1, 0, 0, 1, false, false, true, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "XmskZero", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>()},
+    {55, XcoreOpcodeClass::Branch, "BranchXmskSet", XcoreDataTypeMask::None, 0, 0, 1, 0, 0, 1, false, false, true, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "XmskSet", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>()},
+    {56, XcoreOpcodeClass::Barrier, "Barrier", XcoreDataTypeMask::None, 0, 0, 0, 0, 0, 1, false, false, false, true, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "Barrier", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>()},
+    {57, XcoreOpcodeClass::Control, "Kill", XcoreDataTypeMask::None, 0, 0, 0, 0, 0, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "Kill", "", "", std::span<const XcoreOperandInfoDef>()},
+    {58, XcoreOpcodeClass::Arrive, "Arrive", static_cast<XcoreDataTypeMask>(0x8000u), 0, 0, 1, 0, 1, 1, false, false, false, true, false, false, false, true, false, true, true, false, XcoreMemorySegment::None, "", false, "", "", "Arrive", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_058)},
+    {59, XcoreOpcodeClass::Control, "Halt", static_cast<XcoreDataTypeMask>(0x8000u), 0, 0, 1, 0, 1, 1, false, false, false, false, false, false, false, true, false, true, true, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "Halt", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_059)},
+    {60, XcoreOpcodeClass::Control, "Sleep", static_cast<XcoreDataTypeMask>(0x8000u), 0, 0, 1, 0, 1, 1, false, false, false, false, false, false, false, true, false, true, true, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "Sleep", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_060)},
+    {61, XcoreOpcodeClass::Control, "SetPriority", static_cast<XcoreDataTypeMask>(0x8000u), 0, 0, 1, 0, 1, 1, false, false, false, false, false, false, false, true, false, true, true, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "SetPriority", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_061)},
+    {62, XcoreOpcodeClass::Control, "Trap", static_cast<XcoreDataTypeMask>(0x8000u), 0, 0, 1, 0, 1, 1, false, false, false, false, false, false, false, true, false, true, true, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "Trap", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_062)},
+    {63, XcoreOpcodeClass::CacheControl, "InvalidateInstructionL1", XcoreDataTypeMask::None, 0, 0, 0, 0, 0, 1, true, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "Cache", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>()},
+    {64, XcoreOpcodeClass::Special, "TraceStore", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 1, 0, 1, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "TraceStore", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_064)},
+    {65, XcoreOpcodeClass::Special, "SetRelativeOffset", XcoreDataTypeMask::None, 0, 0, 0, 0, 0, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "SetRelativeOffset", "", std::span<const XcoreOperandInfoDef>()},
+    {66, XcoreOpcodeClass::Special, "SetRelativeMode", static_cast<XcoreDataTypeMask>(0x8000u), 32, 32, 1, 0, 1, 1, false, false, false, false, false, false, false, true, false, true, true, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "SetRelativeMode", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_066)},
+    {67, XcoreOpcodeClass::Special, "Message", static_cast<XcoreDataTypeMask>(0x8000u), 32, 32, 1, 0, 1, 1, false, false, false, false, false, false, false, true, false, true, true, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "Message", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_067)},
+    {68, XcoreOpcodeClass::Move, "Move", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 2, 1, 1, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_068)},
+    {69, XcoreOpcodeClass::Arithmetic, "AddCarry", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_069)},
+    {70, XcoreOpcodeClass::Arithmetic, "AddCarry", static_cast<XcoreDataTypeMask>(0x8000u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_070)},
+    {71, XcoreOpcodeClass::Arithmetic, "SubBorrow", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_071)},
+    {72, XcoreOpcodeClass::Arithmetic, "SubBorrow", static_cast<XcoreDataTypeMask>(0x8000u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_072)},
+    {73, XcoreOpcodeClass::Arithmetic, "AddCarry", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_073)},
+    {74, XcoreOpcodeClass::Arithmetic, "SubBorrow", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_074)},
+    {75, XcoreOpcodeClass::MinMax, "Min", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_075)},
+    {76, XcoreOpcodeClass::MinMax, "Min", static_cast<XcoreDataTypeMask>(0x8000u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_076)},
+    {77, XcoreOpcodeClass::MinMax, "Max", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_077)},
+    {78, XcoreOpcodeClass::MinMax, "Max", static_cast<XcoreDataTypeMask>(0x8000u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_078)},
+    {79, XcoreOpcodeClass::Select, "Select", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_079)},
+    {80, XcoreOpcodeClass::Select, "Select", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_080)},
+    {81, XcoreOpcodeClass::Bitwise, "And", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_081)},
+    {82, XcoreOpcodeClass::Bitwise, "And", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_082)},
+    {83, XcoreOpcodeClass::Bitwise, "Or", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_083)},
+    {84, XcoreOpcodeClass::Bitwise, "Or", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_084)},
+    {85, XcoreOpcodeClass::Bitwise, "Xor", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_085)},
+    {86, XcoreOpcodeClass::Bitwise, "Xor", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_086)},
+    {87, XcoreOpcodeClass::Bitwise, "And", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_087)},
+    {88, XcoreOpcodeClass::Bitwise, "And", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_088)},
+    {89, XcoreOpcodeClass::Bitwise, "Or", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_089)},
+    {90, XcoreOpcodeClass::Bitwise, "Or", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_090)},
+    {91, XcoreOpcodeClass::Bitwise, "Nand", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_091)},
+    {92, XcoreOpcodeClass::Bitwise, "Nand", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_092)},
+    {93, XcoreOpcodeClass::Bitwise, "Nor", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_093)},
+    {94, XcoreOpcodeClass::Bitwise, "Nor", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_094)},
+    {95, XcoreOpcodeClass::Bitwise, "Xnor", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_095)},
+    {96, XcoreOpcodeClass::Bitwise, "Xnor", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_096)},
+    {97, XcoreOpcodeClass::Shift, "ShiftLeft", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_097)},
+    {98, XcoreOpcodeClass::Shift, "ShiftLeft", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_098)},
+    {99, XcoreOpcodeClass::Shift, "ShiftRight", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_099)},
+    {100, XcoreOpcodeClass::Shift, "ShiftRight", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_100)},
+    {101, XcoreOpcodeClass::Shift, "ArithmeticShiftRight", static_cast<XcoreDataTypeMask>(0x8000u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_101)},
+    {102, XcoreOpcodeClass::Shift, "ArithmeticShiftRight", static_cast<XcoreDataTypeMask>(0x10000u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_102)},
+    {103, XcoreOpcodeClass::Bitfield, "BitFieldMask", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_103)},
+    {104, XcoreOpcodeClass::Bitfield, "BitFieldMask", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_104)},
+    {105, XcoreOpcodeClass::Bitfield, "SignedBitFieldExtract", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_105)},
+    {106, XcoreOpcodeClass::Bitfield, "SignedBitFieldExtract", static_cast<XcoreDataTypeMask>(0x8000u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_106)},
+    {107, XcoreOpcodeClass::Bitfield, "SignedBitFieldExtract", static_cast<XcoreDataTypeMask>(0x800u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_107)},
+    {108, XcoreOpcodeClass::Bitfield, "SignedBitFieldExtract", static_cast<XcoreDataTypeMask>(0x10000u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_108)},
+    {109, XcoreOpcodeClass::Arithmetic, "Mul", static_cast<XcoreDataTypeMask>(0x8000u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_109)},
+    {110, XcoreOpcodeClass::Arithmetic, "MulHigh", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_110)},
+    {111, XcoreOpcodeClass::Arithmetic, "MulHigh", static_cast<XcoreDataTypeMask>(0x8000u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_111)},
+    {112, XcoreOpcodeClass::Shift, "ShiftLeft", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_112)},
+    {113, XcoreOpcodeClass::Shift, "ShiftLeft", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_113)},
+    {114, XcoreOpcodeClass::Shift, "ShiftLeft", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_114)},
+    {115, XcoreOpcodeClass::Shift, "ShiftLeft", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_115)},
+    {116, XcoreOpcodeClass::Special, "SetHwReg", static_cast<XcoreDataTypeMask>(0x6u), 32, 32, 2, 0, 2, 1, false, false, false, false, false, false, false, true, false, true, true, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "SetHwReg", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_116)},
+    {117, XcoreOpcodeClass::Compare, "CompareGe", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 2, 0, 2, 1, false, false, false, false, false, false, true, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "GE", "U32", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_117)},
+    {118, XcoreOpcodeClass::Compare, "CompareGt", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 2, 0, 2, 1, false, false, false, false, false, false, true, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "GT", "U32", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_118)},
+    {119, XcoreOpcodeClass::Compare, "CompareNe", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 2, 0, 2, 1, false, false, false, false, false, false, true, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "NE", "U32", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_119)},
+    {120, XcoreOpcodeClass::Compare, "CompareEq", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 2, 0, 2, 1, false, false, false, false, false, false, true, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "EQ", "U32", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_120)},
+    {121, XcoreOpcodeClass::Compare, "CompareLe", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 2, 0, 2, 1, false, false, false, false, false, false, true, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "LE", "U32", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_121)},
+    {122, XcoreOpcodeClass::Compare, "CompareLt", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 2, 0, 2, 1, false, false, false, false, false, false, true, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "LT", "U32", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_122)},
+    {123, XcoreOpcodeClass::Compare, "CompareGe", static_cast<XcoreDataTypeMask>(0x8000u), 32, 32, 2, 0, 2, 1, false, false, false, false, false, false, true, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "GE", "I32", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_123)},
+    {124, XcoreOpcodeClass::Compare, "CompareGt", static_cast<XcoreDataTypeMask>(0x8000u), 32, 32, 2, 0, 2, 1, false, false, false, false, false, false, true, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "GT", "I32", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_124)},
+    {125, XcoreOpcodeClass::Compare, "CompareNe", static_cast<XcoreDataTypeMask>(0x8000u), 32, 32, 2, 0, 2, 1, false, false, false, false, false, false, true, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "NE", "I32", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_125)},
+    {126, XcoreOpcodeClass::Compare, "CompareEq", static_cast<XcoreDataTypeMask>(0x8000u), 32, 32, 2, 0, 2, 1, false, false, false, false, false, false, true, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "EQ", "I32", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_126)},
+    {127, XcoreOpcodeClass::Compare, "CompareLe", static_cast<XcoreDataTypeMask>(0x8000u), 32, 32, 2, 0, 2, 1, false, false, false, false, false, false, true, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "LE", "I32", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_127)},
+    {128, XcoreOpcodeClass::Compare, "CompareLt", static_cast<XcoreDataTypeMask>(0x8000u), 32, 32, 2, 0, 2, 1, false, false, false, false, false, false, true, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "LT", "I32", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_128)},
+    {129, XcoreOpcodeClass::Compare, "CompareEq", static_cast<XcoreDataTypeMask>(0x800u), 64, 64, 2, 0, 2, 1, false, false, false, false, false, false, true, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "EQ", "U64", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_129)},
+    {130, XcoreOpcodeClass::Compare, "CompareNe", static_cast<XcoreDataTypeMask>(0x800u), 64, 64, 2, 0, 2, 1, false, false, false, false, false, false, true, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "NE", "U64", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_130)},
+    {131, XcoreOpcodeClass::Compare, "CompareZero", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 2, 0, 2, 1, false, false, false, false, false, false, true, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "Zero", "B32", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_131)},
+    {132, XcoreOpcodeClass::Compare, "CompareZero", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 2, 0, 2, 1, false, false, false, false, false, false, true, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "Zero", "B64", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_132)},
+    {133, XcoreOpcodeClass::Compare, "CompareSet", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 2, 0, 2, 1, false, false, false, false, false, false, true, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "Set", "B32", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_133)},
+    {134, XcoreOpcodeClass::Compare, "CompareSet", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 2, 0, 2, 1, false, false, false, false, false, false, true, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "Set", "B64", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_134)},
+    {135, XcoreOpcodeClass::Special, "SetRelativeOn", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 2, 0, 2, 1, false, false, false, false, false, false, false, true, false, true, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "SetRelativeOn", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_135)},
+    {136, XcoreOpcodeClass::Load, "Load", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 3, 1, 2, 1, true, false, false, false, false, false, false, true, false, true, false, false, XcoreMemorySegment::Scalar, "Load", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_136)},
+    {137, XcoreOpcodeClass::Load, "Load", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 3, 1, 2, 1, true, false, false, false, false, false, false, true, false, true, false, false, XcoreMemorySegment::Scalar, "Load", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_137)},
+    {138, XcoreOpcodeClass::Load, "Load", static_cast<XcoreDataTypeMask>(0x20u), 128, 128, 3, 1, 2, 1, true, false, false, false, false, false, false, true, false, true, false, false, XcoreMemorySegment::Scalar, "Load", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_138)},
+    {139, XcoreOpcodeClass::Load, "Load", static_cast<XcoreDataTypeMask>(0x40u), 256, 256, 3, 1, 2, 1, true, false, false, false, false, false, false, true, false, true, false, false, XcoreMemorySegment::Scalar, "Load", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_139)},
+    {140, XcoreOpcodeClass::CacheControl, "InvalidateScalarL1", XcoreDataTypeMask::None, 0, 0, 0, 0, 0, 1, true, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::Scalar, "Cache", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>()},
+    {141, XcoreOpcodeClass::Timer, "GetTime", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 1, 1, 0, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "GetTime", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_141)},
+    {142, XcoreOpcodeClass::Timer, "GetRealtime", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 1, 1, 0, 1, false, false, false, false, false, false, false, true, false, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "GetRealtime", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_142)},
+    {143, XcoreOpcodeClass::Move, "Move", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 2, 1, 1, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_143)},
+    {144, XcoreOpcodeClass::Move, "ReadLane", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 2, 1, 1, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_144)},
+    {145, XcoreOpcodeClass::Conversion, "ConvertF64ToI32", static_cast<XcoreDataTypeMask>(0x88000u), 64, 64, 2, 1, 1, 1, false, false, false, false, false, true, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "ConvertF64ToI32", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_145)},
+    {146, XcoreOpcodeClass::Conversion, "ConvertI32ToF64", static_cast<XcoreDataTypeMask>(0x88000u), 64, 64, 2, 1, 1, 1, false, false, false, false, false, true, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "ConvertI32ToF64", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_146)},
+    {147, XcoreOpcodeClass::Conversion, "ConvertI32ToF32", static_cast<XcoreDataTypeMask>(0x48000u), 32, 32, 2, 1, 1, 1, false, false, false, false, false, true, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "ConvertI32ToF32", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_147)},
+    {148, XcoreOpcodeClass::Conversion, "ConvertU32ToF32", static_cast<XcoreDataTypeMask>(0x40400u), 32, 32, 2, 1, 1, 1, false, false, false, false, false, true, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "ConvertU32ToF32", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_148)},
+    {149, XcoreOpcodeClass::Conversion, "ConvertF32ToU32", static_cast<XcoreDataTypeMask>(0x40400u), 32, 32, 2, 1, 1, 1, false, false, false, false, false, true, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "ConvertF32ToU32", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_149)},
+    {150, XcoreOpcodeClass::Conversion, "ConvertF32ToI32", static_cast<XcoreDataTypeMask>(0x48000u), 32, 32, 2, 1, 1, 1, false, false, false, false, false, true, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "ConvertF32ToI32", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_150)},
+    {151, XcoreOpcodeClass::Conversion, "ConvertF32ToF16", static_cast<XcoreDataTypeMask>(0x60000u), 32, 32, 2, 1, 1, 1, false, false, false, false, false, true, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "ConvertF32ToF16", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_151)},
+    {152, XcoreOpcodeClass::Conversion, "ConvertF16ToF32", static_cast<XcoreDataTypeMask>(0x60000u), 32, 32, 2, 1, 1, 1, false, false, false, false, false, true, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "ConvertF16ToF32", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_152)},
+    {153, XcoreOpcodeClass::Conversion, "Convert", static_cast<XcoreDataTypeMask>(0x48000u), 32, 32, 2, 1, 1, 1, false, false, false, false, false, true, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "Convert", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_153)},
+    {154, XcoreOpcodeClass::Conversion, "Convert", static_cast<XcoreDataTypeMask>(0x48000u), 32, 32, 2, 1, 1, 1, false, false, false, false, false, true, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "Convert", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_154)},
+    {155, XcoreOpcodeClass::Conversion, "ConvertF64ToF32", static_cast<XcoreDataTypeMask>(0xc0000u), 64, 64, 2, 1, 1, 1, false, false, false, false, false, true, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "ConvertF64ToF32", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_155)},
+    {156, XcoreOpcodeClass::Conversion, "ConvertF32ToF64", static_cast<XcoreDataTypeMask>(0xc0000u), 64, 64, 2, 1, 1, 1, false, false, false, false, false, true, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "ConvertF32ToF64", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_156)},
+    {157, XcoreOpcodeClass::Conversion, "ConvertB0ToF32", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 2, 1, 1, 1, false, false, false, false, false, true, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "ConvertB0ToF32", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_157)},
+    {158, XcoreOpcodeClass::Conversion, "ConvertB1ToF32", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 2, 1, 1, 1, false, false, false, false, false, true, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "ConvertB1ToF32", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_158)},
+    {159, XcoreOpcodeClass::Conversion, "ConvertB2ToF32", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 2, 1, 1, 1, false, false, false, false, false, true, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "ConvertB2ToF32", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_159)},
+    {160, XcoreOpcodeClass::Conversion, "ConvertB3ToF32", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 2, 1, 1, 1, false, false, false, false, false, true, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "ConvertB3ToF32", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_160)},
+    {161, XcoreOpcodeClass::Conversion, "ConvertF64ToU32", static_cast<XcoreDataTypeMask>(0x80400u), 64, 64, 2, 1, 1, 1, false, false, false, false, false, true, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "ConvertF64ToU32", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_161)},
+    {162, XcoreOpcodeClass::Conversion, "ConvertU32ToF64", static_cast<XcoreDataTypeMask>(0x80400u), 64, 64, 2, 1, 1, 1, false, false, false, false, false, true, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "ConvertU32ToF64", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_162)},
+    {163, XcoreOpcodeClass::Rounding, "Truncate", static_cast<XcoreDataTypeMask>(0x80000u), 64, 64, 2, 1, 1, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_163)},
+    {164, XcoreOpcodeClass::Rounding, "Ceil", static_cast<XcoreDataTypeMask>(0x80000u), 64, 64, 2, 1, 1, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_164)},
+    {165, XcoreOpcodeClass::Rounding, "RoundNearest", static_cast<XcoreDataTypeMask>(0x80000u), 64, 64, 2, 1, 1, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_165)},
+    {166, XcoreOpcodeClass::Rounding, "Floor", static_cast<XcoreDataTypeMask>(0x80000u), 64, 64, 2, 1, 1, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_166)},
+    {167, XcoreOpcodeClass::UnaryMath, "Fract", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 2, 1, 1, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_167)},
+    {168, XcoreOpcodeClass::Rounding, "Truncate", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 2, 1, 1, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_168)},
+    {169, XcoreOpcodeClass::Rounding, "Ceil", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 2, 1, 1, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_169)},
+    {170, XcoreOpcodeClass::Rounding, "RoundNearest", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 2, 1, 1, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_170)},
+    {171, XcoreOpcodeClass::Rounding, "Floor", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 2, 1, 1, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_171)},
+    {172, XcoreOpcodeClass::UnaryMath, "Exp", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 2, 1, 1, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_172)},
+    {173, XcoreOpcodeClass::UnaryMath, "Log", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 2, 1, 1, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_173)},
+    {174, XcoreOpcodeClass::UnaryMath, "Rcp", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 2, 1, 1, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_174)},
+    {175, XcoreOpcodeClass::UnaryMath, "RcpI", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 2, 1, 1, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_175)},
+    {176, XcoreOpcodeClass::UnaryMath, "Rsq", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 2, 1, 1, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_176)},
+    {177, XcoreOpcodeClass::UnaryMath, "Sqrt", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 2, 1, 1, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_177)},
+    {178, XcoreOpcodeClass::UnaryMath, "Sin", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 2, 1, 1, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_178)},
+    {179, XcoreOpcodeClass::UnaryMath, "Cos", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 2, 1, 1, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_179)},
+    {180, XcoreOpcodeClass::Bitwise, "Not", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 2, 1, 1, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_180)},
+    {181, XcoreOpcodeClass::BitManip, "ReverseBits", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 2, 1, 1, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_181)},
+    {182, XcoreOpcodeClass::BitManip, "CountLeadingZero", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 2, 1, 1, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_182)},
+    {183, XcoreOpcodeClass::BitManip, "CountLeadingOne", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 2, 1, 1, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_183)},
+    {184, XcoreOpcodeClass::BitManip, "CountLeadingZero", static_cast<XcoreDataTypeMask>(0x8000u), 32, 32, 2, 1, 1, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_184)},
+    {185, XcoreOpcodeClass::UnaryMath, "GetExponent", static_cast<XcoreDataTypeMask>(0x80000u), 64, 64, 2, 1, 1, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_185)},
+    {186, XcoreOpcodeClass::UnaryMath, "GetMantissa", static_cast<XcoreDataTypeMask>(0x80000u), 64, 64, 2, 1, 1, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_186)},
+    {187, XcoreOpcodeClass::UnaryMath, "Fract", static_cast<XcoreDataTypeMask>(0x80000u), 64, 64, 2, 1, 1, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_187)},
+    {188, XcoreOpcodeClass::UnaryMath, "GetExponent", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 2, 1, 1, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_188)},
+    {189, XcoreOpcodeClass::UnaryMath, "GetMantissa", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 2, 1, 1, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_189)},
+    {190, XcoreOpcodeClass::Conversion, "ConvertU16ToF16", static_cast<XcoreDataTypeMask>(0x20100u), 16, 16, 2, 1, 1, 1, false, false, false, false, false, true, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "ConvertU16ToF16", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_190)},
+    {191, XcoreOpcodeClass::Conversion, "ConvertI16ToF16", static_cast<XcoreDataTypeMask>(0x22000u), 16, 16, 2, 1, 1, 1, false, false, false, false, false, true, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "ConvertI16ToF16", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_191)},
+    {192, XcoreOpcodeClass::Conversion, "ConvertF16ToU16", static_cast<XcoreDataTypeMask>(0x20100u), 16, 16, 2, 1, 1, 1, false, false, false, false, false, true, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "ConvertF16ToU16", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_192)},
+    {193, XcoreOpcodeClass::Conversion, "ConvertF16ToI16", static_cast<XcoreDataTypeMask>(0x22000u), 16, 16, 2, 1, 1, 1, false, false, false, false, false, true, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "ConvertF16ToI16", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_193)},
+    {194, XcoreOpcodeClass::UnaryMath, "Rcp", static_cast<XcoreDataTypeMask>(0x20000u), 16, 16, 2, 1, 1, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_194)},
+    {195, XcoreOpcodeClass::UnaryMath, "Sqrt", static_cast<XcoreDataTypeMask>(0x20000u), 16, 16, 2, 1, 1, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_195)},
+    {196, XcoreOpcodeClass::UnaryMath, "Rsq", static_cast<XcoreDataTypeMask>(0x20000u), 16, 16, 2, 1, 1, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_196)},
+    {197, XcoreOpcodeClass::UnaryMath, "Log", static_cast<XcoreDataTypeMask>(0x20000u), 16, 16, 2, 1, 1, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_197)},
+    {198, XcoreOpcodeClass::UnaryMath, "Exp", static_cast<XcoreDataTypeMask>(0x20000u), 16, 16, 2, 1, 1, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_198)},
+    {199, XcoreOpcodeClass::UnaryMath, "GetMantissa", static_cast<XcoreDataTypeMask>(0x20000u), 16, 16, 2, 1, 1, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_199)},
+    {200, XcoreOpcodeClass::UnaryMath, "GetExponent", static_cast<XcoreDataTypeMask>(0x20000u), 16, 16, 2, 1, 1, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_200)},
+    {201, XcoreOpcodeClass::Rounding, "Floor", static_cast<XcoreDataTypeMask>(0x20000u), 16, 16, 2, 1, 1, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_201)},
+    {202, XcoreOpcodeClass::Rounding, "Ceil", static_cast<XcoreDataTypeMask>(0x20000u), 16, 16, 2, 1, 1, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_202)},
+    {203, XcoreOpcodeClass::Rounding, "Truncate", static_cast<XcoreDataTypeMask>(0x20000u), 16, 16, 2, 1, 1, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_203)},
+    {204, XcoreOpcodeClass::Rounding, "RoundNearest", static_cast<XcoreDataTypeMask>(0x20000u), 16, 16, 2, 1, 1, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_204)},
+    {205, XcoreOpcodeClass::UnaryMath, "Fract", static_cast<XcoreDataTypeMask>(0x20000u), 16, 16, 2, 1, 1, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_205)},
+    {206, XcoreOpcodeClass::UnaryMath, "Sin", static_cast<XcoreDataTypeMask>(0x20000u), 16, 16, 2, 1, 1, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_206)},
+    {207, XcoreOpcodeClass::UnaryMath, "Cos", static_cast<XcoreDataTypeMask>(0x20000u), 16, 16, 2, 1, 1, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_207)},
+    {208, XcoreOpcodeClass::Permute, "Swap", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 2, 1, 1, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_208)},
+    {209, XcoreOpcodeClass::Arithmetic, "Mul", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_209)},
+    {210, XcoreOpcodeClass::Arithmetic, "Fma", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_210)},
+    {211, XcoreOpcodeClass::Arithmetic, "Fma", static_cast<XcoreDataTypeMask>(0x80000u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_211)},
+    {212, XcoreOpcodeClass::Arithmetic, "Add", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_212)},
+    {213, XcoreOpcodeClass::Arithmetic, "Sub", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_213)},
+    {214, XcoreOpcodeClass::Arithmetic, "AddCarry", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_214)},
+    {215, XcoreOpcodeClass::Arithmetic, "SubBorrow", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_215)},
+    {216, XcoreOpcodeClass::Arithmetic, "AddCarry", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_216)},
+    {217, XcoreOpcodeClass::Arithmetic, "SubBorrow", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_217)},
+    {218, XcoreOpcodeClass::Arithmetic, "Mul", static_cast<XcoreDataTypeMask>(0x4000u), 24, 24, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_218)},
+    {219, XcoreOpcodeClass::Arithmetic, "MulHigh", static_cast<XcoreDataTypeMask>(0x4000u), 24, 24, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_219)},
+    {220, XcoreOpcodeClass::Arithmetic, "Mul", static_cast<XcoreDataTypeMask>(0x200u), 24, 24, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_220)},
+    {221, XcoreOpcodeClass::Arithmetic, "MulHigh", static_cast<XcoreDataTypeMask>(0x200u), 24, 24, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_221)},
+    {222, XcoreOpcodeClass::Shift, "ShiftRight", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_222)},
+    {223, XcoreOpcodeClass::Shift, "ArithmeticShiftRight", static_cast<XcoreDataTypeMask>(0x8000u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_223)},
+    {224, XcoreOpcodeClass::Shift, "ShiftLeft", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_224)},
+    {225, XcoreOpcodeClass::Bitwise, "And", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_225)},
+    {226, XcoreOpcodeClass::Bitwise, "Or", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_226)},
+    {227, XcoreOpcodeClass::Bitwise, "Xor", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_227)},
+    {228, XcoreOpcodeClass::Bitwise, "Xnor", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_228)},
+    {229, XcoreOpcodeClass::MinMax, "Min", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_229)},
+    {230, XcoreOpcodeClass::MinMax, "Max", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_230)},
+    {231, XcoreOpcodeClass::MinMax, "Min", static_cast<XcoreDataTypeMask>(0x8000u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_231)},
+    {232, XcoreOpcodeClass::MinMax, "Max", static_cast<XcoreDataTypeMask>(0x8000u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_232)},
+    {233, XcoreOpcodeClass::MinMax, "Min", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_233)},
+    {234, XcoreOpcodeClass::MinMax, "Max", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_234)},
+    {235, XcoreOpcodeClass::Arithmetic, "Add", static_cast<XcoreDataTypeMask>(0x20000u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_235)},
+    {236, XcoreOpcodeClass::Arithmetic, "Sub", static_cast<XcoreDataTypeMask>(0x20000u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_236)},
+    {237, XcoreOpcodeClass::Arithmetic, "Mul", static_cast<XcoreDataTypeMask>(0x20000u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_237)},
+    {238, XcoreOpcodeClass::Arithmetic, "Fma", static_cast<XcoreDataTypeMask>(0x20000u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_238)},
+    {239, XcoreOpcodeClass::Arithmetic, "Add", static_cast<XcoreDataTypeMask>(0x100u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_239)},
+    {240, XcoreOpcodeClass::Arithmetic, "Sub", static_cast<XcoreDataTypeMask>(0x100u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_240)},
+    {241, XcoreOpcodeClass::Arithmetic, "Add", static_cast<XcoreDataTypeMask>(0x2000u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_241)},
+    {242, XcoreOpcodeClass::Arithmetic, "Sub", static_cast<XcoreDataTypeMask>(0x2000u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_242)},
+    {243, XcoreOpcodeClass::Shift, "ShiftLeft", static_cast<XcoreDataTypeMask>(0x2u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_243)},
+    {244, XcoreOpcodeClass::Shift, "ShiftRight", static_cast<XcoreDataTypeMask>(0x2u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_244)},
+    {245, XcoreOpcodeClass::Shift, "ArithmeticShiftRight", static_cast<XcoreDataTypeMask>(0x2000u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_245)},
+    {246, XcoreOpcodeClass::MinMax, "Max", static_cast<XcoreDataTypeMask>(0x20000u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_246)},
+    {247, XcoreOpcodeClass::MinMax, "Min", static_cast<XcoreDataTypeMask>(0x20000u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_247)},
+    {248, XcoreOpcodeClass::MinMax, "Max", static_cast<XcoreDataTypeMask>(0x100u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_248)},
+    {249, XcoreOpcodeClass::MinMax, "Max", static_cast<XcoreDataTypeMask>(0x2000u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_249)},
+    {250, XcoreOpcodeClass::MinMax, "Min", static_cast<XcoreDataTypeMask>(0x100u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_250)},
+    {251, XcoreOpcodeClass::MinMax, "Min", static_cast<XcoreDataTypeMask>(0x2000u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_251)},
+    {252, XcoreOpcodeClass::Arithmetic, "ExpAdd", static_cast<XcoreDataTypeMask>(0x20000u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_252)},
+    {253, XcoreOpcodeClass::Arithmetic, "Mul", static_cast<XcoreDataTypeMask>(0x100u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_253)},
+    {254, XcoreOpcodeClass::Arithmetic, "Add", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_254)},
+    {255, XcoreOpcodeClass::Arithmetic, "Sub", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_255)},
+    {256, XcoreOpcodeClass::Arithmetic, "Mul", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_256)},
+    {257, XcoreOpcodeClass::Arithmetic, "MulHigh", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_257)},
+    {258, XcoreOpcodeClass::Arithmetic, "MulHigh", static_cast<XcoreDataTypeMask>(0x8000u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_258)},
+    {259, XcoreOpcodeClass::Arithmetic, "ExpAdd", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_259)},
+    {260, XcoreOpcodeClass::Arithmetic, "Add", static_cast<XcoreDataTypeMask>(0x8000u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_260)},
+    {261, XcoreOpcodeClass::Arithmetic, "Sub", static_cast<XcoreDataTypeMask>(0x8000u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_261)},
+    {262, XcoreOpcodeClass::Move, "ReadLane", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_262)},
+    {263, XcoreOpcodeClass::Move, "WriteLane", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_263)},
+    {264, XcoreOpcodeClass::BitManip, "BitCount", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_264)},
+    {265, XcoreOpcodeClass::BitManip, "MaskedBitCount", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_265)},
+    {266, XcoreOpcodeClass::BitManip, "MaskedBitCount", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_266)},
+    {267, XcoreOpcodeClass::Bitfield, "BitFieldMask", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_267)},
+    {268, XcoreOpcodeClass::Arithmetic, "Add", static_cast<XcoreDataTypeMask>(0x80000u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_268)},
+    {269, XcoreOpcodeClass::Arithmetic, "Mul", static_cast<XcoreDataTypeMask>(0x80000u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_269)},
+    {270, XcoreOpcodeClass::MinMax, "Min", static_cast<XcoreDataTypeMask>(0x80000u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_270)},
+    {271, XcoreOpcodeClass::MinMax, "Max", static_cast<XcoreDataTypeMask>(0x80000u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_271)},
+    {272, XcoreOpcodeClass::Arithmetic, "ExpAdd", static_cast<XcoreDataTypeMask>(0x80000u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_272)},
+    {273, XcoreOpcodeClass::Shift, "ShiftLeft", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_273)},
+    {274, XcoreOpcodeClass::Shift, "ShiftRight", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_274)},
+    {275, XcoreOpcodeClass::Shift, "ArithmeticShiftRight", static_cast<XcoreDataTypeMask>(0x10000u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_275)},
+    {276, XcoreOpcodeClass::Select, "PartialSegmentSelect", static_cast<XcoreDataTypeMask>(0x80000u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_276)},
+    {277, XcoreOpcodeClass::Compare, "Classify", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "Classify", "F32", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_277)},
+    {278, XcoreOpcodeClass::Compare, "Classify", static_cast<XcoreDataTypeMask>(0x80000u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "Classify", "F64", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_278)},
+    {279, XcoreOpcodeClass::Compare, "Classify", static_cast<XcoreDataTypeMask>(0x20000u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "Classify", "F16", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_279)},
+    {280, XcoreOpcodeClass::Compare, "CompareF", static_cast<XcoreDataTypeMask>(0x20000u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "F", "F16", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_280)},
+    {281, XcoreOpcodeClass::Compare, "CompareLt", static_cast<XcoreDataTypeMask>(0x20000u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "LT", "F16", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_281)},
+    {282, XcoreOpcodeClass::Compare, "CompareEq", static_cast<XcoreDataTypeMask>(0x20000u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "EQ", "F16", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_282)},
+    {283, XcoreOpcodeClass::Compare, "CompareLe", static_cast<XcoreDataTypeMask>(0x20000u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "LE", "F16", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_283)},
+    {284, XcoreOpcodeClass::Compare, "CompareGt", static_cast<XcoreDataTypeMask>(0x20000u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "GT", "F16", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_284)},
+    {285, XcoreOpcodeClass::Compare, "CompareLg", static_cast<XcoreDataTypeMask>(0x20000u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "LG", "F16", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_285)},
+    {286, XcoreOpcodeClass::Compare, "CompareGe", static_cast<XcoreDataTypeMask>(0x20000u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "GE", "F16", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_286)},
+    {287, XcoreOpcodeClass::Compare, "CompareO", static_cast<XcoreDataTypeMask>(0x20000u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "O", "F16", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_287)},
+    {288, XcoreOpcodeClass::Compare, "CompareU", static_cast<XcoreDataTypeMask>(0x20000u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "U", "F16", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_288)},
+    {289, XcoreOpcodeClass::Compare, "CompareNge", static_cast<XcoreDataTypeMask>(0x20000u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "NGE", "F16", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_289)},
+    {290, XcoreOpcodeClass::Compare, "CompareNlg", static_cast<XcoreDataTypeMask>(0x20000u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "NLG", "F16", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_290)},
+    {291, XcoreOpcodeClass::Compare, "CompareNgt", static_cast<XcoreDataTypeMask>(0x20000u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "NGT", "F16", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_291)},
+    {292, XcoreOpcodeClass::Compare, "CompareNle", static_cast<XcoreDataTypeMask>(0x20000u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "NLE", "F16", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_292)},
+    {293, XcoreOpcodeClass::Compare, "CompareNeq", static_cast<XcoreDataTypeMask>(0x20000u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "NEQ", "F16", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_293)},
+    {294, XcoreOpcodeClass::Compare, "CompareNlt", static_cast<XcoreDataTypeMask>(0x20000u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "NLT", "F16", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_294)},
+    {295, XcoreOpcodeClass::Compare, "CompareT", static_cast<XcoreDataTypeMask>(0x20000u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "T", "F16", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_295)},
+    {296, XcoreOpcodeClass::Compare, "CompareF", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "F", "F32", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_296)},
+    {297, XcoreOpcodeClass::Compare, "CompareLt", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "LT", "F32", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_297)},
+    {298, XcoreOpcodeClass::Compare, "CompareEq", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "EQ", "F32", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_298)},
+    {299, XcoreOpcodeClass::Compare, "CompareLe", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "LE", "F32", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_299)},
+    {300, XcoreOpcodeClass::Compare, "CompareGt", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "GT", "F32", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_300)},
+    {301, XcoreOpcodeClass::Compare, "CompareLg", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "LG", "F32", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_301)},
+    {302, XcoreOpcodeClass::Compare, "CompareGe", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "GE", "F32", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_302)},
+    {303, XcoreOpcodeClass::Compare, "CompareO", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "O", "F32", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_303)},
+    {304, XcoreOpcodeClass::Compare, "CompareU", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "U", "F32", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_304)},
+    {305, XcoreOpcodeClass::Compare, "CompareNge", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "NGE", "F32", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_305)},
+    {306, XcoreOpcodeClass::Compare, "CompareNlg", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "NLG", "F32", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_306)},
+    {307, XcoreOpcodeClass::Compare, "CompareNgt", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "NGT", "F32", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_307)},
+    {308, XcoreOpcodeClass::Compare, "CompareNle", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "NLE", "F32", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_308)},
+    {309, XcoreOpcodeClass::Compare, "CompareNeq", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "NEQ", "F32", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_309)},
+    {310, XcoreOpcodeClass::Compare, "CompareNlt", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "NLT", "F32", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_310)},
+    {311, XcoreOpcodeClass::Compare, "CompareT", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "T", "F32", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_311)},
+    {312, XcoreOpcodeClass::Compare, "CompareF", static_cast<XcoreDataTypeMask>(0x80000u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "F", "F64", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_312)},
+    {313, XcoreOpcodeClass::Compare, "CompareLt", static_cast<XcoreDataTypeMask>(0x80000u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "LT", "F64", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_313)},
+    {314, XcoreOpcodeClass::Compare, "CompareEq", static_cast<XcoreDataTypeMask>(0x80000u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "EQ", "F64", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_314)},
+    {315, XcoreOpcodeClass::Compare, "CompareLe", static_cast<XcoreDataTypeMask>(0x80000u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "LE", "F64", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_315)},
+    {316, XcoreOpcodeClass::Compare, "CompareGt", static_cast<XcoreDataTypeMask>(0x80000u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "GT", "F64", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_316)},
+    {317, XcoreOpcodeClass::Compare, "CompareLg", static_cast<XcoreDataTypeMask>(0x80000u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "LG", "F64", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_317)},
+    {318, XcoreOpcodeClass::Compare, "CompareGe", static_cast<XcoreDataTypeMask>(0x80000u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "GE", "F64", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_318)},
+    {319, XcoreOpcodeClass::Compare, "CompareO", static_cast<XcoreDataTypeMask>(0x80000u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "O", "F64", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_319)},
+    {320, XcoreOpcodeClass::Compare, "CompareU", static_cast<XcoreDataTypeMask>(0x80000u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "U", "F64", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_320)},
+    {321, XcoreOpcodeClass::Compare, "CompareNge", static_cast<XcoreDataTypeMask>(0x80000u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "NGE", "F64", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_321)},
+    {322, XcoreOpcodeClass::Compare, "CompareNlg", static_cast<XcoreDataTypeMask>(0x80000u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "NLG", "F64", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_322)},
+    {323, XcoreOpcodeClass::Compare, "CompareNgt", static_cast<XcoreDataTypeMask>(0x80000u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "NGT", "F64", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_323)},
+    {324, XcoreOpcodeClass::Compare, "CompareNle", static_cast<XcoreDataTypeMask>(0x80000u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "NLE", "F64", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_324)},
+    {325, XcoreOpcodeClass::Compare, "CompareNeq", static_cast<XcoreDataTypeMask>(0x80000u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "NEQ", "F64", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_325)},
+    {326, XcoreOpcodeClass::Compare, "CompareNlt", static_cast<XcoreDataTypeMask>(0x80000u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "NLT", "F64", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_326)},
+    {327, XcoreOpcodeClass::Compare, "CompareT", static_cast<XcoreDataTypeMask>(0x80000u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "T", "F64", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_327)},
+    {328, XcoreOpcodeClass::Compare, "CompareF", static_cast<XcoreDataTypeMask>(0x2000u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "F", "I16", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_328)},
+    {329, XcoreOpcodeClass::Compare, "CompareLt", static_cast<XcoreDataTypeMask>(0x2000u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "LT", "I16", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_329)},
+    {330, XcoreOpcodeClass::Compare, "CompareEq", static_cast<XcoreDataTypeMask>(0x2000u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "EQ", "I16", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_330)},
+    {331, XcoreOpcodeClass::Compare, "CompareLe", static_cast<XcoreDataTypeMask>(0x2000u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "LE", "I16", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_331)},
+    {332, XcoreOpcodeClass::Compare, "CompareGt", static_cast<XcoreDataTypeMask>(0x2000u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "GT", "I16", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_332)},
+    {333, XcoreOpcodeClass::Compare, "CompareLg", static_cast<XcoreDataTypeMask>(0x2000u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "LG", "I16", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_333)},
+    {334, XcoreOpcodeClass::Compare, "CompareGe", static_cast<XcoreDataTypeMask>(0x2000u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "GE", "I16", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_334)},
+    {335, XcoreOpcodeClass::Compare, "CompareT", static_cast<XcoreDataTypeMask>(0x2000u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "T", "I16", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_335)},
+    {336, XcoreOpcodeClass::Compare, "CompareF", static_cast<XcoreDataTypeMask>(0x100u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "F", "U16", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_336)},
+    {337, XcoreOpcodeClass::Compare, "CompareLt", static_cast<XcoreDataTypeMask>(0x100u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "LT", "U16", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_337)},
+    {338, XcoreOpcodeClass::Compare, "CompareEq", static_cast<XcoreDataTypeMask>(0x100u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "EQ", "U16", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_338)},
+    {339, XcoreOpcodeClass::Compare, "CompareLe", static_cast<XcoreDataTypeMask>(0x100u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "LE", "U16", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_339)},
+    {340, XcoreOpcodeClass::Compare, "CompareGt", static_cast<XcoreDataTypeMask>(0x100u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "GT", "U16", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_340)},
+    {341, XcoreOpcodeClass::Compare, "CompareLg", static_cast<XcoreDataTypeMask>(0x100u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "LG", "U16", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_341)},
+    {342, XcoreOpcodeClass::Compare, "CompareGe", static_cast<XcoreDataTypeMask>(0x100u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "GE", "U16", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_342)},
+    {343, XcoreOpcodeClass::Compare, "CompareT", static_cast<XcoreDataTypeMask>(0x100u), 16, 16, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "T", "U16", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_343)},
+    {344, XcoreOpcodeClass::Compare, "CompareF", static_cast<XcoreDataTypeMask>(0x8000u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "F", "I32", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_344)},
+    {345, XcoreOpcodeClass::Compare, "CompareLt", static_cast<XcoreDataTypeMask>(0x8000u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "LT", "I32", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_345)},
+    {346, XcoreOpcodeClass::Compare, "CompareEq", static_cast<XcoreDataTypeMask>(0x8000u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "EQ", "I32", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_346)},
+    {347, XcoreOpcodeClass::Compare, "CompareLe", static_cast<XcoreDataTypeMask>(0x8000u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "LE", "I32", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_347)},
+    {348, XcoreOpcodeClass::Compare, "CompareGt", static_cast<XcoreDataTypeMask>(0x8000u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "GT", "I32", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_348)},
+    {349, XcoreOpcodeClass::Compare, "CompareLg", static_cast<XcoreDataTypeMask>(0x8000u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "LG", "I32", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_349)},
+    {350, XcoreOpcodeClass::Compare, "CompareGe", static_cast<XcoreDataTypeMask>(0x8000u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "GE", "I32", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_350)},
+    {351, XcoreOpcodeClass::Compare, "CompareT", static_cast<XcoreDataTypeMask>(0x8000u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "T", "I32", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_351)},
+    {352, XcoreOpcodeClass::Compare, "CompareF", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "F", "U32", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_352)},
+    {353, XcoreOpcodeClass::Compare, "CompareLt", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "LT", "U32", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_353)},
+    {354, XcoreOpcodeClass::Compare, "CompareEq", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "EQ", "U32", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_354)},
+    {355, XcoreOpcodeClass::Compare, "CompareLe", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "LE", "U32", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_355)},
+    {356, XcoreOpcodeClass::Compare, "CompareGt", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "GT", "U32", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_356)},
+    {357, XcoreOpcodeClass::Compare, "CompareLg", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "LG", "U32", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_357)},
+    {358, XcoreOpcodeClass::Compare, "CompareGe", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "GE", "U32", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_358)},
+    {359, XcoreOpcodeClass::Compare, "CompareT", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "T", "U32", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_359)},
+    {360, XcoreOpcodeClass::Compare, "CompareF", static_cast<XcoreDataTypeMask>(0x10000u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "F", "I64", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_360)},
+    {361, XcoreOpcodeClass::Compare, "CompareLt", static_cast<XcoreDataTypeMask>(0x10000u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "LT", "I64", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_361)},
+    {362, XcoreOpcodeClass::Compare, "CompareEq", static_cast<XcoreDataTypeMask>(0x10000u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "EQ", "I64", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_362)},
+    {363, XcoreOpcodeClass::Compare, "CompareLe", static_cast<XcoreDataTypeMask>(0x10000u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "LE", "I64", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_363)},
+    {364, XcoreOpcodeClass::Compare, "CompareGt", static_cast<XcoreDataTypeMask>(0x10000u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "GT", "I64", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_364)},
+    {365, XcoreOpcodeClass::Compare, "CompareLg", static_cast<XcoreDataTypeMask>(0x10000u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "LG", "I64", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_365)},
+    {366, XcoreOpcodeClass::Compare, "CompareGe", static_cast<XcoreDataTypeMask>(0x10000u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "GE", "I64", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_366)},
+    {367, XcoreOpcodeClass::Compare, "CompareT", static_cast<XcoreDataTypeMask>(0x10000u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "T", "I64", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_367)},
+    {368, XcoreOpcodeClass::Compare, "CompareF", static_cast<XcoreDataTypeMask>(0x800u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "F", "U64", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_368)},
+    {369, XcoreOpcodeClass::Compare, "CompareLt", static_cast<XcoreDataTypeMask>(0x800u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "LT", "U64", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_369)},
+    {370, XcoreOpcodeClass::Compare, "CompareEq", static_cast<XcoreDataTypeMask>(0x800u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "EQ", "U64", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_370)},
+    {371, XcoreOpcodeClass::Compare, "CompareLe", static_cast<XcoreDataTypeMask>(0x800u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "LE", "U64", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_371)},
+    {372, XcoreOpcodeClass::Compare, "CompareGt", static_cast<XcoreDataTypeMask>(0x800u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "GT", "U64", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_372)},
+    {373, XcoreOpcodeClass::Compare, "CompareLg", static_cast<XcoreDataTypeMask>(0x800u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "LG", "U64", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_373)},
+    {374, XcoreOpcodeClass::Compare, "CompareGe", static_cast<XcoreDataTypeMask>(0x800u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "GE", "U64", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_374)},
+    {375, XcoreOpcodeClass::Compare, "CompareT", static_cast<XcoreDataTypeMask>(0x800u), 64, 64, 3, 1, 2, 1, false, false, false, false, false, false, true, false, true, false, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "T", "U64", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_375)},
+    {376, XcoreOpcodeClass::Arithmetic, "Fma", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 4, 1, 2, 1, false, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_376)},
+    {377, XcoreOpcodeClass::Arithmetic, "Fma", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 4, 1, 2, 1, false, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_377)},
+    {378, XcoreOpcodeClass::Arithmetic, "Fma", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 4, 1, 2, 1, false, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_378)},
+    {379, XcoreOpcodeClass::Select, "Select", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 4, 1, 3, 1, false, false, false, false, false, false, false, false, true, true, false, true, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_379)},
+    {380, XcoreOpcodeClass::Arithmetic, "Mad", static_cast<XcoreDataTypeMask>(0x4000u), 24, 24, 4, 1, 3, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_380)},
+    {381, XcoreOpcodeClass::Arithmetic, "Mad", static_cast<XcoreDataTypeMask>(0x200u), 24, 24, 4, 1, 3, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_381)},
+    {382, XcoreOpcodeClass::Bitfield, "BitFieldExtract", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 4, 1, 3, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_382)},
+    {383, XcoreOpcodeClass::Bitfield, "BitFieldExtract", static_cast<XcoreDataTypeMask>(0x8000u), 32, 32, 4, 1, 3, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_383)},
+    {384, XcoreOpcodeClass::Bitfield, "BitFieldInsert", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 4, 1, 3, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_384)},
+    {385, XcoreOpcodeClass::Bitfield, "AlignBits", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 4, 1, 3, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_385)},
+    {386, XcoreOpcodeClass::Bitfield, "AlignBytes", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 4, 1, 3, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_386)},
+    {387, XcoreOpcodeClass::Conversion, "ConvertF32ToU8", static_cast<XcoreDataTypeMask>(0x40080u), 32, 32, 4, 1, 3, 1, false, false, false, false, false, true, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "ConvertF32ToU8", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_387)},
+    {388, XcoreOpcodeClass::Arithmetic, "FusedShiftAdd", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 4, 1, 3, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_388)},
+    {389, XcoreOpcodeClass::Arithmetic, "FusedShiftAdd", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 4, 1, 3, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_389)},
+    {390, XcoreOpcodeClass::Bitwise, "FusedLogic", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 4, 1, 3, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_390)},
+    {391, XcoreOpcodeClass::Bitwise, "FusedLogic", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 4, 1, 3, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_391)},
+    {392, XcoreOpcodeClass::Bitwise, "FusedLogic", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 4, 1, 3, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_392)},
+    {393, XcoreOpcodeClass::Arithmetic, "Add", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 4, 1, 3, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_393)},
+    {394, XcoreOpcodeClass::Arithmetic, "Mad", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 4, 1, 3, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_394)},
+    {395, XcoreOpcodeClass::Arithmetic, "Mad", static_cast<XcoreDataTypeMask>(0x8000u), 32, 32, 4, 1, 3, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_395)},
+    {396, XcoreOpcodeClass::Permute, "Permute", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 4, 1, 3, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_396)},
+    {397, XcoreOpcodeClass::Arithmetic, "Fma", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 4, 1, 3, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_397)},
+    {398, XcoreOpcodeClass::Arithmetic, "Fma", static_cast<XcoreDataTypeMask>(0x80000u), 64, 64, 4, 1, 3, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_398)},
+    {399, XcoreOpcodeClass::Division, "DivideFixup", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 4, 1, 3, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_399)},
+    {400, XcoreOpcodeClass::Division, "DivideFixup", static_cast<XcoreDataTypeMask>(0x80000u), 64, 64, 4, 1, 3, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_400)},
+    {401, XcoreOpcodeClass::Division, "DivideScale", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 4, 1, 3, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_401)},
+    {402, XcoreOpcodeClass::Division, "DivideScale", static_cast<XcoreDataTypeMask>(0x80000u), 64, 64, 4, 1, 3, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_402)},
+    {403, XcoreOpcodeClass::Division, "DivideFmas", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 4, 1, 3, 1, false, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_403)},
+    {404, XcoreOpcodeClass::Division, "DivideFmas", static_cast<XcoreDataTypeMask>(0x80000u), 64, 64, 4, 1, 3, 1, false, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_404)},
+    {405, XcoreOpcodeClass::Arithmetic, "Fma", static_cast<XcoreDataTypeMask>(0x20000u), 16, 16, 4, 1, 3, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_405)},
+    {406, XcoreOpcodeClass::Division, "DivideFixup", static_cast<XcoreDataTypeMask>(0x20000u), 16, 16, 4, 1, 3, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_406)},
+    {407, XcoreOpcodeClass::Bitwise, "FusedLogic", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 4, 1, 3, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_407)},
+    {408, XcoreOpcodeClass::Bitwise, "FusedLogic", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 4, 1, 3, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_408)},
+    {409, XcoreOpcodeClass::Arithmetic, "PackedFma", static_cast<XcoreDataTypeMask>(0x40000u), 32, 64, 4, 1, 3, 2, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_409)},
+    {410, XcoreOpcodeClass::Mma, "Mma16x16x4F32", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 4, 1, 3, 1, false, false, false, false, true, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "16x16x4", "F32", "F32", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_410)},
+    {411, XcoreOpcodeClass::Mma, "Mma16x16x16F16", static_cast<XcoreDataTypeMask>(0x60000u), 32, 32, 4, 1, 3, 1, false, false, false, false, true, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "16x16x16", "F16", "F32", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_411)},
+    {412, XcoreOpcodeClass::Mma, "Mma16x16x16BF16", static_cast<XcoreDataTypeMask>(0x140000u), 32, 32, 4, 1, 3, 1, false, false, false, false, true, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "16x16x16", "BF16", "F32", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_412)},
+    {413, XcoreOpcodeClass::Mma, "Mma16x16x16I8", static_cast<XcoreDataTypeMask>(0x41000u), 32, 32, 4, 1, 3, 1, false, false, false, false, true, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "16x16x16", "I8", "F32", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_413)},
+    {414, XcoreOpcodeClass::Mma, "Mma16x16x4F64", static_cast<XcoreDataTypeMask>(0x80000u), 64, 64, 4, 1, 3, 1, false, false, false, false, true, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "16x16x4", "F64", "F64", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_414)},
+    {415, XcoreOpcodeClass::Mma, "Mma16x16x8TF32", static_cast<XcoreDataTypeMask>(0x240000u), 32, 32, 4, 1, 3, 1, false, false, false, false, true, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "16x16x8", "TF32", "F32", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_415)},
+    {416, XcoreOpcodeClass::Mma, "Mma16x16x4TF64", static_cast<XcoreDataTypeMask>(0x480000u), 64, 64, 4, 1, 3, 1, false, false, false, false, true, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "16x16x4", "TF64", "F64", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_416)},
+    {417, XcoreOpcodeClass::Arithmetic, "Mad", static_cast<XcoreDataTypeMask>(0x2000u), 16, 16, 4, 1, 3, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_417)},
+    {418, XcoreOpcodeClass::Arithmetic, "Mad", static_cast<XcoreDataTypeMask>(0x100u), 16, 16, 4, 1, 3, 1, false, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::None, "", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_418)},
+    {419, XcoreOpcodeClass::Load, "Load", static_cast<XcoreDataTypeMask>(0x80u), 8, 8, 3, 1, 2, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Load", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_419)},
+    {420, XcoreOpcodeClass::Load, "Load", static_cast<XcoreDataTypeMask>(0x1000u), 8, 8, 3, 1, 2, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Load", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_420)},
+    {421, XcoreOpcodeClass::Load, "Load", static_cast<XcoreDataTypeMask>(0x100u), 16, 16, 3, 1, 2, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Load", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_421)},
+    {422, XcoreOpcodeClass::Load, "Load", static_cast<XcoreDataTypeMask>(0x2000u), 16, 16, 3, 1, 2, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Load", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_422)},
+    {423, XcoreOpcodeClass::Load, "Load", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 3, 1, 2, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Load", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_423)},
+    {424, XcoreOpcodeClass::Load, "Load", static_cast<XcoreDataTypeMask>(0x4u), 32, 64, 4, 1, 3, 2, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Load", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_424)},
+    {425, XcoreOpcodeClass::Load, "Load", static_cast<XcoreDataTypeMask>(0x4u), 32, 64, 4, 1, 3, 2, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Load", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_425)},
+    {426, XcoreOpcodeClass::Load, "Load", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 3, 1, 2, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Load", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_426)},
+    {427, XcoreOpcodeClass::Load, "Load", static_cast<XcoreDataTypeMask>(0x8u), 64, 128, 4, 1, 3, 2, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Load", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_427)},
+    {428, XcoreOpcodeClass::Load, "Load", static_cast<XcoreDataTypeMask>(0x8u), 64, 128, 4, 1, 3, 2, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Load", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_428)},
+    {429, XcoreOpcodeClass::Load, "Load", static_cast<XcoreDataTypeMask>(0x10u), 96, 96, 3, 1, 2, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Load", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_429)},
+    {430, XcoreOpcodeClass::Load, "Load", static_cast<XcoreDataTypeMask>(0x20u), 128, 128, 3, 1, 2, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Load", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_430)},
+    {431, XcoreOpcodeClass::Store, "Store", static_cast<XcoreDataTypeMask>(0x1u), 8, 8, 3, 0, 3, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Store", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_431)},
+    {432, XcoreOpcodeClass::Store, "Store", static_cast<XcoreDataTypeMask>(0x2u), 16, 16, 3, 0, 3, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Store", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_432)},
+    {433, XcoreOpcodeClass::Store, "Store", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 3, 0, 3, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Store", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_433)},
+    {434, XcoreOpcodeClass::Store, "Store", static_cast<XcoreDataTypeMask>(0x4u), 32, 64, 5, 0, 5, 2, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Store", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_434)},
+    {435, XcoreOpcodeClass::Store, "Store", static_cast<XcoreDataTypeMask>(0x4u), 32, 64, 5, 0, 5, 2, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Store", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_435)},
+    {436, XcoreOpcodeClass::Store, "Store", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 3, 0, 3, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Store", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_436)},
+    {437, XcoreOpcodeClass::Store, "Store", static_cast<XcoreDataTypeMask>(0x8u), 64, 128, 5, 0, 5, 2, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Store", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_437)},
+    {438, XcoreOpcodeClass::Store, "Store", static_cast<XcoreDataTypeMask>(0x8u), 64, 128, 5, 0, 5, 2, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Store", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_438)},
+    {439, XcoreOpcodeClass::Store, "Store", static_cast<XcoreDataTypeMask>(0x10u), 96, 96, 3, 0, 3, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Store", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_439)},
+    {440, XcoreOpcodeClass::Store, "Store", static_cast<XcoreDataTypeMask>(0x20u), 128, 128, 3, 0, 3, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Store", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_440)},
+    {441, XcoreOpcodeClass::Atomic, "AtomicCmpswapU32", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 4, 0, 4, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Atomic", false, "CmpswapU32", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_441)},
+    {442, XcoreOpcodeClass::Atomic, "AtomicCmpswapU64", static_cast<XcoreDataTypeMask>(0x800u), 64, 64, 4, 0, 4, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Atomic", false, "CmpswapU64", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_442)},
+    {443, XcoreOpcodeClass::Atomic, "AtomicAddU32", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 3, 0, 3, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Atomic", false, "AddU32", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_443)},
+    {444, XcoreOpcodeClass::Atomic, "AtomicAddU32", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 4, 1, 3, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Atomic", true, "AddU32", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_444)},
+    {445, XcoreOpcodeClass::Atomic, "AtomicAddU64", static_cast<XcoreDataTypeMask>(0x800u), 64, 64, 3, 0, 3, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Atomic", false, "AddU64", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_445)},
+    {446, XcoreOpcodeClass::Atomic, "AtomicAddF32", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 3, 0, 3, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Atomic", false, "AddF32", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_446)},
+    {447, XcoreOpcodeClass::Atomic, "AtomicAddF32", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 4, 1, 3, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Atomic", true, "AddF32", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_447)},
+    {448, XcoreOpcodeClass::Atomic, "AtomicAddF64", static_cast<XcoreDataTypeMask>(0x80000u), 64, 64, 3, 0, 3, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Atomic", false, "AddF64", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_448)},
+    {449, XcoreOpcodeClass::Atomic, "AtomicAddF64", static_cast<XcoreDataTypeMask>(0x80000u), 64, 64, 4, 1, 3, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Atomic", true, "AddF64", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_449)},
+    {450, XcoreOpcodeClass::Atomic, "AtomicAddU64", static_cast<XcoreDataTypeMask>(0x800u), 64, 64, 4, 1, 3, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Atomic", true, "AddU64", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_450)},
+    {451, XcoreOpcodeClass::Atomic, "AtomicMinI32", static_cast<XcoreDataTypeMask>(0x8000u), 32, 32, 3, 0, 3, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Atomic", false, "MinI32", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_451)},
+    {452, XcoreOpcodeClass::Atomic, "AtomicMinI32", static_cast<XcoreDataTypeMask>(0x8000u), 32, 32, 4, 1, 3, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Atomic", true, "MinI32", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_452)},
+    {453, XcoreOpcodeClass::Atomic, "AtomicMaxI32", static_cast<XcoreDataTypeMask>(0x8000u), 32, 32, 3, 0, 3, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Atomic", false, "MaxI32", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_453)},
+    {454, XcoreOpcodeClass::Atomic, "AtomicMaxI32", static_cast<XcoreDataTypeMask>(0x8000u), 32, 32, 4, 1, 3, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Atomic", true, "MaxI32", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_454)},
+    {455, XcoreOpcodeClass::Atomic, "AtomicMinU32", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 3, 0, 3, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Atomic", false, "MinU32", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_455)},
+    {456, XcoreOpcodeClass::Atomic, "AtomicMinU32", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 4, 1, 3, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Atomic", true, "MinU32", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_456)},
+    {457, XcoreOpcodeClass::Atomic, "AtomicMaxU32", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 3, 0, 3, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Atomic", false, "MaxU32", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_457)},
+    {458, XcoreOpcodeClass::Atomic, "AtomicMaxU32", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 4, 1, 3, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Atomic", true, "MaxU32", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_458)},
+    {459, XcoreOpcodeClass::Atomic, "AtomicMinI64", static_cast<XcoreDataTypeMask>(0x10000u), 64, 64, 3, 0, 3, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Atomic", false, "MinI64", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_459)},
+    {460, XcoreOpcodeClass::Atomic, "AtomicMinI64", static_cast<XcoreDataTypeMask>(0x10000u), 64, 64, 4, 1, 3, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Atomic", true, "MinI64", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_460)},
+    {461, XcoreOpcodeClass::Atomic, "AtomicMaxI64", static_cast<XcoreDataTypeMask>(0x10000u), 64, 64, 3, 0, 3, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Atomic", false, "MaxI64", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_461)},
+    {462, XcoreOpcodeClass::Atomic, "AtomicMaxI64", static_cast<XcoreDataTypeMask>(0x10000u), 64, 64, 4, 1, 3, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Atomic", true, "MaxI64", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_462)},
+    {463, XcoreOpcodeClass::Atomic, "AtomicMinU64", static_cast<XcoreDataTypeMask>(0x800u), 64, 64, 3, 0, 3, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Atomic", false, "MinU64", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_463)},
+    {464, XcoreOpcodeClass::Atomic, "AtomicMinU64", static_cast<XcoreDataTypeMask>(0x800u), 64, 64, 4, 1, 3, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Atomic", true, "MinU64", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_464)},
+    {465, XcoreOpcodeClass::Atomic, "AtomicMaxU64", static_cast<XcoreDataTypeMask>(0x800u), 64, 64, 3, 0, 3, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Atomic", false, "MaxU64", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_465)},
+    {466, XcoreOpcodeClass::Atomic, "AtomicMaxU64", static_cast<XcoreDataTypeMask>(0x800u), 64, 64, 4, 1, 3, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Atomic", true, "MaxU64", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_466)},
+    {467, XcoreOpcodeClass::Permute, "SharedPermute", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 4, 1, 3, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "SharedPermute", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_467)},
+    {468, XcoreOpcodeClass::Permute, "SharedBitPermute", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 4, 1, 3, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "SharedPermute", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_468)},
+    {469, XcoreOpcodeClass::Atomic, "AtomicAndB32", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 3, 0, 3, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Atomic", false, "AndB32", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_469)},
+    {470, XcoreOpcodeClass::Atomic, "AtomicAndB32", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 4, 1, 3, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Atomic", true, "AndB32", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_470)},
+    {471, XcoreOpcodeClass::Atomic, "AtomicOrB32", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 3, 0, 3, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Atomic", false, "OrB32", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_471)},
+    {472, XcoreOpcodeClass::Atomic, "AtomicOrB32", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 4, 1, 3, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Atomic", true, "OrB32", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_472)},
+    {473, XcoreOpcodeClass::Atomic, "AtomicXorB32", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 3, 0, 3, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Atomic", false, "XorB32", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_473)},
+    {474, XcoreOpcodeClass::Atomic, "AtomicXorB32", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 4, 1, 3, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Shared, "Atomic", true, "XorB32", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_474)},
+    {475, XcoreOpcodeClass::Load, "Load", static_cast<XcoreDataTypeMask>(0x80u), 8, 8, 4, 1, 3, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Global, "Load", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_475)},
+    {476, XcoreOpcodeClass::Load, "Load", static_cast<XcoreDataTypeMask>(0x80u), 8, 8, 4, 1, 3, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Private, "Load", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_476)},
+    {477, XcoreOpcodeClass::Load, "Load", static_cast<XcoreDataTypeMask>(0x80u), 8, 8, 3, 1, 2, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Generic, "Load", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_477)},
+    {478, XcoreOpcodeClass::Load, "Load", static_cast<XcoreDataTypeMask>(0x1000u), 8, 8, 4, 1, 3, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Global, "Load", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_478)},
+    {479, XcoreOpcodeClass::Load, "Load", static_cast<XcoreDataTypeMask>(0x1000u), 8, 8, 4, 1, 3, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Private, "Load", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_479)},
+    {480, XcoreOpcodeClass::Load, "Load", static_cast<XcoreDataTypeMask>(0x1000u), 8, 8, 3, 1, 2, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Generic, "Load", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_480)},
+    {481, XcoreOpcodeClass::Load, "Load", static_cast<XcoreDataTypeMask>(0x100u), 16, 16, 4, 1, 3, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Global, "Load", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_481)},
+    {482, XcoreOpcodeClass::Load, "Load", static_cast<XcoreDataTypeMask>(0x100u), 16, 16, 4, 1, 3, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Private, "Load", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_482)},
+    {483, XcoreOpcodeClass::Load, "Load", static_cast<XcoreDataTypeMask>(0x100u), 16, 16, 3, 1, 2, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Generic, "Load", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_483)},
+    {484, XcoreOpcodeClass::Load, "Load", static_cast<XcoreDataTypeMask>(0x2000u), 16, 16, 4, 1, 3, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Global, "Load", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_484)},
+    {485, XcoreOpcodeClass::Load, "Load", static_cast<XcoreDataTypeMask>(0x2000u), 16, 16, 4, 1, 3, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Private, "Load", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_485)},
+    {486, XcoreOpcodeClass::Load, "Load", static_cast<XcoreDataTypeMask>(0x2000u), 16, 16, 3, 1, 2, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Generic, "Load", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_486)},
+    {487, XcoreOpcodeClass::Load, "Load", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 4, 1, 3, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Global, "Load", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_487)},
+    {488, XcoreOpcodeClass::Load, "Load", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 4, 1, 3, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Private, "Load", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_488)},
+    {489, XcoreOpcodeClass::Load, "Load", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 3, 1, 2, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Generic, "Load", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_489)},
+    {490, XcoreOpcodeClass::Load, "Load", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 4, 1, 3, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Global, "Load", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_490)},
+    {491, XcoreOpcodeClass::Load, "Load", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 4, 1, 3, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Private, "Load", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_491)},
+    {492, XcoreOpcodeClass::Load, "Load", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 3, 1, 2, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Generic, "Load", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_492)},
+    {493, XcoreOpcodeClass::Load, "Load", static_cast<XcoreDataTypeMask>(0x10u), 96, 96, 4, 1, 3, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Global, "Load", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_493)},
+    {494, XcoreOpcodeClass::Load, "Load", static_cast<XcoreDataTypeMask>(0x10u), 96, 96, 4, 1, 3, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Private, "Load", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_494)},
+    {495, XcoreOpcodeClass::Load, "Load", static_cast<XcoreDataTypeMask>(0x10u), 96, 96, 3, 1, 2, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Generic, "Load", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_495)},
+    {496, XcoreOpcodeClass::Load, "Load", static_cast<XcoreDataTypeMask>(0x20u), 128, 128, 4, 1, 3, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Global, "Load", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_496)},
+    {497, XcoreOpcodeClass::Load, "Load", static_cast<XcoreDataTypeMask>(0x20u), 128, 128, 4, 1, 3, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Private, "Load", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_497)},
+    {498, XcoreOpcodeClass::Load, "Load", static_cast<XcoreDataTypeMask>(0x20u), 128, 128, 3, 1, 2, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Generic, "Load", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_498)},
+    {499, XcoreOpcodeClass::Store, "Store", static_cast<XcoreDataTypeMask>(0x1u), 8, 8, 4, 3, 1, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Global, "Store", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_499)},
+    {500, XcoreOpcodeClass::Store, "Store", static_cast<XcoreDataTypeMask>(0x1u), 8, 8, 4, 3, 1, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Private, "Store", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_500)},
+    {501, XcoreOpcodeClass::Store, "Store", static_cast<XcoreDataTypeMask>(0x1u), 8, 8, 3, 2, 1, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Generic, "Store", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_501)},
+    {502, XcoreOpcodeClass::Store, "Store", static_cast<XcoreDataTypeMask>(0x2u), 16, 16, 4, 3, 1, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Global, "Store", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_502)},
+    {503, XcoreOpcodeClass::Store, "Store", static_cast<XcoreDataTypeMask>(0x2u), 16, 16, 4, 3, 1, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Private, "Store", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_503)},
+    {504, XcoreOpcodeClass::Store, "Store", static_cast<XcoreDataTypeMask>(0x2u), 16, 16, 3, 2, 1, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Generic, "Store", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_504)},
+    {505, XcoreOpcodeClass::Store, "Store", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 4, 3, 1, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Global, "Store", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_505)},
+    {506, XcoreOpcodeClass::Store, "Store", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 4, 3, 1, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Private, "Store", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_506)},
+    {507, XcoreOpcodeClass::Store, "Store", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 3, 2, 1, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Generic, "Store", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_507)},
+    {508, XcoreOpcodeClass::Store, "Store", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 4, 3, 1, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Global, "Store", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_508)},
+    {509, XcoreOpcodeClass::Store, "Store", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 4, 3, 1, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Private, "Store", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_509)},
+    {510, XcoreOpcodeClass::Store, "Store", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 3, 2, 1, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Generic, "Store", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_510)},
+    {511, XcoreOpcodeClass::Store, "Store", static_cast<XcoreDataTypeMask>(0x10u), 96, 96, 4, 3, 1, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Global, "Store", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_511)},
+    {512, XcoreOpcodeClass::Store, "Store", static_cast<XcoreDataTypeMask>(0x10u), 96, 96, 4, 3, 1, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Private, "Store", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_512)},
+    {513, XcoreOpcodeClass::Store, "Store", static_cast<XcoreDataTypeMask>(0x10u), 96, 96, 3, 2, 1, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Generic, "Store", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_513)},
+    {514, XcoreOpcodeClass::Store, "Store", static_cast<XcoreDataTypeMask>(0x20u), 128, 128, 4, 3, 1, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Global, "Store", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_514)},
+    {515, XcoreOpcodeClass::Store, "Store", static_cast<XcoreDataTypeMask>(0x20u), 128, 128, 4, 3, 1, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Private, "Store", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_515)},
+    {516, XcoreOpcodeClass::Store, "Store", static_cast<XcoreDataTypeMask>(0x20u), 128, 128, 3, 2, 1, 1, true, false, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Generic, "Store", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_516)},
+    {517, XcoreOpcodeClass::CacheControl, "InvalidateVL1", XcoreDataTypeMask::None, 0, 0, 0, 0, 0, 1, true, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::Global, "Cache", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>()},
+    {518, XcoreOpcodeClass::CacheControl, "InvalidateL2", XcoreDataTypeMask::None, 0, 0, 0, 0, 0, 1, true, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::Global, "Cache", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>()},
+    {519, XcoreOpcodeClass::CacheControl, "WritebackL2", XcoreDataTypeMask::None, 0, 0, 0, 0, 0, 1, true, false, false, false, false, false, false, false, true, false, false, false, XcoreMemorySegment::Global, "Cache", false, "", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>()},
+    {520, XcoreOpcodeClass::Atomic, "AtomicSwapU32", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 5, 1, 4, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Global, "Atomic", true, "SwapU32", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_520)},
+    {521, XcoreOpcodeClass::Atomic, "AtomicCmpswapU32", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 4, 1, 3, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Generic, "Atomic", true, "CmpswapU32", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_521)},
+    {522, XcoreOpcodeClass::Atomic, "AtomicCmpswapU32", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 5, 1, 4, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Global, "Atomic", true, "CmpswapU32", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_522)},
+    {523, XcoreOpcodeClass::Atomic, "AtomicAddU32", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 4, 1, 3, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Generic, "Atomic", true, "AddU32", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_523)},
+    {524, XcoreOpcodeClass::Atomic, "AtomicAddU32", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 5, 1, 4, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Global, "Atomic", true, "AddU32", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_524)},
+    {525, XcoreOpcodeClass::Atomic, "AtomicAddI32", static_cast<XcoreDataTypeMask>(0x8000u), 32, 32, 5, 1, 4, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Global, "Atomic", true, "AddI32", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_525)},
+    {526, XcoreOpcodeClass::Atomic, "AtomicSubU32", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 5, 1, 4, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Global, "Atomic", true, "SubU32", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_526)},
+    {527, XcoreOpcodeClass::Atomic, "AtomicSubI32", static_cast<XcoreDataTypeMask>(0x8000u), 32, 32, 5, 1, 4, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Global, "Atomic", true, "SubI32", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_527)},
+    {528, XcoreOpcodeClass::Atomic, "AtomicMinU32", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 4, 1, 3, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Generic, "Atomic", true, "MinU32", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_528)},
+    {529, XcoreOpcodeClass::Atomic, "AtomicMinU32", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 5, 1, 4, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Global, "Atomic", true, "MinU32", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_529)},
+    {530, XcoreOpcodeClass::Atomic, "AtomicMinI32", static_cast<XcoreDataTypeMask>(0x8000u), 32, 32, 4, 1, 3, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Generic, "Atomic", true, "MinI32", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_530)},
+    {531, XcoreOpcodeClass::Atomic, "AtomicMinI32", static_cast<XcoreDataTypeMask>(0x8000u), 32, 32, 5, 1, 4, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Global, "Atomic", true, "MinI32", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_531)},
+    {532, XcoreOpcodeClass::Atomic, "AtomicMaxU32", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 4, 1, 3, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Generic, "Atomic", true, "MaxU32", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_532)},
+    {533, XcoreOpcodeClass::Atomic, "AtomicMaxU32", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 5, 1, 4, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Global, "Atomic", true, "MaxU32", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_533)},
+    {534, XcoreOpcodeClass::Atomic, "AtomicMaxI32", static_cast<XcoreDataTypeMask>(0x8000u), 32, 32, 4, 1, 3, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Generic, "Atomic", true, "MaxI32", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_534)},
+    {535, XcoreOpcodeClass::Atomic, "AtomicMaxI32", static_cast<XcoreDataTypeMask>(0x8000u), 32, 32, 5, 1, 4, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Global, "Atomic", true, "MaxI32", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_535)},
+    {536, XcoreOpcodeClass::Atomic, "AtomicAndB32", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 4, 1, 3, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Generic, "Atomic", true, "AndB32", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_536)},
+    {537, XcoreOpcodeClass::Atomic, "AtomicAndB32", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 5, 1, 4, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Global, "Atomic", true, "AndB32", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_537)},
+    {538, XcoreOpcodeClass::Atomic, "AtomicOrB32", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 4, 1, 3, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Generic, "Atomic", true, "OrB32", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_538)},
+    {539, XcoreOpcodeClass::Atomic, "AtomicOrB32", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 5, 1, 4, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Global, "Atomic", true, "OrB32", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_539)},
+    {540, XcoreOpcodeClass::Atomic, "AtomicXorB32", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 4, 1, 3, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Generic, "Atomic", true, "XorB32", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_540)},
+    {541, XcoreOpcodeClass::Atomic, "AtomicXorB32", static_cast<XcoreDataTypeMask>(0x4u), 32, 32, 5, 1, 4, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Global, "Atomic", true, "XorB32", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_541)},
+    {542, XcoreOpcodeClass::Atomic, "AtomicIncU32", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 5, 1, 4, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Global, "Atomic", true, "IncU32", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_542)},
+    {543, XcoreOpcodeClass::Atomic, "AtomicDecU32", static_cast<XcoreDataTypeMask>(0x400u), 32, 32, 5, 1, 4, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Global, "Atomic", true, "DecU32", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_543)},
+    {544, XcoreOpcodeClass::Atomic, "AtomicAddF32", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 4, 1, 3, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Generic, "Atomic", true, "AddF32", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_544)},
+    {545, XcoreOpcodeClass::Atomic, "AtomicAddF32", static_cast<XcoreDataTypeMask>(0x40000u), 32, 32, 5, 1, 4, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Global, "Atomic", true, "AddF32", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_545)},
+    {546, XcoreOpcodeClass::Atomic, "AtomicAddF16", static_cast<XcoreDataTypeMask>(0x20000u), 16, 16, 5, 1, 4, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Global, "Atomic", true, "AddF16", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_546)},
+    {547, XcoreOpcodeClass::Atomic, "AtomicAddBf16", static_cast<XcoreDataTypeMask>(0x100000u), 16, 16, 5, 1, 4, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Global, "Atomic", true, "AddBf16", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_547)},
+    {548, XcoreOpcodeClass::Atomic, "AtomicAddF64", static_cast<XcoreDataTypeMask>(0x80000u), 64, 64, 4, 1, 3, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Generic, "Atomic", true, "AddF64", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_548)},
+    {549, XcoreOpcodeClass::Atomic, "AtomicAddF64", static_cast<XcoreDataTypeMask>(0x80000u), 64, 64, 5, 1, 4, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Global, "Atomic", true, "AddF64", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_549)},
+    {550, XcoreOpcodeClass::Atomic, "AtomicMaxF64", static_cast<XcoreDataTypeMask>(0x80000u), 64, 64, 5, 1, 4, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Global, "Atomic", true, "MaxF64", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_550)},
+    {551, XcoreOpcodeClass::Atomic, "AtomicMinF64", static_cast<XcoreDataTypeMask>(0x80000u), 64, 64, 5, 1, 4, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Global, "Atomic", true, "MinF64", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_551)},
+    {552, XcoreOpcodeClass::Atomic, "AtomicSwapU64", static_cast<XcoreDataTypeMask>(0x800u), 64, 64, 5, 1, 4, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Global, "Atomic", true, "SwapU64", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_552)},
+    {553, XcoreOpcodeClass::Atomic, "AtomicCmpswapU64", static_cast<XcoreDataTypeMask>(0x800u), 64, 64, 4, 1, 3, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Generic, "Atomic", true, "CmpswapU64", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_553)},
+    {554, XcoreOpcodeClass::Atomic, "AtomicCmpswapU64", static_cast<XcoreDataTypeMask>(0x800u), 64, 64, 5, 1, 4, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Global, "Atomic", true, "CmpswapU64", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_554)},
+    {555, XcoreOpcodeClass::Atomic, "AtomicAddU64", static_cast<XcoreDataTypeMask>(0x800u), 64, 64, 4, 1, 3, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Generic, "Atomic", true, "AddU64", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_555)},
+    {556, XcoreOpcodeClass::Atomic, "AtomicAddU64", static_cast<XcoreDataTypeMask>(0x800u), 64, 64, 5, 1, 4, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Global, "Atomic", true, "AddU64", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_556)},
+    {557, XcoreOpcodeClass::Atomic, "AtomicSubU64", static_cast<XcoreDataTypeMask>(0x800u), 64, 64, 5, 1, 4, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Global, "Atomic", true, "SubU64", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_557)},
+    {558, XcoreOpcodeClass::Atomic, "AtomicMinI64", static_cast<XcoreDataTypeMask>(0x10000u), 64, 64, 4, 1, 3, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Generic, "Atomic", true, "MinI64", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_558)},
+    {559, XcoreOpcodeClass::Atomic, "AtomicMinI64", static_cast<XcoreDataTypeMask>(0x10000u), 64, 64, 5, 1, 4, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Global, "Atomic", true, "MinI64", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_559)},
+    {560, XcoreOpcodeClass::Atomic, "AtomicMinU64", static_cast<XcoreDataTypeMask>(0x800u), 64, 64, 4, 1, 3, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Generic, "Atomic", true, "MinU64", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_560)},
+    {561, XcoreOpcodeClass::Atomic, "AtomicMinU64", static_cast<XcoreDataTypeMask>(0x800u), 64, 64, 5, 1, 4, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Global, "Atomic", true, "MinU64", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_561)},
+    {562, XcoreOpcodeClass::Atomic, "AtomicMaxI64", static_cast<XcoreDataTypeMask>(0x10000u), 64, 64, 4, 1, 3, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Generic, "Atomic", true, "MaxI64", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_562)},
+    {563, XcoreOpcodeClass::Atomic, "AtomicMaxI64", static_cast<XcoreDataTypeMask>(0x10000u), 64, 64, 5, 1, 4, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Global, "Atomic", true, "MaxI64", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_563)},
+    {564, XcoreOpcodeClass::Atomic, "AtomicMaxU64", static_cast<XcoreDataTypeMask>(0x800u), 64, 64, 4, 1, 3, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Generic, "Atomic", true, "MaxU64", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_564)},
+    {565, XcoreOpcodeClass::Atomic, "AtomicMaxU64", static_cast<XcoreDataTypeMask>(0x800u), 64, 64, 5, 1, 4, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Global, "Atomic", true, "MaxU64", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_565)},
+    {566, XcoreOpcodeClass::Atomic, "AtomicAndB64", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 5, 1, 4, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Global, "Atomic", true, "AndB64", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_566)},
+    {567, XcoreOpcodeClass::Atomic, "AtomicOrB64", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 5, 1, 4, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Global, "Atomic", true, "OrB64", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_567)},
+    {568, XcoreOpcodeClass::Atomic, "AtomicXorB64", static_cast<XcoreDataTypeMask>(0x8u), 64, 64, 5, 1, 4, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Global, "Atomic", true, "XorB64", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_568)},
+    {569, XcoreOpcodeClass::Atomic, "AtomicIncU64", static_cast<XcoreDataTypeMask>(0x800u), 64, 64, 5, 1, 4, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Global, "Atomic", true, "IncU64", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_569)},
+    {570, XcoreOpcodeClass::Atomic, "AtomicDecU64", static_cast<XcoreDataTypeMask>(0x800u), 64, 64, 5, 1, 4, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Global, "Atomic", true, "DecU64", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_570)},
+    {571, XcoreOpcodeClass::Atomic, "AtomicCmpswapU16", static_cast<XcoreDataTypeMask>(0x100u), 16, 16, 5, 1, 4, 1, true, true, false, false, false, false, false, false, true, true, false, false, XcoreMemorySegment::Global, "Atomic", true, "CmpswapU16", "", "", "", "", "", "", "", "", "", "", "", "", std::span<const XcoreOperandInfoDef>(kXcore1000Operands_571)},
+};
+
 }  // namespace
 
 const XcoreIsaTable& GetXcore1000IsaTable() {
@@ -885,6 +4825,7 @@ const XcoreIsaTable& GetXcore1000IsaTable() {
       .encodings = std::span<const XcoreEncodingDef>(kXcore1000Encodings),
       .instructions = std::span<const XcoreInstructionDef>(kXcore1000Instructions),
       .opcode_ranges = std::span<const XcoreOpcodeRangeDef>(kXcore1000OpcodeRanges),
+      .opcode_info = std::span<const XcoreOpcodeInfoDef>(kXcore1000OpcodeInfo),
   };
   return table;
 }
