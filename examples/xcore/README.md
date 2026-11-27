@@ -33,6 +33,21 @@ cmake --build --preset dev-fast --target gpu_model_xcore_examples_demo
 ./build-ninja/gpu_model_xcore_examples_demo --case vecadd
 ```
 
+## mxcc runtime pipeline
+
+`examples/xcore/mxcc/` contains five validated CUDA-style programs that are
+compiled and executed with the real MetaX `mxcc`/C500 toolchain, plus a pipeline
+that extracts the generated device `.text` and executes those kernels in the
+functional model:
+
+```bash
+./examples/xcore/mxcc/run_pipeline.sh
+```
+
+See [mxcc/README.md](./mxcc/README.md) for details. The model demo also accepts
+`--text-dir <root>` to run freshly extracted kernels instead of the committed
+fixtures.
+
 Results are written under each case's `results/stdout.txt`.
 
 ## Regenerating a fixture

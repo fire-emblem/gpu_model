@@ -18,9 +18,10 @@ using gpu_model::xcore::KernelAddresses;
 using gpu_model::xcore::LaunchConfig;
 using gpu_model::xcore::Machine;
 
+std::filesystem::path g_text_root = GPU_MODEL_EXAMPLES_DIR;
+
 std::vector<std::byte> LoadText(const std::string& relative_path) {
-  const std::filesystem::path path =
-      std::filesystem::path(GPU_MODEL_EXAMPLES_DIR) / relative_path;
+  const std::filesystem::path path = g_text_root / relative_path;
   std::ifstream input(path, std::ios::binary);
   if (!input.good()) {
     throw std::runtime_error("cannot open " + path.string());
@@ -203,6 +204,8 @@ int main(int argc, char** argv) {
     const std::string argument = argv[index];
     if (argument == "--case" && index + 1 < argc) {
       selected = argv[++index];
+    } else if (argument == "--text-dir" && index + 1 < argc) {
+      g_text_root = argv[++index];
     }
   }
 

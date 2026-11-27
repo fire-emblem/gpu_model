@@ -79,6 +79,8 @@ Golden 来源：本目录下的 `map500_ISA_golden_v1.5.xlsx`。
 - `SHFL` 是 MTE1/MTE2A/MTE2B 后可跟的附加 dword；基础指令 8 字节，带 SHFL 时 16 字节
 - 原生 decoder 已覆盖全部 572 个 golden opcode（`XcoreDecodeCoverageTest`）：每条指令返回完整 `XcoreInstructionDef` / `XcoreOpcodeInfoDef` 元数据；GVM 按 `SEG[28:27]` 消除同 opcode 歧义，MTE1/MTE2A/MTE2B 的 `S0SEL=2` 会解析后续 SHFL dword
 - 原生 Machine 执行：全部 572 个 golden opcode 均有执行路径（`XcoreExecutionCoverageTest` 逐条探测，无 unsupported）；覆盖 scalar/vector ALU、compare/mask、conversion/rounding/unary math、bitfield、fused ops、division、MMA、8/16/32/64/96/128/256-bit LDU/BSM/GVM load/store、16/32/64-bit atomics、branch/control。MMA layout、division 边界与少数硬件特殊语义按功能模型近似实现，后续需按硬件文档/实测继续校准；当前全部 xcore examples 通过
+- 操作数覆盖：`XcoreOperandCoverageTest` 对全部 572 条指令生成 `streg` / `mtreg` / `inline` / `const` / `shuffle` 变体并校验解码；`XcoreGenericExecutionTest` 对 MTREG、STREG、INLINE、CONST、SHFL mirror 模式做实际执行校验
+- mxcc 端到端：`examples/xcore/mxcc/run_pipeline.sh` 用真实 `mxcc` 编译 5 个基础程序并在 C500 上运行验证，再提取 device `.text` 交给功能模型执行 4 个 kernel（全部 PASS）
 
 生成与校验：
 

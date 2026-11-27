@@ -1482,6 +1482,43 @@ bool TryExecuteBitfield(const DecodedInstruction& instruction, WaveState& wave,
   return true;
 }
 
+uint32_t ShuffleSourceLane(uint32_t mode, uint32_t lane, bool& valid) {
+  valid = true;
+  if (mode >= 0x150 && mode <= 0x15f) {
+    return (lane & ~0xfu) | (mode & 0xfu);
+  }
+  if (mode <= 0x0ff) {
+    const uint32_t selector = (mode >> ((lane % 4u) * 2u)) & 0x3u;
+    return (lane & ~0x3u) | selector;
+  }
+  if (mode >= 0x121 && mode <= 0x12f) {
+    const uint32_t rotation = mode & 0xfu;
+    return (lane % 16u) >= rotation ? lane - rotation : lane + 16u - rotation;
+  }
+  if (mode >= 0x101 && mode <= 0x10f) {
+    const uint32_t shift = mode & 0xfu;
+    valid = (lane % 16u) < (16u - shift);
+    return lane + shift;
+  }
+  if (mode >= 0x111 && mode <= 0x11f) {
+    const uint32_t shift = mode & 0xfu;
+    valid = (lane % 16u) >= shift;
+    return lane - shift;
+  }
+  if (mode == 0x140) {
+    return lane ^ 0xfu;
+  }
+  valid = false;
+  return lane;
+}
+
+bool ShuffleWriteEnabled(uint64_t shfl_word, uint32_t lane) {
+  const uint32_t row_mask = static_cast<uint32_t>((shfl_word >> 22u) & 0xfu);
+  const uint32_t bank_mask = static_cast<uint32_t>((shfl_word >> 18u) & 0xfu);
+  return ((row_mask >> (lane / 16u)) & 1u) != 0 &&
+         ((bank_mask >> ((lane / 4u) % 4u)) & 1u) != 0;
+}
+
 bool TryExecuteAlu(const DecodedInstruction& instruction, WaveState& wave,
                    uint64_t& executed) {
   const XcoreOpcodeInfoDef& info = *instruction.info;
@@ -1528,6 +1565,24 @@ bool TryExecuteAlu(const DecodedInstruction& instruction, WaveState& wave,
     return false;
   }
   const DecodedOperand& destination = instruction.operands[0];
+  const bool shuffle = instruction.has_shfl_extension;
+  auto read_lane_source = [&](size_t source_index, uint32_t lane,
+                              bool& enabled) -> uint64_t {
+    enabled = true;
+    if (!shuffle || source_index != 0 || sources.size() <= source_index) {
+      return ReadLaneValue(*sources[source_index], wave, lane,
+                           source_bits(source_index, bits));
+    }
+    const uint64_t shfl_word = instruction.shfl_word;
+    const uint32_t mode = static_cast<uint32_t>((shfl_word >> 9u) & 0x1ffu);
+    bool valid = false;
+    const uint32_t source_lane = ShuffleSourceLane(mode, lane, valid);
+    const bool bounds_condition = ((shfl_word >> 26u) & 1u) != 0;
+    const uint32_t source_register = static_cast<uint32_t>(shfl_word & 0x1ffu);
+    enabled = ShuffleWriteEnabled(shfl_word, lane) &&
+              (valid || bounds_condition) && source_register < 256u;
+    return enabled ? wave.r.at(source_register).at(source_lane & 63u) : 0;
+  };
 
   if (info.operation == "PackedFma" && sources.size() >= 3 &&
       destination.kind == DecodedOperandKind::VectorReg) {
@@ -1557,8 +1612,9 @@ bool TryExecuteAlu(const DecodedInstruction& instruction, WaveState& wave,
     return true;
   }
 
+  bool scalar_source_enabled = true;
   const uint64_t a =
-      ReadLaneValue(*sources[0], wave, 0, source_bits(0, bits));
+      read_lane_source(0, 0, scalar_source_enabled);
   const uint64_t b = sources.size() > 1
                          ? ReadLaneValue(*sources[1], wave, 0,
                                          source_bits(1, bits))
@@ -1572,8 +1628,11 @@ bool TryExecuteAlu(const DecodedInstruction& instruction, WaveState& wave,
       if (!wave.xmsk.test(lane)) {
         continue;
       }
-      const uint64_t lane_a =
-          ReadLaneValue(*sources[0], wave, lane, source_bits(0, bits));
+      bool lane_source_enabled = true;
+      const uint64_t lane_a = read_lane_source(0, lane, lane_source_enabled);
+      if (!lane_source_enabled) {
+        continue;
+      }
       const uint64_t lane_b =
           sources.size() > 1
               ? ReadLaneValue(*sources[1], wave, lane, source_bits(1, bits))
@@ -2073,6 +2132,10 @@ void ExecuteInstruction(const DecodedInstruction& instruction,
                         MemorySystem& memory,
                         std::span<std::byte> shared_memory,
                         uint64_t& executed) {
+  if (instruction.has_shfl_extension &&
+      TryExecuteAlu(instruction, wave, executed)) {
+    return;
+  }
   const auto& operands = instruction.operands;
   switch (instruction.opcode) {
     case Opcode::LDU_B32:
@@ -2468,6 +2531,15 @@ MachineResult Machine::Run(std::span<const std::byte> text,
     if (instructions.empty()) {
       throw std::runtime_error("xcore machine: empty code image");
     }
+    constexpr size_t kInvalidIndex = static_cast<size_t>(-1);
+    std::vector<size_t> instruction_by_slot(text.size() / 8, kInvalidIndex);
+    for (size_t index = 0; index < instructions.size(); ++index) {
+      const size_t slot = static_cast<size_t>(instructions[index].pc / 8);
+      if (slot >= instruction_by_slot.size()) {
+        throw std::runtime_error("xcore machine: instruction slot out of range");
+      }
+      instruction_by_slot[slot] = index;
+    }
     const uint32_t waves_per_block =
         (launch.block_dim_x + 63u) / 64u;
     for (uint32_t block = 0; block < launch.grid_dim_x; ++block) {
@@ -2494,14 +2566,16 @@ MachineResult Machine::Run(std::span<const std::byte> text,
           if (wave.pc % 8 != 0) {
             throw std::runtime_error("xcore machine: misaligned pc");
           }
-          const size_t index = static_cast<size_t>(wave.pc / 8);
-          if (index >= instructions.size()) {
+          const size_t slot = static_cast<size_t>(wave.pc / 8);
+          if (slot >= instruction_by_slot.size() ||
+              instruction_by_slot[slot] == kInvalidIndex) {
             throw std::runtime_error("xcore machine: pc out of range");
           }
           if (++steps > kMaxStepsPerWave) {
             throw std::runtime_error("xcore machine: instruction step limit");
           }
-          ExecuteInstruction(instructions[index], wave, memory,
+          ExecuteInstruction(instructions[instruction_by_slot[slot]], wave,
+                             memory,
                              std::span<std::byte>(shared_memory.data(),
                                                   shared_memory.size()),
                              result.instructions_executed);
