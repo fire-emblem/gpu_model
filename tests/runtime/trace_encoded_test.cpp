@@ -165,7 +165,7 @@ TEST(TraceEncodedTest, UsesCanonicalArriveAndBarrierReleaseMessages) {
   const auto image = ObjectReader{}.LoadProgramObject(obj_path, "asm_ds_lds_variants");
 
   LaunchRequest request;
-  request.arch_name = "mac500";
+  request.arch_name = "xcore1000";
   request.program_object = &image;
   request.mode = ExecutionMode::Cycle;
   request.config.grid_dim_x = 1;
@@ -220,7 +220,7 @@ TEST(TraceEncodedTest, PerfettoProtoShowsEncodedFunctionalLogicalUnboundedSlotsO
   runtime.memory().StoreGlobalValue<int32_t>(out_addr, 0);
 
   LaunchRequest request;
-  request.arch_name = "mac500";
+  request.arch_name = "xcore1000";
   request.program_object = &image;
   request.mode = ExecutionMode::Functional;
   request.config.grid_dim_x = 1;
@@ -279,7 +279,7 @@ TEST(TraceEncodedTest, FunctionalSamePeuEmitsWaveSwitchAwayMarkers) {
   runtime.memory().StoreGlobalValue<int32_t>(out_addr, 0);
 
   LaunchRequest request;
-  request.arch_name = "mac500";
+  request.arch_name = "xcore1000";
   request.program_object = &image;
   request.mode = ExecutionMode::Functional;
   request.config.grid_dim_x = 1;
@@ -320,7 +320,7 @@ TEST(TraceEncodedTest, FunctionalSamePeuDoesNotEmitSwitchAwayAfterWaveExit) {
   runtime.memory().StoreGlobalValue<int32_t>(out_addr, 0);
 
   LaunchRequest request;
-  request.arch_name = "mac500";
+  request.arch_name = "xcore1000";
   request.program_object = &image;
   request.mode = ExecutionMode::Functional;
   request.config.grid_dim_x = 1;
@@ -397,7 +397,7 @@ TEST(TraceEncodedTest, FunctionalSamePeuSwitchAwayBelongsToPreviouslyIssuedWave)
   runtime.memory().StoreGlobalValue<int32_t>(out_addr, 0);
 
   LaunchRequest request;
-  request.arch_name = "mac500";
+  request.arch_name = "xcore1000";
   request.program_object = &image;
   request.mode = ExecutionMode::Functional;
   request.config.grid_dim_x = 1;
@@ -486,7 +486,7 @@ TEST(TraceEncodedTest, PerfettoProtoShowsEncodedCycleResidentSlotsAcrossPeus) {
   runtime.memory().StoreGlobalValue<int32_t>(out_addr, 0);
 
   LaunchRequest request;
-  request.arch_name = "mac500";
+  request.arch_name = "xcore1000";
   request.program_object = &image;
   request.mode = ExecutionMode::Cycle;
   request.config.grid_dim_x = 1;
@@ -545,7 +545,7 @@ TEST(TraceEncodedTest, CycleReadyWaveLosingBundleSelectionEmitsIssueGroupConflic
     GTEST_SKIP() << "required llvm-mc/LLVM/binutils tools not available";
   }
 
-  const auto spec = ArchRegistry::Get("mac500");
+  const auto spec = ArchRegistry::Get("xcore1000");
   ASSERT_NE(spec, nullptr);
 
   const auto obj_path = AssembleLlvmMcFixture(
@@ -566,7 +566,7 @@ TEST(TraceEncodedTest, CycleReadyWaveLosingBundleSelectionEmitsIssueGroupConflic
   runtime.memory().StoreGlobalValue<int32_t>(out_addr, 0);
 
   LaunchRequest request;
-  request.arch_name = "mac500";
+  request.arch_name = "xcore1000";
   request.program_object = &image;
   request.mode = ExecutionMode::Cycle;
   request.config.grid_dim_x = 1;
@@ -628,7 +628,7 @@ TEST(TraceEncodedTest, PerfettoProtoShowsEncodedCycleGenerateDispatchAndSlotBind
   runtime.memory().StoreGlobalValue<int32_t>(out_addr, 0);
 
   LaunchRequest request;
-  request.arch_name = "mac500";
+  request.arch_name = "xcore1000";
   request.program_object = &image;
   request.mode = ExecutionMode::Cycle;
   request.config.grid_dim_x = 1;
@@ -770,7 +770,7 @@ amdhsa.kernels:
   runtime.memory().StoreGlobalValue<int32_t>(base_addr, 11);
 
   LaunchRequest request;
-  request.arch_name = "mac500";
+  request.arch_name = "xcore1000";
   request.program_object = &assembled.image;
   request.mode = ExecutionMode::Functional;
   request.config.grid_dim_x = 1;
@@ -821,7 +821,7 @@ TEST(TraceEncodedTest, CycleDoesNotStallBeforeExplicitWaitcnt) {
   ASSERT_NE(waitcnt_pc, std::numeric_limits<uint64_t>::max());
 
   LaunchRequest request;
-  request.arch_name = "mac500";
+  request.arch_name = "xcore1000";
   request.program_object = &assembled.image;
   request.mode = ExecutionMode::Cycle;
   request.config.grid_dim_x = 1;
@@ -871,7 +871,7 @@ TEST(TraceEncodedTest, FunctionalWaitcntEmitsWaveWaitArriveAndResumeMarkers) {
   ASSERT_NE(resume_pc, std::numeric_limits<uint64_t>::max());
 
   LaunchRequest request;
-  request.arch_name = "mac500";
+  request.arch_name = "xcore1000";
   request.program_object = &assembled.image;
   request.mode = ExecutionMode::Functional;
   request.config.grid_dim_x = 1;
@@ -987,7 +987,7 @@ amdhsa.kernels:
   ASSERT_NE(waitcnt_pc, std::numeric_limits<uint64_t>::max());
 
   LaunchRequest request;
-  request.arch_name = "mac500";
+  request.arch_name = "xcore1000";
   request.program_object = &assembled.image;
   request.mode = ExecutionMode::Functional;
   request.config.grid_dim_x = 1;
@@ -1050,7 +1050,7 @@ TEST(TraceEncodedTest, CycleWaitcntEmitsWaveWaitArriveAndResumeMarkers) {
   ASSERT_NE(resume_pc, std::numeric_limits<uint64_t>::max());
 
   LaunchRequest request;
-  request.arch_name = "mac500";
+  request.arch_name = "xcore1000";
   request.program_object = &assembled.image;
   request.mode = ExecutionMode::Cycle;
   request.config.grid_dim_x = 1;
@@ -1098,7 +1098,7 @@ TEST(TraceEncodedTest, CycleSamePeuWaitcntEmitsWaveSwitchAwayMarkers) {
   }
 
   LaunchRequest request;
-  request.arch_name = "mac500";
+  request.arch_name = "xcore1000";
   request.program_object = &assembled.image;
   request.mode = ExecutionMode::Cycle;
   request.config.grid_dim_x = 1;
@@ -1181,7 +1181,7 @@ amdhsa.kernels:
   runtime.SetFunctionalExecutionMode(FunctionalExecutionMode::MultiThreaded);
 
   LaunchRequest request;
-  request.arch_name = "mac500";
+  request.arch_name = "xcore1000";
   request.program_object = &assembled.image;
   request.mode = ExecutionMode::Functional;
   request.config.grid_dim_x = 2;
@@ -1255,7 +1255,7 @@ amdhsa.kernels:
         FunctionalExecutionConfig{.mode = mode, .worker_threads = 2});
 
     LaunchRequest request;
-    request.arch_name = "mac500";
+    request.arch_name = "xcore1000";
     request.program_object = &assembled.image;
     request.mode = ExecutionMode::Functional;
     request.config.grid_dim_x = 1;
@@ -1317,7 +1317,7 @@ TEST(TraceEncodedTest, FunctionalSamePeuWaitcntTimelineMatchesAcrossSingleAndMul
     }
 
     LaunchRequest request;
-    request.arch_name = "mac500";
+    request.arch_name = "xcore1000";
     request.program_object = &assembled.image;
     request.mode = ExecutionMode::Functional;
     request.config.grid_dim_x = 1;
@@ -1449,7 +1449,7 @@ amdhsa.kernels:
   runtime.memory().StoreGlobalValue<int32_t>(base_addr, 11);
 
   LaunchRequest request;
-  request.arch_name = "mac500";
+  request.arch_name = "xcore1000";
   request.program_object = &assembled.image;
   request.mode = ExecutionMode::Functional;
   request.config.grid_dim_x = 1;

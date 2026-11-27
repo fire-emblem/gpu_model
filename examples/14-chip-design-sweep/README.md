@@ -8,7 +8,7 @@
 
 | 配置 | 目的 |
 |------|------|
-| `baseline` | mac500 默认拓扑和默认 DRAM latency |
+| `baseline` | xcore1000 默认拓扑和默认 DRAM latency |
 | `dram_fast` | 降低 DRAM latency，观察访存延迟收益 |
 | `ap_128` | 把 AP 从 104 提升到 128，观察 block 排队下降的收益 |
 | `smem_128` | 把 shared memory 从 64K 提升到 128K，观察 resident block 数上升的收益 |

@@ -85,7 +85,7 @@ Device
                 └── Wave (64 lanes)
 ```
 
-MAC500 spec 定义：
+XCORE1000 spec 定义：
 - 8 DPC，每 DPC 13 AP，每 AP 4 PEU
 - 每 PEU 最多 8 个 resident wave slot
 - 每 AP 最多 2 个 resident block、16 个 barrier slot

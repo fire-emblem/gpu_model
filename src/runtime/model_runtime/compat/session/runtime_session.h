@@ -82,7 +82,7 @@ class RuntimeSession {
                                       LaunchConfig config,
                                       void** args,
                                       ExecutionMode mode = ExecutionMode::Functional,
-                                      const std::string& arch_name = "mac500",
+                                      const std::string& arch_name = "xcore1000",
                                       TraceSink* trace = nullptr,
                                       RuntimeSubmissionContext submission_context = {});
   DeviceLoadPlan BuildExecutableLoadPlan(const std::filesystem::path& executable_path,

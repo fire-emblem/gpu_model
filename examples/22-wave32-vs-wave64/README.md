@@ -4,7 +4,7 @@ Wave32 vs Wave64 occupancy comparison framework.
 
 ## Purpose
 
-Runs the same kernel profiles against wave32 (RDNA) and wave64 (GCN/CDNA) architecture configs to evaluate how wave size affects occupancy, resource utilization, and scheduling behavior.
+Runs the same kernel profiles against wave32 (RDNA) and wave64 (GCN/CDNA and MetaX C500) architecture configs to evaluate how wave size affects occupancy, resource utilization, and scheduling behavior.
 
 ## Kernel Profiles
 
@@ -25,7 +25,7 @@ Runs the same kernel profiles against wave32 (RDNA) and wave64 (GCN/CDNA) archit
 
 | Label | Wave | Config | Description |
 |---|---|---|---|
-| wave64:mac500 |64 | mac500 | Default GCN-style (104 APs,8 waves/PEU) |
+| wave64:xcore1000 |64 | xcore1000 | MetaX C500 (104 APs,8 waves/PEU) |
 | wave64:gfx90a |64 | gfx90a | CDNA2 MI250X (112 APs,10 waves/PEU) |
 | wave32:gfx1100 |32 | gfx1100 | RDNA3 RX7900 (96 APs,16 waves/PEU) |
 | wave32:gfx1201 |32 | gfx1201 | RDNA4 RX9070 (64 APs,16 waves/PEU) |

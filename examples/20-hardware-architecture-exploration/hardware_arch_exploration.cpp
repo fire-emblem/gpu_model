@@ -340,9 +340,9 @@ static std::vector<ExplorationResult> RunAxis1(const fs::path& out_dir) {
   std::cout << "\n--- AXIS 1: Compute Unit (AP) Count Scaling ---\n";
 
   const auto kernel = BuildComputeBoundKernel();
-  const auto base_spec = gm::ArchRegistry::Get("mac500");
+  const auto base_spec = gm::ArchRegistry::Get("xcore1000");
   if (!base_spec) {
-    throw std::runtime_error("missing mac500 arch spec");
+    throw std::runtime_error("missing xcore1000 arch spec");
   }
 
   constexpr uint32_t grid_x = 320;
@@ -354,7 +354,7 @@ static std::vector<ExplorationResult> RunAxis1(const fs::path& out_dir) {
 
   for (const auto ap : ap_values) {
     gm::GpuArchSpec spec = *base_spec;
-    spec.name = "mac500";
+    spec.name = "xcore1000";
     spec.ap_per_dpc = ap;
 
     const auto name = "ap_" + std::to_string(ap);
@@ -374,9 +374,9 @@ static std::vector<ExplorationResult> RunAxis2(const fs::path& out_dir) {
   std::cout << "\n--- AXIS 2: Shared Memory Size vs Occupancy ---\n";
 
   const auto kernel = BuildSharedMemKernel();
-  const auto base_spec = gm::ArchRegistry::Get("mac500");
+  const auto base_spec = gm::ArchRegistry::Get("xcore1000");
   if (!base_spec) {
-    throw std::runtime_error("missing mac500 arch spec");
+    throw std::runtime_error("missing xcore1000 arch spec");
   }
 
   constexpr uint32_t grid_x = 320;
@@ -388,7 +388,7 @@ static std::vector<ExplorationResult> RunAxis2(const fs::path& out_dir) {
 
   for (const auto smem : smem_values) {
     gm::GpuArchSpec spec = *base_spec;
-    spec.name = "mac500";
+    spec.name = "xcore1000";
     // Vary only the per-AP shared memory budget (total SMEM available on
     // each AP), which controls how many blocks can reside simultaneously.
     spec.shared_memory_per_ap_bytes = smem;
@@ -431,9 +431,9 @@ static std::vector<ExplorationResult> RunAxis3(const fs::path& out_dir) {
   std::cout << "\n--- AXIS 3: DRAM Latency Impact ---\n";
 
   const auto kernel = BuildMemoryBoundKernel();
-  const auto base_spec = gm::ArchRegistry::Get("mac500");
+  const auto base_spec = gm::ArchRegistry::Get("xcore1000");
   if (!base_spec) {
-    throw std::runtime_error("missing mac500 arch spec");
+    throw std::runtime_error("missing xcore1000 arch spec");
   }
 
   constexpr uint32_t grid_x = 320;
@@ -445,7 +445,7 @@ static std::vector<ExplorationResult> RunAxis3(const fs::path& out_dir) {
 
   for (const auto lat : latency_values) {
     gm::GpuArchSpec spec = *base_spec;
-    spec.name = "mac500";
+    spec.name = "xcore1000";
     spec.cache_model.dram_latency = lat;
 
     const auto name = "lat_" + std::to_string(lat);
@@ -624,7 +624,7 @@ static void WriteReport(const fs::path& out_dir,
   Sep();
   out << "  Methodology\n";
   Sep();
-  out << "\nEach variant copies the base mac500 GpuArchSpec, modifies the parameter\n";
+  out << "\nEach variant copies the base xcore1000 GpuArchSpec, modifies the parameter\n";
   out << "under test, and passes the modified spec via LaunchRequest::arch_spec_override.\n";
   out << "All runs use Cycle execution mode with InstructionBuilder kernels — no HIP\n";
   out << "compiler required, making this suitable for rapid design-space exploration.\n\n";

@@ -474,9 +474,9 @@ int main() {
   results.reserve(10);
 
   for (const auto& pair : kPairs) {
-    const auto base_spec = gm::ArchRegistry::Get("mac500");
+    const auto base_spec = gm::ArchRegistry::Get("xcore1000");
     if (!base_spec) {
-      std::cerr << "FATAL: mac500 arch spec not found\n";
+      std::cerr << "FATAL: xcore1000 arch spec not found\n";
       return 1;
     }
 

@@ -78,13 +78,16 @@ target_link_libraries(gpu_model_loguru
 add_library(gpu_model STATIC
   # gpu_arch/chip_config/
   src/gpu_arch/chip_config/arch_registry.cpp
-  src/gpu_arch/chip_config/mac500_spec.cpp
+  src/gpu_arch/chip_config/xcore1000_spec.cpp
   src/gpu_arch/chip_config/arch_config/arch_config.cpp
   # gpu_arch/issue_config/
   src/gpu_arch/issue_config/issue_config.cpp
   # gpu_arch/occupancy/
   src/gpu_arch/occupancy/occupancy_calculator.cpp
   src/gpu_arch/occupancy/occupancy_report.cpp
+  # gpu_arch/xcore/
+  src/gpu_arch/xcore/xcore_generation.cpp
+  src/gpu_arch/xcore/xcore_arch_profile.cpp
   # instruction/isa/
   src/instruction/isa/instruction.cpp
   src/instruction/isa/instruction_builder.cpp
@@ -104,6 +107,9 @@ add_library(gpu_model STATIC
   src/instruction/decode/encoded/internal/encoded_instruction_descriptor.cpp
   src/instruction/decode/encoded/internal/encoded_instruction_binding.cpp
   src/instruction/decode/encoded/instruction_object.cpp
+  # instruction/decode/xcore/
+  src/instruction/decode/xcore/xcore_isa_table.cpp
+  src/instruction/decode/xcore/internal/generated_xcore1000_isa_table.cpp
   # instruction/semantics/
   src/instruction/semantics/encoded_handler.cpp
   src/instruction/semantics/branch/branch_handlers.cpp

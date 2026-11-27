@@ -6,14 +6,14 @@
 
 namespace gpu_model::detail {
 
-std::shared_ptr<const GpuArchSpec> MakeMac500Spec() {
-  auto spec = LoadArchConfig("configs/gpu_arch/mac500.json");
+std::shared_ptr<const GpuArchSpec> MakeXcore1000Spec() {
+  auto spec = LoadArchConfig("configs/gpu_arch/xcore1000.json");
   if (spec) return spec;
 
   // Fallback: hardcoded spec if JSON file is not readable at init time
   auto fallback = std::make_shared<GpuArchSpec>();
   auto& s = *fallback;
-  s.name = "mac500";
+  s.name = "xcore1000";
   s.wave_size = 64;
   s.dpc_count = 8;
   s.ap_per_dpc = 13;

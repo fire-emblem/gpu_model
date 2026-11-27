@@ -171,13 +171,13 @@ DesignResult RunVariant(const gm::ExecutableKernel& kernel,
                                  /*warp_switch_cycles=*/1,
                                  /*arg_load_cycles=*/4);
 
-  const auto base_spec = gm::ArchRegistry::Get("mac500");
+  const auto base_spec = gm::ArchRegistry::Get("xcore1000");
   if (!base_spec) {
-    throw std::runtime_error("missing mac500 arch spec");
+    throw std::runtime_error("missing xcore1000 arch spec");
   }
 
   gm::GpuArchSpec spec = *base_spec;
-  spec.name = "mac500";
+  spec.name = "xcore1000";
   spec.dpc_count = variant.dpc_count;
   spec.ap_per_dpc = variant.ap_per_dpc;
   spec.cycle_resources.resident_block_limit_per_ap = variant.resident_block_limit_per_ap;

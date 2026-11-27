@@ -115,7 +115,7 @@ TEST(CycleValidatorTest, NoNegativeCyclesFailsOnUninitializedCycle) {
 TEST(CycleValidatorTest, CausalityPassesOnWellOrderedEvents) {
   // Build a minimal but realistic event sequence
   CollectingTraceSink sink;
-  sink.OnEvent(MakeTraceRuntimeLaunchEvent(10, "kernel=test arch=mac500"));
+  sink.OnEvent(MakeTraceRuntimeLaunchEvent(10, "kernel=test arch=xcore1000"));
 
   TraceWaveView wave{
       .dpc_id = 0, .ap_id = 0, .peu_id = 0, .slot_id = 0,

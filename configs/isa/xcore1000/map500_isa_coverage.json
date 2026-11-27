@@ -1,0 +1,610 @@
+{
+  "instruction_count": 572,
+  "encoding_count": 11,
+  "all_instructions_have_syntax": true,
+  "all_instructions_have_pseudocode": true,
+  "semantic_family_counts": {
+    "Branch": 7,
+    "LocalDataShare": 56,
+    "Mask": 12,
+    "ScalarAlu": 77,
+    "ScalarCompare": 18,
+    "ScalarMemory": 7,
+    "Special": 20,
+    "Sync": 2,
+    "Tensor": 7,
+    "VectorAlu": 170,
+    "VectorCompare": 99,
+    "VectorMemory": 97
+  },
+  "encodings": [
+    {
+      "encoding": "STE1",
+      "encoding_id": 0,
+      "instruction_count": 69,
+      "opcode_min": 1,
+      "opcode_max": 73,
+      "opcode_field_width": 9,
+      "global_opcode_base": null,
+      "global_opcode_min": null,
+      "global_opcode_max": null,
+      "field_count": 6,
+      "covered_bits": 64,
+      "uncovered_bits": []
+    },
+    {
+      "encoding": "STE2A",
+      "encoding_id": 1,
+      "instruction_count": 48,
+      "opcode_min": 0,
+      "opcode_max": 48,
+      "opcode_field_width": 9,
+      "global_opcode_base": null,
+      "global_opcode_min": null,
+      "global_opcode_max": null,
+      "field_count": 7,
+      "covered_bits": 64,
+      "uncovered_bits": []
+    },
+    {
+      "encoding": "STE2B",
+      "encoding_id": 2,
+      "instruction_count": 19,
+      "opcode_min": 3,
+      "opcode_max": 29,
+      "opcode_field_width": 9,
+      "global_opcode_base": null,
+      "global_opcode_min": null,
+      "global_opcode_max": null,
+      "field_count": 6,
+      "covered_bits": 64,
+      "uncovered_bits": []
+    },
+    {
+      "encoding": "MTE1",
+      "encoding_id": 5,
+      "instruction_count": 66,
+      "opcode_min": 0,
+      "opcode_max": 69,
+      "opcode_field_width": 9,
+      "global_opcode_base": 0,
+      "global_opcode_min": 0,
+      "global_opcode_max": 95,
+      "field_count": 6,
+      "covered_bits": 64,
+      "uncovered_bits": []
+    },
+    {
+      "encoding": "MTE2A",
+      "encoding_id": 6,
+      "instruction_count": 68,
+      "opcode_min": 2,
+      "opcode_max": 77,
+      "opcode_field_width": 9,
+      "global_opcode_base": 96,
+      "global_opcode_min": 96,
+      "global_opcode_max": 383,
+      "field_count": 6,
+      "covered_bits": 64,
+      "uncovered_bits": []
+    },
+    {
+      "encoding": "MTE2B",
+      "encoding_id": 7,
+      "instruction_count": 99,
+      "opcode_min": 16,
+      "opcode_max": 239,
+      "opcode_field_width": 9,
+      "global_opcode_base": 768,
+      "global_opcode_min": 768,
+      "global_opcode_max": 1023,
+      "field_count": 7,
+      "covered_bits": 64,
+      "uncovered_bits": []
+    },
+    {
+      "encoding": "MTE2C",
+      "encoding_id": 8,
+      "instruction_count": 3,
+      "opcode_min": 0,
+      "opcode_max": 2,
+      "opcode_field_width": 3,
+      "global_opcode_base": 384,
+      "global_opcode_min": 384,
+      "global_opcode_max": 447,
+      "field_count": 7,
+      "covered_bits": 64,
+      "uncovered_bits": []
+    },
+    {
+      "encoding": "MTE3",
+      "encoding_id": 9,
+      "instruction_count": 40,
+      "opcode_min": 0,
+      "opcode_max": 72,
+      "opcode_field_width": 9,
+      "global_opcode_base": 448,
+      "global_opcode_min": 448,
+      "global_opcode_max": 767,
+      "field_count": 12,
+      "covered_bits": 64,
+      "uncovered_bits": []
+    },
+    {
+      "encoding": "LDU",
+      "encoding_id": 4,
+      "instruction_count": 7,
+      "opcode_min": 0,
+      "opcode_max": 7,
+      "opcode_field_width": 9,
+      "global_opcode_base": null,
+      "global_opcode_min": null,
+      "global_opcode_max": null,
+      "field_count": 8,
+      "covered_bits": 64,
+      "uncovered_bits": []
+    },
+    {
+      "encoding": "BSM",
+      "encoding_id": 11,
+      "instruction_count": 56,
+      "opcode_min": 0,
+      "opcode_max": 119,
+      "opcode_field_width": 7,
+      "global_opcode_base": null,
+      "global_opcode_min": null,
+      "global_opcode_max": null,
+      "field_count": 9,
+      "covered_bits": 64,
+      "uncovered_bits": []
+    },
+    {
+      "encoding": "GVM",
+      "encoding_id": 12,
+      "instruction_count": 97,
+      "opcode_min": 0,
+      "opcode_max": 77,
+      "opcode_field_width": 9,
+      "global_opcode_base": null,
+      "global_opcode_min": null,
+      "global_opcode_max": null,
+      "field_count": 13,
+      "covered_bits": 64,
+      "uncovered_bits": []
+    }
+  ],
+  "duplicate_opcode_groups": [
+    {
+      "encoding": "GVM",
+      "opcode": 0,
+      "names": [
+        "LDX_U8",
+        "LDP_U8",
+        "LDG_U8"
+      ],
+      "discriminator_field": "SEG",
+      "discriminator_values": [
+        "Generic",
+        "Private",
+        "Global"
+      ]
+    },
+    {
+      "encoding": "GVM",
+      "opcode": 1,
+      "names": [
+        "LDX_I8",
+        "LDP_I8",
+        "LDG_I8"
+      ],
+      "discriminator_field": "SEG",
+      "discriminator_values": [
+        "Generic",
+        "Private",
+        "Global"
+      ]
+    },
+    {
+      "encoding": "GVM",
+      "opcode": 2,
+      "names": [
+        "LDX_U16",
+        "LDP_U16",
+        "LDG_U16"
+      ],
+      "discriminator_field": "SEG",
+      "discriminator_values": [
+        "Generic",
+        "Private",
+        "Global"
+      ]
+    },
+    {
+      "encoding": "GVM",
+      "opcode": 3,
+      "names": [
+        "LDX_I16",
+        "LDP_I16",
+        "LDG_I16"
+      ],
+      "discriminator_field": "SEG",
+      "discriminator_values": [
+        "Generic",
+        "Private",
+        "Global"
+      ]
+    },
+    {
+      "encoding": "GVM",
+      "opcode": 4,
+      "names": [
+        "LDX_B32",
+        "LDP_B32",
+        "LDG_B32"
+      ],
+      "discriminator_field": "SEG",
+      "discriminator_values": [
+        "Generic",
+        "Private",
+        "Global"
+      ]
+    },
+    {
+      "encoding": "GVM",
+      "opcode": 5,
+      "names": [
+        "LDX_B64",
+        "LDP_B64",
+        "LDG_B64"
+      ],
+      "discriminator_field": "SEG",
+      "discriminator_values": [
+        "Generic",
+        "Private",
+        "Global"
+      ]
+    },
+    {
+      "encoding": "GVM",
+      "opcode": 6,
+      "names": [
+        "LDX_B96",
+        "LDP_B96",
+        "LDG_B96"
+      ],
+      "discriminator_field": "SEG",
+      "discriminator_values": [
+        "Generic",
+        "Private",
+        "Global"
+      ]
+    },
+    {
+      "encoding": "GVM",
+      "opcode": 7,
+      "names": [
+        "LDX_B128",
+        "LDP_B128",
+        "LDG_B128"
+      ],
+      "discriminator_field": "SEG",
+      "discriminator_values": [
+        "Generic",
+        "Private",
+        "Global"
+      ]
+    },
+    {
+      "encoding": "GVM",
+      "opcode": 8,
+      "names": [
+        "STX_B8",
+        "STP_B8",
+        "STG_B8"
+      ],
+      "discriminator_field": "SEG",
+      "discriminator_values": [
+        "Generic",
+        "Private",
+        "Global"
+      ]
+    },
+    {
+      "encoding": "GVM",
+      "opcode": 9,
+      "names": [
+        "STX_B16",
+        "STP_B16",
+        "STG_B16"
+      ],
+      "discriminator_field": "SEG",
+      "discriminator_values": [
+        "Generic",
+        "Private",
+        "Global"
+      ]
+    },
+    {
+      "encoding": "GVM",
+      "opcode": 10,
+      "names": [
+        "STX_B32",
+        "STP_B32",
+        "STG_B32"
+      ],
+      "discriminator_field": "SEG",
+      "discriminator_values": [
+        "Generic",
+        "Private",
+        "Global"
+      ]
+    },
+    {
+      "encoding": "GVM",
+      "opcode": 11,
+      "names": [
+        "STX_B64",
+        "STP_B64",
+        "STG_B64"
+      ],
+      "discriminator_field": "SEG",
+      "discriminator_values": [
+        "Generic",
+        "Private",
+        "Global"
+      ]
+    },
+    {
+      "encoding": "GVM",
+      "opcode": 12,
+      "names": [
+        "STX_B96",
+        "STP_B96",
+        "STG_B96"
+      ],
+      "discriminator_field": "SEG",
+      "discriminator_values": [
+        "Generic",
+        "Private",
+        "Global"
+      ]
+    },
+    {
+      "encoding": "GVM",
+      "opcode": 13,
+      "names": [
+        "STX_B128",
+        "STP_B128",
+        "STG_B128"
+      ],
+      "discriminator_field": "SEG",
+      "discriminator_values": [
+        "Generic",
+        "Private",
+        "Global"
+      ]
+    },
+    {
+      "encoding": "GVM",
+      "opcode": 33,
+      "names": [
+        "ATOM_GENERIC_CMPSWAP_U32",
+        "ATOM_GLOBAL_CMPSWAP_U32"
+      ],
+      "discriminator_field": "SEG",
+      "discriminator_values": [
+        "Generic",
+        "Global"
+      ]
+    },
+    {
+      "encoding": "GVM",
+      "opcode": 34,
+      "names": [
+        "ATOM_GENERIC_ADD_U32",
+        "ATOM_GLOBAL_ADD_U32"
+      ],
+      "discriminator_field": "SEG",
+      "discriminator_values": [
+        "Generic",
+        "Global"
+      ]
+    },
+    {
+      "encoding": "GVM",
+      "opcode": 38,
+      "names": [
+        "ATOM_GENERIC_MIN_U32",
+        "ATOM_GLOBAL_MIN_U32"
+      ],
+      "discriminator_field": "SEG",
+      "discriminator_values": [
+        "Generic",
+        "Global"
+      ]
+    },
+    {
+      "encoding": "GVM",
+      "opcode": 39,
+      "names": [
+        "ATOM_GENERIC_MIN_I32",
+        "ATOM_GLOBAL_MIN_I32"
+      ],
+      "discriminator_field": "SEG",
+      "discriminator_values": [
+        "Generic",
+        "Global"
+      ]
+    },
+    {
+      "encoding": "GVM",
+      "opcode": 40,
+      "names": [
+        "ATOM_GENERIC_MAX_U32",
+        "ATOM_GLOBAL_MAX_U32"
+      ],
+      "discriminator_field": "SEG",
+      "discriminator_values": [
+        "Generic",
+        "Global"
+      ]
+    },
+    {
+      "encoding": "GVM",
+      "opcode": 41,
+      "names": [
+        "ATOM_GENERIC_MAX_I32",
+        "ATOM_GLOBAL_MAX_I32"
+      ],
+      "discriminator_field": "SEG",
+      "discriminator_values": [
+        "Generic",
+        "Global"
+      ]
+    },
+    {
+      "encoding": "GVM",
+      "opcode": 42,
+      "names": [
+        "ATOM_GENERIC_AND_B32",
+        "ATOM_GLOBAL_AND_B32"
+      ],
+      "discriminator_field": "SEG",
+      "discriminator_values": [
+        "Generic",
+        "Global"
+      ]
+    },
+    {
+      "encoding": "GVM",
+      "opcode": 43,
+      "names": [
+        "ATOM_GENERIC_OR_B32",
+        "ATOM_GLOBAL_OR_B32"
+      ],
+      "discriminator_field": "SEG",
+      "discriminator_values": [
+        "Generic",
+        "Global"
+      ]
+    },
+    {
+      "encoding": "GVM",
+      "opcode": 44,
+      "names": [
+        "ATOM_GENERIC_XOR_B32",
+        "ATOM_GLOBAL_XOR_B32"
+      ],
+      "discriminator_field": "SEG",
+      "discriminator_values": [
+        "Generic",
+        "Global"
+      ]
+    },
+    {
+      "encoding": "GVM",
+      "opcode": 47,
+      "names": [
+        "ATOM_GENERIC_ADD_F32",
+        "ATOM_GLOBAL_ADD_F32"
+      ],
+      "discriminator_field": "SEG",
+      "discriminator_values": [
+        "Generic",
+        "Global"
+      ]
+    },
+    {
+      "encoding": "GVM",
+      "opcode": 50,
+      "names": [
+        "ATOM_GENERIC_ADD_F64",
+        "ATOM_GLOBAL_ADD_F64"
+      ],
+      "discriminator_field": "SEG",
+      "discriminator_values": [
+        "Generic",
+        "Global"
+      ]
+    },
+    {
+      "encoding": "GVM",
+      "opcode": 65,
+      "names": [
+        "ATOM_GENERIC_CMPSWAP_U64",
+        "ATOM_GLOBAL_CMPSWAP_U64"
+      ],
+      "discriminator_field": "SEG",
+      "discriminator_values": [
+        "Generic",
+        "Global"
+      ]
+    },
+    {
+      "encoding": "GVM",
+      "opcode": 66,
+      "names": [
+        "ATOM_GENERIC_ADD_U64",
+        "ATOM_GLOBAL_ADD_U64"
+      ],
+      "discriminator_field": "SEG",
+      "discriminator_values": [
+        "Generic",
+        "Global"
+      ]
+    },
+    {
+      "encoding": "GVM",
+      "opcode": 68,
+      "names": [
+        "ATOM_GENERIC_MIN_I64",
+        "ATOM_GLOBAL_MIN_I64"
+      ],
+      "discriminator_field": "SEG",
+      "discriminator_values": [
+        "Generic",
+        "Global"
+      ]
+    },
+    {
+      "encoding": "GVM",
+      "opcode": 69,
+      "names": [
+        "ATOM_GENERIC_MIN_U64",
+        "ATOM_GLOBAL_MIN_U64"
+      ],
+      "discriminator_field": "SEG",
+      "discriminator_values": [
+        "Generic",
+        "Global"
+      ]
+    },
+    {
+      "encoding": "GVM",
+      "opcode": 70,
+      "names": [
+        "ATOM_GENERIC_MAX_I64",
+        "ATOM_GLOBAL_MAX_I64"
+      ],
+      "discriminator_field": "SEG",
+      "discriminator_values": [
+        "Generic",
+        "Global"
+      ]
+    },
+    {
+      "encoding": "GVM",
+      "opcode": 71,
+      "names": [
+        "ATOM_GENERIC_MAX_U64",
+        "ATOM_GLOBAL_MAX_U64"
+      ],
+      "discriminator_field": "SEG",
+      "discriminator_values": [
+        "Generic",
+        "Global"
+      ]
+    }
+  ],
+  "unique_mnemonics": 572
+}

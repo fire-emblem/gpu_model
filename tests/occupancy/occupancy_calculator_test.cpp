@@ -40,7 +40,7 @@ KernelResourceUsage MakeBarrierKernel() {
 
 class OccupancyCalculatorTest : public ::testing::Test {
  protected:
-  std::shared_ptr<const GpuArchSpec> spec_ = ArchRegistry::Get("mac500");
+  std::shared_ptr<const GpuArchSpec> spec_ = ArchRegistry::Get("xcore1000");
   OccupancyCalculator calc_{*spec_};
 };
 
@@ -151,22 +151,22 @@ TEST_F(OccupancyCalculatorTest, ReportOutput) {
   std::string report = oss.str();
   EXPECT_NE(report.find("Occupancy Analysis"), std::string::npos);
   EXPECT_NE(report.find("test_kernel"), std::string::npos);
-  EXPECT_NE(report.find("mac500"), std::string::npos);
+  EXPECT_NE(report.find("xcore1000"), std::string::npos);
   EXPECT_NE(report.find("100.0%"), std::string::npos);
 }
 
 TEST_F(OccupancyCalculatorTest, JsonOutput) {
   std::string json = OccupancyReportJson(*spec_, MakeLightKernel(), "test_kernel");
   EXPECT_NE(json.find("\"kernel\": \"test_kernel\""), std::string::npos);
-  EXPECT_NE(json.find("\"arch\": \"mac500\""), std::string::npos);
+  EXPECT_NE(json.find("\"arch\": \"xcore1000\""), std::string::npos);
   EXPECT_NE(json.find("\"max_waves_per_peu\": 8"), std::string::npos);
 }
 
 // ArchConfig loading tests
-TEST(ArchConfigTest, LoadMac500FromJson) {
-  auto spec = LoadArchConfig("configs/gpu_arch/mac500.json");
+TEST(ArchConfigTest, LoadXcore1000FromJson) {
+  auto spec = LoadArchConfig("configs/gpu_arch/xcore1000.json");
   ASSERT_NE(spec, nullptr);
-  EXPECT_EQ(spec->name, "mac500");
+  EXPECT_EQ(spec->name, "xcore1000");
   EXPECT_EQ(spec->dpc_count, 8);
   EXPECT_EQ(spec->ap_per_dpc, 13);
   EXPECT_EQ(spec->peu_per_ap, 4);
@@ -199,8 +199,8 @@ TEST(ArchConfigTest, MissingFileReturnsNull) {
 }
 
 TEST(ArchConfigTest, JsonConfigMatchesBuiltIn) {
-  auto from_file = LoadArchConfig("configs/gpu_arch/mac500.json");
-  auto from_registry = ArchRegistry::Get("mac500");
+  auto from_file = LoadArchConfig("configs/gpu_arch/xcore1000.json");
+  auto from_registry = ArchRegistry::Get("xcore1000");
   ASSERT_NE(from_file, nullptr);
   ASSERT_NE(from_registry, nullptr);
   EXPECT_EQ(from_file->name, from_registry->name);
@@ -229,7 +229,7 @@ TEST(ArchConfigTest, PartialConfigUsesDefaults) {
 }
 
 TEST(ArchConfigTest, OccupancyWithLoadedConfig) {
-  auto spec = LoadArchConfig("configs/gpu_arch/mac500.json");
+  auto spec = LoadArchConfig("configs/gpu_arch/xcore1000.json");
   ASSERT_NE(spec, nullptr);
   OccupancyCalculator calc(*spec);
   auto result = calc.Calculate(MakeLightKernel());
@@ -333,7 +333,7 @@ TEST(ArchConfigTest, Gfx1201Rdna4Occupancy) {
 TEST(WaveSizeComparison, Wave32HigherOccupancyForSameRegisterPressure) {
   // Compare: same kernel, same VGPR count, wave32 vs wave64
   // wave32 produces more waves per block → different occupancy dynamics
-  auto w64_spec = LoadArchConfig("configs/gpu_arch/mac500.json");
+  auto w64_spec = LoadArchConfig("configs/gpu_arch/xcore1000.json");
   auto w32_spec = LoadArchConfig("configs/gpu_arch/gfx1100.json");
   ASSERT_NE(w64_spec, nullptr);
   ASSERT_NE(w32_spec, nullptr);
@@ -356,7 +356,7 @@ TEST(WaveSizeComparison, Wave32HigherOccupancyForSameRegisterPressure) {
 }
 
 TEST(WaveSizeComparison, Wave32BetterForHighVgprKernels) {
-  auto w64_spec = LoadArchConfig("configs/gpu_arch/mac500.json");
+  auto w64_spec = LoadArchConfig("configs/gpu_arch/xcore1000.json");
   auto w32_spec = LoadArchConfig("configs/gpu_arch/gfx1100.json");
   ASSERT_NE(w64_spec, nullptr);
   ASSERT_NE(w32_spec, nullptr);
@@ -370,7 +370,7 @@ TEST(WaveSizeComparison, Wave32BetterForHighVgprKernels) {
   auto w64_result = w64_calc.Calculate(kernel);
   auto w32_result = w32_calc.Calculate(kernel);
 
-  // wave64: mac500 has 512 VGPR/PEU, 128→128, 512/128=4 waves, 4/4=1 block
+  // wave64: xcore1000 has 512 VGPR/PEU, 128→128, 512/128=4 waves, 4/4=1 block
   //   1 block * 4 waves = 4 active. 4/8 = 0.5
   // wave32: gfx1100 has 1024 VGPR/PEU, 128→128, 1024/128=8 waves, 8/8=1 block
   //   1 block * 8 waves = 8 active. 8/16 = 0.5

@@ -169,7 +169,7 @@ src/
 │   ├── internal/     # Shared scheduling logic (block_schedule, wave_schedule, etc.)
 │   └── stats/        # ProgramCycleStats, ProgramCycleTracker
 ├── gpu_arch/      # GPU architecture definitions
-│   ├── chip_config/   # ArchRegistry, mac500_spec, arch_config JSON loader
+│   ├── chip_config/   # ArchRegistry, xcore1000_spec, arch_config JSON loader
 │   ├── occupancy/     # OccupancyCalculator, OccupancyReport
 │   ├── issue_config/  # Issue timing/limits configuration
 │   ├── device/        # GpuArchSpec
@@ -270,6 +270,12 @@ Occupancy is computed automatically at launch time when kernel metadata provides
 
 `LaunchRequest::arch_spec_override` allows per-launch arch spec changes without modifying the global registry. This powers the chip-design-sweep example — each variant creates a temporary spec copy, modifies topology/memory/latency fields, and passes it via the override. The `ExecEngine` validates and uses the override transparently. Key fields to set when overriding: `shared_memory_per_ap_bytes`, `dpc_count`, `ap_per_dpc`, `cache_model.dram_latency`, `cycle_resources.resident_block_limit_per_ap`.
 
+#### MetaX xcore Family
+
+`src/gpu_arch/xcore/` defines `XcoreGeneration` (`xcore1000`, `xcore1500`, `xcore1600`, `xcore2500`) and `XcoreArchProfile`. Only **xcore1000** (C500 / MAP500) is supported. `xcore1500` (C600), `xcore1600` (C600U), and `xcore2500` (C700) are registered with `supported == false`; they return no `GpuArchSpec` and no ISA table. Market aliases: `c500` -> xcore1000, `c600` -> xcore1500, `c600u` -> xcore1600, `c700` -> xcore2500.
+
+The MAP500 golden ISA lives in `docs/architecture/xcore1000/map500_ISA_golden_v1.5.xlsx` (572 instructions, 11 encodings). Regenerate all checked-in artefacts with `python3 tools/xcore_isa/extract_map500_isa.py` and verify with `--check`. Outputs: `configs/isa/xcore1000/map500_isa_v1.5.json`, `map500_isa_coverage.json`, `map500_isa_index.csv`, `src/instruction/decode/xcore/internal/generated_xcore1000_isa_table.{h,cpp}`, and the readable reference under `docs/architecture/xcore1000/isa/`. See `docs/architecture/xcore1000/README.md` for the generation matrix, verified C500 device facts, and launch-ABI notes.
+
 ## Engineering Constraints (from AGENTS.md)
 
 **Important:** See `AGENTS.md` for the complete engineering constraints. Key points:
@@ -315,7 +321,7 @@ Vendored in `third_party/`:
 ## Config Files
 
 Arch configs live in `configs/gpu_arch/` as JSON files. Load with `LoadArchConfig(path)` (or `LoadArchConfigFromString`) then `RegisterArchConfig(name, spec)`; missing fields fall back to `GpuArchSpec` defaults. Available configs:
-- `mac500.json` — current default, wave64
+- `xcore1000.json` — current default, wave64; also registered as `xcore1000` and `c500` (verified MetaX C500 topology: 104 AP = 8 DPC × 13 AP, 4 PEU/AP)
 - `gfx90a.json` — MI250X reference, wave64
 - `gfx1100.json` — RDNA3, wave32
 - `gfx1201.json` — RDNA4, wave32

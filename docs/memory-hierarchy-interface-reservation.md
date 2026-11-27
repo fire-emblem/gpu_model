@@ -428,7 +428,7 @@ struct MemoryHierarchySpec {
 - `include/gpu_model/execution/cycle_exec_engine.h`
 - `src/execution/cycle_exec_engine.cpp`
 - `src/runtime/exec_engine.cpp`
-- `src/gpu_arch/chip_config/mac500_spec.cpp`
+- `src/gpu_arch/chip_config/xcore1000_spec.cpp`
 - `include/gpu_model/debug/trace_event.h`
 - `include/gpu_model/runtime/program_cycle_stats.h`
 

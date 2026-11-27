@@ -946,7 +946,7 @@ int main() {
   if (hipSetDevice(0) != hipSuccess) return 11;
   if (hipGetDevice(&device) != hipSuccess || device != 0) return 12;
   if (hipGetDeviceProperties(&props, 0) != hipSuccess) return 13;
-  if (std::strcmp(props.name, "mac500") != 0) return 14;
+  if (std::strcmp(props.name, "xcore1000") != 0) return 14;
   if (props.warpSize != 64) return 15;
   if (props.maxThreadsPerBlock != 1024) return 16;
   if (props.multiProcessorCount != 104) return 17;

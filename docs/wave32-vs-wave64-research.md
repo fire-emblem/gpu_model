@@ -181,7 +181,7 @@ let WaveSizePredicate = isWave64 in {
 
 **来源**: 本项目 `configs/gpu_arch/` JSON 配置文件。
 
-RDNA3/4 的 VGPR pool (1024) 是 mac500 (512) 的2倍，这正好补偿了 wave32 每 wave 使用32 lane 而非64 lane 的差异。但 AGPR 为0 — RDNA 不支持 CDNA 的矩阵累加器 VGPR。
+RDNA3/4 的 VGPR pool (1024) 是 xcore1000 (512) 的2倍，这正好补偿了 wave32 每 wave 使用32 lane 而非64 lane 的差异。但 AGPR 为0 — RDNA 不支持 CDNA 的矩阵累加器 VGPR。
 
 ---
 
@@ -189,7 +189,7 @@ RDNA3/4 的 VGPR pool (1024) 是 mac500 (512) 的2倍，这正好补偿了 wave3
 
 ###4.1 实验配置
 
-- **Wave64 配置**: mac500 (104 APs,8 waves/PEU,512 VGPR/PEU)
+- **Wave64 配置**: xcore1000 / MetaX C500 (104 APs,8 waves/PEU,512 VGPR/PEU)。注意：xcore1000 是 MetaX C500，不是 AMD GCN/CDNA；本文把它作为项目内置的 wave64 参考配置之一。
 - **Wave32 配置**: gfx1100 (96 APs,16 waves/PEU,1024 VGPR/PEU)
 - **Kernel profiles**:10种代表性工作负载
 
@@ -234,7 +234,7 @@ Block=256, private_memory=512B/thread:
 
 **发现4: VGPR 压力线性缩放**
 
-Heavy_vgpr (128 VGPR): 两者均50% — 因为 RDNA3 的 VGPR pool (1024) 是 mac500 (512) 的2倍,恰好补偿了 wave32 每 wave32 lane vs64 lane 的差异。
+Heavy_vgpr (128 VGPR): 两者均50% — 因为 RDNA3 的 VGPR pool (1024) 是 xcore1000 (512) 的2倍,恰好补偿了 wave32 每 wave32 lane vs64 lane 的差异。
 
 **结论**: VGPR-based occupancy 是 wave-size-neutral，前提是 VGPR pool 按 wave size 比例缩放。
 

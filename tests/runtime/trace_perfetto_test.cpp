@@ -170,7 +170,7 @@ TEST(TracePerfettoTest, PerfettoProtoUsesCanonicalNamesForRuntimeAndFrontEndMark
   };
 
   const std::vector<TraceEvent> events{
-      MakeTraceRuntimeLaunchEvent(/*cycle=*/1, "kernel=perfetto_runtime arch=mac500"),
+      MakeTraceRuntimeLaunchEvent(/*cycle=*/1, "kernel=perfetto_runtime arch=xcore1000"),
       MakeTraceBlockEvent(/*dpc_id=*/0,
                           /*ap_id=*/0,
                           /*block_id=*/3,
@@ -317,7 +317,7 @@ TEST(TracePerfettoTest, TraceArtifactRecorderWritesTraceAndPerfettoFiles) {
 
   {
     TraceArtifactRecorder trace(out_dir);
-    trace.OnEvent(MakeTraceRuntimeLaunchEvent(0, "kernel=artifact_trace arch=mac500"));
+    trace.OnEvent(MakeTraceRuntimeLaunchEvent(0, "kernel=artifact_trace arch=xcore1000"));
     const TraceWaveView wave{
         .dpc_id = 0,
         .ap_id = 0,
@@ -435,7 +435,7 @@ TEST(TracePerfettoTest, TraceArtifactRecorderOwnsUnifiedRecorderState) {
       .wave_id = 3,
       .pc = 0x20,
   };
-  trace.OnEvent(MakeTraceRuntimeLaunchEvent(0, "kernel=artifact_state arch=mac500"));
+  trace.OnEvent(MakeTraceRuntimeLaunchEvent(0, "kernel=artifact_state arch=xcore1000"));
   trace.OnEvent(
       MakeTraceWaveStepEvent(wave, 4, TraceSlotModelKind::ResidentFixed, "pc=0x20 op=v_add_i32"));
   trace.OnEvent(MakeTraceCommitEvent(wave, 8, TraceSlotModelKind::ResidentFixed));

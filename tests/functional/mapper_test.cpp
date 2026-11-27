@@ -6,8 +6,8 @@
 namespace gpu_model {
 namespace {
 
-TEST(MapperTest, MapsBlocksToApsAndWavesToPeusForMac500) {
-  const auto spec = ArchRegistry::Get("mac500");
+TEST(MapperTest, MapsBlocksToApsAndWavesToPeusForXcore1000) {
+  const auto spec = ArchRegistry::Get("xcore1000");
   ASSERT_NE(spec, nullptr);
 
   LaunchConfig config{.grid_dim_x = 2, .block_dim_x = 128};
@@ -22,7 +22,7 @@ TEST(MapperTest, MapsBlocksToApsAndWavesToPeusForMac500) {
 }
 
 TEST(MapperTest, TailWaveUsesPartialLaneCount) {
-  const auto spec = ArchRegistry::Get("mac500");
+  const auto spec = ArchRegistry::Get("xcore1000");
   ASSERT_NE(spec, nullptr);
 
   LaunchConfig config{.grid_dim_x = 1, .block_dim_x = 96};
@@ -34,7 +34,7 @@ TEST(MapperTest, TailWaveUsesPartialLaneCount) {
 }
 
 TEST(MapperTest, Supports2DGridAndBlockCoordinates) {
-  const auto spec = ArchRegistry::Get("mac500");
+  const auto spec = ArchRegistry::Get("xcore1000");
   ASSERT_NE(spec, nullptr);
 
   LaunchConfig config{
@@ -58,7 +58,7 @@ TEST(MapperTest, Supports2DGridAndBlockCoordinates) {
 }
 
 TEST(MapperTest, Supports3DGridAndBlockCoordinates) {
-  const auto spec = ArchRegistry::Get("mac500");
+  const auto spec = ArchRegistry::Get("xcore1000");
   ASSERT_NE(spec, nullptr);
 
   LaunchConfig config{

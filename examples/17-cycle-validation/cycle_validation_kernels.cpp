@@ -563,7 +563,7 @@ static const std::vector<KernelSpec> kAllKernels = {
 //
 // 6. occupancy_stress  (32 blocks, 128 waves, vgpr_count=64)
 //    - Occupancy calculation uses metadata to determine max waves/PEU.
-//    - With the default mac500 spec:
+//    - With the default xcore1000 spec:
 //        vgpr_count_per_peu=256, vgpr_alloc_granule=8
 //        -> waves per PEU = 256/64 = 4 (subject to granule rounding)
 //    - If total PEU capacity < 128 waves, occupancy limiting appears

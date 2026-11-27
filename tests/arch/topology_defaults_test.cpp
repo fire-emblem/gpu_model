@@ -7,7 +7,7 @@
 namespace gpu_model {
 namespace {
 
-TEST(TopologyDefaultsTest, DpcDefaultMatchesMac500Topology) {
+TEST(TopologyDefaultsTest, DpcDefaultMatchesXcore1000Topology) {
   DpcConfig dpc;
   EXPECT_EQ(kDefaultApPerDpc, 13u);
   EXPECT_EQ(dpc.ap_count, 13u);

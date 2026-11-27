@@ -702,7 +702,7 @@ TEST_P(HipCtsModelRuntimeTest, ExecutesHipOutAndValidatesResults) {
           LaunchConfig{.grid_dim_x = c.grid_x, .block_dim_x = c.block_x},
           std::move(args),
           ExecutionMode::Functional,
-          "mac500",
+          "xcore1000",
           nullptr);
       ASSERT_TRUE(result.ok) << result.error_message;
       hooks.MemcpyDtoH<float>(out_addr, std::span<float>(out));
@@ -730,7 +730,7 @@ TEST_P(HipCtsModelRuntimeTest, ExecutesHipOutAndValidatesResults) {
           LaunchConfig{.grid_dim_x = c.grid_x, .block_dim_x = c.block_x},
           std::move(args),
           ExecutionMode::Functional,
-          "mac500",
+          "xcore1000",
           nullptr);
       ASSERT_TRUE(result.ok) << result.error_message;
       hooks.MemcpyDtoH<float>(out_addr, std::span<float>(out));
@@ -760,7 +760,7 @@ TEST_P(HipCtsModelRuntimeTest, ExecutesHipOutAndValidatesResults) {
           LaunchConfig{.grid_dim_x = c.grid_x, .block_dim_x = c.block_x},
           std::move(args),
           ExecutionMode::Functional,
-          "mac500",
+          "xcore1000",
           nullptr);
       ASSERT_TRUE(result.ok) << result.error_message;
       hooks.MemcpyDtoH<float>(out_addr, std::span<float>(out));
@@ -785,7 +785,7 @@ TEST_P(HipCtsModelRuntimeTest, ExecutesHipOutAndValidatesResults) {
           LaunchConfig{.grid_dim_x = 1, .block_dim_x = 64},
           std::move(args),
           ExecutionMode::Functional,
-          "mac500",
+          "xcore1000",
           nullptr);
       ASSERT_TRUE(result.ok) << result.error_message;
       hooks.MemcpyDtoH<int32_t>(out_addr, std::span<int32_t>(&out, 1));
@@ -805,7 +805,7 @@ TEST_P(HipCtsModelRuntimeTest, ExecutesHipOutAndValidatesResults) {
           LaunchConfig{.grid_dim_x = c.grid_x, .block_dim_x = c.block_x},
           std::move(args),
           ExecutionMode::Functional,
-          "mac500",
+          "xcore1000",
           nullptr);
       ASSERT_TRUE(result.ok) << result.error_message;
       hooks.MemcpyDtoH<int32_t>(out_addr, std::span<int32_t>(&out, 1));
@@ -835,7 +835,7 @@ TEST_P(HipCtsModelRuntimeTest, ExecutesHipOutAndValidatesResults) {
           LaunchConfig{.grid_dim_x = c.grid_x, .block_dim_x = c.block_x},
           std::move(args),
           ExecutionMode::Functional,
-          "mac500",
+          "xcore1000",
           nullptr);
       ASSERT_TRUE(result.ok) << result.error_message;
       hooks.MemcpyDtoH<int32_t>(out_addr, std::span<int32_t>(out));
@@ -858,7 +858,7 @@ TEST_P(HipCtsModelRuntimeTest, ExecutesHipOutAndValidatesResults) {
           },
           std::move(args),
           ExecutionMode::Functional,
-          "mac500",
+          "xcore1000",
           nullptr);
       ASSERT_TRUE(result.ok) << result.error_message;
       hooks.MemcpyDtoH<int32_t>(out_addr, std::span<int32_t>(out));
@@ -882,7 +882,7 @@ TEST_P(HipCtsModelRuntimeTest, ExecutesHipOutAndValidatesResults) {
           LaunchConfig{.grid_dim_x = c.grid_x, .block_dim_x = c.block_x},
           std::move(args),
           ExecutionMode::Functional,
-          "mac500",
+          "xcore1000",
           nullptr);
       ASSERT_TRUE(result.ok) << result.error_message;
       hooks.MemcpyDtoH<float>(out_addr, std::span<float>(out));
@@ -906,7 +906,7 @@ TEST_P(HipCtsModelRuntimeTest, ExecutesHipOutAndValidatesResults) {
           LaunchConfig{.grid_dim_x = c.grid_x, .block_dim_x = c.block_x},
           std::move(args),
           ExecutionMode::Functional,
-          "mac500",
+          "xcore1000",
           nullptr);
       ASSERT_TRUE(result.ok) << result.error_message;
       hooks.MemcpyDtoH<float>(out_addr, std::span<float>(out));
@@ -924,7 +924,7 @@ TEST_P(HipCtsModelRuntimeTest, ExecutesHipOutAndValidatesResults) {
           LaunchConfig{.grid_dim_x = 1, .block_dim_x = 64},
           std::move(args),
           ExecutionMode::Functional,
-          "mac500",
+          "xcore1000",
           nullptr);
       ASSERT_TRUE(result.ok) << result.error_message;
       hooks.MemcpyDtoH<float>(out_addr, std::span<float>(&out, 1));

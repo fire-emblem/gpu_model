@@ -31,7 +31,7 @@ std::optional<ValidatedLaunchRequest> ValidateAndPrepareLaunch(const LaunchReque
       }
     }
     if (validated.arch_name.empty()) {
-      validated.arch_name = "mac500";
+      validated.arch_name = "xcore1000";
     }
 
     const auto spec = ArchRegistry::Get(validated.arch_name);

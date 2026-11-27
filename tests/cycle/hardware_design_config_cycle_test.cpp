@@ -148,7 +148,7 @@ uint64_t RunMixedDesignSweepVariant(const GpuArchSpec& spec,
 }
 
 TEST(HardwareDesignConfigCycleTest, LaunchLevelArchOverrideChangesApResidentPlacement) {
-  const auto base_spec = ArchRegistry::Get("mac500");
+  const auto base_spec = ArchRegistry::Get("xcore1000");
   ASSERT_NE(base_spec, nullptr);
 
   LaunchRequest request;
@@ -163,7 +163,7 @@ TEST(HardwareDesignConfigCycleTest, LaunchLevelArchOverrideChangesApResidentPlac
   EXPECT_EQ(baseline_launch_cycles[2], 0u);
 
   GpuArchSpec sparse_ap_spec = *base_spec;
-  sparse_ap_spec.name = "mac500";
+  sparse_ap_spec.name = "xcore1000";
   sparse_ap_spec.dpc_count = 1;
   sparse_ap_spec.ap_per_dpc = 1;
 
@@ -175,7 +175,7 @@ TEST(HardwareDesignConfigCycleTest, LaunchLevelArchOverrideChangesApResidentPlac
 }
 
 TEST(HardwareDesignConfigCycleTest, SharedMemoryCapacityConstrainsResidentBlocks) {
-  const auto base_spec = ArchRegistry::Get("mac500");
+  const auto base_spec = ArchRegistry::Get("xcore1000");
   ASSERT_NE(base_spec, nullptr);
 
   LaunchRequest request;
@@ -185,7 +185,7 @@ TEST(HardwareDesignConfigCycleTest, SharedMemoryCapacityConstrainsResidentBlocks
   request.config.shared_memory_bytes = 256;
 
   GpuArchSpec roomy_spec = *base_spec;
-  roomy_spec.name = "mac500";
+  roomy_spec.name = "xcore1000";
   roomy_spec.dpc_count = 1;
   roomy_spec.ap_per_dpc = 1;
   roomy_spec.shared_mem_per_block = 512;
@@ -208,7 +208,7 @@ TEST(HardwareDesignConfigCycleTest, SharedMemoryCapacityConstrainsResidentBlocks
 }
 
 TEST(HardwareDesignConfigCycleTest, LargerSharedMemoryAllowsMoreResidentBlocksWhenLimitPermits) {
-  const auto base_spec = ArchRegistry::Get("mac500");
+  const auto base_spec = ArchRegistry::Get("xcore1000");
   ASSERT_NE(base_spec, nullptr);
 
   LaunchRequest request;
@@ -218,7 +218,7 @@ TEST(HardwareDesignConfigCycleTest, LargerSharedMemoryAllowsMoreResidentBlocksWh
   request.config.shared_memory_bytes = 48ull * 1024ull;
 
   GpuArchSpec roomy_spec = *base_spec;
-  roomy_spec.name = "mac500";
+  roomy_spec.name = "xcore1000";
   roomy_spec.dpc_count = 1;
   roomy_spec.ap_per_dpc = 1;
   roomy_spec.shared_mem_per_block = 192ull * 1024ull;
@@ -287,7 +287,7 @@ TEST(HardwareDesignConfigCycleTest, CycleStatsAccountsWaitcntStallsFromProducerE
 }
 
 TEST(HardwareDesignConfigCycleTest, DesignSweepShowsClearHardwareRankingOnMixedWorkload) {
-  const auto base_spec = ArchRegistry::Get("mac500");
+  const auto base_spec = ArchRegistry::Get("xcore1000");
   ASSERT_NE(base_spec, nullptr);
 
   const uint32_t grid_dim_x = 320;
@@ -295,7 +295,7 @@ TEST(HardwareDesignConfigCycleTest, DesignSweepShowsClearHardwareRankingOnMixedW
   const uint32_t shared_memory_bytes = 48u * 1024u;
 
   GpuArchSpec baseline = *base_spec;
-  baseline.name = "mac500";
+  baseline.name = "xcore1000";
 
   GpuArchSpec dram_fast = baseline;
   dram_fast.cache_model.dram_latency = 12;

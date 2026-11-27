@@ -97,9 +97,9 @@ RuntimeDeviceProperties ModelRuntime::GetDeviceProperties(int device_id) const {
   if (device_id != 0) {
     throw std::out_of_range("invalid device id");
   }
-  const auto spec = ArchRegistry::Get("mac500");
+  const auto spec = ArchRegistry::Get("xcore1000");
   if (!spec) {
-    throw std::runtime_error("missing mac500 arch spec");
+    throw std::runtime_error("missing xcore1000 arch spec");
   }
   return BuildRuntimeDeviceProperties(*spec);
 }

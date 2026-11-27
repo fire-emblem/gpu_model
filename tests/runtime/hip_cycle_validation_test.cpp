@@ -388,7 +388,7 @@ TEST(HipCycleValidationTest, VecAddFunctionalMt) {
       LaunchConfig{.grid_dim_x = 4, .block_dim_x = 64},
       std::move(args),
       ExecutionMode::Functional,
-      "mac500",
+      "xcore1000",
       nullptr);
   ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -430,7 +430,7 @@ TEST(HipCycleValidationTest, VecAddCycle) {
       LaunchConfig{.grid_dim_x = 4, .block_dim_x = 64},
       std::move(args),
       ExecutionMode::Cycle,
-      "mac500",
+      "xcore1000",
       nullptr);
   ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -482,7 +482,7 @@ TEST(HipCycleValidationTest, FmaLoopFunctionalMt) {
       LaunchConfig{.grid_dim_x = 2, .block_dim_x = 64},
       std::move(args),
       ExecutionMode::Functional,
-      "mac500",
+      "xcore1000",
       nullptr);
   ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -530,7 +530,7 @@ TEST(HipCycleValidationTest, FmaLoopCycle) {
       LaunchConfig{.grid_dim_x = 2, .block_dim_x = 64},
       std::move(args),
       ExecutionMode::Cycle,
-      "mac500",
+      "xcore1000",
       nullptr);
   ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -577,7 +577,7 @@ TEST(HipCycleValidationTest, SharedReverseFunctionalMt) {
       LaunchConfig{.grid_dim_x = 2, .block_dim_x = 64},
       std::move(args),
       ExecutionMode::Functional,
-      "mac500",
+      "xcore1000",
       nullptr);
   ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -620,7 +620,7 @@ TEST(HipCycleValidationTest, SharedReverseCycle) {
       LaunchConfig{.grid_dim_x = 2, .block_dim_x = 64},
       std::move(args),
       ExecutionMode::Cycle,
-      "mac500",
+      "xcore1000",
       nullptr);
   ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -655,7 +655,7 @@ TEST(HipCycleValidationTest, DynamicSharedSumFunctionalMt) {
       LaunchConfig{.grid_dim_x = grid_x, .block_dim_x = block_x, .shared_memory_bytes = block_x * sizeof(int)},
       std::move(args),
       ExecutionMode::Functional,
-      "mac500",
+      "xcore1000",
       nullptr);
   ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -686,7 +686,7 @@ TEST(HipCycleValidationTest, DynamicSharedSumCycle) {
       LaunchConfig{.grid_dim_x = grid_x, .block_dim_x = block_x, .shared_memory_bytes = block_x * sizeof(int)},
       std::move(args),
       ExecutionMode::Cycle,
-      "mac500",
+      "xcore1000",
       nullptr);
   ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -722,7 +722,7 @@ TEST(HipCycleValidationTest, AtomicCountFunctionalMt) {
       LaunchConfig{.grid_dim_x = 4, .block_dim_x = 64},
       std::move(args),
       ExecutionMode::Functional,
-      "mac500",
+      "xcore1000",
       nullptr);
   ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -754,7 +754,7 @@ TEST(HipCycleValidationTest, AtomicCountCycle) {
       LaunchConfig{.grid_dim_x = 4, .block_dim_x = 64},
       std::move(args),
       ExecutionMode::Cycle,
-      "mac500",
+      "xcore1000",
       nullptr);
   ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -802,7 +802,7 @@ TEST(HipCycleValidationTest, MultiLaunchVecAddFunctionalMt) {
         LaunchConfig{.grid_dim_x = 2, .block_dim_x = 64},
         std::move(args),
         ExecutionMode::Functional,
-        "mac500",
+        "xcore1000",
         nullptr);
     ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -847,7 +847,7 @@ TEST(HipCycleValidationTest, MultiLaunchVecAddCycle) {
         LaunchConfig{.grid_dim_x = 2, .block_dim_x = 64},
         std::move(args),
         ExecutionMode::Cycle,
-        "mac500",
+        "xcore1000",
         nullptr);
     ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -896,7 +896,7 @@ TEST(HipCycleValidationTest, ChainedLaunchVecAddThenMulFunctionalMt) {
         LaunchConfig{.grid_dim_x = 2, .block_dim_x = 64},
         std::move(args),
         ExecutionMode::Functional,
-        "mac500",
+        "xcore1000",
         nullptr);
     ASSERT_TRUE(result.ok) << result.error_message;
   }
@@ -914,7 +914,7 @@ TEST(HipCycleValidationTest, ChainedLaunchVecAddThenMulFunctionalMt) {
         LaunchConfig{.grid_dim_x = 2, .block_dim_x = 64},
         std::move(args),
         ExecutionMode::Functional,
-        "mac500",
+        "xcore1000",
         nullptr);
     ASSERT_TRUE(result.ok) << result.error_message;
   }
@@ -966,7 +966,7 @@ TEST(HipCycleValidationTest, ChainedLaunchVecAddThenMulCycle) {
         LaunchConfig{.grid_dim_x = 2, .block_dim_x = 64},
         std::move(args),
         ExecutionMode::Cycle,
-        "mac500",
+        "xcore1000",
         nullptr);
     ASSERT_TRUE(result.ok) << result.error_message;
   }
@@ -984,7 +984,7 @@ TEST(HipCycleValidationTest, ChainedLaunchVecAddThenMulCycle) {
         LaunchConfig{.grid_dim_x = 2, .block_dim_x = 64},
         std::move(args),
         ExecutionMode::Cycle,
-        "mac500",
+        "xcore1000",
         nullptr);
     ASSERT_TRUE(result.ok) << result.error_message;
   }
@@ -1034,7 +1034,7 @@ TEST(HipCycleValidationTest, VecAddMtAndCycleProduceIdenticalResults) {
         LaunchConfig{.grid_dim_x = 4, .block_dim_x = 64},
         std::move(args),
         ExecutionMode::Functional,
-        "mac500",
+        "xcore1000",
         nullptr);
     ASSERT_TRUE(result.ok) << result.error_message;
   }
@@ -1058,7 +1058,7 @@ TEST(HipCycleValidationTest, VecAddMtAndCycleProduceIdenticalResults) {
         LaunchConfig{.grid_dim_x = 4, .block_dim_x = 64},
         std::move(args),
         ExecutionMode::Cycle,
-        "mac500",
+        "xcore1000",
         nullptr);
     ASSERT_TRUE(result.ok) << result.error_message;
   }
@@ -1097,7 +1097,7 @@ TEST(HipCycleValidationTest, GlobalAtomicMaxFunctionalMt) {
       LaunchConfig{.grid_dim_x = 1, .block_dim_x = 64},
       std::move(args),
       ExecutionMode::Functional,
-      "mac500",
+      "xcore1000",
       nullptr);
   ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -1130,7 +1130,7 @@ TEST(HipCycleValidationTest, GlobalAtomicMaxCycle) {
       LaunchConfig{.grid_dim_x = 1, .block_dim_x = 64},
       std::move(args),
       ExecutionMode::Cycle,
-      "mac500",
+      "xcore1000",
       nullptr);
   ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -1162,7 +1162,7 @@ TEST(HipCycleValidationTest, GlobalAtomicMinFunctionalMt) {
       LaunchConfig{.grid_dim_x = 1, .block_dim_x = 64},
       std::move(args),
       ExecutionMode::Functional,
-      "mac500",
+      "xcore1000",
       nullptr);
   ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -1195,7 +1195,7 @@ TEST(HipCycleValidationTest, GlobalAtomicMinCycle) {
       LaunchConfig{.grid_dim_x = 1, .block_dim_x = 64},
       std::move(args),
       ExecutionMode::Cycle,
-      "mac500",
+      "xcore1000",
       nullptr);
   ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -1227,7 +1227,7 @@ TEST(HipCycleValidationTest, GlobalAtomicExchFunctionalMt) {
       LaunchConfig{.grid_dim_x = 1, .block_dim_x = 64},
       std::move(args),
       ExecutionMode::Functional,
-      "mac500",
+      "xcore1000",
       nullptr);
   ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -1261,7 +1261,7 @@ TEST(HipCycleValidationTest, GlobalAtomicExchCycle) {
       LaunchConfig{.grid_dim_x = 1, .block_dim_x = 64},
       std::move(args),
       ExecutionMode::Cycle,
-      "mac500",
+      "xcore1000",
       nullptr);
   ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -1297,7 +1297,7 @@ TEST(HipCycleValidationTest, SharedAtomicAddFunctionalMt) {
       LaunchConfig{.grid_dim_x = grid_dim_x, .block_dim_x = 64, .shared_memory_bytes = 256},
       std::move(args),
       ExecutionMode::Functional,
-      "mac500",
+      "xcore1000",
       nullptr);
   ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -1330,7 +1330,7 @@ TEST(HipCycleValidationTest, SharedAtomicAddCycle) {
       LaunchConfig{.grid_dim_x = grid_dim_x, .block_dim_x = 64, .shared_memory_bytes = 256},
       std::move(args),
       ExecutionMode::Cycle,
-      "mac500",
+      "xcore1000",
       nullptr);
   ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -1360,7 +1360,7 @@ TEST(HipCycleValidationTest, SharedAtomicExchFunctionalMt) {
       LaunchConfig{.grid_dim_x = 1, .block_dim_x = 64, .shared_memory_bytes = 256},
       std::move(args),
       ExecutionMode::Functional,
-      "mac500",
+      "xcore1000",
       nullptr);
   ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -1390,7 +1390,7 @@ TEST(HipCycleValidationTest, SharedAtomicExchCycle) {
       LaunchConfig{.grid_dim_x = 1, .block_dim_x = 64, .shared_memory_bytes = 256},
       std::move(args),
       ExecutionMode::Cycle,
-      "mac500",
+      "xcore1000",
       nullptr);
   ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -1426,7 +1426,7 @@ TEST(HipCycleValidationTest, PrivateArraySumFunctionalMt) {
       LaunchConfig{.grid_dim_x = 1, .block_dim_x = 64},
       std::move(args),
       ExecutionMode::Functional,
-      "mac500",
+      "xcore1000",
       nullptr);
   ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -1463,7 +1463,7 @@ TEST(HipCycleValidationTest, PrivateArraySumCycle) {
       LaunchConfig{.grid_dim_x = 1, .block_dim_x = 64},
       std::move(args),
       ExecutionMode::Cycle,
-      "mac500",
+      "xcore1000",
       nullptr);
   ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -1505,7 +1505,7 @@ TEST(HipCycleValidationTest, PrivateLoadStoreFunctionalMt) {
       LaunchConfig{.grid_dim_x = 1, .block_dim_x = 64},
       std::move(args),
       ExecutionMode::Functional,
-      "mac500",
+      "xcore1000",
       nullptr);
   ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -1544,7 +1544,7 @@ TEST(HipCycleValidationTest, PrivateLoadStoreCycle) {
       LaunchConfig{.grid_dim_x = 1, .block_dim_x = 64},
       std::move(args),
       ExecutionMode::Cycle,
-      "mac500",
+      "xcore1000",
       nullptr);
   ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -1601,7 +1601,7 @@ TEST(HipCycleValidationTest, HistogramSharedFunctionalMt) {
         },
         std::move(args),
         ExecutionMode::Functional,
-        "mac500",
+        "xcore1000",
         nullptr);
 
     std::vector<int> observe(observe_count);
@@ -1673,7 +1673,7 @@ TEST(HipCycleValidationTest, HistogramSharedCycle) {
         },
         std::move(args),
         ExecutionMode::Cycle,
-        "mac500",
+        "xcore1000",
         nullptr);
 
     std::vector<int> observe(observe_count);
@@ -1746,7 +1746,7 @@ TEST(HipCycleValidationTest, HistogramSharedObserveTraceIncludesMemoryAddressesA
         },
         std::move(args),
         mode,
-        "mac500",
+        "xcore1000",
         &trace);
     return std::pair{result, trace.events()};
   };

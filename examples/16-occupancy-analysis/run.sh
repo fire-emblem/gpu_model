@@ -21,16 +21,16 @@ if [ ! -f "$DEMO" ]; then
 fi
 
 echo "========================================="
-echo " Occupancy Analysis Demo (built-in mac500)"
+echo " Occupancy Analysis Demo (built-in xcore1000)"
 echo "========================================="
-"$DEMO" --arch mac500
+"$DEMO" --arch xcore1000
 
 echo ""
 echo "========================================="
 echo " Occupancy Analysis Demo (from JSON config)"
 echo "========================================="
-if [ -f "$PROJECT_DIR/configs/gpu_arch/mac500.json" ]; then
-  "$DEMO" --config "$PROJECT_DIR/configs/gpu_arch/mac500.json"
+if [ -f "$PROJECT_DIR/configs/gpu_arch/xcore1000.json" ]; then
+  "$DEMO" --config "$PROJECT_DIR/configs/gpu_arch/xcore1000.json"
 fi
 
 echo ""

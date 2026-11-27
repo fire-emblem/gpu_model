@@ -201,7 +201,7 @@ TEST(ModelRuntimeCoreTest, SimulatesMallocMemcpyLaunchAndSynchronizeFlow) {
         s_restoreexec_b64 s10
         s_endpgm
       )",
-      MetadataBlob{.values = {{"arch", "mac500"}}});
+      MetadataBlob{.values = {{"arch", "xcore1000"}}});
 
   std::vector<int32_t> a(n), b(n), c(n, -1);
   for (uint32_t i = 0; i < n; ++i) {
@@ -250,7 +250,7 @@ TEST(ModelRuntimeCoreTest, ExposesModelDevicePropertiesAndAttributes) {
   EXPECT_FALSE(runtime_api.SetDevice(1));
 
   const auto props = runtime_api.GetDeviceProperties(0);
-  EXPECT_EQ(props.name, "mac500");
+  EXPECT_EQ(props.name, "xcore1000");
   EXPECT_EQ(props.warp_size, 64);
   EXPECT_EQ(props.max_threads_per_block, 1024);
   EXPECT_EQ(props.multi_processor_count, 104);
@@ -330,7 +330,7 @@ TEST(ModelRuntimeCoreTest, RegistersProgramObjectsAndLaunchesByModuleAndKernelNa
   ProgramObject image(
       "const_from_registry",
       R"(
-        .meta arch=mac500
+        .meta arch=xcore1000
         s_load_kernarg s0, 0
         s_load_kernarg s1, 1
         v_get_global_id_x v0
@@ -353,7 +353,7 @@ TEST(ModelRuntimeCoreTest, RegistersProgramObjectsAndLaunchesByModuleAndKernelNa
   const_segment.bytes.resize(table.size() * sizeof(int32_t));
   std::memcpy(const_segment.bytes.data(), table.data(), const_segment.bytes.size());
   ProgramObject image_with_const(image.kernel_name(), image.assembly_text(),
-                                MetadataBlob{.values = {{"arch", "mac500"}}},
+                                MetadataBlob{.values = {{"arch", "xcore1000"}}},
                                 std::move(const_segment));
   ExecutableImageIO::Write(image_path, image_with_const);
 
@@ -466,7 +466,7 @@ TEST(ModelRuntimeCoreTest, LaunchProgramObjectUsesLatestConstantPoolResidency) {
     return ProgramObject(
         kernel_name,
         R"(
-          .meta arch=mac500
+          .meta arch=xcore1000
           s_load_kernarg s0, 0
           s_load_kernarg s1, 1
           v_get_global_id_x v0
@@ -480,7 +480,7 @@ TEST(ModelRuntimeCoreTest, LaunchProgramObjectUsesLatestConstantPoolResidency) {
           s_restoreexec_b64 s10
           s_endpgm
         )",
-        MetadataBlob{.values = {{"arch", "mac500"}}}, std::move(const_segment));
+        MetadataBlob{.values = {{"arch", "xcore1000"}}}, std::move(const_segment));
   };
 
   ModelRuntime runtime_api;
@@ -602,7 +602,7 @@ TEST(ModelRuntimeCoreTest, LoadsSectionedExecutableImageAndLaunchesRegisteredKer
   ProgramObject image(
       "sectioned_registry_kernel",
       R"(
-        .meta arch=mac500
+        .meta arch=xcore1000
         s_load_kernarg s0, 0
         s_load_kernarg s1, 1
         v_get_global_id_x v0
@@ -616,7 +616,7 @@ TEST(ModelRuntimeCoreTest, LoadsSectionedExecutableImageAndLaunchesRegisteredKer
         s_restoreexec_b64 s10
         s_endpgm
       )",
-      MetadataBlob{.values = {{"arch", "mac500"}}});
+      MetadataBlob{.values = {{"arch", "xcore1000"}}});
 
   ExecutableImageIO::Write(path, image);
 
@@ -658,7 +658,7 @@ TEST(HipRuntimeTest, LoadsBundleAndLooseFilesByModuleAndCanUnload) {
   ProgramObject bundle_image(
       "bundle_kernel",
       R"(
-        .meta arch=mac500
+        .meta arch=xcore1000
         s_load_kernarg s0, 0
         s_load_kernarg s1, 1
         v_get_global_id_x v0
@@ -672,7 +672,7 @@ TEST(HipRuntimeTest, LoadsBundleAndLooseFilesByModuleAndCanUnload) {
         s_restoreexec_b64 s10
         s_endpgm
       )",
-      MetadataBlob{.values = {{"arch", "mac500"}}});
+      MetadataBlob{.values = {{"arch", "xcore1000"}}});
   const auto bundle_path = temp_dir / "bundle_kernel.gpubin";
   ProgramBundleIO::Write(bundle_path, bundle_image);
 
@@ -697,7 +697,7 @@ TEST(HipRuntimeTest, LoadsBundleAndLooseFilesByModuleAndCanUnload) {
   {
     std::ofstream meta_file(temp_dir / "stem_kernel.gasm.meta");
     ASSERT_TRUE(static_cast<bool>(meta_file));
-    meta_file << "arch=mac500\n";
+    meta_file << "arch=xcore1000\n";
   }
 
   HipRuntime hooks;
@@ -850,7 +850,7 @@ TEST(ModelRuntimeCoreTest, LaunchesHipExecutableWithEmbeddedFatbin) {
       LaunchConfig{.grid_dim_x = 1, .block_dim_x = 64},
       {},
       ExecutionMode::Functional,
-      "mac500",
+      "xcore1000",
       nullptr);
   ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -1019,7 +1019,7 @@ TEST(ModelRuntimeCoreTest, LaunchesRegisteredEncodedObjectModule) {
       },
       std::move(args),
       ExecutionMode::Functional,
-      "mac500");
+      "xcore1000");
   ASSERT_TRUE(result.ok) << result.error_message;
 
   runtime_api.MemcpyDtoH<float>(c_addr, std::span<float>(c));
@@ -1075,7 +1075,7 @@ TEST(HipRuntimeTest, LaunchProgramObjectPopulatesLastLoadResult) {
       LaunchConfig{.grid_dim_x = 2, .block_dim_x = 64},
       std::move(args),
       ExecutionMode::Functional,
-      "mac500",
+      "xcore1000",
       nullptr);
   ASSERT_TRUE(result.ok) << result.error_message;
   ASSERT_TRUE(result.program_cycle_stats.has_value());
@@ -1150,7 +1150,7 @@ TEST(HipRuntimeTest, EncodedCycleLaunchEmitsAdvancingTraceCycles) {
       LaunchConfig{.grid_dim_x = 2, .block_dim_x = 64},
       std::move(args),
       ExecutionMode::Cycle,
-      "mac500",
+      "xcore1000",
       &trace);
   ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -1220,7 +1220,7 @@ TEST(HipRuntimeTest, EncodedCycleLaunchReportsCacheAndSharedBankStats) {
       LaunchConfig{.grid_dim_x = 2, .block_dim_x = 64},
       std::move(args),
       ExecutionMode::Cycle,
-      "mac500",
+      "xcore1000",
       nullptr);
   ASSERT_TRUE(result.ok) << result.error_message;
   EXPECT_GT(result.stats.global_loads, 0u);
@@ -1280,7 +1280,7 @@ TEST(HipRuntimeTest, EncodedCycleLaunchEmitsArriveTraceForMemoryOps) {
       LaunchConfig{.grid_dim_x = 2, .block_dim_x = 64},
       std::move(args),
       ExecutionMode::Cycle,
-      "mac500",
+      "xcore1000",
       &trace);
   ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -1301,7 +1301,7 @@ TEST(HipRuntimeTest, EncodedCycleRespectsApResidentBlockLimit) {
     GTEST_SKIP() << "required HIP/LLVM tools not available";
   }
 
-  const auto spec = ArchRegistry::Get("mac500");
+  const auto spec = ArchRegistry::Get("xcore1000");
   ASSERT_NE(spec, nullptr);
 
   const auto temp_dir = MakeUniqueTempDir("gpu_model_runtime_cycle_resident_blocks");
@@ -1335,7 +1335,7 @@ TEST(HipRuntimeTest, EncodedCycleRespectsApResidentBlockLimit) {
       },
       {},
       ExecutionMode::Cycle,
-      "mac500",
+      "xcore1000",
       &trace);
   ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -1360,7 +1360,7 @@ TEST(HipRuntimeTest, EncodedCycleDelaysBackfillByBlockLaunchTiming) {
     GTEST_SKIP() << "required HIP/LLVM tools not available";
   }
 
-  const auto spec = ArchRegistry::Get("mac500");
+  const auto spec = ArchRegistry::Get("xcore1000");
   ASSERT_NE(spec, nullptr);
 
   const auto temp_dir = MakeUniqueTempDir("gpu_model_runtime_cycle_block_launch_delay");
@@ -1401,7 +1401,7 @@ TEST(HipRuntimeTest, EncodedCycleDelaysBackfillByBlockLaunchTiming) {
       },
       {},
       ExecutionMode::Cycle,
-      "mac500",
+      "xcore1000",
       &trace);
   ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -1457,7 +1457,7 @@ TEST(HipRuntimeTest, EncodedCycleEmitsWarpSwitchStallBetweenTwoWaves) {
       LaunchConfig{.grid_dim_x = 1, .block_dim_x = 320},
       std::move(args),
       ExecutionMode::Cycle,
-      "mac500",
+      "xcore1000",
       &trace);
   ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -1478,7 +1478,7 @@ TEST(HipRuntimeTest, EncodedCycleStandbyBlockDoesNotLaunchUntilActiveSlotOpens) 
     GTEST_SKIP() << "required HIP/LLVM tools not available";
   }
 
-  const auto spec = ArchRegistry::Get("mac500");
+  const auto spec = ArchRegistry::Get("xcore1000");
   ASSERT_NE(spec, nullptr);
 
   const auto temp_dir = MakeUniqueTempDir("gpu_model_runtime_cycle_standby_launch");
@@ -1513,7 +1513,7 @@ TEST(HipRuntimeTest, EncodedCycleStandbyBlockDoesNotLaunchUntilActiveSlotOpens) 
       LaunchConfig{.grid_dim_x = 1 + spec->total_ap_count(), .block_dim_x = 1024},
       std::move(args),
       ExecutionMode::Cycle,
-      "mac500",
+      "xcore1000",
       &trace);
   ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -1538,7 +1538,7 @@ TEST(HipRuntimeTest, EncodedCycleStandbyWavePromotesAfterActiveWaveExits) {
     GTEST_SKIP() << "required HIP/LLVM tools not available";
   }
 
-  const auto spec = ArchRegistry::Get("mac500");
+  const auto spec = ArchRegistry::Get("xcore1000");
   ASSERT_NE(spec, nullptr);
 
   const auto temp_dir = MakeUniqueTempDir("gpu_model_runtime_cycle_standby_promote");
@@ -1573,7 +1573,7 @@ TEST(HipRuntimeTest, EncodedCycleStandbyWavePromotesAfterActiveWaveExits) {
       LaunchConfig{.grid_dim_x = spec->total_ap_count() + 1, .block_dim_x = 1024},
       std::move(args),
       ExecutionMode::Cycle,
-      "mac500",
+      "xcore1000",
       &trace);
   ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -1593,7 +1593,7 @@ TEST(HipRuntimeTest, EncodedCycleBarrierWaitingWaveYieldsActiveSlotUntilRelease)
     GTEST_SKIP() << "required HIP/LLVM tools not available";
   }
 
-  const auto spec = ArchRegistry::Get("mac500");
+  const auto spec = ArchRegistry::Get("xcore1000");
   ASSERT_NE(spec, nullptr);
 
   const auto temp_dir = MakeUniqueTempDir("gpu_model_runtime_cycle_barrier_yield");
@@ -1631,7 +1631,7 @@ TEST(HipRuntimeTest, EncodedCycleBarrierWaitingWaveYieldsActiveSlotUntilRelease)
       },
       std::move(args),
       ExecutionMode::Cycle,
-      "mac500",
+      "xcore1000",
       &trace);
   ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -1704,7 +1704,7 @@ TEST(ModelRuntimeCoreTest, LaunchesHipVecAddExecutableAndValidatesOutput) {
       LaunchConfig{.grid_dim_x = 3, .block_dim_x = 128},
       std::move(args),
       ExecutionMode::Functional,
-      "mac500",
+      "xcore1000",
       nullptr);
   ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -1782,7 +1782,7 @@ TEST(ModelRuntimeCoreTest, LaunchesHipFmaLoopExecutableAndValidatesOutput) {
       LaunchConfig{.grid_dim_x = 3, .block_dim_x = 128},
       std::move(args),
       ExecutionMode::Functional,
-      "mac500",
+      "xcore1000",
       nullptr);
   ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -1855,7 +1855,7 @@ TEST(ModelRuntimeCoreTest, LaunchesHipBiasChainExecutableAndValidatesOutput) {
       LaunchConfig{.grid_dim_x = 3, .block_dim_x = 64},
       std::move(args),
       ExecutionMode::Functional,
-      "mac500",
+      "xcore1000",
       nullptr);
   ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -1919,7 +1919,7 @@ TEST(ModelRuntimeCoreTest, LaunchesHipVecAddExecutableAtLargeScaleAndValidatesOu
       LaunchConfig{.grid_dim_x = 30, .block_dim_x = 1024},
       std::move(args),
       ExecutionMode::Functional,
-      "mac500",
+      "xcore1000",
       nullptr);
   ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -2001,7 +2001,7 @@ TEST(ModelRuntimeCoreTest, LaunchesHipVecAddExecutableAcrossLaunchShapes) {
         LaunchConfig{.grid_dim_x = test_case.grid_dim_x, .block_dim_x = test_case.block_dim_x},
         std::move(args),
         ExecutionMode::Functional,
-        "mac500",
+        "xcore1000",
         nullptr);
     ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -2060,7 +2060,7 @@ TEST(ModelRuntimeCoreTest, LaunchesHipTwoDimensionalExecutable) {
       LaunchConfig{.grid_dim_x = 2, .grid_dim_y = 2, .block_dim_x = 8, .block_dim_y = 4},
       std::move(args),
       ExecutionMode::Functional,
-      "mac500",
+      "xcore1000",
       nullptr);
   ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -2124,7 +2124,7 @@ TEST(ModelRuntimeCoreTest, LaunchesHipThreeDimensionalHiddenArgsExecutable) {
       },
       std::move(args),
       ExecutionMode::Functional,
-      "mac500",
+      "xcore1000",
       nullptr);
   ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -2185,7 +2185,7 @@ TEST(ModelRuntimeCoreTest, LaunchesHipThreeDimensionalBuiltinIdsExecutable) {
       },
       std::move(args),
       ExecutionMode::Functional,
-      "mac500",
+      "xcore1000",
       &trace);
   ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -2272,7 +2272,7 @@ TEST(ModelRuntimeCoreTest, LaunchesHipMixedArgsAggregateExecutable) {
       LaunchConfig{.grid_dim_x = 1, .block_dim_x = 64},
       std::move(args),
       ExecutionMode::Functional,
-      "mac500",
+      "xcore1000",
       nullptr);
   ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -2343,7 +2343,7 @@ TEST(ModelRuntimeCoreTest, LaunchesHipDynamicSharedExecutable) {
       },
       std::move(args),
       ExecutionMode::Functional,
-      "mac500",
+      "xcore1000",
       nullptr);
   ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -2407,7 +2407,7 @@ TEST(ModelRuntimeCoreTest, LaunchesHipAtomicCountExecutable) {
         LaunchConfig{.grid_dim_x = test_case.grid_dim_x, .block_dim_x = test_case.block_dim_x},
         std::move(args),
         ExecutionMode::Functional,
-        "mac500",
+        "xcore1000",
         nullptr);
     ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -2452,7 +2452,7 @@ TEST(ModelRuntimeCoreTest, LaunchesLlvmMcAggregateByValueObject) {
       LaunchConfig{.grid_dim_x = 1, .block_dim_x = 64},
       std::move(args),
       ExecutionMode::Functional,
-      "mac500",
+      "xcore1000",
       nullptr);
   ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -2498,7 +2498,7 @@ TEST(ModelRuntimeCoreTest, LaunchesLlvmMcThreeDimensionalHiddenArgsObject) {
       config,
       std::move(args),
       ExecutionMode::Functional,
-      "mac500",
+      "xcore1000",
       nullptr);
   ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -2532,7 +2532,7 @@ TEST(ModelRuntimeCoreTest, LaunchesLlvmMcFallbackAbiObject) {
       LaunchConfig{.grid_dim_x = 1, .block_dim_x = 64},
       std::move(args),
       ExecutionMode::Functional,
-      "mac500",
+      "xcore1000",
       &trace);
   ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -2617,7 +2617,7 @@ TEST(ModelRuntimeCoreTest, LaunchesHipSoftmaxExecutable) {
       LaunchConfig{.grid_dim_x = 1, .block_dim_x = 64},
       std::move(args),
       ExecutionMode::Functional,
-      "mac500",
+      "xcore1000",
       nullptr);
   ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -2688,7 +2688,7 @@ TEST(ModelRuntimeCoreTest, LaunchesHipBlockReduceExecutable) {
       LaunchConfig{.grid_dim_x = grid_dim, .block_dim_x = block_dim},
       std::move(args),
       ExecutionMode::Functional,
-      "mac500",
+      "xcore1000",
       nullptr);
   ASSERT_TRUE(result.ok) << result.error_message;
 
@@ -2747,7 +2747,7 @@ TEST(ModelRuntimeCoreTest, LaunchesHipMfmaExecutable) {
       LaunchConfig{.grid_dim_x = 1, .block_dim_x = 64},
       std::move(args),
       ExecutionMode::Functional,
-      "mac500",
+      "xcore1000",
       &trace);
   ASSERT_TRUE(result.ok) << result.error_message;
   runtime_api.MemcpyDtoH<float>(out_addr, std::span<float>(&output, 1));
@@ -2881,7 +2881,7 @@ TEST(ModelRuntimeCoreTest, LaunchesHipSharedReverseExecutableAndValidatesOutput)
       LaunchConfig{.grid_dim_x = 2, .block_dim_x = 64},
       std::move(args),
       ExecutionMode::Functional,
-      "mac500",
+      "xcore1000",
       nullptr);
   ASSERT_TRUE(result.ok) << result.error_message;
 

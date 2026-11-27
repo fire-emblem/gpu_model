@@ -9,7 +9,7 @@ namespace gpu_model {
 namespace {
 
 TEST(SemanticHandlerTest, DispatchesBuiltinAndScalarAluFamilies) {
-  const auto spec = ArchRegistry::Get("mac500");
+  const auto spec = ArchRegistry::Get("xcore1000");
   ASSERT_NE(spec, nullptr);
 
   InstructionBuilder builder;
@@ -58,7 +58,7 @@ TEST(SemanticHandlerTest, DispatchesBuiltinAndScalarAluFamilies) {
 }
 
 TEST(SemanticHandlerTest, BuildsScalarFirstBitSetPlan) {
-  const auto spec = ArchRegistry::Get("mac500");
+  const auto spec = ArchRegistry::Get("xcore1000");
   ASSERT_NE(spec, nullptr);
 
   InstructionBuilder builder;
@@ -104,7 +104,7 @@ TEST(SemanticHandlerTest, BuildsScalarFirstBitSetPlan) {
 }
 
 TEST(SemanticHandlerTest, BuildsUnsignedScalarMinMaxPlans) {
-  const auto spec = ArchRegistry::Get("mac500");
+  const auto spec = ArchRegistry::Get("xcore1000");
   ASSERT_NE(spec, nullptr);
 
   InstructionBuilder builder;

@@ -15,6 +15,8 @@
 - [memory-hierarchy-interface-reservation.md](./memory-hierarchy-interface-reservation.md)
 - [architecture/high-level-design.md](./architecture/high-level-design.md)
 - [architecture/low-level-design.md](./architecture/low-level-design.md)
+- [architecture/xcore1000/README.md](./architecture/xcore1000/README.md) — MetaX C500 / xcore1000 Golden ISA 与代际接口
+- [architecture/xcore1000/isa/README.md](./architecture/xcore1000/isa/README.md) — MAP500 完整 ISA 参考（572 指令 / 11 encoding，生成物）
 
 补充说明：
 
@@ -37,6 +39,7 @@
 
 - [architecture/project_architecture_refactor_analysis.md](./architecture/project_architecture_refactor_analysis.md)
 - [architecture/src_quality_priority_analysis.md](./architecture/src_quality_priority_analysis.md)
+- [architecture/xcore1000/model-architecture-analysis.md](./architecture/xcore1000/model-architecture-analysis.md) — 当前执行架构与 xcore1000 适配缺口分析
 - [wave32-vs-wave64-research.md](./wave32-vs-wave64-research.md) — RDNA wave32 vs GCN wave64 架构研究报告
 - [cycle-timeline-validation.md](./cycle-timeline-validation.md) — cycle timeline 验证记录
 

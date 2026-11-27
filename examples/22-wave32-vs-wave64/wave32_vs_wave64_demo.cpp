@@ -1,8 +1,8 @@
 /// Wave32 vs Wave64 Comparison Demo
 ///
-/// Runs the same kernel profiles against wave32 (RDNA) and wave64 (GCN/CDNA)
-/// architecture configs, comparing occupancy, wave scheduling, and resource
-/// utilization to inform architectural design decisions.
+/// Runs the same kernel profiles against wave32 (RDNA) and wave64 (GCN/CDNA and
+/// MetaX C500) architecture configs, comparing occupancy, wave scheduling, and
+/// resource utilization to inform architectural design decisions.
 ///
 /// Usage:
 ///   ./build-ninja/gpu_model_wave32_vs_wave64_demo [--json]
@@ -136,14 +136,14 @@ std::vector<KernelProfile> MakeKernelProfiles() {
 // ---------------------------------------------------------------------------
 
 struct ArchEntry {
-  std::string label;     // e.g. "wave64:mac500"
+  std::string label;     // e.g. "wave64:xcore1000"
   std::string config;    // config path or registry name
   bool from_file;        // true = LoadArchConfig, false = ArchRegistry::Get
 };
 
 std::vector<ArchEntry> MakeArchEntries() {
   return {
-      {"wave64:mac500", "mac500", false},
+      {"wave64:xcore1000", "xcore1000", false},
       {"wave64:gfx90a", "configs/gpu_arch/gfx90a.json", true},
       {"wave32:gfx1100", "configs/gpu_arch/gfx1100.json", true},
       {"wave32:gfx1201", "configs/gpu_arch/gfx1201.json", true},

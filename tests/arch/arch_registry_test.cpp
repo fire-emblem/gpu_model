@@ -6,13 +6,13 @@
 namespace gpu_model {
 namespace {
 
-TEST(ArchRegistryTest, Mac500SpecExists) {
-  const auto spec = ArchRegistry::Get("mac500");
+TEST(ArchRegistryTest, Xcore1000SpecExists) {
+  const auto spec = ArchRegistry::Get("xcore1000");
   EXPECT_NE(spec, nullptr);
 }
 
-TEST(ArchRegistryTest, Mac500FieldsMatchDesign) {
-  const auto spec = ArchRegistry::Get("mac500");
+TEST(ArchRegistryTest, Xcore1000FieldsMatchDesign) {
+  const auto spec = ArchRegistry::Get("xcore1000");
   ASSERT_NE(spec, nullptr);
   EXPECT_EQ(spec->wave_size, 64u);
   EXPECT_EQ(spec->dpc_count, 8u);

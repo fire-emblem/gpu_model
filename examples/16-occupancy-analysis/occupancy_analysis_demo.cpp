@@ -9,7 +9,7 @@ using namespace gpu_model;
 
 int main(int argc, char* argv[]) {
   std::string config_path;
-  std::string arch_name = "mac500";
+  std::string arch_name = "xcore1000";
 
   // Parse command-line arguments
   for (int i = 1; i < argc; ++i) {
@@ -34,7 +34,7 @@ int main(int argc, char* argv[]) {
     spec = ArchRegistry::Get(arch_name);
     if (!spec) {
       std::cerr << "Unknown arch: " << arch_name
-                << " (available: mac500)\n";
+                << " (available: xcore1000)\n";
       return 1;
     }
   }

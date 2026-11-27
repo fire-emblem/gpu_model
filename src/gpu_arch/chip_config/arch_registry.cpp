@@ -6,7 +6,7 @@
 
 namespace gpu_model::detail {
 
-std::shared_ptr<const GpuArchSpec> MakeMac500Spec();
+std::shared_ptr<const GpuArchSpec> MakeXcore1000Spec();
 
 }  // namespace gpu_model::detail
 
@@ -15,10 +15,15 @@ namespace gpu_model {
 namespace {
 
 std::unordered_map<std::string, std::shared_ptr<const GpuArchSpec>>& GetRegistry() {
-  static auto* registry =
-      new std::unordered_map<std::string, std::shared_ptr<const GpuArchSpec>>{
-          {"mac500", detail::MakeMac500Spec()},
-      };
+  static auto* registry = [] {
+    // One spec instance backs both the canonical xcore1000 name and the C500
+    // market alias used by MetaX tooling.
+    auto spec = detail::MakeXcore1000Spec();
+    return new std::unordered_map<std::string, std::shared_ptr<const GpuArchSpec>>{
+        {"xcore1000", spec},
+        {"c500", spec},
+    };
+  }();
   return *registry;
 }
 

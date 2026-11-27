@@ -18,7 +18,7 @@ class TraceSink;
 struct DeviceLoadResult;
 
 struct LaunchRequest {
-  std::string arch_name = "mac500";
+  std::string arch_name = "xcore1000";
   const ExecutableKernel* kernel = nullptr;
   const ProgramObject* program_object = nullptr;
   const DeviceLoadResult* device_load = nullptr;
