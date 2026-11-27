@@ -14,6 +14,7 @@
 
 #include "instruction/decode/xcore/xcore_binary_decoder.h"
 #include "state/memory/memory_system.h"
+#include "utils/math/float_convert.h"
 
 namespace gpu_model::xcore {
 
@@ -255,9 +256,107 @@ bool CompareValues(std::string_view predicate, bool is_float, bool is_signed,
   return false;
 }
 
+uint16_t FloatToHalf(float value) {
+  const uint32_t bits = std::bit_cast<uint32_t>(value);
+  const uint32_t sign = (bits >> 16u) & 0x8000u;
+  const int32_t exponent = static_cast<int32_t>((bits >> 23u) & 0xffu) - 127 + 15;
+  const uint32_t mantissa = bits & 0x7fffffu;
+  if (exponent <= 0) {
+    if (exponent < -10) {
+      return static_cast<uint16_t>(sign);
+    }
+    const uint32_t shifted = (mantissa | 0x800000u) >> (1 - exponent);
+    return static_cast<uint16_t>(sign | (shifted >> 13u));
+  }
+  if (exponent >= 31) {
+    if ((bits & 0x7fffffffu) > 0x7f800000u) {
+      return static_cast<uint16_t>(sign | 0x7e00u);
+    }
+    return static_cast<uint16_t>(sign | 0x7c00u);
+  }
+  return static_cast<uint16_t>(sign | (static_cast<uint32_t>(exponent) << 10u) |
+                               (mantissa >> 13u));
+}
+
+bool ApplyConversion(std::string_view operation, uint64_t a, uint64_t& result) {
+  if (operation == "ConvertI32ToF32" || operation == "ConvertU32ToF32") {
+    const float value = operation == "ConvertI32ToF32"
+                            ? static_cast<float>(static_cast<int32_t>(a))
+                            : static_cast<float>(static_cast<uint32_t>(a));
+    result = std::bit_cast<uint32_t>(value);
+    return true;
+  }
+  if (operation == "ConvertF32ToI32") {
+    result = static_cast<uint64_t>(static_cast<int32_t>(
+        std::bit_cast<float>(static_cast<uint32_t>(a))));
+    return true;
+  }
+  if (operation == "ConvertF32ToU32") {
+    result = static_cast<uint64_t>(static_cast<uint32_t>(
+        std::bit_cast<float>(static_cast<uint32_t>(a))));
+    return true;
+  }
+  if (operation == "ConvertF32ToU8") {
+    result = static_cast<uint64_t>(static_cast<uint8_t>(
+        std::bit_cast<float>(static_cast<uint32_t>(a))));
+    return true;
+  }
+  if (operation == "ConvertF16ToF32") {
+    result = std::bit_cast<uint32_t>(
+        HalfToFloat(static_cast<uint16_t>(a)));
+    return true;
+  }
+  if (operation == "ConvertF32ToF16") {
+    result = FloatToHalf(std::bit_cast<float>(static_cast<uint32_t>(a)));
+    return true;
+  }
+  if (operation == "ConvertI16ToF16") {
+    result = FloatToHalf(static_cast<float>(static_cast<int16_t>(a)));
+    return true;
+  }
+  if (operation == "ConvertU16ToF16") {
+    result = FloatToHalf(static_cast<float>(static_cast<uint16_t>(a)));
+    return true;
+  }
+  if (operation == "ConvertF16ToI16") {
+    result = static_cast<uint64_t>(
+        static_cast<int16_t>(HalfToFloat(static_cast<uint16_t>(a))));
+    return true;
+  }
+  if (operation == "ConvertF16ToU16") {
+    result = static_cast<uint64_t>(
+        static_cast<uint16_t>(HalfToFloat(static_cast<uint16_t>(a))));
+    return true;
+  }
+  if (operation == "ConvertB0ToF32") {
+    result = std::bit_cast<uint32_t>(
+        static_cast<float>(static_cast<uint8_t>(a & 0xffu)));
+    return true;
+  }
+  if (operation == "ConvertB1ToF32") {
+    result = std::bit_cast<uint32_t>(
+        static_cast<float>(static_cast<uint8_t>((a >> 8u) & 0xffu)));
+    return true;
+  }
+  if (operation == "ConvertB2ToF32") {
+    result = std::bit_cast<uint32_t>(
+        static_cast<float>(static_cast<uint8_t>((a >> 16u) & 0xffu)));
+    return true;
+  }
+  if (operation == "ConvertB3ToF32") {
+    result = std::bit_cast<uint32_t>(
+        static_cast<float>(static_cast<uint8_t>((a >> 24u) & 0xffu)));
+    return true;
+  }
+  return false;
+}
+
 bool ApplyOperation(std::string_view operation, bool is_float,
                     bool is_signed, uint32_t bits, uint64_t a, uint64_t b,
                     uint64_t c, uint64_t& result) {
+  if (operation.starts_with("Convert")) {
+    return ApplyConversion(operation, a, result);
+  }
   const uint64_t mask = WidthMask(bits);
   if (is_float) {
     if (bits == 64) {
@@ -279,6 +378,30 @@ bool ApplyOperation(std::string_view operation, bool is_float,
         value = std::min(lhs, rhs);
       } else if (operation == "Max") {
         value = std::max(lhs, rhs);
+      } else if (operation == "Sqrt") {
+        value = std::sqrt(lhs);
+      } else if (operation == "Rcp" || operation == "RcpI") {
+        value = 1.0 / lhs;
+      } else if (operation == "Rsq") {
+        value = 1.0 / std::sqrt(lhs);
+      } else if (operation == "Exp") {
+        value = std::exp2(lhs);
+      } else if (operation == "Log") {
+        value = std::log2(lhs);
+      } else if (operation == "Sin") {
+        value = std::sin(lhs);
+      } else if (operation == "Cos") {
+        value = std::cos(lhs);
+      } else if (operation == "Floor") {
+        value = std::floor(lhs);
+      } else if (operation == "Ceil") {
+        value = std::ceil(lhs);
+      } else if (operation == "Truncate") {
+        value = std::trunc(lhs);
+      } else if (operation == "RoundNearest") {
+        value = std::nearbyint(lhs);
+      } else if (operation == "Fract") {
+        value = lhs - std::floor(lhs);
       } else {
         return false;
       }
@@ -304,6 +427,30 @@ bool ApplyOperation(std::string_view operation, bool is_float,
         value = std::min(lhs, rhs);
       } else if (operation == "Max") {
         value = std::max(lhs, rhs);
+      } else if (operation == "Sqrt") {
+        value = std::sqrt(lhs);
+      } else if (operation == "Rcp" || operation == "RcpI") {
+        value = 1.0f / lhs;
+      } else if (operation == "Rsq") {
+        value = 1.0f / std::sqrt(lhs);
+      } else if (operation == "Exp") {
+        value = std::exp2(lhs);
+      } else if (operation == "Log") {
+        value = std::log2(lhs);
+      } else if (operation == "Sin") {
+        value = std::sin(lhs);
+      } else if (operation == "Cos") {
+        value = std::cos(lhs);
+      } else if (operation == "Floor") {
+        value = std::floor(lhs);
+      } else if (operation == "Ceil") {
+        value = std::ceil(lhs);
+      } else if (operation == "Truncate") {
+        value = std::trunc(lhs);
+      } else if (operation == "RoundNearest") {
+        value = std::nearbyint(lhs);
+      } else if (operation == "Fract") {
+        value = lhs - std::floor(lhs);
       } else {
         return false;
       }
@@ -380,6 +527,14 @@ bool ApplyOperation(std::string_view operation, bool is_float,
     result = std::popcount(lhs);
   } else if (operation == "CountZero") {
     result = bits - std::popcount(lhs);
+  } else if (operation == "MaskedBitCount") {
+    result = std::popcount(lhs & rhs);
+  } else if (operation == "ReverseBits") {
+    uint64_t reversed = 0;
+    for (uint32_t index = 0; index < bits; ++index) {
+      reversed = (reversed << 1u) | ((lhs >> index) & 1u);
+    }
+    result = reversed;
   } else if (operation == "CountLeadingZero") {
     result = bits == 64
                  ? std::countl_zero(lhs)
