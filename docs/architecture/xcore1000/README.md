@@ -113,6 +113,51 @@ mxobjdump-open --print-code --print-instruction-encoding <host.out>
 - 未支持的代际不得注册 `GpuArchSpec` 或 ISA 表，查询必须显式返回 unsupported。
 - 设备/算力参数必须记录来源（macainfo、mx-smi、maca_kernel_doctor、tilefoundry、实测校准），未知字段保持为空。
 
-## 6. 相关分析
+## 6. LLVM MetaXGPU backend 交叉核对（仅 xcore1000）
+
+来源：MetaXGPU LLVM 后端的 `llvm/lib/Target/MetaXGPU`。本仓库只提取 **xcore1000**；`xcore1500`、`xcore1600`、`xcore2500` 的字段留空，不写入任何推测数据。
+
+生成物：
+
+- `configs/isa/xcore1000/metaxgpu_backend.json` — 后端指令表、编码 summary、微架构参数、调度模型、异步计数器和 golden ISA 交叉核对
+- `configs/isa/xcore1000/metaxgpu_backend_isa.csv` — 合并后的逐指令扁平列表（600 行 = 570 条两边共有 + 28 条仅 LLVM + 2 条仅 Excel）
+- `docs/architecture/xcore1000/llvm-metaxgpu-backend.md` — 可读报告
+- `tools/xcore_isa/extract_metaxgpu_backend.py` — 提取脚本
+
+```bash
+python3 tools/xcore_isa/extract_metaxgpu_backend.py
+python3 tools/xcore_isa/extract_metaxgpu_backend.py --check
+```
+
+ISA 交叉核对结论：
+
+- Golden workbook 572 条，LLVM xcore1000 598 个 mnemonic，570 条交集；570 条共有指令的 opcode **全部一致**（0 mismatch）
+- 28 条仅 LLVM：MTE1 的 `CVT_F32TOTF32`/`CVT_F32TOBF16`/`CVT_PK_F8TOF16`/`CVT_PK_BF8TOF16`、MTE2A 的 12 条 `CVT_PK4_*`、MTE3 的 11 条 MMA/FMA（含 BF16/F8/BF8/TF32/TF64）、STE1 的 `KILL_MX`
+- 2 条仅 workbook：`KILL`（LLVM 侧改名为 `KILL_MX`）、`INV_KL1`（LLVM 只在 xcore2000 定义）
+- 11 种 encoding 的 ID、opcode 位段和指令宽度与 golden workbook 一致；GVM 重复 opcode 由 `SEG[28:27]` 区分，MTE3 的重复 opcode 是汇编别名
+
+微架构参数（xcore1000）：
+
+- warp 64；shared memory 64 KiB/AP；max warps/PEU = 8；PEU/AP = 4；barriers/AP = 16；block size 1..1024（默认 512）
+- STReg（scalar）：104 个可寻址、800 个物理寄存器、分配粒度 16、额外保留 4、trap 保留 16
+- MTReg（vector）：256 个可寻址、512 个物理寄存器、分配粒度 8
+- private memory 512 KiB/thread（32 MiB/warp）；BSM 分配粒度 512 B；xmsk/cmsk 均为 64 位
+- 异步计数器：`SLCNT`（LDU）、`BSMCNT`（shared）、`GVMCNT`（global/private/generic）、`EXPCNT`（export）、`ASYNC`
+
+调度模型（LLVM cost model，**不是硬件实测周期**）：
+
+- `IssueWidth=1`；buffer：branch 1、export 7、GVM arrive 63、BSM arrive 15、scalar arrive 1
+- latency：branch 5、export 4、SALU 1、SCMP 2、VCMP 4、VALU 1、VMEM 120、SMEM 6、BSM 5、barrier 500
+- cycle 校准只能把这些值当作排序种子，不能直接当成 C500 物理周期
+
+与 `configs/gpu_arch/xcore1000.json` 的交叉核对：
+
+- 一致：warp size、shared memory、resident waves/PEU、barrier slots、STReg/MTReg 物理总数
+- 需核对：模型配置的 VGPR/SGPR 分配粒度（16/8）与 LLVM MTReg/STReg 粒度（8/16）相反，疑似命名映射互换
+- `max_resident_blocks_per_ap=2` 是固定值；LLVM 公式随 block size 变化（64/512/1024 threads → 32/4/2）
+- `max_issuable_waves_per_peu=4` 是模型调度参数，LLVM 无对应字段
+
+## 7. 相关分析
 
 - [model-architecture-analysis.md](./model-architecture-analysis.md) — 当前 modeled/encoded 两条执行路径、共享状态、xcore1000 缺口矩阵、vecadd 逐指令映射与 cycle 校准接口。
+- [llvm-metaxgpu-backend.md](./llvm-metaxgpu-backend.md) — LLVM MetaXGPU 后端 ISA/微架构完整提取与逐指令列表（生成物）。

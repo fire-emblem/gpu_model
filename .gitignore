@@ -16,7 +16,9 @@ Testing/
 .humanize/
 .zread/
 # Pre-built toolchain (hipcc, llvm, conda, mold)
-tools/
+tools/*
+!tools/hipcc_cache.sh
+!tools/xcore_isa/
 .omc/
 anti_pattern_report.txt
 

@@ -276,6 +276,8 @@ Occupancy is computed automatically at launch time when kernel metadata provides
 
 The MAP500 golden ISA lives in `docs/architecture/xcore1000/map500_ISA_golden_v1.5.xlsx` (572 instructions, 11 encodings). Regenerate all checked-in artefacts with `python3 tools/xcore_isa/extract_map500_isa.py` and verify with `--check`. Outputs: `configs/isa/xcore1000/map500_isa_v1.5.json`, `map500_isa_coverage.json`, `map500_isa_index.csv`, `src/instruction/decode/xcore/internal/generated_xcore1000_isa_table.{h,cpp}`, and the readable reference under `docs/architecture/xcore1000/isa/` (including `opcode-classification.md` with operation/data-type/width/operand-schema details). See `docs/architecture/xcore1000/README.md` for the generation matrix, verified C500 device facts, and launch-ABI notes.
 
+The compiler-visible view is cross-checked against the MetaXGPU LLVM backend for xcore1000 only. Regenerate with `python3 tools/xcore_isa/extract_metaxgpu_backend.py` and verify with `--check`; outputs are `configs/isa/xcore1000/metaxgpu_backend.json`, `metaxgpu_backend_isa.csv`, and `docs/architecture/xcore1000/llvm-metaxgpu-backend.md`. The extract reports 598 LLVM mnemonics vs 572 golden instructions (570 common, 0 opcode mismatches for common instructions) plus register/scheduler/async-counter facts. Later generations are intentionally left blank.
+
 ## Engineering Constraints (from AGENTS.md)
 
 **Important:** See `AGENTS.md` for the complete engineering constraints. Key points:
