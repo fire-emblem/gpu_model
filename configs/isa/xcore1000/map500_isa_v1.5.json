@@ -728,7 +728,7 @@
           "hi": 23,
           "lo": 15,
           "description": "Source 1 whose value is specified as above.",
-          "values_ref": "MTREG",
+          "values_ref": "SRC0",
           "values": []
         },
         {

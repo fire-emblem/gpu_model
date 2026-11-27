@@ -110,6 +110,10 @@ add_library(gpu_model STATIC
   # instruction/decode/xcore/
   src/instruction/decode/xcore/xcore_isa_table.cpp
   src/instruction/decode/xcore/internal/generated_xcore1000_isa_table.cpp
+  src/instruction/decode/xcore/internal/generated_xcore1000_opcodes.cpp
+  src/instruction/decode/xcore/xcore_binary_decoder.cpp
+  # xcore/
+  src/xcore/xcore_machine.cpp
   # instruction/semantics/
   src/instruction/semantics/encoded_handler.cpp
   src/instruction/semantics/branch/branch_handlers.cpp

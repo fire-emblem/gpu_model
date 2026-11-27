@@ -1,9 +1,11 @@
 #include "execution/internal/plan/semantic_handler.h"
 
 #include <algorithm>
+#include <array>
 #include <bit>
 #include <bitset>
 #include <cstdint>
+#include <cstring>
 #include <stdexcept>
 #include <utility>
 #include <vector>
@@ -1031,6 +1033,116 @@ class SyncSpecialHandler final : public ISemanticHandler {
   SemanticFamily family_;
 };
 
+class XcoreHandler final : public ISemanticHandler {
+ public:
+  SemanticFamily family() const override { return SemanticFamily::Xcore; }
+
+  OpPlan Build(const Instruction& instruction,
+               const WaveContext& wave,
+               const ExecutionContext& context) const override {
+    OpPlan plan;
+    switch (instruction.opcode) {
+      case Opcode::LduScalar: {
+        const auto [dest_first, dest_last] = RequireScalarRange(instruction.operands.at(0));
+        (void)dest_last;
+        const uint32_t base = RequireScalarReg(instruction.operands.at(1));
+        const int64_t offset = AsSigned(ReadScalarOperand(instruction.operands.at(2), wave));
+        const uint32_t bytes = static_cast<uint32_t>(instruction.operands.at(3).immediate);
+        if (bytes == 0 || bytes > 256 || bytes % 4 != 0) {
+          throw std::invalid_argument("unsupported LDU width");
+        }
+        const uint64_t addr = wave.sgpr.Read(base) + static_cast<uint64_t>(offset);
+        std::array<std::byte, 256> buffer{};
+        bool found = false;
+        for (const auto pool : {MemoryPoolKind::Kernarg, MemoryPoolKind::Constant,
+                                MemoryPoolKind::RawData, MemoryPoolKind::Managed,
+                                MemoryPoolKind::Global, MemoryPoolKind::Code}) {
+          if (!context.memory.HasRange(pool, addr, bytes)) {
+            continue;
+          }
+          context.memory.Read(pool, addr, std::span<std::byte>(buffer.data(), bytes));
+          found = true;
+          break;
+        }
+        if (!found) {
+          throw std::invalid_argument("LDU address does not map to a model memory pool");
+        }
+        const uint32_t dword_count = bytes / 4;
+        for (uint32_t index = 0; index < dword_count; ++index) {
+          uint32_t value = 0;
+          std::memcpy(&value, buffer.data() + index * 4, sizeof(value));
+          plan.scalar_writes.push_back(
+              ScalarWrite{.reg_index = dest_first + index, .value = value});
+        }
+        return plan;
+      }
+      case Opcode::CmpLtI32Mask: {
+        const uint32_t dest = RequireScalarReg(instruction.operands.at(0));
+        uint64_t mask = 0;
+        for (uint32_t lane = 0; lane < wave.thread_count && lane < kWaveSize; ++lane) {
+          if (!wave.exec.test(lane)) {
+            continue;
+          }
+          const int32_t lhs = static_cast<int32_t>(
+              ReadVectorLaneOperand(instruction.operands.at(1), wave, lane));
+          const int32_t rhs = static_cast<int32_t>(
+              ReadVectorLaneOperand(instruction.operands.at(2), wave, lane));
+          if (lhs < rhs) {
+            mask |= (1ull << lane);
+          }
+        }
+        plan.scalar_writes.push_back(ScalarWrite{.reg_index = dest, .value = mask});
+        return plan;
+      }
+      case Opcode::MaskAndScalar: {
+        const uint32_t dest = RequireScalarReg(instruction.operands.at(0));
+        const uint32_t src = RequireScalarReg(instruction.operands.at(1));
+        const uint64_t previous = wave.exec.to_ullong();
+        const std::bitset<64> next = wave.exec & std::bitset<64>(wave.sgpr.Read(src));
+        plan.scalar_writes.push_back(ScalarWrite{.reg_index = dest, .value = previous});
+        plan.exec_write = next;
+        plan.smask_write = next.any() ? 1ULL : 0ULL;
+        return plan;
+      }
+      case Opcode::MadI64: {
+        const auto [dest_first, dest_last] = RequireVectorRange(instruction.operands.at(0));
+        const auto [acc_first, acc_last] = RequireScalarRange(instruction.operands.at(3));
+        if (dest_last != dest_first + 1 || acc_last != acc_first + 1) {
+          throw std::invalid_argument("mad_i64 expects 2-register ranges");
+        }
+        const uint64_t acc = wave.sgpr.Read(acc_first) |
+                             (wave.sgpr.Read(acc_first + 1) << 32u);
+        VectorWrite low;
+        low.reg_index = dest_first;
+        low.mask = wave.exec;
+        VectorWrite high;
+        high.reg_index = dest_first + 1;
+        high.mask = wave.exec;
+        for (uint32_t lane = 0; lane < kWaveSize; ++lane) {
+          if (!wave.exec.test(lane)) {
+            continue;
+          }
+          const int32_t lhs = static_cast<int32_t>(
+              ReadVectorLaneOperand(instruction.operands.at(1), wave, lane));
+          const int32_t rhs = static_cast<int32_t>(
+              ReadVectorLaneOperand(instruction.operands.at(2), wave, lane));
+          const int64_t value = static_cast<int64_t>(lhs) * rhs +
+                                static_cast<int64_t>(acc);
+          low.values[lane] = static_cast<uint32_t>(static_cast<uint64_t>(value) & 0xffffffffu);
+          high.values[lane] = static_cast<uint32_t>(static_cast<uint64_t>(value) >> 32u);
+        }
+        plan.vector_writes.push_back(low);
+        plan.vector_writes.push_back(high);
+        return plan;
+      }
+      case Opcode::Nop:
+        return plan;
+      default:
+        throw std::invalid_argument("xcore handler received unsupported opcode");
+    }
+  }
+};
+
 struct HandlerBinding {
   SemanticFamily family = SemanticFamily::Special;
   const ISemanticHandler* handler = nullptr;
@@ -1049,6 +1161,7 @@ const std::vector<HandlerBinding>& HandlerBindings() {
   static const BranchHandler kBranchHandler;
   static const SyncSpecialHandler kSyncHandler(SemanticFamily::Sync);
   static const SyncSpecialHandler kSpecialHandler(SemanticFamily::Special);
+  static const XcoreHandler kXcoreHandler;
   static const std::vector<HandlerBinding> kBindings = {
       {.family = SemanticFamily::Builtin, .handler = &kBuiltinHandler},
       {.family = SemanticFamily::ScalarAlu, .handler = &kScalarAluHandler},
@@ -1063,6 +1176,7 @@ const std::vector<HandlerBinding>& HandlerBindings() {
       {.family = SemanticFamily::Branch, .handler = &kBranchHandler},
       {.family = SemanticFamily::Sync, .handler = &kSyncHandler},
       {.family = SemanticFamily::Special, .handler = &kSpecialHandler},
+      {.family = SemanticFamily::Xcore, .handler = &kXcoreHandler},
   };
   return kBindings;
 }

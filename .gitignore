@@ -2,6 +2,7 @@ build/
 build-ninja/
 build-asan/
 build-gate-release/
+build-xcore/
 build-gate-examples/
 build-quality/
 .worktrees/

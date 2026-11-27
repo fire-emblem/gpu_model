@@ -210,7 +210,7 @@ constexpr XcoreFieldDef kXcore1000Fields_MTE1[] = {
 constexpr XcoreFieldDef kXcore1000Fields_MTE2A[] = {
     {"SRC0", 32, 63, "", std::span<const XcoreFieldValueDef>(kXcore1000Values_MTE2A_SRC0)},
     {"RDST", 24, 31, "", std::span<const XcoreFieldValueDef>()},
-    {"SRC1", 15, 23, "MTREG", std::span<const XcoreFieldValueDef>()},
+    {"SRC1", 15, 23, "SRC0", std::span<const XcoreFieldValueDef>()},
     {"S0SEL", 13, 14, "", std::span<const XcoreFieldValueDef>()},
     {"OPCODE", 4, 12, "", std::span<const XcoreFieldValueDef>()},
     {"ENCODING", 0, 3, "", std::span<const XcoreFieldValueDef>()},

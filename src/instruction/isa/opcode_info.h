@@ -24,6 +24,7 @@ enum class SemanticFamily {
   Branch,
   Sync,
   Special,
+  Xcore,
 };
 
 // OpcodeExecutionInfo describes static properties of an instruction.

@@ -115,6 +115,14 @@ std::optional<uint64_t> IssueClassOverrideForOpcode(
     case Opcode::MaskRestoreExec:
     case Opcode::MaskAndExecCmask:
       return overrides.mask;
+    case Opcode::LduScalar:
+      return overrides.scalar_memory;
+    case Opcode::CmpLtI32Mask:
+    case Opcode::MadI64:
+      return overrides.vector_alu;
+    case Opcode::MaskAndScalar:
+      return overrides.mask;
+    case Opcode::Nop:
     case Opcode::SysLoadArg:
       break;
   }

@@ -57,6 +57,16 @@ std::optional<ExecutedStepClass> ClassifyCycleInstruction(const Instruction& ins
     case SemanticFamily::Sync:
     case SemanticFamily::Special:
       return ExecutedStepClass::Other;
+    case SemanticFamily::Xcore:
+      switch (instruction.opcode) {
+        case Opcode::LduScalar:
+          return ExecutedStepClass::ScalarMem;
+        case Opcode::CmpLtI32Mask:
+        case Opcode::MadI64:
+          return ExecutedStepClass::VectorAlu;
+        default:
+          return ExecutedStepClass::Other;
+      }
   }
   return ExecutedStepClass::Other;
 }

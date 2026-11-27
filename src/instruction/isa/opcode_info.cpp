@@ -58,6 +58,18 @@ const OpcodeExecutionInfo& GetOpcodeExecutionInfo(Opcode opcode) {
       MakeInfo(SemanticFamily::Sync, ArchitecturalIssueType::Special, false, true);
   static const auto kSpecial =
       MakeInfo(SemanticFamily::Special, ArchitecturalIssueType::Special, true);
+  static const auto kXcoreLdu =
+      MakeInfo(SemanticFamily::Xcore, ArchitecturalIssueType::ScalarAluOrMemory, false, true);
+  static const auto kXcoreCmp =
+      MakeInfo(SemanticFamily::Xcore, ArchitecturalIssueType::VectorAlu, false, false, false,
+               true);
+  static const auto kXcoreMask =
+      MakeInfo(SemanticFamily::Xcore, ArchitecturalIssueType::ScalarAluOrMemory, false, false,
+               true, true);
+  static const auto kXcoreMad =
+      MakeInfo(SemanticFamily::Xcore, ArchitecturalIssueType::VectorAlu);
+  static const auto kXcoreNop =
+      MakeInfo(SemanticFamily::Xcore, ArchitecturalIssueType::Special);
 
   switch (opcode) {
     case Opcode::SysLoadArg:
@@ -171,6 +183,16 @@ const OpcodeExecutionInfo& GetOpcodeExecutionInfo(Opcode opcode) {
       return kSync;
     case Opcode::BExit:
       return kSpecial;
+    case Opcode::LduScalar:
+      return kXcoreLdu;
+    case Opcode::CmpLtI32Mask:
+      return kXcoreCmp;
+    case Opcode::MaskAndScalar:
+      return kXcoreMask;
+    case Opcode::MadI64:
+      return kXcoreMad;
+    case Opcode::Nop:
+      return kXcoreNop;
   }
 
   static const auto kFallback = MakeInfo(SemanticFamily::Special, std::nullopt);
@@ -205,6 +227,8 @@ std::string_view ToString(SemanticFamily family) {
       return "sync";
     case SemanticFamily::Special:
       return "special";
+    case SemanticFamily::Xcore:
+      return "xcore";
   }
   return "special";
 }

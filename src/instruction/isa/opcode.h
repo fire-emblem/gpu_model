@@ -100,6 +100,11 @@ enum class Opcode {
   SyncWaveBarrier,
   SyncBarrier,
   BExit,
+  LduScalar,
+  CmpLtI32Mask,
+  MaskAndScalar,
+  MadI64,
+  Nop,
 };
 
 inline std::string_view ToString(Opcode opcode) {
@@ -294,6 +299,16 @@ inline std::string_view ToString(Opcode opcode) {
       return "s_barrier";
     case Opcode::BExit:
       return "s_endpgm";
+    case Opcode::LduScalar:
+      return "ldu_scalar";
+    case Opcode::CmpLtI32Mask:
+      return "cmp_lt_i32_mask";
+    case Opcode::MaskAndScalar:
+      return "mask_and_scalar";
+    case Opcode::MadI64:
+      return "mad_i64";
+    case Opcode::Nop:
+      return "nop";
   }
   return "unknown";
 }

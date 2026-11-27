@@ -165,7 +165,7 @@ Multiple Threads Encoding 2A. Multiple threads ALU format with two operands
 |---|---|---|---|
 | [63:32] | `SRC0` | Source 0. First operand for the instruction. | — |
 | [31:24] | `RDST` | Destination MTREG. | — |
-| [23:15] | `SRC1` | Source 1 whose value is specified as above. | MTREG |
+| [23:15] | `SRC1` | Source 1 whose value is specified as above. | SRC0 |
 | [14:13] | `S0SEL` | Set type of SRC0. S0SEL = 0, value is specified as above, see S0_MODIFIER for layout; S0SEL = 1, literal constant; S0SEL=2, specify shuffle | — |
 | [12:4] | `OPCODE` | Opcode | — |
 | [3:0] | `ENCODING` | Must be: 4'b0110 | — |

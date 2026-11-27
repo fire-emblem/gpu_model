@@ -159,7 +159,7 @@ TEST(XcoreIsaTableTest, FieldValueTablesAndOpcodeRangesAreExposed) {
   EXPECT_EQ(mte2a_src0->values.size(), 19u);
   const XcoreFieldDef* mte2a_src1 = FindField(*mte2a, "SRC1");
   ASSERT_NE(mte2a_src1, nullptr);
-  EXPECT_EQ(mte2a_src1->values_ref, "MTREG");
+  EXPECT_EQ(mte2a_src1->values_ref, "SRC0");
 
   const XcoreEncodingDef* ste2a = FindXcoreEncodingById(table, 1);
   ASSERT_NE(ste2a, nullptr);
