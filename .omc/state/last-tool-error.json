@@ -1,7 +1,0 @@
-{
-  "tool_name": "Bash",
-  "tool_input_preview": "{\"command\":\"rtk git add -A && rtk git commit -m \\\"$(cat <<'EOF'\\nFix instruction→program architecture violation\\n\\nMove KernelProgramBuilder from instruction/isa/ to program/executable/.\\nThe builder ...",
-  "error": "Exit code 1\nok 101 files changed, 1584725 insertions(+), 107 deletions(-)\nok\nFAILED: git push\nremote: warning: File axis3/lat_80/trace.jsonl is 50.88 MB; this is larger than GitHub's recommended maximum file size of 50.00 MB        \nremote: error: Trace: a5c876714d8c0e4cafc1a61994e165022f4f0f4d305d6838495c717b8f03ad94        \nremote: error: See https://gh.io/lfs for more information.        \nremote: error: File axis1/ap_8/trace.jsonl is 154.54 MB; this exceeds GitHub's file size limit of 100.00 ...",
-  "timestamp": "2026-05-27T08:12:03.222Z",
-  "retry_count": 1
-}

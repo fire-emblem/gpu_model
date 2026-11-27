@@ -22,15 +22,15 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
 cmake --build build -j
 ```
 
-The `dev-fast` preset uses Ninja and outputs to `build-ninja/`. Examples and scripts auto-detect build dir (`build-ninja/` > `build/`, overridable via `GPU_MODEL_BUILD_DIR`).
+The `dev-fast` preset uses Ninja and outputs to `build-ninja/`. Examples and scripts auto-detect build dir (`build-ninja/` > `build/`, overridable via `GPU_MODEL_BUILD_DIR`). To use the repo's bundled toolchain (ROCm 6.2, hipcc, ccache, mold under `tools/`), run `source scripts/setup_env.sh` first.
 
 ### Build System Details
 
 - **C++20** standard (`CMAKE_CXX_STANDARD 20`), extensions off
 - **ASan** auto-enabled in Debug builds (`GPU_MODEL_ENABLE_ASAN`); set to OFF to disable
-- **ccache** and **mold** auto-detected and used if available
-- **googletest** fetched via CMake FetchContent (v1.15.2)
-- `gpu_model_hip_ld_preload` shared library is built **only** when `/opt/rocm/include/hip/hip_runtime_api.h` exists
+- **ccache** and **mold** auto-detected and used if available (`GPU_MODEL_ENABLE_MOLD` toggles mold)
+- **googletest** v1.15.2 and **nlohmann/json** v3.11.3 fetched via CMake FetchContent
+- `gpu_model_hip_ld_preload` shared library is built **only** when `hip/hip_runtime_api.h` exists under `${ROCM_PATH:-/opt/rocm}` (CMake cache var `GPU_MODEL_ROCM_PATH`)
 - Library targets compile with `-Wall -Wextra -Wpedantic -Werror`
 - Test target (`gpu_model_tests`) compiles with warnings **without** `-Werror`
 
@@ -53,13 +53,16 @@ GPU_MODEL_TEST_PROFILE=full ./build-ninja/tests/gpu_model_tests
 ./build-ninja/tests/gpu_model_tests --gtest_filter='CycleSmokeTest.*:AsyncMemoryCycleTest.*:SharedBarrierCycleTest.*'
 ./build-ninja/tests/gpu_model_tests --gtest_filter='HipLdPreloadTest.*:HipRuntimeTest.*:ExecEngineTest.*'
 ./build-ninja/tests/gpu_model_tests --gtest_filter='InstructionDecoderTest.*:EncodedGcnInstFormatTest.*'
+./build-ninja/tests/gpu_model_tests --gtest_filter='ArchConfigTest.*:WaveSizeComparison.*'
 ```
+
+`GPU_MODEL_TEST_PROFILE=full` also accepts `all`/`1`/`true`; `compat`/`phase1-compat` selects the compatibility gate profile. The test binary defaults to functional `mt`, trace off, and loguru off (see `tests/test_main.cpp`); tests that need trace set `GPU_MODEL_DISABLE_TRACE=0` themselves.
 
 ## Examples
 
-Examples 01-13 and 15 require `hipcc` (ROCm) to compile HIP kernel source. Examples 14 (chip-design-sweep) and 16 (occupancy-analysis) are **pure C++** — they build directly with CMake and run without HIP tools.
+Examples 01-13 and 15 compile HIP kernel source with `hipcc` and run the resulting executable under `LD_PRELOAD=libgpu_model_hip_ld_preload.so`. Examples 14, 16-22 are **pure C++** CMake targets and run without ROCm.
 
-Non-comparison examples default to `mt` mode only; comparison/visualization examples explicitly run multiple modes.
+Each `examples/*/run.sh` hard-codes the modes it exercises: most non-comparison examples run `mt`, example 01 currently runs `cycle`, examples 11-13 exercise multiple modes, and examples 15, 17-22 run `cycle` only.
 
 ```bash
 # Run a HIP-based example
@@ -74,9 +77,14 @@ cmake --build --preset dev-fast --target gpu_model_chip_design_sweep_demo
 
 cmake --build --preset dev-fast --target occupancy_analysis_demo
 ./build-ninja/occupancy_analysis_demo
+
+# Examples 17-22 are pure C++ too; build targets first, then run their run.sh
+cmake --build --preset dev-fast --target gpu_model_cycle_validation_kernels gpu_model_wave32_vs_wave64_demo
+./examples/17-cycle-validation/run.sh
+./examples/22-wave32-vs-wave64/run.sh
 ```
 
-Key examples: 14-chip-design-sweep (hardware parameter sweep across AP count, SMEM size, DRAM latency), 16-occupancy-analysis (occupancy calculation with VGPR/SMEM/block-size sweeps, JSON export), 22-wave32-vs-wave64 (wave32/wave64 occupancy comparison across RDNA and GCN/CDNA configs, text and JSON output).
+Key examples: 14-chip-design-sweep (hardware parameter sweep across AP count, SMEM size, DRAM latency), 16-occupancy-analysis (occupancy calculation with VGPR/SMEM/block-size sweeps, JSON export), 17-cycle-validation (six kernels with expected-cycle checks), 18-cycle-anti-patterns (good/bad kernel pairs), 19-operator-optimization (global-memory coalescing), 20-hardware-architecture-exploration (AP/SMEM/DRAM sweep), 21-compiler-optimization (waitcnt/FMA/loop-unroll), 22-wave32-vs-wave64 (wave32/wave64 occupancy comparison across RDNA and GCN/CDNA configs, text and JSON output).
 
 ## Key Scripts
 
@@ -125,6 +133,8 @@ python3 scripts/gen_gcn_isa_db.py
 # Report current ISA coverage
 python3 scripts/report_isa_coverage.py
 ```
+
+These scripts regenerate the checked-in tables under `src/instruction/decode/encoded/internal/` (`generated_encoded_gcn_full_opcode_table.*`, `generated_encoded_gcn_inst_db.*`); don't hand-edit those. Adding a new instruction means: update `encoded_gcn_encoding_def.cpp`, implement and register a semantic handler under `src/instruction/semantics/`, then add tests — see `.claude/skills/adding-gcn-instructions.md`.
 
 ## Architecture
 
@@ -223,12 +233,12 @@ Key files:
 - `FunctionalExecEngine`: Functional execution (st/mt modes)
 - `CycleExecEngine`: Naive cycle-level model
 - `ProgramObjectExecEngine`: Encoded binary execution
-- `WaveContext`: Wave-level execution state
+- `WaveContext`: Wave-level execution state (`src/state/wave/wave_runtime_state.h`)
 
 Key files:
-- `src/execution/functional_exec_engine.cpp`
-- `src/execution/cycle_exec_engine.cpp`
-- `src/execution/program_object_exec_engine.cpp`
+- `src/execution/functional/functional_exec_engine.cpp`
+- `src/execution/cycle/cycle_exec_engine.cpp`
+- `src/execution/encoded/program_object_exec_engine.cpp`
 
 ### Architecture Layer
 - `GpuArchSpec`: Architecture parameters (in `src/gpu_arch/device/`)
@@ -251,6 +261,8 @@ Key types (all in `src/gpu_arch/occupancy/`):
 | `DeviceOccupancy` | Scaled-up: total_active_waves/blocks across all APs/PEUs |
 | `OccupancyCalculator` | Compute occupancy, sweep VGPR/block-size/shared-memory |
 | `OccupancyReport` | Format occupancy as human-readable text or JSON |
+
+Wave size comes from `GpuArchSpec::wave_size` (default 64; RDNA configs use 32), and `waves_per_block = ceil(block_size / wave_size)`. Wave data structures are sized for `kMaxWaveSize = 64` (`src/gpu_arch/wave/wave_def.h`); `Mapper` rejects a spec with `wave_size > 64`. Wave32 coverage lives in `ArchConfigTest.*` / `WaveSizeComparison.*` tests and example 22.
 
 Occupancy is computed automatically at launch time when kernel metadata provides VGPR/SGPR counts. Results are emitted to trace output (`[OCCUPANCY]` section in trace.txt, `kernel_snapshot` in trace.jsonl).
 
@@ -302,11 +314,16 @@ Vendored in `third_party/`:
 
 ## Config Files
 
-Arch configs live in `configs/gpu_arch/` as JSON files. Load with `LoadArchConfig(path)` then `RegisterArchConfig(name, spec)`. Example: `configs/gpu_arch/mac500.json` (current default), `configs/gpu_arch/gfx90a.json` (MI250X reference).
+Arch configs live in `configs/gpu_arch/` as JSON files. Load with `LoadArchConfig(path)` (or `LoadArchConfigFromString`) then `RegisterArchConfig(name, spec)`; missing fields fall back to `GpuArchSpec` defaults. Available configs:
+- `mac500.json` — current default, wave64
+- `gfx90a.json` — MI250X reference, wave64
+- `gfx1100.json` — RDNA3, wave32
+- `gfx1201.json` — RDNA4, wave32
 
 ## Output Files
 
-- `trace.txt` / `trace.jsonl` - Execution traces with occupancy (kernel_snapshot in JSONL)
+- `trace.txt` / `trace.jsonl` - Execution traces with occupancy (kernel_snapshot in JSONL); `trace.txt` has `[RUN]` / `[KERNEL]` / `[EVENTS]` / `[SUMMARY]` sections, and `[RUN]` records the model env + command line for reproducibility
+- `GPU_MODEL_TRACE_DIR` overrides the trace output directory (example runners set it per mode: `results/<mode>/`)
 - `timeline.perfetto.json` - Timeline for Perfetto UI
 - `launch_summary.txt` - Per-kernel cycle stats
 - `cycle_report.md` / `cycle_report.json` - Chip design sweep output
@@ -314,17 +331,45 @@ Arch configs live in `configs/gpu_arch/` as JSON files. Load with `LoadArchConfi
 
 ## Environment Variables
 
-- `GPU_MODEL_DISABLE_TRACE=1` - Disable trace output
-- `GPU_MODEL_TEST_PROFILE=full` - Run full test matrix
-- `GPU_MODEL_GATE_LIGHT_GTEST_FILTER=...` - Override push gate filter
-- `GPU_MODEL_BUILD_DIR=...` - Override build directory detection
-- `GPU_MODEL_USE_HIPCC_CACHE=0` - Disable hipcc compilation cache
-- `GPU_MODEL_ROCM_PATH=...` - Custom ROCm installation path (default: `/opt/rocm`)
-- `GPU_MODEL_QUALITY_STRICT=1` - Treat quality check warnings as gate failures
+| Variable | Purpose |
+|----------|---------|
+| `GPU_MODEL_DISABLE_TRACE=1` | Disable trace output (test binary defaults to disabled) |
+| `GPU_MODEL_TRACE_DIR=...` | Trace artifact output directory |
+| `GPU_MODEL_EXECUTION_MODE=functional\|cycle` | Select execution engine |
+| `GPU_MODEL_FUNCTIONAL_MODE=st\|mt` | Select functional execution strategy |
+| `GPU_MODEL_FUNCTIONAL_WORKERS=N` | MT worker count (default: 90% of hardware threads) |
+| `GPU_MODEL_TEST_PROFILE=full` | Run full test matrix (`all`/`1`/`true`; `compat` for compat profile) |
+| `GPU_MODEL_GATE_LIGHT_GTEST_FILTER=...` | Override push gate filter |
+| `GPU_MODEL_BUILD_DIR=...` | Override build directory detection |
+| `GPU_MODEL_USE_HIPCC_CACHE=0` | Disable hipcc compilation cache |
+| `GPU_MODEL_HIP_OFFLOAD_ARCH=...` | Offload arch for example HIP compilation (default: `gfx90a`) |
+| `GPU_MODEL_ROCM_PATH=...` | Custom ROCm installation path (default: `/opt/rocm`) |
+| `GPU_MODEL_EXAMPLE_MODES=...` | Override modes for the example 13 comparison |
+| `GPU_MODEL_QUALITY_STRICT=1` | Treat quality check warnings as gate failures |
+| `GPU_MODEL_DISABLE_LOGURU=0` / `GPU_MODEL_LOG_LEVEL=...` | Enable/configure loguru logging |
+
+## Documentation
+
+`docs/README.md` is the doc index; it distinguishes current specs from analysis snapshots. Key current docs:
+- `docs/runtime-layering.md` — canonical runtime layering
+- `docs/test-matrix.md` — test categories and gtest filters
+- `docs/trace-structured-output.md` — trace.txt/jsonl section and field reference
+- `docs/wave32-vs-wave64-research.md` — wave32 vs wave64 background and measurements
+
+Completed plans, stage specs, and agent/tool logs are intentionally not kept in-repo; distill durable decisions into the current docs above.
+
+## Project Guides
+
+Reusable project-local guides in `.claude/skills/` (read directly):
+- `building-and-testing.md` — build/test commands, outputs, environment variables
+- `adding-gcn-instructions.md` — end-to-end workflow for adding GCN ISA instructions (encoding def → semantic handler → registry → tests)
 
 ## Development Workflow
 
 ```bash
+# Optional: put the repo's bundled toolchain (ROCm 6.2, hipcc, ccache, mold) on PATH
+source scripts/setup_env.sh
+
 # Build + test loop (recommended)
 cmake --preset dev-fast && cmake --build --preset dev-fast && ./build-ninja/tests/gpu_model_tests
 
