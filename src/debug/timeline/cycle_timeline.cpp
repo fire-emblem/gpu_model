@@ -10,7 +10,7 @@
 #include <unordered_map>
 #include <vector>
 
-#include "instruction/isa/tensor_isa_info.h"
+#include "debug/timeline/tensor_isa_info.h"
 
 namespace gpu_model {
 

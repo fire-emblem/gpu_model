@@ -30,7 +30,7 @@
 #include "execution/internal/issue_logic/instruction_issue_classification.h"
 #include "execution/stats/issue_stats_recorder.h"
 #include "gpu_arch/memory/memory_arrive_kind.h"
-#include "instruction/isa/tensor_isa_info.h"
+#include "debug/timeline/tensor_isa_info.h"
 #include "instruction/semantics/internal/tensor_result_writer.h"
 #include "execution/internal/issue_logic/issue_eligibility.h"
 #include "state/wave/wave_timing.h"

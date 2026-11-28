@@ -38,6 +38,72 @@ KernelResourceUsage MakeBarrierKernel() {
           .uses_barrier = true};
 }
 
+// Test-local synthetic specs. Each one is a copy of the registered xcore1000
+// spec with overridden wave/register/shared-memory parameters, so wave-size
+// occupancy coverage does not depend on per-vendor JSON config files that are
+// scheduled for deletion.
+GpuArchSpec CopyXcore1000Spec() {
+  const auto base = ArchRegistry::Get("xcore1000");
+  EXPECT_NE(base, nullptr);
+  return base ? *base : GpuArchSpec{};
+}
+
+// Baseline: the production 64-lane xcore1000 spec.
+GpuArchSpec MakeTestWave64Spec() { return CopyXcore1000Spec(); }
+
+// Wide 32-lane variant: two 32-lane waves per 64-lane slot, with a register
+// pool sized for 16 resident waves.
+GpuArchSpec MakeTestWave32Spec() {
+  GpuArchSpec spec = CopyXcore1000Spec();
+  spec.name = "synthetic_wave32";
+  spec.wave_size = 32;
+  spec.max_resident_waves_per_peu = 16;
+  spec.max_issuable_waves_per_peu = 8;
+  spec.max_resident_blocks_per_ap = 4;
+  spec.vgpr_count_per_peu = 1024;
+  spec.agpr_count_per_peu = 0;
+  spec.vgpr_alloc_granule = 8;
+  spec.sgpr_alloc_granule = 16;
+  spec.barrier_slot_capacity = 32;
+  spec.shared_memory_per_ap_bytes = 64 * 1024;
+  spec.shared_mem_per_block = 64 * 1024;
+  spec.private_memory_per_wave_bytes = 4096;
+  return spec;
+}
+
+// Compact 32-lane variant: fewer wave slots and a smaller register pool.
+GpuArchSpec MakeTestWave32CompactSpec() {
+  GpuArchSpec spec = CopyXcore1000Spec();
+  spec.name = "synthetic_wave32_compact";
+  spec.wave_size = 32;
+  spec.max_resident_waves_per_peu = 8;
+  spec.max_issuable_waves_per_peu = 4;
+  spec.max_resident_blocks_per_ap = 2;
+  spec.vgpr_count_per_peu = 512;
+  spec.agpr_count_per_peu = 0;
+  spec.vgpr_alloc_granule = 16;
+  spec.sgpr_alloc_granule = 8;
+  spec.barrier_slot_capacity = 16;
+  spec.shared_memory_per_ap_bytes = 64 * 1024;
+  spec.shared_mem_per_block = 64 * 1024;
+  spec.private_memory_per_wave_bytes = 4096;
+  return spec;
+}
+
+// Narrow register-pool variant preserving the 64-lane wave size.
+GpuArchSpec MakeTestNarrowVgprSpec() {
+  GpuArchSpec spec = CopyXcore1000Spec();
+  spec.name = "synthetic_narrow_vgpr";
+  spec.ap_per_dpc = 14;
+  spec.max_resident_waves_per_peu = 10;
+  spec.max_issuable_waves_per_peu = 5;
+  spec.vgpr_count_per_peu = 64;
+  spec.sgpr_count_per_peu = 512;
+  spec.agpr_count_per_peu = 256;
+  spec.vgpr_alloc_granule = 4;
+  return spec;
+}
+
 class OccupancyCalculatorTest : public ::testing::Test {
  protected:
   std::shared_ptr<const GpuArchSpec> spec_ = ArchRegistry::Get("xcore1000");
@@ -237,53 +303,49 @@ TEST(ArchConfigTest, OccupancyWithLoadedConfig) {
   EXPECT_FLOAT_EQ(result.occupancy_ratio, 1.0f);
 }
 
-TEST(ArchConfigTest, Gfx90aConfig) {
-  auto spec = LoadArchConfig("configs/gpu_arch/gfx90a.json");
-  ASSERT_NE(spec, nullptr);
-  EXPECT_EQ(spec->name, "gfx90a");
-  EXPECT_EQ(spec->dpc_count, 8);
-  EXPECT_EQ(spec->ap_per_dpc, 14);
-  EXPECT_EQ(spec->max_resident_waves_per_peu, 10);
-  EXPECT_EQ(spec->sgpr_count_per_peu, 512);
+TEST(ArchConfigTest, SyntheticNarrowVgprConfig) {
+  const GpuArchSpec spec = MakeTestNarrowVgprSpec();
+  EXPECT_EQ(spec.name, "synthetic_narrow_vgpr");
+  EXPECT_EQ(spec.dpc_count, 8u);
+  EXPECT_EQ(spec.ap_per_dpc, 14u);
+  EXPECT_EQ(spec.max_resident_waves_per_peu, 10u);
+  EXPECT_EQ(spec.sgpr_count_per_peu, 512u);
 }
 
-TEST(ArchConfigTest, Gfx90aOccupancy) {
-  auto spec = LoadArchConfig("configs/gpu_arch/gfx90a.json");
-  ASSERT_NE(spec, nullptr);
-  OccupancyCalculator calc(*spec);
-  // gfx90a: 64 VGPR/PEU, granule=4, 16 VGPR→16 aligned, 64/16=4 waves
+TEST(ArchConfigTest, SyntheticNarrowVgprOccupancy) {
+  const GpuArchSpec spec = MakeTestNarrowVgprSpec();
+  OccupancyCalculator calc(spec);
+  // 64 VGPR/PEU, granule=4, 16 VGPR→16 aligned, 64/16=4 waves
   // HW max=10 waves. VGPR limits to 4. 4/4=1 block. 1*4=4 active.
   // occupancy = 4/10 = 0.4
   auto result = calc.Calculate(MakeLightKernel());
-  EXPECT_EQ(result.max_waves_per_peu, 4);
-  EXPECT_EQ(result.active_waves_per_peu, 4);
+  EXPECT_EQ(result.max_waves_per_peu, 4u);
+  EXPECT_EQ(result.active_waves_per_peu, 4u);
   EXPECT_FLOAT_EQ(result.occupancy_ratio, 0.4f);
 }
 
-// --- RDNA3 (GFX1100) wave32 config tests ---
+// --- wide 32-lane config tests ---
 
-TEST(ArchConfigTest, Gfx1100Rdna3ConfigLoads) {
-  auto spec = LoadArchConfig("configs/gpu_arch/gfx1100.json");
-  ASSERT_NE(spec, nullptr);
-  EXPECT_EQ(spec->name, "gfx1100");
-  EXPECT_EQ(spec->wave_size, 32u);
-  EXPECT_EQ(spec->dpc_count, 6u);
-  EXPECT_EQ(spec->ap_per_dpc, 16u);
-  EXPECT_EQ(spec->peu_per_ap, 2u);
-  EXPECT_EQ(spec->total_ap_count(), 96u);
-  EXPECT_EQ(spec->total_peu_count(), 192u);
-  EXPECT_EQ(spec->max_resident_waves_per_peu, 16u);
-  EXPECT_EQ(spec->vgpr_count_per_peu, 1024u);
-  EXPECT_EQ(spec->sgpr_count_per_peu, 800u);
-  EXPECT_EQ(spec->agpr_count_per_peu, 0u);
+TEST(ArchConfigTest, SyntheticWave32Config) {
+  const GpuArchSpec spec = MakeTestWave32Spec();
+  EXPECT_EQ(spec.name, "synthetic_wave32");
+  EXPECT_EQ(spec.wave_size, 32u);
+  EXPECT_EQ(spec.dpc_count, 8u);
+  EXPECT_EQ(spec.ap_per_dpc, 13u);
+  EXPECT_EQ(spec.peu_per_ap, 4u);
+  EXPECT_EQ(spec.total_ap_count(), 104u);
+  EXPECT_EQ(spec.total_peu_count(), 416u);
+  EXPECT_EQ(spec.max_resident_waves_per_peu, 16u);
+  EXPECT_EQ(spec.vgpr_count_per_peu, 1024u);
+  EXPECT_EQ(spec.sgpr_count_per_peu, 800u);
+  EXPECT_EQ(spec.agpr_count_per_peu, 0u);
 }
 
-TEST(ArchConfigTest, Gfx1100Rdna3OccupancyLightKernel) {
-  auto spec = LoadArchConfig("configs/gpu_arch/gfx1100.json");
-  ASSERT_NE(spec, nullptr);
-  EXPECT_EQ(spec->wave_size, 32u);
-  OccupancyCalculator calc(*spec);
-  // RDNA3 wave32: block_size=256, wave_size=32 → 8 waves per block
+TEST(ArchConfigTest, SyntheticWave32OccupancyLightKernel) {
+  const GpuArchSpec spec = MakeTestWave32Spec();
+  EXPECT_EQ(spec.wave_size, 32u);
+  OccupancyCalculator calc(spec);
+  // wave32: block_size=256, wave_size=32 → 8 waves per block
   // 1024 VGPR/PEU, granule=8, 16 VGPR→16 aligned, 1024/16=64, capped at 16
   // HW max=16 waves. 16/8=2 blocks. 2*8=16 active. occupancy=16/16=1.0
   auto result = calc.Calculate(MakeLightKernel());
@@ -292,10 +354,9 @@ TEST(ArchConfigTest, Gfx1100Rdna3OccupancyLightKernel) {
   EXPECT_FLOAT_EQ(result.occupancy_ratio, 1.0f);
 }
 
-TEST(ArchConfigTest, Gfx1100Rdna3OccupancyHeavyKernel) {
-  auto spec = LoadArchConfig("configs/gpu_arch/gfx1100.json");
-  ASSERT_NE(spec, nullptr);
-  OccupancyCalculator calc(*spec);
+TEST(ArchConfigTest, SyntheticWave32OccupancyHeavyKernel) {
+  const GpuArchSpec spec = MakeTestWave32Spec();
+  OccupancyCalculator calc(spec);
   // 1024 VGPR/PEU, 128 VGPR→128 aligned, 1024/128=8 waves
   // HW max=16. VGPR limits to 8. 8/8=1 block. 1*8=8 active. 8/16=0.5
   auto result = calc.Calculate(MakeHeavyVgprKernel());
@@ -303,28 +364,29 @@ TEST(ArchConfigTest, Gfx1100Rdna3OccupancyHeavyKernel) {
   EXPECT_FLOAT_EQ(result.occupancy_ratio, 0.5f);
 }
 
-// --- RDNA4 (GFX1201) wave32 config tests ---
+// --- compact 32-lane config tests ---
 
-TEST(ArchConfigTest, Gfx1201Rdna4ConfigLoads) {
-  auto spec = LoadArchConfig("configs/gpu_arch/gfx1201.json");
-  ASSERT_NE(spec, nullptr);
-  EXPECT_EQ(spec->name, "gfx1201");
-  EXPECT_EQ(spec->wave_size, 32u);
-  EXPECT_EQ(spec->dpc_count, 4u);
-  EXPECT_EQ(spec->ap_per_dpc, 16u);
-  EXPECT_EQ(spec->peu_per_ap, 2u);
-  EXPECT_EQ(spec->total_ap_count(), 64u);
-  EXPECT_EQ(spec->total_peu_count(), 128u);
+TEST(ArchConfigTest, SyntheticWave32CompactConfig) {
+  const GpuArchSpec spec = MakeTestWave32CompactSpec();
+  EXPECT_EQ(spec.name, "synthetic_wave32_compact");
+  EXPECT_EQ(spec.wave_size, 32u);
+  EXPECT_EQ(spec.total_ap_count(), 104u);
+  EXPECT_EQ(spec.total_peu_count(), 416u);
+  EXPECT_EQ(spec.max_resident_waves_per_peu, 8u);
+  EXPECT_EQ(spec.max_resident_blocks_per_ap, 2u);
+  EXPECT_EQ(spec.vgpr_count_per_peu, 512u);
+  EXPECT_EQ(spec.shared_memory_per_ap_bytes, 65536u);
 }
 
-TEST(ArchConfigTest, Gfx1201Rdna4Occupancy) {
-  auto spec = LoadArchConfig("configs/gpu_arch/gfx1201.json");
-  ASSERT_NE(spec, nullptr);
-  EXPECT_EQ(spec->wave_size, 32u);
-  OccupancyCalculator calc(*spec);
+TEST(ArchConfigTest, SyntheticWave32CompactOccupancy) {
+  const GpuArchSpec spec = MakeTestWave32CompactSpec();
+  EXPECT_EQ(spec.wave_size, 32u);
+  OccupancyCalculator calc(spec);
+  // wave32: 8 waves/block; 512 VGPR/PEU, 16 VGPR→16 aligned, 512/16=32,
+  // capped at hw max=8. 8/8=1 block. 1*8=8 active. occupancy=8/8=1.0
   auto result = calc.Calculate(MakeLightKernel());
   EXPECT_EQ(result.waves_per_block, 8u);
-  EXPECT_EQ(result.max_waves_per_peu, 16u);
+  EXPECT_EQ(result.max_waves_per_peu, 8u);
   EXPECT_FLOAT_EQ(result.occupancy_ratio, 1.0f);
 }
 
@@ -333,13 +395,11 @@ TEST(ArchConfigTest, Gfx1201Rdna4Occupancy) {
 TEST(WaveSizeComparison, Wave32HigherOccupancyForSameRegisterPressure) {
   // Compare: same kernel, same VGPR count, wave32 vs wave64
   // wave32 produces more waves per block → different occupancy dynamics
-  auto w64_spec = LoadArchConfig("configs/gpu_arch/xcore1000.json");
-  auto w32_spec = LoadArchConfig("configs/gpu_arch/gfx1100.json");
-  ASSERT_NE(w64_spec, nullptr);
-  ASSERT_NE(w32_spec, nullptr);
+  const GpuArchSpec w64_spec = MakeTestWave64Spec();
+  const GpuArchSpec w32_spec = MakeTestWave32Spec();
 
-  OccupancyCalculator w64_calc(*w64_spec);
-  OccupancyCalculator w32_calc(*w32_spec);
+  OccupancyCalculator w64_calc(w64_spec);
+  OccupancyCalculator w32_calc(w32_spec);
 
   auto kernel = MakeLightKernel();  // 16 VGPR, block_size=256
 
@@ -356,13 +416,11 @@ TEST(WaveSizeComparison, Wave32HigherOccupancyForSameRegisterPressure) {
 }
 
 TEST(WaveSizeComparison, Wave32BetterForHighVgprKernels) {
-  auto w64_spec = LoadArchConfig("configs/gpu_arch/xcore1000.json");
-  auto w32_spec = LoadArchConfig("configs/gpu_arch/gfx1100.json");
-  ASSERT_NE(w64_spec, nullptr);
-  ASSERT_NE(w32_spec, nullptr);
+  const GpuArchSpec w64_spec = MakeTestWave64Spec();
+  const GpuArchSpec w32_spec = MakeTestWave32Spec();
 
-  OccupancyCalculator w64_calc(*w64_spec);
-  OccupancyCalculator w32_calc(*w32_spec);
+  OccupancyCalculator w64_calc(w64_spec);
+  OccupancyCalculator w32_calc(w32_spec);
 
   // Heavy kernel: 128 VGPR, block_size=256
   auto kernel = MakeHeavyVgprKernel();
@@ -372,8 +430,8 @@ TEST(WaveSizeComparison, Wave32BetterForHighVgprKernels) {
 
   // wave64: xcore1000 has 512 VGPR/PEU, 128→128, 512/128=4 waves, 4/4=1 block
   //   1 block * 4 waves = 4 active. 4/8 = 0.5
-  // wave32: gfx1100 has 1024 VGPR/PEU, 128→128, 1024/128=8 waves, 8/8=1 block
-  //   1 block * 8 waves = 8 active. 8/16 = 0.5
+  // wave32: synthetic spec has 1024 VGPR/PEU, 128→128, 1024/128=8 waves,
+  //   8/8=1 block. 1 block * 8 waves = 8 active. 8/16 = 0.5
   // Note: different VGPR pool sizes make direct comparison tricky, but wave32
   // with same VGPR pool would show higher occupancy per wave
   EXPECT_GT(w32_result.max_waves_per_peu, w64_result.max_waves_per_peu);

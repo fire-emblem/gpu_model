@@ -33,10 +33,3 @@ if [ -f "$PROJECT_DIR/configs/gpu_arch/xcore1000.json" ]; then
   "$DEMO" --config "$PROJECT_DIR/configs/gpu_arch/xcore1000.json"
 fi
 
-echo ""
-echo "========================================="
-echo " Occupancy Analysis Demo (gfx90a config)"
-echo "========================================="
-if [ -f "$PROJECT_DIR/configs/gpu_arch/gfx90a.json" ]; then
-  "$DEMO" --config "$PROJECT_DIR/configs/gpu_arch/gfx90a.json"
-fi

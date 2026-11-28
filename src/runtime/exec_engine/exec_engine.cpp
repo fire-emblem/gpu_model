@@ -300,8 +300,8 @@ LaunchResult ExecEngineImpl::LaunchMacaKernel(const MacaLaunchRequest& request) 
   TraceSink& trace = ResolveTraceSink(request.trace);
   if (spec) {
     EmitLaunchTracePreamble(trace, trace_request, *spec, request.kernel->name,
-                            false, /*submit_cycle=*/0, nullptr, placement,
-                            occupancy, resource_usage);
+                            /*submit_cycle=*/0, placement, occupancy,
+                            resource_usage);
   }
 
   if (request.mode == ExecutionMode::Cycle) {
@@ -336,7 +336,6 @@ LaunchResult ExecEngineImpl::Launch(const LaunchRequest& request) {
   }
   const auto& prepared = *validated;
   const auto* spec = prepared.spec;
-  const auto* program_object = prepared.program_object;
   const bool use_program_object_payload = prepared.use_program_object_payload;
 
   GPU_MODEL_LOG_INFO("runtime",
@@ -360,9 +359,7 @@ LaunchResult ExecEngineImpl::Launch(const LaunchRequest& request) {
                             request,
                             *spec,
                             prepared.kernel_name(),
-                            use_program_object_payload,
                             result.submit_cycle,
-                            program_object,
                             result.placement,
                             occ_info.occupancy,
                             occ_info.resource_usage);

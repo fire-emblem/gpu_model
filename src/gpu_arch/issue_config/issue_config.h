@@ -5,8 +5,6 @@
 #include <optional>
 #include <string_view>
 
-#include "instruction/isa/opcode.h"
-
 namespace gpu_model {
 
 enum class ArchitecturalIssueType {
@@ -40,7 +38,6 @@ struct ArchitecturalIssuePolicy {
   std::array<uint8_t, 7> type_to_group{};
 };
 
-std::optional<ArchitecturalIssueType> ArchitecturalIssueTypeForOpcode(Opcode opcode);
 std::string_view ToString(ArchitecturalIssueType type);
 std::string_view ToString(EligibleWaveSelectionPolicy policy);
 ArchitecturalIssueLimits DefaultArchitecturalIssueLimits();

@@ -256,24 +256,6 @@ target_link_libraries(gpu_model
 
 gpu_model_enable_warnings(gpu_model)
 
-add_executable(gpu_model_perfetto_waitcnt_slots_demo
-  examples/11-perfetto-waitcnt-slots/perfetto_waitcnt_slots_demo.cpp
-)
-target_link_libraries(gpu_model_perfetto_waitcnt_slots_demo PRIVATE gpu_model)
-target_include_directories(gpu_model_perfetto_waitcnt_slots_demo PRIVATE
-  ${CMAKE_CURRENT_SOURCE_DIR}/src
-)
-gpu_model_enable_warnings(gpu_model_perfetto_waitcnt_slots_demo)
-
-add_executable(gpu_model_chip_design_sweep_demo
-  examples/14-chip-design-sweep/chip_design_sweep_demo.cpp
-)
-target_link_libraries(gpu_model_chip_design_sweep_demo PRIVATE gpu_model)
-target_include_directories(gpu_model_chip_design_sweep_demo PRIVATE
-  ${CMAKE_CURRENT_SOURCE_DIR}/src
-)
-gpu_model_enable_warnings(gpu_model_chip_design_sweep_demo)
-
 add_executable(occupancy_analysis_demo
   examples/16-occupancy-analysis/occupancy_analysis_demo.cpp
 )
@@ -282,60 +264,6 @@ target_include_directories(occupancy_analysis_demo PRIVATE
   ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
 gpu_model_enable_warnings(occupancy_analysis_demo)
-
-add_executable(gpu_model_cycle_validation_kernels
-  examples/17-cycle-validation/cycle_validation_kernels.cpp
-)
-target_link_libraries(gpu_model_cycle_validation_kernels PRIVATE gpu_model)
-target_include_directories(gpu_model_cycle_validation_kernels PRIVATE
-  ${CMAKE_CURRENT_SOURCE_DIR}/src
-)
-gpu_model_enable_warnings(gpu_model_cycle_validation_kernels)
-
-add_executable(gpu_model_anti_pattern_detection
-  examples/18-cycle-anti-patterns/anti_pattern_detection.cpp
-)
-target_link_libraries(gpu_model_anti_pattern_detection PRIVATE gpu_model)
-target_include_directories(gpu_model_anti_pattern_detection PRIVATE
-  ${CMAKE_CURRENT_SOURCE_DIR}/src
-)
-gpu_model_enable_warnings(gpu_model_anti_pattern_detection)
-
-add_executable(gpu_model_operator_optimization
-  examples/19-operator-optimization/operator_optimization.cpp
-)
-target_link_libraries(gpu_model_operator_optimization PRIVATE gpu_model)
-target_include_directories(gpu_model_operator_optimization PRIVATE
-  ${CMAKE_CURRENT_SOURCE_DIR}/src
-)
-gpu_model_enable_warnings(gpu_model_operator_optimization)
-
-add_executable(gpu_model_hardware_arch_exploration
-  examples/20-hardware-architecture-exploration/hardware_arch_exploration.cpp
-)
-target_link_libraries(gpu_model_hardware_arch_exploration PRIVATE gpu_model)
-target_include_directories(gpu_model_hardware_arch_exploration PRIVATE
-  ${CMAKE_CURRENT_SOURCE_DIR}/src
-)
-gpu_model_enable_warnings(gpu_model_hardware_arch_exploration)
-
-add_executable(gpu_model_compiler_optimization_demo
-  examples/21-compiler-optimization/compiler_optimization_demo.cpp
-)
-target_link_libraries(gpu_model_compiler_optimization_demo PRIVATE gpu_model)
-target_include_directories(gpu_model_compiler_optimization_demo PRIVATE
-  ${CMAKE_CURRENT_SOURCE_DIR}/src
-)
-gpu_model_enable_warnings(gpu_model_compiler_optimization_demo)
-
-add_executable(gpu_model_wave32_vs_wave64_demo
-  examples/22-wave32-vs-wave64/wave32_vs_wave64_demo.cpp
-)
-target_link_libraries(gpu_model_wave32_vs_wave64_demo PRIVATE gpu_model)
-target_include_directories(gpu_model_wave32_vs_wave64_demo PRIVATE
-  ${CMAKE_CURRENT_SOURCE_DIR}/src
-)
-gpu_model_enable_warnings(gpu_model_wave32_vs_wave64_demo)
 
 add_executable(gpu_model_examples_demo
   examples/common/examples_demo.cpp

@@ -12,8 +12,6 @@
 
 namespace gpu_model {
 
-class ProgramObject;
-
 struct IssuePolicySummary {
   uint64_t theoretical_width = 0;
   uint64_t active_groups = 0;
@@ -25,9 +23,7 @@ void EmitLaunchTracePreamble(TraceSink& trace,
                              const LaunchRequest& request,
                              const GpuArchSpec& spec,
                              std::string_view kernel_name,
-                             bool use_program_object_payload,
                              uint64_t submit_cycle,
-                             const ProgramObject* program_object,
                              const PlacementMap& placement,
                              const std::optional<OccupancyResult>& occupancy = std::nullopt,
                              const KernelResourceUsage& resource_usage = {});

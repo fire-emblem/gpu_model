@@ -77,9 +77,7 @@ void EmitLaunchTracePreamble(TraceSink& trace,
                              const LaunchRequest& request,
                              const GpuArchSpec& spec,
                              std::string_view kernel_name,
-                             bool use_program_object_payload,
                              uint64_t submit_cycle,
-                             const ProgramObject* program_object,
                              const PlacementMap& placement,
                              const std::optional<OccupancyResult>& occupancy,
                              const KernelResourceUsage& resource_usage) {
@@ -126,12 +124,6 @@ void EmitLaunchTracePreamble(TraceSink& trace,
 
   std::ostringstream launch_message;
   launch_message << "kernel=" << kernel_name << " arch=" << spec.name;
-  if (use_program_object_payload && program_object != nullptr &&
-      (program_object->kernel_descriptor().agpr_count != 0 ||
-       program_object->kernel_descriptor().accum_offset != 0)) {
-    launch_message << " agpr_count=" << program_object->kernel_descriptor().agpr_count
-                   << " accum_offset=" << program_object->kernel_descriptor().accum_offset;
-  }
   trace.OnEvent(MakeTraceRuntimeLaunchEvent(submit_cycle, launch_message.str()));
 
   for (const auto& block : placement.blocks) {

@@ -125,16 +125,22 @@ MACA_PATH=... ./scripts/run_upstream_mc_api_tests.sh [/path/to/tests/runtime_api
 MACA_PATH=... ./scripts/run_mc_api_test_suite.sh [/path/to/MC_API_Test]
 ```
 
-## 5. Trace / Occupancy / 架构覆盖（MACA 共用）
+## 5. Trace / Occupancy / 架构覆盖
 
 | 测试文件 | 套件 | 覆盖范围 | 优先级 |
 |----------|------|----------|--------|
-| `tests/runtime/trace_*_test.cpp`（8 个文件） | `TraceEventTest`、`TraceRecorderTest`、`TraceSinkTest`、`TraceFlowTest`、`TraceFunctionalTest`、`TraceEncodedTest`、`TracePerfettoTest`、`TraceWaveStatsTest` | trace 事件模型、recorder、sink、flow、Perfetto、wave 统计 | P0 |
-| `tests/runtime/cycle_timeline_test.cpp` | `CycleTimelineTest` | cycle timeline 渲染与 Perfetto 输出 | P0 |
-| `tests/occupancy/occupancy_calculator_test.cpp` | `OccupancyCalculatorTest`、`ArchConfigTest`、`WaveSizeComparison` | occupancy 计算、VGPR/SMEM/block sweep、JSON arch config、wave32/wave64 | P0 |
+| `tests/runtime/trace_*_test.cpp`（8 个文件） | `TraceEventTest`、`TraceRecorderTest`、`TraceSinkTest`、`TraceFlowTest`、`TraceFunctionalTest`、`TraceEncodedTest`、`TracePerfettoTest`、`TraceWaveStatsTest` | trace 事件模型、recorder、sink、flow、Perfetto、wave 统计 | P1（GCN legacy，待 W7 port-or-delete） |
+| `tests/runtime/cycle_timeline_test.cpp` | `CycleTimelineTest` | cycle timeline 渲染与 Perfetto 输出 | P1（GCN legacy，待 W7 port-or-delete） |
+| `tests/occupancy/occupancy_calculator_test.cpp` | `OccupancyCalculatorTest`、`ArchConfigTest`、`WaveSizeComparison` | occupancy 计算、VGPR/SMEM/block sweep、xcore1000 JSON 加载、基于 xcore1000 合成 spec 的 wave32/wave64 对比 | P0 |
 | `tests/arch/*_test.cpp` | `ArchProfileTest`、`GenerationTest`、`ArchRegistryTest`、`GpuArchSpecTest`、`IssueConfigTest`、`TopologyDefaultsTest` | arch spec / registry / topology / issue config | P1 |
 
 Trace/timeline 共 9 suites / 131 cases；occupancy/arch 共 9 suites / 46 cases。
+
+> Trace/timeline 套件（以及 6.3 节的 `ExecutionStatsTest`、
+> `ExecutedFlowProgramCycleStatsTest` 等 stats 套件）目前由 GCN `InstructionBuilder` /
+> 指令对象 / `llvm-mc` 夹具驱动，仍属 GCN legacy 路径：计划在 W7 前移植到 xcore
+> 事件模型，或随 GCN 代码一并删除；它们不构成 MACA 覆盖。
+
 occupancy 在 launch 时计算，输出到 `trace.txt` 的 `[OCCUPANCY]` 段和
 `trace.jsonl` 的 `kernel_snapshot`。
 
@@ -174,16 +180,20 @@ W7 一并删除，之后由第 1–5 节的 xcore/MACA 覆盖替代。
 | 测试文件 | 套件 |
 |----------|------|
 | `tests/instruction/*_test.cpp`、`tests/instruction/internal/*_test.cpp` | `InstructionDecoderTest`、`GcnInstFormatTest`、`EncodedInstructionBindingTest`、`EncodedInstructionDescriptorTest`、`InstructionArrayParserTest`、`InstructionFormatterTest`、`InstructionNamingTest`、`InstructionObjectExecuteTest`、`GcnInstDbLookupTest`、`GeneratedGcnFullOpcodeTableTest`、`GeneratedGcnInstDbTest`、`TensorOpUtilsTest` |
-| `tests/isa/*_test.cpp` | `IsaTableTest`、`OpcodeDescriptorTest` |
+| `tests/isa/opcode_descriptor_test.cpp` | `OpcodeDescriptorTest` |
 | `tests/loader/*_test.cpp` | `AmdgpuCodeObjectDecoderTest`、`AmdgpuObjLoaderTest`、`ArtifactParserTest`、`AsmModuleIntegrationTest`、`AsmParserTest`、`DeviceImageLoaderTest`、`DeviceSegmentImageTest`、`ExecutableImageIOTest`、`GcnTextParserTest`、`ProgramBundleIOTest`、`ProgramObjectLaunchTest`、`LoaderAsmFixtureTest` |
 
 ```bash
 ./build-ninja/tests/gpu_model_tests \
-  --gtest_filter='InstructionDecoderTest.*:GcnInstFormatTest.*:EncodedInstructionBindingTest.*:EncodedInstructionDescriptorTest.*:GcnInstDbLookupTest.*:GeneratedGcnFullOpcodeTableTest.*:GeneratedGcnInstDbTest.*:OpcodeDescriptorTest.*:IsaTableTest.*:AmdgpuCodeObjectDecoderTest.*:AmdgpuObjLoaderTest.*:GcnTextParserTest.*:DeviceImageLoaderTest.*'
+  --gtest_filter='InstructionDecoderTest.*:GcnInstFormatTest.*:EncodedInstructionBindingTest.*:EncodedInstructionDescriptorTest.*:GcnInstDbLookupTest.*:GeneratedGcnFullOpcodeTableTest.*:GeneratedGcnInstDbTest.*:OpcodeDescriptorTest.*:AmdgpuCodeObjectDecoderTest.*:AmdgpuObjLoaderTest.*:GcnTextParserTest.*:DeviceImageLoaderTest.*'
 ```
 
 **原因**：GCN opcode 表、AMDGPU 对象/汇编 loader 由 xcore native decoder 与
 `MacaDeviceImageLoader` 取代；GCN 表生成脚本与 checked-in 表随 GCN 代码在 W7 删除。
+
+**例外**：`tests/isa/isa_table_test.cpp`（`IsaTableTest`）验证 xcore1000 golden ISA 表
+（字段表、opcode 区间、classification、metadata），属 xcore 覆盖，保留在树内，
+不在上述删除清单内；`tests/isa/` 下只有 `opcode_descriptor_test.cpp` 属于 GCN 删除范围。
 
 ### 6.3 Cycle / Functional（InstructionBuilder，GCN 语义）（待 W7 删除）
 
@@ -256,7 +266,7 @@ GPU_MODEL_TEST_PROFILE=full ./build-ninja/tests/gpu_model_tests
 |------|--------|--------|------|
 | xcore1000 ISA + MACA runtime（gtest） | 8 | 30 | 保留 |
 | Model-backed MC API（ctest） | — | 7 | 保留 |
-| Trace / timeline | 9 | 131 | 保留 |
+| Trace / timeline | 9 | 131 | 保留（GCN legacy，待 port-or-delete） |
 | Occupancy / arch | 9 | 46 | 保留 |
 | GCN/HIP legacy 及其余通用模型套件 | 其余 | 其余 | 部分待 W7 删除 |
 | **gpu_model_tests 总计** | **147** | **989** | |

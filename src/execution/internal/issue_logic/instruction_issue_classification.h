@@ -9,7 +9,7 @@
 #include "instruction/decode/encoded/internal/encoded_instruction_descriptor.h"
 #include "instruction/isa/instruction.h"
 #include "instruction/isa/opcode_info.h"
-#include "instruction/isa/tensor_isa_info.h"
+#include "debug/timeline/tensor_isa_info.h"
 
 namespace gpu_model {
 
