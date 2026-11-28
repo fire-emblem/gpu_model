@@ -1862,8 +1862,9 @@ bool TryExecuteAlu(const DecodedInstruction& instruction, WaveState& wave,
             static_cast<uint32_t>(read_piece(*sources[1])));
         const float third = std::bit_cast<float>(
             static_cast<uint32_t>(read_piece(*sources[2])));
+        // PK_FMA_F32 is fused (single rounding, 0.5ULP).
         wave.r.at(destination.index + pack).at(lane) =
-            std::bit_cast<uint32_t>(lhs * rhs + third);
+            std::bit_cast<uint32_t>(std::fma(lhs, rhs, third));
       }
     }
     ++executed;
@@ -2252,12 +2253,13 @@ bool TryExecuteAtomic(const DecodedInstruction& instruction, WaveState& wave,
   uint32_t address_index = 0;
   uint32_t offset_index = 1;
   uint32_t data_index = static_cast<uint32_t>(operands.size() - 1);
-  uint32_t destination_index = 0;
+  // Operand position 0 is the return destination; use its register index.
+  const uint32_t destination_index =
+      has_return && !operands.empty() ? operands[0].index : 0u;
   bool has_scalar_base = false;
   uint32_t scalar_base_index = 0;
   if (shared_segment) {
     if (has_return) {
-      destination_index = 0;
       address_index = 1;
       offset_index = 2;
     } else {
@@ -2265,7 +2267,6 @@ bool TryExecuteAtomic(const DecodedInstruction& instruction, WaveState& wave,
       offset_index = 1;
     }
   } else if (has_return) {
-    destination_index = 0;
     has_scalar_base = operands.size() == 5;
     address_index = has_scalar_base ? 2u : 1u;
     offset_index = has_scalar_base ? 3u : 2u;
@@ -2381,20 +2382,21 @@ bool TryExecuteAtomic(const DecodedInstruction& instruction, WaveState& wave,
         return false;
       }
     } else if (cmpswap) {
+      // Golden packing is src = DATA[0..], cmp = DATA[1..]: the replacement
+      // comes first, the expected value second.
       uint64_t compare = 0;
       uint64_t replacement = 0;
       if (bits == 16) {
-        const uint64_t packed = read_register(operands[data_index], 0, lane);
-        compare = packed & 0xffffu;
-        replacement = (packed >> 16u) & 0xffffu;
+        replacement = read_register(operands[data_index], 0, lane) & 0xffffu;
+        compare = read_register(operands[data_index], 1, lane) & 0xffffu;
       } else if (bits == 32) {
-        compare = read_register(operands[data_index], 0, lane);
-        replacement = read_register(operands[data_index], 1, lane);
+        replacement = read_register(operands[data_index], 0, lane);
+        compare = read_register(operands[data_index], 1, lane);
       } else if (bits == 64) {
-        compare = read_register(operands[data_index], 0, lane) |
-                  (read_register(operands[data_index], 1, lane) << 32u);
-        replacement = read_register(operands[data_index], 2, lane) |
-                      (read_register(operands[data_index], 3, lane) << 32u);
+        replacement = read_register(operands[data_index], 0, lane) |
+                      (read_register(operands[data_index], 1, lane) << 32u);
+        compare = read_register(operands[data_index], 2, lane) |
+                  (read_register(operands[data_index], 3, lane) << 32u);
       } else {
         return false;
       }
@@ -2669,25 +2671,46 @@ void ExecuteInstruction(const DecodedInstruction& instruction,
       }
       return;
     }
+    case Opcode::MAD_U32:
     case Opcode::MAD_I32: {
+      // D0 (64-bit) = S0 (32-bit) * S1 (32-bit) + S2 (64-bit). S2 may be a
+      // VGPR pair or a uniform STReg pair; it must not be truncated to 32
+      // bits (compilers use the full pointer in address arithmetic).
+      const bool unsigned_mad = instruction.opcode == Opcode::MAD_U32;
       const uint32_t dest = operands.at(0).index;
-      const uint32_t acc_index = operands.at(3).index;
-      const uint64_t accumulator =
-          wave.s.at(acc_index) | (wave.s.at(acc_index + 1) << 32u);
+      uint64_t carry_mask = 0;
       for (uint32_t lane = 0; lane < wave.thread_count && lane < 64; ++lane) {
         if (!wave.xmsk.test(lane)) {
           continue;
         }
-        const int32_t lhs =
-            static_cast<int32_t>(ReadLane(operands.at(1), wave, lane));
-        const int32_t rhs =
-            static_cast<int32_t>(ReadLane(operands.at(2), wave, lane));
-        const int64_t value = static_cast<int64_t>(lhs) * rhs +
-                              static_cast<int64_t>(accumulator);
-        wave.r.at(dest).at(lane) =
-            static_cast<uint32_t>(static_cast<uint64_t>(value) & 0xffffffffu);
-        wave.r.at(dest + 1).at(lane) =
-            static_cast<uint32_t>(static_cast<uint64_t>(value) >> 32u);
+        const uint32_t lhs_bits =
+            static_cast<uint32_t>(ReadLane(operands.at(1), wave, lane));
+        const uint32_t rhs_bits =
+            static_cast<uint32_t>(ReadLane(operands.at(2), wave, lane));
+        const uint64_t accumulator =
+            ReadLaneValue(operands.at(3), wave, lane, 64);
+        uint64_t value = 0;
+        bool carry = false;
+        if (unsigned_mad) {
+          const uint64_t product =
+              static_cast<uint64_t>(lhs_bits) * static_cast<uint64_t>(rhs_bits);
+          value = product + accumulator;
+          carry = value < product;
+        } else {
+          value = static_cast<uint64_t>(
+              static_cast<int64_t>(static_cast<int32_t>(lhs_bits)) *
+                  static_cast<int64_t>(static_cast<int32_t>(rhs_bits)) +
+              static_cast<int64_t>(accumulator));
+        }
+        wave.r.at(dest).at(lane) = static_cast<uint32_t>(value & 0xffffffffu);
+        wave.r.at(dest + 1).at(lane) = static_cast<uint32_t>(value >> 32u);
+        if (carry) {
+          carry_mask |= 1ull << lane;
+        }
+      }
+      if (unsigned_mad) {
+        // {cmsk_out, D0.u64} carries the 65-bit sum's bit 64.
+        wave.cmsk = carry_mask;
       }
       ++executed;
       wave.pc += instruction.size_bytes;
@@ -2778,7 +2801,9 @@ void ExecuteInstruction(const DecodedInstruction& instruction,
             static_cast<uint32_t>(wave.r.at(lhs_reg).at(lane)));
         const float rhs = std::bit_cast<float>(
             static_cast<uint32_t>(wave.r.at(rhs_reg).at(lane)));
-        wave.r.at(dest).at(lane) = std::bit_cast<uint32_t>(lhs * constant + rhs);
+        // FMKA multiplies by a literal constant on the fused FMA unit.
+        wave.r.at(dest).at(lane) =
+            std::bit_cast<uint32_t>(std::fma(lhs, constant, rhs));
       }
       ++executed;
       wave.pc += instruction.size_bytes;
@@ -2796,7 +2821,9 @@ void ExecuteInstruction(const DecodedInstruction& instruction,
             static_cast<uint32_t>(ReadLane(operands.at(2), wave, lane)));
         const float src2 = std::bit_cast<float>(
             static_cast<uint32_t>(ReadLane(operands.at(3), wave, lane)));
-        wave.r.at(dest).at(lane) = std::bit_cast<uint32_t>(src0 * src1 + src2);
+        // Golden FMA_F32 is a fused multiply-add (single rounding, 0.5ULP).
+        wave.r.at(dest).at(lane) =
+            std::bit_cast<uint32_t>(std::fma(src0, src1, src2));
       }
       ++executed;
       wave.pc += instruction.size_bytes;
@@ -2814,7 +2841,9 @@ void ExecuteInstruction(const DecodedInstruction& instruction,
             static_cast<uint32_t>(ReadLane(operands.at(1), wave, lane)));
         const float src1 = std::bit_cast<float>(
             static_cast<uint32_t>(ReadLane(operands.at(2), wave, lane)));
-        wave.r.at(dest).at(lane) = std::bit_cast<uint32_t>(src0 * src1 + accumulator);
+        // FMAC accumulates into D0 on the fused multiply-add unit.
+        wave.r.at(dest).at(lane) =
+            std::bit_cast<uint32_t>(std::fma(src0, src1, accumulator));
       }
       ++executed;
       wave.pc += instruction.size_bytes;

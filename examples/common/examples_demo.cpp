@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <cmath>
 #include <cstdint>
 #include <cstring>
 #include <filesystem>
@@ -133,7 +134,9 @@ bool RunFmaLoop(MacaRuntime& runtime) {
     for (uint32_t iteration = 0; iteration < kIterations; ++iteration) {
       expected = expected * x + y;
     }
-    if (host_c[index] != expected) {
+    // The device loop uses fused multiply-add, so compare with the same
+    // tolerance as the example's own host-path check.
+    if (std::fabs(host_c[index] - expected) > 1e-5f) {
       std::cerr << "fma_loop mismatch at " << index << ": " << host_c[index]
                 << " expected " << expected << "\n";
       return false;

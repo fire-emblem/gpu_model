@@ -14,12 +14,14 @@ W7 删除，本文不再为它们提供过滤命令。所有命令使用 `dev-fa
 | `tests/xcore/operand_coverage_test.cpp` | streg / mtreg / inline / const / shuffle 操作数变体解码 + 执行 | P0 |
 | `tests/xcore/vecadd_test.cpp` | 真实 mxcc vecadd 文本解码与功能执行 | P0 |
 | `tests/xcore/shared_memory_test.cpp` | 动态 shared + 全局 work-item 索引（`SSHL*_ADD_U32` 移位加）跨 block 回归 | P0 |
+| `tests/xcore/fma_test.cpp` | FMA_F32/FMAC_F32 单次舍入；mxcc remquof 软件序列逐位对齐主机 | P0 |
+| `tests/xcore/atomic_test.cpp` | atomicAdd 返回值目标、64 位 MAD_U32 地址、cmpswap 操作数顺序；SVM 风格主机映射哈希表 | P0 |
 | `tests/xcore/example_kernels_test.cpp` | fma-loop / shared-reverse / atomic-reduction 示例执行 | P0 |
 | `tests/xcore/generic_execution_test.cpp` | generic 向量 ALU、宽 global store、通用执行路径 | P1 |
 
 ```bash
 ./build-ninja/tests/gpu_model_tests \
-  --gtest_filter='DecodeCoverageTest.*:ExecutionCoverageTest.*:OperandCoverageTest.*:VecaddTest.*:SharedMemoryTest.*:ExampleKernelsTest.*:GenericExecutionTest.*'
+  --gtest_filter='DecodeCoverageTest.*:ExecutionCoverageTest.*:OperandCoverageTest.*:VecaddTest.*:SharedMemoryTest.*:FmaTest.*:AtomicTest.*:ExampleKernelsTest.*:GenericExecutionTest.*'
 ```
 
 ## 2. MACA runtime（loader + MacaRuntime + 模式/cycle/trace）
@@ -101,11 +103,12 @@ MACA_PATH=... ./scripts/run_mc_api_test_suite.sh [/path/to/MC_API_Test]
 
 ### 5.3 CTS smoke
 
-CTS smoke（`/tmp/mc_api_test`，逐用例）：当前 **22/26** 通过。`force_private_mem`
-（私有内存 ldp/stp 建模）与 `generic_ptr_to_host_mem`（`SSHL1-4_ADD_U32` 移位加语义）
-已修复；剩余 4 项为已登记模型缺口：设备端动态并行（`basic_kernel_call_kernel`）、
-hostcall/printf（`hostcall_fprint1`）、`math_func` 的 remquof 精度与测试自身空指针
-诊断崩溃、以及 `svm_fine_grain_memory_consistency_29`（kernel 写入的指针被主机解引用）。
+CTS smoke（`/tmp/mc_api_test`，逐用例）：当前 **24/26** 通过。已修复：`force_private_mem`
+（私有内存 ldp/stp 建模）、`generic_ptr_to_host_mem`（`SSHL1-4_ADD_U32` 移位加语义）、
+`math_func`（FMA_F32/FMAC_F32 单次舍入，remquof 逐位对齐主机）、
+`svm_fine_grain_memory_consistency_29`（atomicAdd 返回寄存器、`MAD_U32` 64 位加数、
+cmpswap 的 `src/cmp` 操作数顺序）。剩余 2 项均为非目标：设备端动态并行
+（`basic_kernel_call_kernel`）与 hostcall/printf（`hostcall_fprint1`）。
 
 ## 6. 示例与门禁
 
@@ -133,18 +136,18 @@ hostcall/printf（`hostcall_fprint1`）、`math_func` 的 remquof 精度与测�
 
 | 分类 | 套件数 | 用例数 |
 |------|--------|--------|
-| xcore ISA + MACA runtime | 9 | 34 |
+| xcore ISA + MACA runtime | 11 | 36 |
 | arch + occupancy | 8 | 44 |
 | ISA table + mapper | 2 | 16 |
-| **总计（`gpu_model_tests`）** | **19** | **94** |
+| **总计（`gpu_model_tests`）** | **21** | **96** |
 | MC API ctest | 7 | 7 |
 
 > 旧后端的 runtime 兼容层/ld_preload、instruction/execution/state/cycle/loader/program/
 > validation 套件、trace/timeline 套件与 IssueConfig 已随 W7 删除，不再提供 gtest
 > 过滤命令；当前覆盖由第 1-6 节承担。
 
-当前基线（2026-11-28）：`gpu_model_tests` 94/94 通过；`ctest -R mc_api` 7/7；
-`gpu_model_examples_demo`（01-04 fixtures）4/4 PASS；CTS smoke 22/26。
+当前基线（2026-11-28）：`gpu_model_tests` 96/96 通过；`ctest -R mc_api` 7/7；
+`gpu_model_examples_demo`（01-04 fixtures）4/4 PASS；CTS smoke 24/26。
 
 ---
 
