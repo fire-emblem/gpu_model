@@ -276,7 +276,7 @@ mxcc / host app
 xcore focused tests: 33/33 PASS
 examples 01-15: mxcc + C500 host validation PASS
 examples 01-04: st/mt/cycle model artifacts PASS
-full gpu_model_tests: 至少 461 tests OK，0 FAILED（运行中）
+full gpu_model_tests: 974 tests / 145 suites, 966 PASSED, 8 SKIPPED, 0 FAILED
 ```
 
 > 注意：examples 05-15 当前只有 C500 runtime 验证；其模型/cycle 验收依赖 Phase 1/2。01-04 的 `cycle` 目前是兼容 runner 的指令计数近似，不是 `McCycleBackend`。
