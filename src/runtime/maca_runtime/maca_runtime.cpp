@@ -109,6 +109,15 @@ void MapDeviceImage(MemorySystem& memory, MacaDeviceImage& image) {
   for (MacaImageSymbol& symbol : image.symbols) {
     symbol.address += base;
   }
+  // Rebase the image's 64-bit GOT/data slots now that the load base is known.
+  for (const MacaImageRelocation& relocation : image.relocations) {
+    const uint64_t value = base + relocation.symbol_value +
+                           static_cast<uint64_t>(relocation.addend);
+    memory.WriteGlobal(
+        base + relocation.offset,
+        std::span<const std::byte>(
+            reinterpret_cast<const std::byte*>(&value), sizeof(value)));
+  }
 }
 
 }  // namespace

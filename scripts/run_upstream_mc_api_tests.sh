@@ -49,11 +49,8 @@ UNSUPPORTED=(
   device_memory/test_device_memory
   graph/graph_conditional
   graph/mcMemcpyToFromSymbolAsync
-  memory/testGetSymbolAddress
   memory/testMallocManaged
-  memory/testMemcpy3D
   memory/testMemcpyDtoD
-  memory/testMemMapIova
   memory/testMemsetKernel
   rtc/test_mcrtcGetLoweredName
   rtc/test_mcrtcGetTypeName

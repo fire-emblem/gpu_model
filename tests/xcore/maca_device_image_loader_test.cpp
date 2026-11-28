@@ -3,7 +3,11 @@
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
+#include <cstring>
 #include <filesystem>
+#include <fstream>
+#include <iterator>
+#include <span>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -25,6 +29,19 @@ std::filesystem::path FixturePath(std::string_view name) {
 }
 
 std::filesystem::path DeviceImagePath() { return FixturePath("vecadd.device.elf"); }
+
+std::vector<std::byte> ReadFixtureBytes(std::string_view name) {
+  const std::filesystem::path path = FixturePath(name);
+  std::ifstream input(path, std::ios::binary);
+  EXPECT_TRUE(input.good()) << path;
+  const std::vector<char> chars((std::istreambuf_iterator<char>(input)),
+                                std::istreambuf_iterator<char>());
+  std::vector<std::byte> bytes(chars.size());
+  if (!chars.empty()) {
+    std::memcpy(bytes.data(), chars.data(), chars.size());
+  }
+  return bytes;
+}
 
 TEST(MacaDeviceImageLoaderTest, LoadsTextAndMacahcaKernelMetadata) {
   MacaDeviceImageLoader loader;
@@ -666,6 +683,32 @@ TEST(MacaRuntimeTest, RejectsOversizedArgument) {
       LaunchConfig{.grid_dim_x = 1, .block_dim_x = 64}, args);
   EXPECT_FALSE(result.ok);
   EXPECT_NE(result.error_message.find("metadata size"), std::string::npos);
+}
+
+TEST(MacaDeviceImageLoaderTest, RebasesDataRelocationsIntoModelMemory) {
+  const std::vector<std::byte> bytes =
+      ReadFixtureBytes("symbol_address.device.elf");
+  ASSERT_FALSE(bytes.empty());
+
+  MacaRuntime runtime;
+  const MacaDeviceImage image = runtime.LoadImageFromBytes(bytes);
+  ASSERT_EQ(image.relocations.size(), 1u);
+  EXPECT_EQ(image.relocations.front().offset, 0x20a0u);
+  EXPECT_EQ(image.relocations.front().symbol_value, 0x3000u);
+
+  const auto symbol =
+      std::find_if(image.symbols.begin(), image.symbols.end(),
+                   [](const MacaImageSymbol& candidate) {
+                     return candidate.name == "globalConst";
+                   });
+  ASSERT_NE(symbol, image.symbols.end());
+  EXPECT_EQ(symbol->address, image.base + 0x3000u);
+
+  uint64_t slot = 0;
+  runtime.memory().ReadGlobal(
+      image.base + 0x20a0u,
+      std::span<std::byte>(reinterpret_cast<std::byte*>(&slot), sizeof(slot)));
+  EXPECT_EQ(slot, symbol->address);
 }
 
 }  // namespace

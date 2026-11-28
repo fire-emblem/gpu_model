@@ -155,6 +155,20 @@ struct MacaImageSymbol {
   uint64_t size = 0;
 };
 
+/// An 8-byte data relocation in the device image. Device code reaches globals
+/// (including __constant__/__managed__ objects) through PC-relative GOT slots;
+/// those slots must be rebased when the image is mapped into model memory.
+struct MacaImageRelocation {
+  /// ELF virtual address of the relocated 8-byte slot.
+  uint64_t offset = 0;
+  /// Link-time value of the referenced symbol (0 for RELATIVE relocations).
+  uint64_t symbol_value = 0;
+  int64_t addend = 0;
+  /// True for R_X86_64_RELATIVE (value = base + addend); otherwise the value
+  /// is base + symbol_value + addend (R_X86_64_64).
+  bool relative = false;
+};
+
 /// A parsed device image plus its layout after mapping into model memory.
 struct MacaDeviceImage {
   /// Model global address of ELF virtual address 0.
@@ -162,6 +176,7 @@ struct MacaDeviceImage {
   std::vector<MacaKernel> kernels;
   std::vector<MacaImageSegment> segments;
   std::vector<MacaImageSymbol> symbols;
+  std::vector<MacaImageRelocation> relocations;
 };
 
 }  // namespace gpu_model

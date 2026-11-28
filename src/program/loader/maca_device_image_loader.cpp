@@ -646,6 +646,41 @@ MacaDeviceImage MacaDeviceImageLoader::LoadImageFromBytes(
     image.symbols.push_back(
         MacaImageSymbol{symbol_name, symbol.st_value, symbol.st_size});
   }
+  // Device code reaches globals through PC-relative GOT slots; record the
+  // 64-bit data relocations so the runtime can rebase those slots when the
+  // image is mapped into model memory.
+  for (const Elf64_Shdr& section : elf.sections) {
+    if (section.sh_type != SHT_RELA || section.sh_size == 0 ||
+        section.sh_offset + section.sh_size > file_bytes.size()) {
+      continue;
+    }
+    const size_t count = section.sh_size / sizeof(Elf64_Rela);
+    const auto* entries = reinterpret_cast<const Elf64_Rela*>(
+        file_bytes.data() + section.sh_offset);
+    for (size_t index = 0; index < count; ++index) {
+      const uint32_t type =
+          static_cast<uint32_t>(ELF64_R_TYPE(entries[index].r_info));
+      const uint32_t symbol_index =
+          static_cast<uint32_t>(ELF64_R_SYM(entries[index].r_info));
+      MacaImageRelocation relocation;
+      relocation.offset = entries[index].r_offset;
+      relocation.addend = entries[index].r_addend;
+      // The metaxgpu ELF uses relocation type 3 for absolute 64-bit data
+      // references (readelf reports it as unrecognized); standard
+      // R_X86_64_RELATIVE is handled as base + addend.
+      if (type == R_X86_64_RELATIVE) {
+        relocation.relative = true;
+      } else if (type == 3 || type == R_X86_64_64) {
+        if (symbol_index >= elf.symbols.size()) {
+          continue;
+        }
+        relocation.symbol_value = elf.symbols[symbol_index].st_value;
+      } else {
+        continue;  // Only 64-bit absolute data relocations are modeled.
+      }
+      image.relocations.push_back(relocation);
+    }
+  }
   return image;
 }
 

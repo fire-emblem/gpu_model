@@ -319,11 +319,13 @@ const AllocationRecord* FindAllocation(const void* pointer) {
   return nullptr;
 }
 
+uint64_t ResolveDeviceAddress(const void* pointer);
+
 void ReadBytesFrom(const void* source, bool device, std::byte* destination,
                    size_t count) {
   if (device) {
     State().runtime.memory().ReadGlobal(
-        DecodeDevicePointer(source),
+        ResolveDeviceAddress(source),
         std::span<std::byte>(destination, count));
   } else {
     std::memcpy(destination, source, count);
@@ -334,7 +336,7 @@ void WriteBytesTo(void* destination, bool device, const std::byte* source,
                   size_t count) {
   if (device) {
     State().runtime.memory().WriteGlobal(
-        DecodeDevicePointer(destination),
+        ResolveDeviceAddress(destination),
         std::span<const std::byte>(source, count));
   } else {
     std::memcpy(destination, source, count);
@@ -1741,17 +1743,23 @@ mcError_t mcMalloc3D(struct mcPitchedPtr* pitched, struct mcExtent extent) {
   if (pitched == nullptr) {
     return Fail(mcErrorInvalidValue);
   }
-  try {
-    const size_t total = extent.width * extent.height * extent.depth;
-    const uint64_t address = State().runtime.Malloc(total == 0 ? 1 : total);
-    pitched->ptr = EncodeDevicePointer(address);
-    pitched->pitch = extent.width;
-    pitched->xsize = extent.width;
-    pitched->ysize = extent.height;
-    RegisterAllocation(pitched->ptr, total, false);
-  } catch (const std::exception&) {
+  // MACA hands out host-accessible pitched allocations (the mcruntime tests
+  // memset/copy the returned pointer directly); back them with mapped host
+  // memory so both host code and kernels share the same address range.
+  const size_t total = extent.width * extent.height * extent.depth;
+  const size_t bytes = total == 0 ? 1 : total;
+  void* host = AllocateHostMapped(bytes);
+  if (host == nullptr) {
     return Fail(mcErrorMemoryAllocation);
   }
+  State().runtime.memory().MapHostRange(reinterpret_cast<uintptr_t>(host), host,
+                                        bytes);
+  pitched->ptr = host;
+  pitched->pitch = extent.width;
+  pitched->xsize = extent.width;
+  pitched->ysize = extent.height;
+  State().host_allocations.push_back(HostAllocation{host, bytes});
+  RegisterAllocation(host, bytes, false);
   return mcSuccess;
 }
 
@@ -2055,6 +2063,26 @@ mcError_t mcHostUnregister(void* host_ptr) {
                        return record.pointer == host_ptr;
                      }),
       registrations.end());
+  return mcSuccess;
+}
+
+mcError_t mcMemMapIova(void** mapped_ptr, mcDeviceptr_t ptr, size_t size,
+                       size_t offset, unsigned long long flags) {
+  (void)size;
+  (void)offset;
+  (void)flags;
+  if (mapped_ptr == nullptr || ptr == nullptr) {
+    return Fail(mcErrorInvalidValue);
+  }
+  // The functional model has no separate IOVA space: device and mapped host
+  // pointers are already valid device addresses, so the mapping is identity.
+  *mapped_ptr = ptr;
+  return mcSuccess;
+}
+
+mcError_t mcMemUnmapIova(void* ptr, size_t size) {
+  (void)ptr;
+  (void)size;
   return mcSuccess;
 }
 

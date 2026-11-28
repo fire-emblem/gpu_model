@@ -74,15 +74,19 @@ ctest --test-dir build-ninja -R mc_api --output-on-failure
 `scripts/run_upstream_mc_api_tests.sh` 编译并执行默认位于
 `/data/cjxu/mcruntime/tests/runtime_api` 的全部 49 个测试。
 
-**最近基线：28 PASS / 16 UNSUPPORTED / 5 BUILD_FAIL（上游源码问题）/ 0 regression。**
+**最近基线：34 PASS / 10 UNSUPPORTED / 5 BUILD_FAIL（上游源码问题）/ 0 regression。**
 
-- PASS：device/device_memory、moduleload、vectoradd（普通与 async）、streams、memory 的
-  malloc/memcpy/memset/2D/3D/param2D/host-register/pointer-attributes，以及 graph 的
-  vectorAdd/manual/capture/HtoDAsync
-- UNSUPPORTED：conditional graph、device-global 重定位、managed memory 主机侧解引用、
-  设备侧 malloc/private memory、3D host memset、双设备 DtoD、`mcMemMapIova`、
-  `testMemsetKernel` 循环形态、IPC、mcrtc JIT
+- PASS：device/test_device、moduleload、vectoradd（普通与 async）、streams、memory 的
+  malloc-host/managed/host-register/memcpy/2D/3D/3D-async/param2D/pointer-attributes/
+  memset/3D/memset2D-D2D/kernel-blit/MemGetAddressRange/GetSymbolAddress/MemMapIova，
+  以及 graph 的 vectorAdd/manual/capture/symbol+async memcpy
+- UNSUPPORTED：device_memory、IPC（client/server）、conditional graph、双设备 DtoD、
+  mcrtc JIT（lowered name/type name/saxpy 3 项）
 - BUILD_FAIL：上游源码自身编译错误
+- `mcGetSymbolAddress` 依赖设备镜像的 64 位 data relocation；`MapDeviceImage` 会按
+  `MacaImageRelocation` 把 GOT/data 槽重定位到 model 基址。`mcMemMapIova` 为 identity
+  映射；`mcMalloc3D` 返回 host 可直接访问的 mapped pitched 分配，
+  `ReadBytesFrom/WriteBytesTo` 统一走 `ResolveDeviceAddress`。
 
 ```bash
 MACA_PATH=... ./scripts/run_upstream_mc_api_tests.sh [/path/to/tests/runtime_api]
@@ -136,17 +140,17 @@ cmpswap 的 `src/cmp` 操作数顺序）。剩余 2 项均为非目标：设备�
 
 | 分类 | 套件数 | 用例数 |
 |------|--------|--------|
-| xcore ISA + MACA runtime | 11 | 36 |
+| xcore ISA + MACA runtime | 11 | 37 |
 | arch + occupancy | 8 | 44 |
 | ISA table + mapper | 2 | 16 |
-| **总计（`gpu_model_tests`）** | **21** | **96** |
+| **总计（`gpu_model_tests`）** | **21** | **97** |
 | MC API ctest | 7 | 7 |
 
 > 旧后端的 runtime 兼容层/ld_preload、instruction/execution/state/cycle/loader/program/
 > validation 套件、trace/timeline 套件与 IssueConfig 已随 W7 删除，不再提供 gtest
 > 过滤命令；当前覆盖由第 1-6 节承担。
 
-当前基线（2026-11-28）：`gpu_model_tests` 96/96 通过；`ctest -R mc_api` 7/7；
+当前基线（2026-11-28）：`gpu_model_tests` 97/97 通过；`ctest -R mc_api` 7/7；
 `gpu_model_examples_demo`（01-04 fixtures）4/4 PASS；CTS smoke 24/26。
 
 ---

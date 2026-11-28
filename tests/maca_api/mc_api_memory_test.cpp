@@ -73,6 +73,61 @@ bool TestMemset() {
   return ok;
 }
 
+bool TestMalloc3D() {
+  constexpr size_t kWidth = 64;  // bytes per row
+  constexpr size_t kHeight = 8;
+  constexpr size_t kDepth = 4;
+  const mcExtent extent{kWidth, kHeight, kDepth};
+  mcPitchedPtr src{};
+  mcPitchedPtr dst{};
+  if (!Check(mcMalloc3D(&src, extent), "mcMalloc3D(src)") ||
+      !Check(mcMalloc3D(&dst, extent), "mcMalloc3D(dst)")) {
+    return false;
+  }
+  bool ok = src.ptr != nullptr && dst.ptr != nullptr &&
+            src.pitch == kWidth && dst.pitch == kWidth;
+  const size_t bytes = kWidth * kHeight * kDepth;
+  if (ok) {
+    // Pitched allocations are host-accessible on MACA; the 3D copy must
+    // preserve the pitched layout on both sides.
+    std::memset(src.ptr, 0x5a, bytes);
+    std::memset(dst.ptr, 0, bytes);
+    mcMemcpy3DParms copy{};
+    copy.srcPtr = src;
+    copy.dstPtr = dst;
+    copy.extent = extent;
+    copy.kind = mcMemcpyDeviceToDevice;
+    ok = Check(mcMemcpy3D(&copy), "mcMemcpy3D(D2D)") &&
+         std::memcmp(src.ptr, dst.ptr, bytes) == 0;
+  }
+  ok = Check(mcFree(src.ptr), "mcFree(pitched src)") && ok;
+  ok = Check(mcFree(dst.ptr), "mcFree(pitched dst)") && ok;
+  return ok;
+}
+
+bool TestMemMapIova() {
+  constexpr size_t kBytes = 256;
+  void* device = nullptr;
+  void* host = nullptr;
+  if (!Check(mcMalloc(&device, kBytes), "mcMalloc") ||
+      !Check(mcMallocHost(&host, kBytes, 0), "mcMallocHost")) {
+    return false;
+  }
+  void* device_iova = nullptr;
+  void* host_iova = nullptr;
+  bool ok =
+      Check(mcMemMapIova(&device_iova, device, kBytes, 0, 0),
+            "mcMemMapIova(device)") &&
+      Check(mcMemMapIova(&host_iova, host, kBytes, 0, 0),
+            "mcMemMapIova(host)") &&
+      device_iova == device && host_iova == host;
+  ok = Check(mcMemUnmapIova(device_iova, kBytes), "mcMemUnmapIova(device)") && ok;
+  ok = Check(mcMemUnmapIova(host_iova, kBytes), "mcMemUnmapIova(host)") && ok;
+  ok = Check(mcFree(device), "mcFree") && ok;
+  ok = Check(mcFreeHost(host), "mcFreeHost") && ok;
+  return ok;
+}
+
 bool TestManaged() {
   // Managed host dereference is not modeled; validate the allocation and
   // transfers through the MC memory API instead.
@@ -122,7 +177,8 @@ int main() {
   }
 
   const bool ok = TestCopy<int32_t>() && TestCopy<float>() &&
-                  TestCopy<double>() && TestMemset() && TestManaged() &&
+                  TestCopy<double>() && TestMemset() && TestMalloc3D() &&
+                  TestMemMapIova() && TestManaged() &&
                   Check(mcDeviceSynchronize(), "mcDeviceSynchronize");
   std::printf(ok ? "PASSED\n" : "FAILED\n");
   return ok ? 0 : 1;
