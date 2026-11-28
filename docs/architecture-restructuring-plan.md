@@ -1,5 +1,8 @@
 # Architecture Restructuring Plan
 
+> 历史分析快照：本文件记录 W7（MACA-only 迁移）之前的架构/分析，其中 HipRuntime、GCN ISA/执行栈等已被删除，仅作历史参考，不代表当前代码事实。
+
+
 > 目标：将当前 `src/` 目录收口为清晰、稳定、可验证的分层架构。
 > 目录结构决定架构设计。
 

@@ -1,5 +1,8 @@
 # High Level Design — gpu_model
 
+> 历史分析快照：本文件记录 W7（MACA-only 迁移）之前的架构/分析，其中 HipRuntime、GCN ISA/执行栈等已被删除，仅作历史参考，不代表当前代码事实。
+
+
 > 本文档描述 gpu_model 项目的整体架构设计，对齐 GCN 硬件抽象，并分析当前模型与真实 GCN 之间的语义间隙。
 
 ## 1. 项目定位

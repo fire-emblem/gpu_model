@@ -1,99 +1,81 @@
 # Building and Testing gpu_model
 
-This skill covers the standard build and test workflows for the gpu_model project.
+MACA/xcore-only 仓库的标准构建/测试流程。
 
 ## Prerequisites
 
 ```bash
-# Set up environment (ROCM_PATH, PATH, LD_LIBRARY_PATH)
+# 可选：把仓库本地 ccache/mold 加入 PATH，并检查 MACA_PATH
 source scripts/setup_env.sh
 ```
 
+模型与单元测试不需要 ROCm/MACA 工具链；只有 mxcc 示例与 `gpu_model_mc_runtime`
+（需 `<MACA_PATH>/include/mcr/mc_runtime_api.h`）需要 MACA 工具链。
+
 ## Build Commands
 
-### Quick Build (recommended)
 ```bash
 cmake --preset dev-fast
 cmake --build --preset dev-fast
 ```
 
-### Standard CMake Build
-```bash
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
-cmake --build build -j
-```
-
-### Build Outputs
-- Library: `libgpu_model.a`
+- Library: `libgpu_model.so`（`build-ninja/`）
 - Tests: `build-ninja/tests/gpu_model_tests`
-- Demo: `build-ninja/gpu_model_perfetto_waitcnt_slots_demo`
+- Demos: `occupancy_analysis_demo`、`gpu_model_examples_demo`
+- MC API shim: `libgpu_model_mc_runtime.so`（找到 MACA 头文件时）
 
 ## Test Commands
 
-### Run All Tests
 ```bash
+# 全量单元测试（93 cases / 18 suites）
 ./build-ninja/tests/gpu_model_tests
+
+# xcore ISA + MACA runtime
+./build-ninja/tests/gpu_model_tests \
+  --gtest_filter='DecodeCoverageTest.*:ExecutionCoverageTest.*:OperandCoverageTest.*:VecaddTest.*:ExampleKernelsTest.*:GenericExecutionTest.*:MacaDeviceImageLoaderTest.*:MacaRuntimeTest.*'
+
+# MC API ctest
+ctest --test-dir build-ninja -R mc_api --output-on-failure
+
+# 单个测试
+./build-ninja/tests/gpu_model_tests --gtest_filter=MacaRuntimeTest.*
 ```
 
-### Run Full Test Matrix
+测试二进制默认 functional `mt`、trace off、loguru off；需要 trace 的测试自行
+设置 `GPU_MODEL_DISABLE_TRACE=0`。
+
+## Push Gates
+
 ```bash
-GPU_MODEL_TEST_PROFILE=full ./build-ninja/tests/gpu_model_tests
+./scripts/run_push_gate_light.sh   # 构建 + xcore/MACA smoke + mc_api
+./scripts/run_push_gate.sh         # 全量单测 + mc_api + examples 01-04
+./scripts/run_disable_trace_smoke.sh
 ```
 
-### Run Specific Test
-```bash
-./build-ninja/tests/gpu_model_tests --gtest_filter=TestName.*
-```
-
-### Run HIP-related Tests
-```bash
-./build-ninja/tests/gpu_model_tests --gtest_filter=*Hip*:*hip*
-```
-
-## Push Gate Scripts
+## Examples
 
 ```bash
-# Light gate (fast, recommended for daily use)
-./scripts/run_push_gate_light.sh
-
-# Full gate (comprehensive, three parallel pipelines)
-./scripts/run_push_gate.sh
-
-# Specific regression tests
-./scripts/run_shared_heavy_regression.sh
-./scripts/run_real_hip_kernel_regression.sh
-./scripts/run_abi_regression.sh
-./scripts/run_scaling_regression.sh
-```
-
-## Example Scripts
-
-Examples are in `examples/01-vecadd-basic/` through `examples/13-algorithm-comparison/`:
-
-```bash
-./examples/01-vecadd-basic/run.sh
+./examples/01-vecadd-basic/run.sh   # 模型 st/mt/cycle
+./examples/05-softmax-reduction/run.sh  # C500 runtime
+./examples/16-occupancy-analysis/run.sh # pure C++ occupancy
+./examples/common/run_mxcc_pipeline.sh  # 01-04 + 23 端到端
 ```
 
 ## Environment Variables
 
 | Variable | Purpose |
 |----------|---------|
-| `GPU_MODEL_DISABLE_TRACE=1` | Disable trace output |
-| `GPU_MODEL_TEST_PROFILE=full` | Run full test matrix |
-| `GPU_MODEL_BUILD_DIR=...` | Override build directory |
-| `GPU_MODEL_USE_HIPCC_CACHE=0` | Disable hipcc cache |
-| `ROCM_PATH=...` | Custom ROCm installation path |
+| `GPU_MODEL_DISABLE_TRACE=1` | 关闭 trace 输出 |
+| `GPU_MODEL_TRACE_DIR=...` | trace 输出目录 |
+| `GPU_MODEL_EXECUTION_MODE=functional\|cycle` | 选择执行引擎 |
+| `GPU_MODEL_FUNCTIONAL_MODE=st\|mt` | functional 执行策略 |
+| `GPU_MODEL_FUNCTIONAL_WORKERS=N` | mt worker 数 |
+| `GPU_MODEL_BUILD_DIR=...` | 覆盖构建目录 |
+| `MACA_PATH` / `CUDA_PATH` | mxcc 示例与 MC API shim 所需 |
 
 ## Troubleshooting
 
-### Build Fails: "hip_runtime_api.h not found"
-- Ensure `ROCM_PATH` is set correctly
-- Check HIP headers exist at `$ROCM_PATH/include/hip/`
-
-### Tests Fail: "unsupported raw GCN opcode"
-- Instruction is missing semantic handler
-- See `.claude/skills/adding-gcn-instructions.md` to add support
-
-### hipcc Fails: "cannot find ROCm device library"
-- Check `HIP_DEVICE_LIB_PATH` points to bitcode directory
-- Verify `$ROCM_PATH/amdgcn/bitcode/` contains `*.bc` files
+- 构建失败先确认 `cmake --preset dev-fast` 成功；库目标带 `-Werror`。
+- MC API ctest 未注册：configure 时未找到 `<MACA_PATH>/include/mcr/mc_runtime_api.h`。
+- 指令执行报 unsupported：在 `src/xcore/xcore_machine.cpp` 补语义，并保持
+  `DecodeCoverageTest` / `ExecutionCoverageTest` / `OperandCoverageTest` 通过。

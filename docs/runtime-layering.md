@@ -2,207 +2,202 @@
 
 ## 目标
 
-runtime 侧主线按两层来理解：
+仓库为 MACA/xcore-only。runtime 主线只保留一条链路：
 
-1. `HipRuntime`（与 AMD HIP runtime 对齐的兼容层，C ABI 入口）
-2. `ModelRuntime`（项目核心实现）
+```
+mc_* MC API（gpu_model_mc_runtime，可选 shim）
+  -> MacaRuntime
+  -> ModelRuntime
+  -> ExecEngine
+  -> XcoreFunctionalExecEngine
+  -> xcore::Machine（functional st/mt 或 cycle）
+```
 
 `ExecEngine` 是 `ModelRuntime` 内部执行主链的一部分，不单独作为对外 runtime 层。
+依赖方向严格单向：`ModelRuntime` / `ExecEngine` 不得依赖 `MacaRuntime` 或 MC API shim。
 
-## Layer 1: HipRuntime
-
-这一层的目标是尽量保持和 AMD HIP runtime 一致。
+## Layer 1: MC API
 
 当前包括：
 
-- `src/runtime/hip_runtime/hip_ld_preload.cpp`
-- `src/runtime/hip_runtime/hip_runtime.cpp`
+- `src/runtime/maca_runtime/mc_runtime_api.cpp`（可选 target `gpu_model_mc_runtime`）
 
 职责：
 
-- 提供 `hipMalloc / hipMemcpy / hipLaunchKernel / hipGetDeviceProperties / hipDeviceGetAttribute ...`
-- 提供真实 HIP 程序进入项目 runtime 的 C ABI 入口
-- 处理 host function 到 kernel name 的映射
-- 处理 fake device pointer 到 model address 的映射
-- 把 HIP 参数格式转换成 `ModelRuntime` 可以消费的格式
+- 实现 `mc_runtime_api.h` 子集：内存（malloc/free/memcpy/memset/2D/3D/managed/pinned）、
+  module/function、kernel launch（`MC_LAUNCH_PARAM_BUFFER` 与 `<<<>>>` 隐式启动）、
+  stream/event、graph/capture、device 属性。
+- 把真实 mcruntime 的 C ABI 语义映射到 model。
+- 处理 device pointer 编码、managed/pinned 主机可见内存（mmap 映射）、host↔device 同步。
+- 按 `GPU_MODEL_EXECUTION_MODE` 选择 functional/cycle。
 
 约束：
 
-- 这层不应该拥有独立的 kernel 执行逻辑
-- 这层不应该重复实现 program load / launch / memory 语义
-- `src/runtime/hip_runtime/hip_ld_preload.cpp` 只是 `HipRuntime` 的 C ABI / LD_PRELOAD 入口实现载体
-- `gpu_model_hip_ld_preload` target / `libgpu_model_hip_ld_preload.so` 是兼容入口动态库，不代表独立模块层
+- 这层不拥有独立 kernel 执行逻辑；launch 全部转发到 `MacaRuntime`。
+- `libmccompiler` 也导出部分注册钩子，因此 `<<<>>>` 测试需要 `LD_PRELOAD` 本 shim。
+- 该 shim 只在 configure 时找到 `mcr/mc_runtime_api.h` 后构建；缺失时 mc_api ctest 自动跳过。
 
-## Layer 2: ModelRuntime
+## Layer 2: MacaRuntime
 
-这一层的目标是提供项目核心实现与统一内部 runtime 主线。
+当前包括：
+
+- `src/runtime/maca_runtime/maca_runtime.{h,cpp}`
+
+职责：
+
+- `MacaDeviceImageLoader` 解析 `elf64-metaxgpu` / `.mcfb`，映射 `.rodata/.data/.bss`
+  与数据符号。
+- kernel 元数据（`.macahca_kernel` + `.kd`）：kernarg 布局、隐藏参数、静态/动态
+  shared memory、block 上限、资源统计。
+- 构建 `MacaLaunchRequest` 并进入 `ModelRuntime`。
+- `mcFuncGetAttributes` 等价属性计算。
+
+## Layer 3: ModelRuntime
 
 当前包括：
 
 - `src/runtime/model_runtime/core/model_runtime.h`
-- `src/runtime/model_runtime/module/module_load.h`
-- `src/runtime/exec_engine/exec_engine.cpp`
-- `src/runtime/model_runtime/*`
+- `src/runtime/model_runtime/core/*.cpp`
 
 职责：
 
-- device 选择和 property 查询
 - memory allocation / memcpy / memset
-- program object load
-- 统一 `LoadModule` 请求分发
-- `ExecutableKernel` launch
-- trace / launch result / last load result
-- 统一进入 `ExecEngine`
+- device count / device selection / properties / attributes / reset
+- 统一 `LaunchMacaKernel` facade，把 launch 请求交给 `ExecEngine`
 
-### ExecEngine
+约束：
 
-`ExecEngine` 承接 `ModelRuntime` 的执行主链，负责：
-- `ProgramObject` 装载与 materialize
-- 构建 `ExecutableKernel` 与 launch plan
-- 驱动 `FunctionalExecEngine / CycleExecEngine / ProgramObjectExecEngine`
-- 组织 `WaveContext` 生命周期与运行时状态输出
+- `ModelRuntime` 不依赖 `MacaRuntime` 或 MC API。
+- 设备状态、内存和 launch 语义在本层统一收口。
 
-## 关键交互关系
+## Layer 4: ExecEngine
 
-### 1. 无 kernel launch 的 runtime / memory 主线
+当前包括：
 
-- `HipRuntime`
-  - 接收 `hipMalloc / hipFree / hipMemcpy* / hipMemset*` 等 API
-- `ModelRuntime`
-  - 统一参数校验、错误码、设备/上下文边界
-- `ExecEngine`
-  - 统一进入 memory system / memory pool / pointer mapping 主链
-- `Memory pools`
-  - 承担 `Global / Constant / Shared / Private / Kernarg / Code / RawData` 等存储语义
+- `src/runtime/exec_engine/exec_engine.{h,cpp}`
+- `launch_trace_emitter.*` / `cycle_timing_config_resolver.*` /
+  `runtime_startup_config.*` / `trace_sink_resolver.*`
 
-这条路径必须可独立于 kernel launch 被测试覆盖。
+职责：
 
-第一阶段实现边界：
+- launch 校验（模式/设备上限/block size/shared memory/kernarg）
+- 从 `ArchRegistry` 解析 xcore1000 spec，计算 occupancy 与 Mapper placement
+- 发出 trace 快照与事件（WaveLaunch/WaveStep/WaveExit/Barrier、`[OCCUPANCY]`、
+  `kernel_snapshot`、summary）
+- 从 spec 与 override 解析 cycle timing
+- 汇总 `ExecutionStats` / `ProgramCycleStats`（指令、访存、barrier、wave 计数）
 
-- 只关注：
-  - `hipMalloc / hipFree`
-  - `hipMemcpyHtoD / DtoH / DtoD`
-  - `hipMemset`
-- 以单卡、单 context、单 stream、同步语义为准
-- `async memcpy / stream / event` 只保留最小兼容，不进入第一优先级主线
+约束：
 
-推荐分层：
+- `ExecEngine` 是执行主链，不是独立对外 runtime facade。
+- trace 只消费 `ExecEngine` 产生的 typed event / snapshot，不参与执行决策。
 
-- `HipRuntime`
-  - HIP API 入口与参数适配
-- `ModelRuntime`
-  - 统一 runtime 语义与对外 facade
-- `ExecEngine`
-  - memory op 分发与 pointer mapping
-- `DeviceMemoryManager`
-  - 统一管理 compatibility 虚拟地址窗口、allocation table 和各 memory pool
-- `MemoryPoolManager`
-  - pool 注册、分配、释放、地址解析
-- `MappedStorage`
-  - `mmap` backed 底层存储抽象
+## Layer 5: xcore 执行后端
 
-补充约束：
+当前包括：
 
-- compatibility pointer 的属性判断，不应依赖宿主随机虚拟地址高位。
-- 项目应自行规定若干 compatibility virtual address windows。
-- 判断顺序应为：
-  1. 指针是否落在某个已知 window
-  2. 若是，则得到 pool kind
-  3. 再查 allocation table 判断是否合法分配及其边界
+- `src/execution/xcore/xcore_functional_exec_engine.{h,cpp}`
+- `src/xcore/xcore_machine.{h,cpp}`
 
-- 对 `Global` / `Managed`，推荐先做：
-  - 大片虚拟地址空间预留
-  - 按需物理页提交
-  - 后续 `malloc/free` 只做窗口内虚拟分配与回收
+职责：
+
+- `XcoreFunctionalExecEngine::Run` 把 `MacaLaunchRequest` 适配为 `xcore::Machine`
+  的 launch 参数
+- `xcore::Machine` 执行 xcore1000 native 指令：解码缓存、per-block waves、
+  shared memory、barrier、atomics、`arrive` 计数等待
+
+执行模式：
+
+| 模式 | 引擎行为 |
+|---|---|
+| `functional st` | 单线程按 block 顺序执行；block 内 wave 锁步（每个 wave 每轮一条指令） |
+| `functional mt` | block 间共享 worker 池并行；block 内 wave 锁步；全局内存/原子由 `MemorySystem` 互斥串行化 |
+| `cycle` | tick 驱动：单一模型时钟、每 cycle issue 预算、按 wave 的 `arrive gvmcnt/bsmcnt/slcnt` 等待、barrier 汇合、GVM/LDU/BSM 分类延迟 |
+
+约束：
+
+- cycle 模式按 block 串行推进，block 内 wave round-robin 发射；它是 naive 模型，
+  不是 AP/PEU 级并行时序复刻。
+- `cycle` 是模型时间，不是物理执行时间。
+
+## 关键交互
+
+### 1. 无 kernel launch 的 memory 主线
+
+`mcMalloc/mcMemcpy/mcMemset` → `mc_runtime_api` → `MacaRuntime`/`MemorySystem`。
+
+- device pointer 为带 tag 的 model 地址。
+- managed/pinned host 内存通过 `mmap` 分配并映射进 model 地址空间（SVM 语义）。
+- `__managed__` 变量的主机槽位与镜像内 `.managed` 设备槽位由
+  `__mcRegisterManagedVar` 绑定。
+
+这条路径必须可独立于 kernel launch 被测试覆盖（`mc_api_memory_test`）。
 
 ### 2. kernel launch 主线
 
-- `HipRuntime`
-  - 负责 HIP C ABI 与 launch 参数适配
-- `ModelRuntime`
-  - 形成统一 launch request
-- `ExecEngine`
-  - 选择 `ProgramObject`
-  - 完成 materialize 与 executable launch
-- `FunctionalExecEngine / CycleExecEngine / ProgramObjectExecEngine`
-  - 执行 wave/block/device 级语义
+```
+mcLaunchKernel / <<<>>>
+  -> MacaRuntime::LaunchKernel
+  -> ModelRuntime::LaunchMacaKernel
+  -> ExecEngine::LaunchMacaKernel
+  -> XcoreFunctionalExecEngine
+  -> xcore::Machine (functional st/mt 或 cycle)
+```
+
+launch 时由 `ExecEngine` 统一处理：
+
+- 模式校验（functional/cycle）与 device 上限（block size / 维度 / shared memory）
+- arch spec（`xcore1000`）与 Mapper placement
+- occupancy 计算与 `[OCCUPANCY]` / `kernel_snapshot`
+- trace 事件（WaveLaunch/WaveStep/WaveExit/Barrier、快照、summary）
+- `ExecutionStats` / `ProgramCycleStats`
 
 ### 3. trace / log 主线
 
-- 日志主线应统一收口到 `loguru`
-- trace 主线应只消费执行结果，不反向参与业务决策
-- text/json trace 必须可全局关闭，并且关闭后不影响执行事实
+- 日志统一收口到 `loguru`（可通过 `GPU_MODEL_DISABLE_LOGURU` 关闭）
+- trace 只消费执行结果，不反向参与业务决策
+- `trace.txt` / `trace.jsonl` / `timeline.perfetto.json` 必须可全局关闭，
+  并且关闭后不影响执行事实
 
-## 历史已删除名（仅用于阅读旧记录）
+## Trace 与模型时间
 
-- `ModelRuntimeApi` -> `ModelRuntime`
-- `RuntimeHooks` -> `HipRuntime`
-- `HostRuntime` -> `ExecEngine`
-- `HipInterposerState` -> 已删除，其兼容职责已并入 `HipRuntime`
-
-### 仓库内测试 / 工具
-
-优先使用：
-
-- `ModelRuntime`
-- `HipRuntime`
-- `ExecEngine`
-
-### 真实 HIP `.out`
-
-调用路径：
-
-- host program
-- HIP runtime symbol
-- `HipRuntime` C ABI entry
-- `ModelRuntime`
-- `ExecEngine`
-- loader / decode / execution / memory
+- trace 只消费事件，不参与业务决策；`GPU_MODEL_DISABLE_TRACE=1` 下行为必须一致。
+- trace 中的 `cycle` 是模型时间（模型推进计数），不是物理执行时间。
+- functional 的 `cycle` 是调度虚拟计数；cycle 模式的 `cycle` 是 cycle 引擎的模型周期。
 
 ## 当前状态
 
-当前已经完成：
+已具备：
 
-- `ModelRuntime` facade
-- `HipRuntime` 到 `ModelRuntime` 的主路径复用
-- 基础 device property 查询
-- model-native 统一 `LoadModule` 入口和 `ExecutableKernel` launch 主路径
-- `HipInterposerState` 已删除，兼容职责已并入 `HipRuntime`
+- `mc_*` C ABI 子集与可选 `gpu_model_mc_runtime` shim
+- `MacaRuntime` 设备镜像加载 / 属性查询 / launch
+- `ModelRuntime` memory / device / reset / launch facade
+- `ExecEngine` 校验、occupancy、placement、trace、stats、cycle timing
+- xcore functional st/mt 与 tick-driven cycle
+- `trace.txt` / `trace.jsonl` / `timeline.perfetto.json` / `launch_summary.txt`
+- `ctest -R mc_api`（7 个测试）
 
 当前还缺：
 
-- 更完整的 property / attribute 覆盖
-- 更完整的 runtime memory API 子集与不同 memcpy 行为矩阵
-- memory pool 与 `mmap` backed residency 的第一阶段框架落地
-- 更明确的 `ProgramObject` API 分层
-- 历史遗留文件名与构建目标的进一步收口
+- 更完整的 MC API 子集（managed/SVM 边界、cooperative groups、多设备 P2P、IPC 等）
+- 设备侧 private memory / malloc 与部分异步并发语义
+- 更细的 cycle 时序（AP/PEU 级并行、真实的 block 重叠）
+- 更完整的属性 / attribute 覆盖
 - 与正式设计文档持续同步的 runtime 边界维护
 
 ## 正式解释规则
 
-1. runtime 设计与职责边界，以本文件和 [my_design.md](./docs/my_design.md) 为准。
-2. 历史计划中若出现旧名、旧层级或中间过渡包装，不应据此反向解释当前代码。
-3. 真实 HIP `.out` 的主路径固定理解为：
-   - host program
-   - HIP runtime symbol
-   - `HipRuntime` C ABI entry
-   - `ModelRuntime`
-   - `ExecEngine`
-   - loader / program / execution / memory / trace
-4. `ExecEngine` 是 `ModelRuntime` 内部执行主链，不是与 `HipRuntime` / `ModelRuntime` 并列的第三层对外 runtime。
+1. runtime 设计与职责边界，以本文件为准。
+2. 旧文档中若出现其他 runtime 层级或中间过渡包装，不应据此反向解释当前代码。
+3. `ExecEngine` 是 `ModelRuntime` 内部执行主链，不是独立对外 runtime。
+4. MACA kernel 的主路径固定理解为：
 
-## 当前仍残留的历史命名
-
-当前已完成的语义清理：
-
-- `src/runtime/hip_runtime/hip_ld_preload.cpp` 取代了历史 `hip_interposer.cpp` 主入口文件名
-- `gpu_model_hip_ld_preload` / `libgpu_model_hip_ld_preload.so` 取代了历史 target / 库名
-- `tests/runtime/hip_ld_preload_test.cpp` 取代了历史 `hip_interposer_state_test.cpp`
-- `RuntimeSession` 内部的 `interposer_*` 分配/事件/参数布局命名已改为 compatibility / runtime-abi 语义
-- `src/*` 已取代历史 `include/gpu_model/*` 头文件根
-
-后续清理顺序：
-
-1. 先收口语义和文档
-2. 再清理测试名、日志名、target 名
-3. 最后再看是否需要物理文件名重命名
+   ```
+   mxcc 编译的 host program
+     -> mc_* MC API（或 gpu_model_mc_runtime shim）
+     -> MacaRuntime
+     -> ModelRuntime
+     -> ExecEngine
+     -> XcoreFunctionalExecEngine
+     -> xcore::Machine（functional st/mt 或 cycle）
+   ```

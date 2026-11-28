@@ -1,5 +1,8 @@
 # GPU Model 全项目架构优化与重构分析
 
+> 历史分析快照：本文件记录 W7（MACA-only 迁移）之前的架构/分析，其中 HipRuntime、GCN ISA/执行栈等已被删除，仅作历史参考，不代表当前代码事实。
+
+
 > 注：本文是架构分析快照与分阶段建议文档，不是当前代码事实的唯一规范源。
 > 若其中的具体文件路径、已完成度判断或待办项与当前代码或主文档冲突，请以
 > `task_plan.md`、`docs/architecture-restructuring-plan.md`、`docs/runtime-layering.md`

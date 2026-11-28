@@ -1,5 +1,8 @@
 # Low Level Design — gpu_model
 
+> 历史分析快照：本文件记录 W7（MACA-only 迁移）之前的架构/分析，其中 HipRuntime、GCN ISA/执行栈等已被删除，仅作历史参考，不代表当前代码事实。
+
+
 > 本文档描述 gpu_model 项目的关键内部机制、数据结构交互和算法实现细节。
 
 ## 1. Cycle Tick 状态机

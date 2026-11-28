@@ -1,5 +1,8 @@
 # Cycle Issue Design Gap Analysis
 
+> 历史分析快照：本文件记录 W7（MACA-only 迁移）之前的架构/分析，其中 HipRuntime、GCN ISA/执行栈等已被删除，仅作历史参考，不代表当前代码事实。
+
+
 > **状态更新 (2026-04-23)**：本文档中第 5 节指出的主要差距已修复：
 > - 5.1 per-wave `next_issue_cycle` 和 `eligible_since_cycle` 已实现
 > - 5.4 `OldestFirst` 已改用动态 ready age (`eligible_since_cycle`)

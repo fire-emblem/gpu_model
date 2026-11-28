@@ -1,5 +1,8 @@
 # GPU Model 目标设计
 
+> 历史分析快照：本文件记录 W7（MACA-only 迁移）之前的架构/分析，其中 HipRuntime、GCN ISA/执行栈等已被删除，仅作历史参考，不代表当前代码事实。
+
+
 ## 1. 设计目标
 
 本项目的目标是让 `pcc` 或 `hipcc` 编译生成的 `.out` 可执行程序，在不依赖真实 GPU 执行 kernel 的前提下，能够通过项目内的 model runtime 完成：
