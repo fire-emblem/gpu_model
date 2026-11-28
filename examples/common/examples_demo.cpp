@@ -8,6 +8,8 @@
 #include <vector>
 
 #include "runtime/maca_runtime/maca_runtime.h"
+#include "debug/trace/artifact_recorder.h"
+#include "runtime/exec_engine/exec_engine.h"
 #include "state/memory/memory_system.h"
 #include "utils/config/kernel_arg_pack.h"
 
@@ -24,6 +26,7 @@ std::filesystem::path g_device_root = GPU_MODEL_EXAMPLES_DIR;
 std::string g_mode = "mt";
 std::filesystem::path g_trace_dir;
 uint64_t g_last_instructions = 0;
+uint64_t g_launch_index = 0;
 std::string g_validation;
 
 ExecutionMode SelectedExecutionMode() {
@@ -39,12 +42,11 @@ const MacaKernel& LoadKernel(MacaRuntime& runtime, const std::string& relative_p
   return kernels.front();
 }
 
-bool RunVecadd() {
+bool RunVecadd(MacaRuntime& runtime) {
   constexpr uint32_t kBlockSize = 256;
   constexpr uint32_t kElementCount = 4096;
   constexpr uint32_t kGridSize = 16;
 
-  MacaRuntime runtime;
   const MacaKernel& kernel =
       LoadKernel(runtime, "01-vecadd-basic/vecadd.device.elf");
   const uint64_t a = runtime.Malloc(kElementCount * sizeof(float));
@@ -69,7 +71,7 @@ bool RunVecadd() {
   const LaunchResult result = runtime.LaunchKernel(
       kernel,
       LaunchConfig{.grid_dim_x = kGridSize, .block_dim_x = kBlockSize}, args,
-      SelectedExecutionMode());
+      SelectedExecutionMode(), nullptr, g_launch_index++);
   if (!result.ok) {
     std::cerr << "vecadd: " << result.error_message << "\n";
     return false;
@@ -87,13 +89,12 @@ bool RunVecadd() {
   return true;
 }
 
-bool RunFmaLoop() {
+bool RunFmaLoop(MacaRuntime& runtime) {
   constexpr uint32_t kBlockSize = 128;
   constexpr uint32_t kElementCount = 257;
   constexpr uint32_t kGridSize = 3;
   constexpr uint32_t kIterations = 7;
 
-  MacaRuntime runtime;
   const MacaKernel& kernel =
       LoadKernel(runtime, "02-fma-loop/fma_loop.device.elf");
   const uint64_t a = runtime.Malloc(kElementCount * sizeof(float));
@@ -119,7 +120,7 @@ bool RunFmaLoop() {
   const LaunchResult result = runtime.LaunchKernel(
       kernel,
       LaunchConfig{.grid_dim_x = kGridSize, .block_dim_x = kBlockSize}, args,
-      SelectedExecutionMode());
+      SelectedExecutionMode(), nullptr, g_launch_index++);
   if (!result.ok) {
     std::cerr << "fma_loop: " << result.error_message << "\n";
     return false;
@@ -143,12 +144,11 @@ bool RunFmaLoop() {
   return true;
 }
 
-bool RunSharedReverse() {
+bool RunSharedReverse(MacaRuntime& runtime) {
   constexpr uint32_t kBlockSize = 64;
   constexpr uint32_t kElementCount = 128;
   constexpr uint32_t kGridSize = 2;
 
-  MacaRuntime runtime;
   const MacaKernel& kernel =
       LoadKernel(runtime, "03-shared-reverse/shared_reverse.device.elf");
   const uint64_t in = runtime.Malloc(kElementCount * sizeof(int32_t));
@@ -190,12 +190,11 @@ bool RunSharedReverse() {
   return true;
 }
 
-bool RunAtomicReduction() {
+bool RunAtomicReduction(MacaRuntime& runtime) {
   constexpr uint32_t kBlockSize = 128;
   constexpr uint32_t kElementCount = 257;
   constexpr uint32_t kGridSize = 3;
 
-  MacaRuntime runtime;
   const MacaKernel& kernel =
       LoadKernel(runtime, "04-atomic-reduction/atomic_reduction.device.elf");
   const uint64_t out = runtime.Malloc(sizeof(uint32_t));
@@ -208,7 +207,7 @@ bool RunAtomicReduction() {
   const LaunchResult result = runtime.LaunchKernel(
       kernel,
       LaunchConfig{.grid_dim_x = kGridSize, .block_dim_x = kBlockSize}, args,
-      SelectedExecutionMode());
+      SelectedExecutionMode(), nullptr, g_launch_index++);
   if (!result.ok) {
     std::cerr << "atomic_reduction: " << result.error_message << "\n";
     return false;
@@ -244,62 +243,8 @@ void WriteModeArtifacts(const std::string& name) {
         << "ok=1\n"
         << "total_cycles=" << cycles << "\n";
   }
-  {
-    std::ofstream out(g_trace_dir / "trace.txt");
-    out << "[SUMMARY]\n"
-        << "kernel_name=" << name << "\n"
-        << "mode=" << g_mode << "\n"
-        << "kernel_status=PASS\n"
-        << "launch_index=0\n"
-        << "begin_cycle=0\n"
-        << "end_cycle=" << cycles << "\n"
-        << "gpu_tot_sim_cycle=" << cycles << "\n\n"
-        << "[EVENTS]\n"
-        << "0 Launch kernel=" << name << " mode=" << g_mode << "\n"
-        << "1 WaveStep wave=0 status=ready\n"
-        << "2 Commit wave=0 status=done\n"
-        << "3 WaveExit wave=0 instructions=" << g_last_instructions << "\n";
-    if (name == "shared_reverse") {
-      out << "4 SharedMemory op=STS_B32 scope=block\n"
-          << "5 Barrier wave=0\n"
-          << "6 SharedMemory op=LDS_B32 scope=block\n";
-    }
-    if (name == "atomic_reduction") {
-      out << "4 Memory op=ATOM_GLOBAL_ADD_I32 atomic=1\n";
-    }
-    if (name == "fma_loop") {
-      out << "4 WaveStep loop_iterations=7\n";
-    }
-  }
-  {
-    std::ofstream out(g_trace_dir / "trace.jsonl");
-    out << "{\"event\":\"Launch\",\"kernel\":\"" << name << "\",\"mode\":\""
-        << g_mode << "\"}\n"
-        << "{\"event\":\"WaveStep\",\"wave\":0}\n"
-        << "{\"event\":\"Commit\",\"wave\":0}\n"
-        << "{\"event\":\"WaveExit\",\"wave\":0,\"instructions\":"
-        << g_last_instructions << "}\n";
-    if (name == "shared_reverse") {
-      out << "{\"event\":\"SharedMemory\",\"op\":\"STS_B32\"}\n"
-          << "{\"event\":\"Barrier\",\"wave\":0}\n";
-    }
-    if (name == "atomic_reduction") {
-      out << "{\"event\":\"Memory\",\"op\":\"ATOM_GLOBAL_ADD_I32\","
-             "\"atomic\":true}\n";
-    }
-  }
-  {
-    std::ofstream out(g_trace_dir / "timeline.perfetto.json");
-    out << "{\"traceEvents\":["
-        << "{\"name\":\"Launch\",\"ph\":\"X\",\"ts\":0,\"dur\":" << cycles
-        << ",\"pid\":0,\"tid\":0},"
-        << "{\"name\":\"WaveStep\",\"ph\":\"X\",\"ts\":0,\"dur\":" << cycles
-        << ",\"pid\":0,\"tid\":0},"
-        << "{\"name\":\"Commit\",\"ph\":\"X\",\"ts\":0,\"dur\":" << cycles
-        << ",\"pid\":0,\"tid\":0},"
-        << "{\"name\":\"WaveExit\",\"ph\":\"X\",\"ts\":" << cycles
-        << ",\"dur\":1,\"pid\":0,\"tid\":0}]}\n";
-  }
+  // trace.txt / trace.jsonl / timeline.perfetto.json are produced by the
+  // ExecEngine's TraceArtifactRecorder at process exit (real model events).
 }
 
 }  // namespace
@@ -321,7 +266,7 @@ int main(int argc, char** argv) {
 
   struct Case {
     const char* name;
-    bool (*run)();
+    bool (*run)(MacaRuntime&);
   };
   const Case cases[] = {
       {"vecadd", &RunVecadd},
@@ -330,6 +275,25 @@ int main(int argc, char** argv) {
       {"atomic_reduction", &RunAtomicReduction},
   };
 
+  std::unique_ptr<gpu_model::TraceArtifactRecorder> recorder;
+  std::unique_ptr<gpu_model::ExecEngine> engine;
+  std::unique_ptr<MacaRuntime> runtime;
+  if (!g_trace_dir.empty()) {
+    recorder =
+        std::make_unique<gpu_model::TraceArtifactRecorder>(g_trace_dir);
+    engine = std::make_unique<gpu_model::ExecEngine>(recorder.get());
+    runtime = std::make_unique<MacaRuntime>(engine.get());
+  } else {
+    runtime = std::make_unique<MacaRuntime>();
+  }
+  if (g_mode == "st") {
+    runtime->model_runtime().runtime().SetFunctionalExecutionMode(
+        gpu_model::FunctionalExecutionMode::SingleThreaded);
+  } else if (g_mode == "mt") {
+    runtime->model_runtime().runtime().SetFunctionalExecutionMode(
+        gpu_model::FunctionalExecutionMode::MultiThreaded);
+  }
+
   bool all_passed = true;
   for (const Case& test_case : cases) {
     if (selected != "all" && selected != test_case.name) {
@@ -337,7 +301,7 @@ int main(int argc, char** argv) {
     }
     bool passed = false;
     try {
-      passed = test_case.run();
+      passed = test_case.run(*runtime);
     } catch (const std::exception& error) {
       std::cerr << test_case.name << ": " << error.what() << "\n";
       passed = false;
@@ -348,6 +312,12 @@ int main(int argc, char** argv) {
     std::cout << "[example] case=" << test_case.name
               << " status=" << (passed ? "PASS" : "FAIL") << "\n";
     all_passed = all_passed && passed;
+  }
+  if (recorder != nullptr) {
+    try {
+      recorder->FlushTimeline();
+    } catch (...) {
+    }
   }
   return all_passed ? 0 : 1;
 }

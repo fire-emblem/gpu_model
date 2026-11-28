@@ -18,6 +18,8 @@
 #include <string_view>
 #include <vector>
 
+#include "debug/trace/event_factory.h"
+#include "debug/trace/sink.h"
 #include "execution/internal/worker_pool.h"
 #include "instruction/decode/xcore/xcore_binary_decoder.h"
 #include "state/memory/memory_system.h"
@@ -3054,6 +3056,19 @@ MachineResult Machine::Run(std::span<const std::byte> text,
       throw std::runtime_error("xcore machine: empty grid");
     }
     WriteDispatchPacket(memory, addresses.dispatch, launch, addresses.kernarg);
+    TraceSink* const trace_sink = options.trace;
+    std::mutex trace_mutex;
+    auto EmitTrace = [&](TraceEvent event) {
+      std::lock_guard<std::mutex> lock(trace_mutex);
+      trace_sink->OnEvent(event);
+    };
+    auto WaveView = [](uint64_t block, uint32_t wave_index, uint64_t pc) {
+      TraceWaveView view;
+      view.block_id = static_cast<uint32_t>(block);
+      view.wave_id = wave_index;
+      view.pc = pc;
+      return view;
+    };
     const uint32_t waves_per_block =
         static_cast<uint32_t>((block_threads + 63u) / 64u);
     // A block owns its waves and shared memory; blocks are independent apart
@@ -3095,6 +3110,12 @@ MachineResult Machine::Run(std::span<const std::byte> text,
         SetupScalarRegisters(wave, launch, addresses, block_x, block_y,
                              block_z);
       }
+      if (trace_sink != nullptr) {
+        for (uint32_t wave_id = 0; wave_id < waves_per_block; ++wave_id) {
+          EmitTrace(MakeTraceWaveLaunchEvent(WaveView(linear_block, wave_id, 0),
+                                             0, "", TraceSlotModelKind::LogicalUnbounded));
+        }
+      }
       MachineCounters block_counters;
       while (true) {
         bool progressed = false;
@@ -3121,11 +3142,32 @@ MachineResult Machine::Run(std::span<const std::byte> text,
           }
           const DecodedInstruction& current =
               instructions[instruction_by_slot[slot]];
+          const uint64_t step_cycle = wave_steps[wave_index];
+          if (trace_sink != nullptr) {
+            EmitTrace(MakeTraceWaveStepEvent(
+                WaveView(linear_block, static_cast<uint32_t>(wave_index),
+                         wave.pc),
+                step_cycle, TraceSlotModelKind::LogicalUnbounded,
+                std::string(current.mnemonic)));
+          }
           ExecuteInstruction(current, wave, memory,
                              std::span<std::byte>(shared_memory.data(),
                                                   shared_memory.size()),
                              executed);
           CountExecutedInstruction(current, block_counters);
+          if (trace_sink != nullptr &&
+              (current.opcode == Opcode::ENDK || current.opcode == Opcode::TRAP)) {
+            EmitTrace(MakeTraceWaveExitEvent(
+                WaveView(linear_block, static_cast<uint32_t>(wave_index),
+                         wave.pc),
+                step_cycle, TraceSlotModelKind::LogicalUnbounded, wave.pc));
+          }
+          if (trace_sink != nullptr && current.opcode == Opcode::BARRIER) {
+            EmitTrace(MakeTraceBarrierWaveEvent(
+                WaveView(linear_block, static_cast<uint32_t>(wave_index),
+                         wave.pc),
+                step_cycle, TraceSlotModelKind::LogicalUnbounded, wave.pc));
+          }
         }
         bool any_active = false;
         bool all_waiting = true;
@@ -3199,6 +3241,13 @@ MachineResult Machine::Run(std::span<const std::byte> text,
           SetupScalarRegisters(wave, launch, addresses, block_x, block_y,
                                block_z);
         }
+        if (trace_sink != nullptr) {
+          for (uint32_t wave_id = 0; wave_id < waves_per_block; ++wave_id) {
+            EmitTrace(MakeTraceWaveLaunchEvent(
+                WaveView(linear_block, wave_id, 0), cycle, "",
+                TraceSlotModelKind::LogicalUnbounded));
+          }
+        }
         auto wait_target = [&cycle](std::deque<uint64_t>& queue,
                                     uint64_t level) -> uint64_t {
           while (!queue.empty() && queue.front() <= cycle) {
@@ -3265,6 +3314,12 @@ MachineResult Machine::Run(std::span<const std::byte> text,
               }
               const DecodedInstruction& current =
                   instructions[instruction_by_slot[slot]];
+              if (trace_sink != nullptr) {
+                EmitTrace(MakeTraceWaveStepEvent(
+                    WaveView(linear_block, static_cast<uint32_t>(w), wave.pc),
+                    cycle, TraceSlotModelKind::LogicalUnbounded,
+                    std::string(current.mnemonic)));
+              }
               if (current.opcode == Opcode::ARRIVE) {
                 uint64_t lconst = 0;
                 for (const DecodedOperand& operand : current.operands) {
@@ -3289,6 +3344,11 @@ MachineResult Machine::Run(std::span<const std::byte> text,
                 wave.pc += current.size_bytes;
                 ++executed;
               } else if (current.opcode == Opcode::BARRIER) {
+                if (trace_sink != nullptr) {
+                  EmitTrace(MakeTraceBarrierWaveEvent(
+                      WaveView(linear_block, static_cast<uint32_t>(w), wave.pc),
+                      cycle, TraceSlotModelKind::LogicalUnbounded, wave.pc));
+                }
                 wave.at_barrier = true;
                 ready[w] = cycle;
                 wave.pc += current.size_bytes;
@@ -3301,6 +3361,13 @@ MachineResult Machine::Run(std::span<const std::byte> text,
                                          shared_memory.size()),
                     executed);
                 CountExecutedInstruction(current, counters);
+                if (trace_sink != nullptr &&
+                    (current.opcode == Opcode::ENDK ||
+                     current.opcode == Opcode::TRAP)) {
+                  EmitTrace(MakeTraceWaveExitEvent(
+                      WaveView(linear_block, static_cast<uint32_t>(w), wave.pc),
+                      cycle, TraceSlotModelKind::LogicalUnbounded, wave.pc));
+                }
                 if (current.encoding_id == 4) {
                   sl_pending[w].push_back(cycle + timing.scalar_load_latency);
                 } else if (current.encoding_id == 11) {

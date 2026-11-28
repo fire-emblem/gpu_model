@@ -28,6 +28,7 @@ LaunchResult XcoreFunctionalExecEngine::Run(const MacaLaunchRequest& request,
   (void)request.trace;
 
   xcore::RunOptions run_options;
+  run_options.trace = request.trace;
   if (request.mode == ExecutionMode::Cycle) {
     run_options.cycle_mode = true;
     run_options.cycle.global_memory_latency = request.cycle.global_memory_latency;

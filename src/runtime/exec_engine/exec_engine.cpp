@@ -317,6 +317,7 @@ LaunchResult ExecEngineImpl::LaunchMacaKernel(const MacaLaunchRequest& request) 
     }
   }
 
+  configured.trace = &trace;
   LaunchResult launched = XcoreFunctionalExecEngine{}.Run(configured, memory_);
   launched.placement = placement;
   if (spec) {

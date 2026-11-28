@@ -10,7 +10,7 @@
 | functional st | `FunctionalExecEngine::RunSequential` | `xcore::Machine` 串行 | 显式 st 路径 | ✅ W2 |
 | functional mt | worker 池 + AP/PEU 调度 | 无（`RuntimeConfig` 不生效） | block 级 worker 池（AP/PEU 放置留待 W4 trace） | ✅ W2 |
 | cycle | `CycleExecEngine` tick 驱动 | `ExecutionMode::Cycle` 被静默降级 | xcore tick 引擎（issue/latency/arrive/barrier） | ✅ W3 |
-| trace | TraceSink/Recorder/timeline | `request.trace` 被丢弃 | run/model/kernel/occupancy/summary 快照 + trace.txt/jsonl/perfetto | ✅ W4（指令级事件后续补强） |
+| trace | TraceSink/Recorder/timeline | `request.trace` 被丢弃 | 快照 + WaveLaunch/WaveStep/WaveExit/Barrier 事件 + trace.txt/jsonl/perfetto | ✅ W4/W6 |
 | occupancy | launch 时计算 | 仅 metadata | `OccupancyCalculator` + `[OCCUPANCY]` / kernel_snapshot | ✅ W4 |
 | stats | ProgramCycleStats/ExecutionStats | 伪值（指令数） | 指令/访存/barrier/wave 统计；cycle 模式真实模型周期 | ✅ W4 |
 | launch 校验 | `ExecEngine` 统一路径 | MACA 路径已做模式/arch/occupancy/trace/stats 校验（arch override 暂无入口） | 对齐 | ✅ W5（基础） |

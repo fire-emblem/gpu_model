@@ -8,6 +8,7 @@
 namespace gpu_model {
 
 class MemorySystem;
+class TraceSink;
 
 namespace xcore {
 
@@ -61,6 +62,8 @@ struct RunOptions {
   /// machine runs one global model cycle counter and per-wave issue timing.
   bool cycle_mode = false;
   CycleTiming cycle{};
+  /// Optional producer-side trace sink (events only; no business logic).
+  TraceSink* trace = nullptr;
 };
 
 /// Per-launch execution counters (trace/occupancy/stats consumers).
