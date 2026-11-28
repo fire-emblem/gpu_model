@@ -29,6 +29,8 @@ Values below are derived from the minimum/median of those runs.
 | GVM independent-load throughput | ~90-125 cycles/load | `gvmtp` with 8 outstanding loads; address math included, pattern-dependent |
 | GVM coalescing throughput (1 block) | **44 / 50 / 166** cycles/load for lane stride 1/2/32 | `coalesce.csv`: 512 loads, 8 outstanding, 64 lanes; 128B-line fit 41 + 2*lines |
 | GVM coalescing vs occupancy | 1-8 blocks identical; 32 blocks ~+13%; 104 blocks **158 / 198 / 261** | shared memory-system contention at full occupancy (104 APs) |
+| GVM store cost (1 block) | **22.6 / 22.6 / 124.4** cycles/store for lane stride 1/2/32 | `store.csv`; fit 20 + 1.65*lines |
+| GVM store cost (104 blocks) | **331 / 383 / 291** | aggregate store bandwidth ~84 B/cycle; scattered stores spread across partitions |
 
 ## Barriers and multi-wave
 
@@ -74,8 +76,9 @@ Model vs measurement on the committed fixtures:
 Not modeled yet: the exact wave start/dispatch pipeline (only the duration
 penalty is modeled), WAR/read-completion stalls, L1/L2 separation, request
 queues and per-transaction service (the bandwidth cap underestimates the fully
-scattered 104-block case: 169 vs 261 cycles/load), LDS store write-masking and
-atomic conflicts, warp switching. The bank-conflict model charges loads and stores the same replay
+scattered 104-block load case: 169 vs 261 cycles/load; stores also show
+partition-level effects where scattered is faster than coalesced at 104
+blocks), LDS store write-masking and atomic conflicts, warp switching. The bank-conflict model charges loads and stores the same replay
 cost and only covers the single/double-element BSM paths that the interpreter
 executes through `TryExecuteMemory`/`LDS_B32`/`STS_B32`.
 
@@ -88,3 +91,5 @@ conflicting stride. `CycleTimingTest.GvmCoalescingScalesWithLines` runs
 single-block delta 61.9k (-5.4%).
 `CycleTimingTest.GvmContentionScalesWithActiveBlocks` checks that a 104-block
 grid pays the aggregate-bandwidth cost while still running AP-parallel.
+`CycleTimingTest.GvmStoreCostScalesWithLines` checks the store fit: 512 stores
+with stride 1 -> 32 add ~52.2k model cycles vs the measured 52.1k.

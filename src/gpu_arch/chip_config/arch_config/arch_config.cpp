@@ -111,6 +111,12 @@ static ArchConfig ParseJson(const json& root) {
         ValueOr(ga, "load_per_line_issue_cycles", uint64_t(2));
     cfg.global_shared_bandwidth_bytes_per_cycle =
         ValueOr(ga, "shared_bandwidth_bytes_per_cycle", uint64_t(168));
+    cfg.global_store_base_issue_cycles =
+        ValueOr(ga, "store_base_issue_cycles", uint64_t(20));
+    cfg.global_store_per_line_milli_cycles =
+        ValueOr(ga, "store_per_line_milli_cycles", uint64_t(1650));
+    cfg.global_store_shared_bandwidth_bytes_per_cycle =
+        ValueOr(ga, "store_shared_bandwidth_bytes_per_cycle", uint64_t(84));
   }
 
   if (root.contains("launch_timing") && root["launch_timing"].is_object()) {
@@ -254,6 +260,12 @@ std::shared_ptr<const GpuArchSpec> BuildGpuArchSpec(const ArchConfig& cfg) {
       cfg.global_load_per_line_issue_cycles;
   spec->global_access_model.shared_bandwidth_bytes_per_cycle =
       cfg.global_shared_bandwidth_bytes_per_cycle;
+  spec->global_access_model.store_base_issue_cycles =
+      cfg.global_store_base_issue_cycles;
+  spec->global_access_model.store_per_line_milli_cycles =
+      cfg.global_store_per_line_milli_cycles;
+  spec->global_access_model.store_shared_bandwidth_bytes_per_cycle =
+      cfg.global_store_shared_bandwidth_bytes_per_cycle;
 
   spec->launch_timing.kernel_launch_gap_cycles = cfg.kernel_launch_gap_cycles;
   spec->launch_timing.kernel_launch_cycles = cfg.kernel_launch_cycles;

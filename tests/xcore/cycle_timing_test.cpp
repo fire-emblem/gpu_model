@@ -95,6 +95,27 @@ KernelRun RunGvmKernel(ExecEngine& engine, uint32_t stride, ExecutionMode mode,
   return KernelRun{result.total_cycles, host_out};
 }
 
+KernelRun RunGvmStoreKernel(ExecEngine& engine, uint32_t stride,
+                            ExecutionMode mode) {
+  MacaRuntime runtime(&engine);
+  const std::vector<MacaKernel>& kernels = runtime.LoadModule(
+      FixturePath("gvm_store.device.elf"));
+  EXPECT_EQ(kernels.size(), 1u);
+  constexpr size_t kBufferElements = 1u << 18;
+  std::vector<int> buffer(kBufferElements, 1);
+  const uint64_t dev_buffer = runtime.Malloc(buffer.size() * sizeof(int));
+  runtime.CopyToDevice(dev_buffer, std::span<const int>(buffer));
+  KernelArgPack args;
+  args.PushU64(dev_buffer);
+  args.PushU32(64);      // iterations
+  args.PushU32(stride);  // lane address stride in words
+  const LaunchResult result = runtime.LaunchKernel(
+      kernels.front(), LaunchConfig{.grid_dim_x = 1, .block_dim_x = 64}, args,
+      mode);
+  EXPECT_TRUE(result.ok) << result.error_message;
+  return KernelRun{result.total_cycles, {}};
+}
+
 TEST(CycleTimingTest, DependentChainScalesWithResultLatency) {
   ExecEngine engine;
   engine.SetIssueCycleClassOverrides(
@@ -240,6 +261,20 @@ TEST(CycleTimingTest, GvmContentionScalesWithActiveBlocks) {
   EXPECT_GT(single.cycles, 0u);
   EXPECT_GT(full.cycles, single.cycles * 3 / 2);
   EXPECT_LT(full.cycles, single.cycles * 3);
+}
+
+TEST(CycleTimingTest, GvmStoreCostScalesWithLines) {
+  // C500 single block (tools/cycle_calibration store mode, 512 stores):
+  // stride 1 = 22.8 cycles/store, stride 32 = 125. The model uses
+  // 20 + 1.65*lines: 24 vs 126, i.e. ~102 extra cycles per store.
+  ExecEngine engine;
+  const KernelRun coalesced = RunGvmStoreKernel(engine, 1, ExecutionMode::Cycle);
+  const KernelRun scattered = RunGvmStoreKernel(engine, 32, ExecutionMode::Cycle);
+  EXPECT_GT(coalesced.cycles, 0u);
+  EXPECT_GT(scattered.cycles, coalesced.cycles);
+  const double delta =
+      static_cast<double>(scattered.cycles - coalesced.cycles);
+  EXPECT_NEAR(delta, 512.0 * 102.0, 0.15 * 512.0 * 102.0);
 }
 
 TEST(CycleTimingTest, SharedBankConflictsAddIssueCycles) {

@@ -58,6 +58,9 @@ std::shared_ptr<const GpuArchSpec> MakeXcore1000Spec() {
   s.global_access_model.load_base_issue_cycles = 41;
   s.global_access_model.load_per_line_issue_cycles = 2;
   s.global_access_model.shared_bandwidth_bytes_per_cycle = 168;
+  s.global_access_model.store_base_issue_cycles = 20;
+  s.global_access_model.store_per_line_milli_cycles = 1650;
+  s.global_access_model.store_shared_bandwidth_bytes_per_cycle = 84;
   s.launch_timing.kernel_launch_gap_cycles = 8;
   s.launch_timing.wave_generation_cycles = 128;
   s.launch_timing.wave_dispatch_cycles = 256;

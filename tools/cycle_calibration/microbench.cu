@@ -242,6 +242,28 @@ extern "C" __global__ void k_gvm_pattern(long long *tm, int *g, int stride,
   if (threadIdx.x == 0) tm[blockIdx.x] = (long long)(t1 - t0);
 }
 
+// GVM store throughput: 8 independent stores per round.
+extern "C" __global__ void k_gvm_store(long long *tm, int *g, int stride, int rounds) {
+  const int lane = threadIdx.x;
+  const int lane_base = lane * stride;
+  const int v = lane + 1;
+  unsigned long long t0 = clock64();
+#pragma unroll 1
+  for (int r = 0; r < rounds; ++r) {
+    const int base = lane_base + r * 8;
+    g[(base + 0) & ((1 << 18) - 1)] = v;
+    g[(base + 1) & ((1 << 18) - 1)] = v + 1;
+    g[(base + 2) & ((1 << 18) - 1)] = v + 2;
+    g[(base + 3) & ((1 << 18) - 1)] = v + 3;
+    g[(base + 4) & ((1 << 18) - 1)] = v + 4;
+    g[(base + 5) & ((1 << 18) - 1)] = v + 5;
+    g[(base + 6) & ((1 << 18) - 1)] = v + 6;
+    g[(base + 7) & ((1 << 18) - 1)] = v + 7;
+  }
+  unsigned long long t1 = clock64();
+  if (threadIdx.x == 0) tm[blockIdx.x] = (long long)(t1 - t0);
+}
+
 // GVM throughput: 8 independent loads per iteration from a small array.
 extern "C" __global__ void k_gvm_tp(long long *tm, int *g, int rounds, int mask) {
   int lane = threadIdx.x;
@@ -463,6 +485,22 @@ int main(int argc, char **argv) {
       }
     }
     mcFree(g);
+  } else if (!strcmp(mode, "store")) {
+    int *g = nullptr;
+    if (mcMalloc((void **)&g, (size_t)(1 << 18) * sizeof(int)) != mcSuccess) return 1;
+    for (int nb : {1, 104}) {
+      for (int stride : {1, 2, 32}) {
+        for (int r = 0; r < 3; ++r) {
+          k_gvm_store<<<nb, 64>>>(d_tm, g, stride, 64);
+          mcDeviceSynchronize();
+          std::vector<long long> v = Fetch(nb);
+          printf("store,%d,%d,64,%d,%d,%lld,%lld,%lld\n", nb, stride, nb, r,
+                 (long long)v.front(), (long long)v[v.size() / 2],
+                 (long long)v.back());
+        }
+      }
+    }
+    mcFree(g);
   } else if (!strcmp(mode, "gvm")) {
     int *g = nullptr;
     if (mcMalloc((void **)&g, 256u * 1024 * 1024) != mcSuccess) return 1;
@@ -527,7 +565,7 @@ int main(int argc, char **argv) {
       }
     }
   } else {
-    fprintf(stderr, "usage: %s dep|ind|waves|scalar|mix|lds|gvm|barrier|launch\n",
+    fprintf(stderr, "usage: %s dep|ind|waves|scalar|mix|lds|bank|gvm|coalesce|store|barrier|launch\n",
             argv[0]);
     return 2;
   }

@@ -2350,6 +2350,9 @@ struct GvmTiming {
   uint64_t per_line_issue_cycles = 2;
   uint64_t shared_bandwidth_bytes_per_cycle = 168;
   uint32_t active_blocks = 1;
+  uint64_t store_base_issue_cycles = 20;
+  uint64_t store_per_line_milli_cycles = 1650;
+  uint64_t store_shared_bandwidth_bytes_per_cycle = 84;
 };
 
 struct GvmStats {
@@ -2357,9 +2360,9 @@ struct GvmStats {
   uint64_t min_issue_cycles = 0;
 };
 
-uint64_t GvmLoadIssueCycles(const uint64_t* addresses, uint32_t count,
-                            uint32_t bytes_per_lane,
-                            const GvmTiming& timing) {
+uint64_t GvmIssueCycles(const uint64_t* addresses, uint32_t count,
+                        uint32_t bytes_per_lane, bool is_load,
+                        const GvmTiming& timing) {
   if (!timing.enabled || count == 0 || timing.line_bytes == 0) {
     return 0;
   }
@@ -2379,17 +2382,22 @@ uint64_t GvmLoadIssueCycles(const uint64_t* addresses, uint32_t count,
     }
   }
   uint64_t issue_cycles =
-      timing.base_issue_cycles + line_count * timing.per_line_issue_cycles;
+      is_load
+          ? timing.base_issue_cycles +
+                line_count * timing.per_line_issue_cycles
+          : timing.store_base_issue_cycles +
+                (line_count * timing.store_per_line_milli_cycles + 999) / 1000;
   // Aggregate bandwidth cap: active blocks share the memory system. Coalesced
-  // 64-lane loads move 256 B; at 104 blocks the measured cost is 158 cycles.
-  if (timing.shared_bandwidth_bytes_per_cycle > 0 &&
-      timing.active_blocks > 1) {
+  // 64-lane loads move 256 B; at 104 blocks the measured load cost is 158
+  // cycles (168 B/cycle) and the store cost is 316 (84 B/cycle).
+  const uint64_t bandwidth =
+      is_load ? timing.shared_bandwidth_bytes_per_cycle
+              : timing.store_shared_bandwidth_bytes_per_cycle;
+  if (bandwidth > 0 && timing.active_blocks > 1) {
     const uint64_t useful_bytes =
         static_cast<uint64_t>(count) * bytes_per_lane;
     const uint64_t bandwidth_cycles =
-        (useful_bytes * timing.active_blocks +
-         timing.shared_bandwidth_bytes_per_cycle - 1) /
-        timing.shared_bandwidth_bytes_per_cycle;
+        (useful_bytes * timing.active_blocks + bandwidth - 1) / bandwidth;
     issue_cycles = std::max(issue_cycles, bandwidth_cycles);
   }
   return issue_cycles;
@@ -2570,7 +2578,7 @@ bool TryExecuteMemory(const DecodedInstruction& instruction, WaveState& wave,
         wave.r.at(address_reg).at(lane) |
         (has_saddr ? 0 : (wave.r.at(address_reg + 1).at(lane) << 32u));
     const uint64_t address = scalar_base + vector_address + offset;
-    if (is_load && !private_segment && gvm_stats != nullptr &&
+    if (!private_segment && gvm_stats != nullptr &&
         gvm_address_count < gvm_addresses.size()) {
       gvm_addresses[gvm_address_count++] = address;
     }
@@ -2608,12 +2616,11 @@ bool TryExecuteMemory(const DecodedInstruction& instruction, WaveState& wave,
                        std::span<const std::byte>(value.data(), bytes));
     }
   }
-  if (is_load && !private_segment && gvm_stats != nullptr &&
-      gvm_timing != nullptr) {
+  if (!private_segment && gvm_stats != nullptr && gvm_timing != nullptr) {
     gvm_stats->min_issue_cycles =
         std::max(gvm_stats->min_issue_cycles,
-                 GvmLoadIssueCycles(gvm_addresses.data(), gvm_address_count,
-                                    bytes, *gvm_timing));
+                 GvmIssueCycles(gvm_addresses.data(), gvm_address_count,
+                                bytes, is_load, *gvm_timing));
   }
   ++executed;
   wave.pc += instruction.size_bytes;
@@ -3148,8 +3155,8 @@ void ExecuteInstruction(const DecodedInstruction& instruction,
       if (gvm_stats != nullptr && gvm_timing != nullptr) {
         gvm_stats->min_issue_cycles =
             std::max(gvm_stats->min_issue_cycles,
-                     GvmLoadIssueCycles(gvm_addresses.data(), gvm_address_count,
-                                        4, *gvm_timing));
+                     GvmIssueCycles(gvm_addresses.data(), gvm_address_count,
+                                    4, true, *gvm_timing));
       }
       ++executed;
       wave.pc += instruction.size_bytes;
@@ -3169,6 +3176,8 @@ void ExecuteInstruction(const DecodedInstruction& instruction,
       const uint32_t address_reg = operands.at(0).index;
       const int64_t offset = static_cast<int64_t>(operands.at(1).value);
       const uint32_t data = operands.at(2).index;
+      std::array<uint64_t, 64> gvm_addresses;
+      uint32_t gvm_address_count = 0;
       for (uint32_t lane = 0; lane < wave.thread_count && lane < 64; ++lane) {
         if (!wave.xmsk.test(lane)) {
           continue;
@@ -3176,8 +3185,17 @@ void ExecuteInstruction(const DecodedInstruction& instruction,
         const uint64_t address = (wave.r.at(address_reg).at(lane) |
                                   (wave.r.at(address_reg + 1).at(lane) << 32u)) +
                                  static_cast<uint64_t>(offset);
+        if (gvm_stats != nullptr && gvm_address_count < gvm_addresses.size()) {
+          gvm_addresses[gvm_address_count++] = address;
+        }
         WriteGlobalU32(memory, address,
                        static_cast<uint32_t>(wave.r.at(data).at(lane)));
+      }
+      if (gvm_stats != nullptr && gvm_timing != nullptr) {
+        gvm_stats->min_issue_cycles =
+            std::max(gvm_stats->min_issue_cycles,
+                     GvmIssueCycles(gvm_addresses.data(), gvm_address_count,
+                                    4, false, *gvm_timing));
       }
       ++executed;
       wave.pc += instruction.size_bytes;
@@ -3742,7 +3760,10 @@ MachineResult Machine::Run(std::span<const std::byte> text,
           timing.global_load_base_issue_cycles,
           timing.global_load_per_line_issue_cycles,
           timing.global_shared_bandwidth_bytes_per_cycle,
-          timing.global_active_blocks};
+          timing.global_active_blocks,
+          timing.global_store_base_issue_cycles,
+          timing.global_store_per_line_milli_cycles,
+          timing.global_store_shared_bandwidth_bytes_per_cycle};
       uint64_t cycle = 0;
       uint64_t executed = 0;
       MachineCounters counters;

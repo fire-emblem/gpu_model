@@ -262,6 +262,12 @@ LaunchResult ExecEngineImpl::LaunchMacaKernel(const MacaLaunchRequest& request) 
           timing.global_access_model.load_per_line_issue_cycles;
       configured.cycle.global_shared_bandwidth_bytes_per_cycle =
           timing.global_access_model.shared_bandwidth_bytes_per_cycle;
+      configured.cycle.global_store_base_issue_cycles =
+          timing.global_access_model.store_base_issue_cycles;
+      configured.cycle.global_store_per_line_milli_cycles =
+          timing.global_access_model.store_per_line_milli_cycles;
+      configured.cycle.global_store_shared_bandwidth_bytes_per_cycle =
+          timing.global_access_model.store_shared_bandwidth_bytes_per_cycle;
       const uint64_t grid_blocks =
           static_cast<uint64_t>(request.config.grid_dim_x) *
           request.config.grid_dim_y * request.config.grid_dim_z;

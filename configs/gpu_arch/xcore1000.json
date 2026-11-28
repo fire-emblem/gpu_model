@@ -99,6 +99,9 @@
     "line_bytes": 128,
     "load_base_issue_cycles": 41,
     "load_per_line_issue_cycles": 2,
-    "shared_bandwidth_bytes_per_cycle": 168
+    "shared_bandwidth_bytes_per_cycle": 168,
+    "store_base_issue_cycles": 20,
+    "store_per_line_milli_cycles": 1650,
+    "store_shared_bandwidth_bytes_per_cycle": 84
   }
 }

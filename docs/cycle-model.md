@@ -59,10 +59,12 @@
   +2.5/+10.5/+26.5/+58.5 拍/指令）。
 - **GVM coalescing + 聚合带宽**：LDG 的 issue 间隔取
   `max(class cadence, 41 + 2 × distinct 128B lines, useful_bytes × active_blocks /
-  168)`；C500 单 block 拟合 45/49/169 拍 vs 实测 44/50/166（stride 1/2/32），
-  104-block coalesced 拟合 158.5 vs 实测 158。`active_blocks =
-  min(grid_blocks, ap_count)`。带宽上限尚未覆盖完全散列满占用（stride 32：
-  模型 169 vs 实测 261 拍/load），请求队列/事务级服务仍未建模。
+  168)`；STG 取 `max(class cadence, 20 + 1.65 × lines, useful_bytes ×
+  active_blocks / 84)`。C500 单 block 拟合：load 45/49/169 vs 实测 44/50/166，
+  store 23/23/126 vs 实测 22.6/22.6/124.4；104-block coalesced load 拟合 158.5
+  vs 实测 158、store 317 vs 331。`active_blocks = min(grid_blocks, ap_count)`。
+  带宽上限尚未覆盖完全散列满占用 load（169 vs 261）与 store 的分区效应
+  （104 blocks 时散列 store 反而比 coalesced 快：291 vs 331）。
 - **功能等价**：functional 与 cycle 走同一 `ExecuteInstruction`，结果逐位一致
   （`CycleTimingTest.FunctionalAndCycleResultsMatch`）。
 
@@ -189,6 +191,8 @@ MACA 3.0.1465.20261104；mxcc 20261104；64-thread wave；104 blocks（每 AP �
 | GVM 独立 load 吞吐 | ~90-125 拍/load | `gvmtp` 8 outstanding；含地址运算，模式相关 |
 | GVM coalescing（单 block） | lane stride 1/2/32：**44/50/166 拍/load** | `coalesce`，512 loads、8 outstanding；128B-line 拟合 41+2×lines |
 | GVM coalescing（多 block） | 1/8 blocks 同单 block；32 blocks ~+13%；104 blocks **158/198/261** | 满占用时共享存储系统竞争；模型用 168 B/cycle 聚合带宽上限 |
+| GVM store（单 block） | stride 1/2/32：**22.6/22.6/124.4 拍/store** | `store` mode；拟合 20+1.65×lines |
+| GVM store（104 blocks） | **331/383/291 拍/store** | store 聚合带宽 ~84 B/cycle；散列 store 摊到更多分区 |
 | barrier（1 wave） | **144 拍/次** | `barrier` 64 reps：(9248-32)/64 = 144 |
 | barrier 随 wave 数 | **144 + 4×(waves-1)** | 2/4/8 waves：148/156/172 |
 | 1-4 waves（每 PEU 1 个） | **无慢化** | `waves` 64..1024 threads，wave 0-3 均 5904 @64 迭代 |
@@ -214,11 +218,14 @@ MACA 3.0.1465.20261104；mxcc 20261104；64-thread wave；104 blocks（每 AP �
   fixture 的 stride-32 用例在模型侧精确增加 512×58 = 29,696 拍
   （`CycleTimingTest.SharedBankConflictsAddIssueCycles`）。
 - GVM coalescing 模型：LDG issue 取
-  `max(class, 41 + 2 × distinct 128B lines, useful_bytes × active_blocks / 168)`，
-  单 block 校准 + 104-block 聚合带宽；`gvm_coalesce` fixture 的 stride1→32 模型
-  差值 ~58.6k 拍 vs C500 单 block 61.9k（-5.4%，
+  `max(class, 41 + 2 × lines, useful_bytes × active_blocks / 168)`，STG 取
+  `max(class, 20 + 1.65 × lines, useful_bytes × active_blocks / 84)`；单 block
+  校准 + 104-block 聚合带宽；`gvm_coalesce` fixture 的 stride1→32 模型差值
+  ~58.6k 拍 vs C500 单 block 61.9k（-5.4%，
   `CycleTimingTest.GvmCoalescingScalesWithLines`）；104-block 并发由
-  `CycleTimingTest.GvmContentionScalesWithActiveBlocks` 覆盖。
+  `CycleTimingTest.GvmContentionScalesWithActiveBlocks` 覆盖；store 由
+  `CycleTimingTest.GvmStoreCostScalesWithLines` 覆盖（模型 52.2k vs 实测
+  52.1k）。
 - 模型与实测对比：
   - `dependent_chain` 64 threads / 64 iters：模型 2882 拍，斜率 36.0/迭代（实测
     斜率精确一致；差值为未建模的 launch/prologue 偏移）；
@@ -243,8 +250,9 @@ MACA 3.0.1465.20261104；mxcc 20261104；64-thread wave；104 blocks（每 AP �
   的驻留限制）。起始偏移的 run-to-run 波动大（整组可达 2.5-3.7k），当前只建模
   时长惩罚（rank +60% issue 间隔），不建模起始偏移；
 - WAR/读完成停顿（`mov r9` 复用导致 8-FMKA 循环 92 vs 68 拍/迭代的差异）；
-- 满占用下完全散列访问的事务成本：带宽上限模型给 169 拍/load，实测 261
-  （coalesced 已对齐到 158/158.5）；需要请求队列/事务服务级建模；
+- 满占用下完全散列 load 的事务成本：带宽上限模型给 169 拍/load，实测 261；
+  store 在 104 blocks 下出现分区效应（散列 291 vs coalesced 331），需要
+  请求队列/分区级服务建模；
 - L1/L2/DRAM 分层（当前 GVM 延迟 flat ~390 拍）；
 - LDS 的 store write-masking、atomic 冲突、以及 128-bit/multi-phase BSM 的冲突
   细分（当前 load/store 同价，覆盖解释器实际执行的 BSM 路径）；

@@ -117,6 +117,9 @@ struct CycleTiming {
   uint64_t global_load_base_issue_cycles = 41;
   uint64_t global_load_per_line_issue_cycles = 2;
   uint64_t global_shared_bandwidth_bytes_per_cycle = 168;
+  uint64_t global_store_base_issue_cycles = 20;
+  uint64_t global_store_per_line_milli_cycles = 1650;
+  uint64_t global_store_shared_bandwidth_bytes_per_cycle = 84;
   /// Concurrently resident blocks used to cap aggregate GVM load throughput
   /// (min(grid blocks, AP count); injected by ExecEngine).
   uint32_t global_active_blocks = 1;

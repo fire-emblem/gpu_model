@@ -53,6 +53,12 @@ struct GlobalAccessModelSpec {
   /// 44 cycles/load (1 block) to 158 (104 blocks) -> 256 B * 104 / 158 ~= 168
   /// bytes per cycle across the GPU.
   uint64_t shared_bandwidth_bytes_per_cycle = 168;
+  /// Store-side fit (C500 single block): coalesced 23 cycles, fully scattered
+  /// 125; stores get less aggregate bandwidth than loads (coalesced 104-block
+  /// 316 cycles/load -> ~84 B/cycle).
+  uint64_t store_base_issue_cycles = 20;
+  uint64_t store_per_line_milli_cycles = 1650;
+  uint64_t store_shared_bandwidth_bytes_per_cycle = 84;
 };
 
 struct LaunchTimingSpec {
