@@ -185,4 +185,26 @@ if(TARGET gpu_model_mc_runtime)
     gpu_model_enable_warnings_no_error(gpu_model_${mc_test})
     add_test(NAME ${mc_test} COMMAND gpu_model_${mc_test})
   endforeach()
+
+  # Implicit `kernel<<<...>>>` launch path. The source must be built by mxcc
+  # (CUDA-style syntax); the run preloads the model shim because libmccompiler
+  # also exports the compiler runtime hooks.
+  if(GPU_MODEL_MXCC_EXECUTABLE)
+    set(MC_IMPLICIT_SOURCE ${CMAKE_CURRENT_SOURCE_DIR}/maca_api/mc_api_implicit_vectoradd_test.cpp)
+    set(MC_IMPLICIT_BINARY ${CMAKE_CURRENT_BINARY_DIR}/mc_api_implicit_vectoradd_test)
+    add_custom_command(
+      OUTPUT ${MC_IMPLICIT_BINARY}
+      COMMAND ${GPU_MODEL_MXCC_EXECUTABLE} -g -x maca ${MC_IMPLICIT_SOURCE}
+              -o ${MC_IMPLICIT_BINARY} --maca-path=${GPU_MODEL_MACA_PATH}
+      DEPENDS ${MC_IMPLICIT_SOURCE}
+      COMMENT "Building mxcc implicit-launch MC API test"
+    )
+    add_custom_target(gpu_model_mc_api_implicit_vectoradd ALL
+      DEPENDS ${MC_IMPLICIT_BINARY})
+    add_test(NAME mc_api_implicit_vectoradd
+      COMMAND ${CMAKE_COMMAND} -E env
+        "LD_PRELOAD=$<TARGET_FILE:gpu_model_mc_runtime>"
+        "LD_LIBRARY_PATH=${CMAKE_BINARY_DIR}:$ENV{LD_LIBRARY_PATH}"
+        ${MC_IMPLICIT_BINARY})
+  endif()
 endif()

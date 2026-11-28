@@ -9,6 +9,8 @@
 
 #include "mc_runtime.h"
 
+#include <elf.h>
+
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
@@ -41,10 +43,29 @@ struct McStreamHandle {
   int id = 0;
 };
 
+struct McFatbinHandle {
+  struct Function {
+    const void* stub = nullptr;
+    std::string device_name;
+  };
+  std::vector<MacaKernel> kernels;
+  std::vector<Function> functions;
+};
+
+struct CallConfiguration {
+  dim3 grid{1, 1, 1};
+  dim3 block{1, 1, 1};
+  size_t shared = 0;
+  mcStream_t stream = nullptr;
+  bool valid = false;
+};
+
 struct ApiState {
   MacaRuntime runtime;
   mcError_t last_error = mcSuccess;
   std::vector<std::unique_ptr<McModuleHandle>> modules;
+  std::vector<std::unique_ptr<McFatbinHandle>> fatbins;
+  CallConfiguration call_config;
 };
 
 ApiState& State() {
@@ -138,6 +159,91 @@ void PushArgument(KernelArgPack* args, const MacaKernelArg& arg,
     std::memcpy(copy.data(), &value, sizeof(value));
   }
   args->PushBytes(copy);
+}
+
+constexpr std::string_view kBundleMagic = "__CLANG_OFFLOAD_BUNDLE__";
+constexpr size_t kMaxDeviceImageExtent = 256u * 1024u * 1024u;
+
+size_t OffloadBundleExtent(const std::byte* bytes) {
+  uint64_t count = 0;
+  std::memcpy(&count, bytes + 24, sizeof(count));
+  if (count > 1024) {
+    return 0;
+  }
+  size_t offset = 32;
+  size_t extent = 32;
+  for (uint64_t index = 0; index < count; ++index) {
+    uint64_t entry_offset = 0;
+    uint64_t entry_size = 0;
+    uint64_t name_size = 0;
+    std::memcpy(&entry_offset, bytes + offset, sizeof(entry_offset));
+    std::memcpy(&entry_size, bytes + offset + 8, sizeof(entry_size));
+    std::memcpy(&name_size, bytes + offset + 16, sizeof(name_size));
+    offset += 24 + static_cast<size_t>(name_size);
+    extent = std::max<size_t>(extent, static_cast<size_t>(entry_offset + entry_size));
+    if (extent > kMaxDeviceImageExtent || offset > kMaxDeviceImageExtent) {
+      return 0;
+    }
+  }
+  return extent;
+}
+
+size_t ElfImageExtent(const std::byte* bytes) {
+  Elf64_Ehdr header{};
+  std::memcpy(&header, bytes, sizeof(header));
+  size_t extent = sizeof(Elf64_Ehdr);
+  if (header.e_phoff != 0 && header.e_phnum != 0) {
+    extent = std::max<size_t>(extent, header.e_phoff +
+                                         static_cast<size_t>(header.e_phnum) *
+                                             header.e_phentsize);
+  }
+  if (header.e_shoff != 0 && header.e_shnum != 0) {
+    extent = std::max<size_t>(extent, header.e_shoff +
+                                         static_cast<size_t>(header.e_shnum) *
+                                             header.e_shentsize);
+    for (uint16_t index = 0; index < header.e_shnum; ++index) {
+      Elf64_Shdr section{};
+      const size_t section_offset =
+          static_cast<size_t>(header.e_shoff) +
+          static_cast<size_t>(index) * header.e_shentsize;
+      std::memcpy(&section, bytes + section_offset, sizeof(section));
+      if (section.sh_type != SHT_NOBITS) {
+        extent = std::max<size_t>(extent, static_cast<size_t>(section.sh_offset) +
+                                              static_cast<size_t>(section.sh_size));
+      }
+    }
+  }
+  return extent;
+}
+
+size_t DeviceImageExtent(const void* image) {
+  if (image == nullptr) {
+    return 0;
+  }
+  const auto* bytes = static_cast<const std::byte*>(image);
+  if (std::memcmp(bytes, kBundleMagic.data(), kBundleMagic.size()) == 0) {
+    return OffloadBundleExtent(bytes);
+  }
+  if (bytes[0] == std::byte{0x7f} && bytes[1] == std::byte{'E'} &&
+      bytes[2] == std::byte{'L'} && bytes[3] == std::byte{'F'}) {
+    return ElfImageExtent(bytes);
+  }
+  return 0;
+}
+
+const MacaKernel* FindRegisteredKernel(const McFatbinHandle& fatbin,
+                                       const std::string& name) {
+  for (const MacaKernel& kernel : fatbin.kernels) {
+    if (kernel.name == name) {
+      return &kernel;
+    }
+  }
+  for (const MacaKernel& kernel : fatbin.kernels) {
+    if (!name.empty() && kernel.name.starts_with(name)) {
+      return &kernel;
+    }
+  }
+  return nullptr;
 }
 
 bool TakeFromConfig(void** extra, void** buffer, size_t* buffer_size) {
@@ -616,6 +722,165 @@ const char* mcGetErrorString(mcError_t error) {
     default:
       return "unknown error";
   }
+}
+
+
+// --- Compiler implicit-launch hooks (kernel<<<...>>>) ---------------------
+
+void** __mcRegisterFatBinary(void* wrapper) {
+  auto handle = std::make_unique<McFatbinHandle>();
+  const void* image = wrapper;
+  uint32_t magic = 0;
+  if (wrapper != nullptr) {
+    std::memcpy(&magic, wrapper, sizeof(magic));
+  }
+  if (magic == 0x4d414341u) {  // "ACAM" fatbin wrapper
+    uint64_t image_address = 0;
+    std::memcpy(&image_address,
+                static_cast<const std::byte*>(wrapper) + 8,
+                sizeof(image_address));
+    image = reinterpret_cast<const void*>(image_address);
+  }
+  const size_t extent = DeviceImageExtent(image);
+  if (extent != 0) {
+    try {
+      MacaDeviceImageLoader loader;
+      handle->kernels = loader.LoadFromBytes(
+          std::span<const std::byte>(static_cast<const std::byte*>(image),
+                                     extent),
+          "<fatbin>");
+    } catch (const std::exception&) {
+      // Keep the handle empty; launches report symbol-not-found.
+    }
+  }
+  McFatbinHandle* raw = handle.get();
+  State().fatbins.push_back(std::move(handle));
+  return reinterpret_cast<void**>(raw);
+}
+
+void __mcRegisterFunction(void** handle, const void* stub,
+                          const char* device_name, const char* host_name,
+                          unsigned int max_threads, void* options) {
+  (void)host_name;
+  (void)max_threads;
+  (void)options;
+  auto* fatbin = reinterpret_cast<McFatbinHandle*>(handle);
+  if (fatbin == nullptr) {
+    return;
+  }
+  McFatbinHandle::Function function;
+  function.stub = stub;
+  function.device_name = device_name != nullptr ? device_name : "";
+  fatbin->functions.push_back(std::move(function));
+}
+
+void __mcRegisterVar(void** handle, const void* address, const char* name,
+                     const char* device_name, unsigned int flags,
+                     size_t size) {
+  (void)handle;
+  (void)address;
+  (void)name;
+  (void)device_name;
+  (void)flags;
+  (void)size;
+}
+
+void __mcUnregisterFatBinary(void** handle) {
+  auto* fatbin = reinterpret_cast<McFatbinHandle*>(handle);
+  auto& fatbins = State().fatbins;
+  const auto it = std::find_if(
+      fatbins.begin(), fatbins.end(),
+      [fatbin](const std::unique_ptr<McFatbinHandle>& entry) {
+        return entry.get() == fatbin;
+      });
+  if (it != fatbins.end()) {
+    fatbins.erase(it);
+  }
+}
+
+uint32_t __mcPushCallConfiguration(dim3 gridDim, dim3 blockDim,
+                                   size_t sharedMem, mcStream_t stream) {
+  CallConfiguration& config = State().call_config;
+  config.grid = gridDim;
+  config.block = blockDim;
+  config.shared = sharedMem;
+  config.stream = stream;
+  config.valid = true;
+  return 0;
+}
+
+uint32_t __mcPopCallConfiguration(dim3* gridDim, dim3* blockDim,
+                                  size_t* sharedMem, mcStream_t* stream) {
+  const CallConfiguration& config = State().call_config;
+  if (gridDim != nullptr) {
+    *gridDim = config.grid;
+  }
+  if (blockDim != nullptr) {
+    *blockDim = config.block;
+  }
+  if (sharedMem != nullptr) {
+    *sharedMem = config.shared;
+  }
+  if (stream != nullptr) {
+    *stream = config.stream;
+  }
+  State().call_config.valid = false;
+  return 0;
+}
+
+mcError_t mcLaunchKernel(const void* function_address, dim3 numBlocks,
+                         dim3 dimBlocks, void** args, size_t sharedMemBytes,
+                         mcStream_t stream) {
+  (void)stream;
+  if (sharedMemBytes > 0xffffffffu) {
+    return Fail(mcErrorInvalidValue);
+  }
+  McFatbinHandle* fatbin = nullptr;
+  std::string device_name;
+  for (const auto& handle : State().fatbins) {
+    for (const auto& function : handle->functions) {
+      if (function.stub == function_address) {
+        fatbin = handle.get();
+        device_name = function.device_name;
+        break;
+      }
+    }
+    if (fatbin != nullptr) {
+      break;
+    }
+  }
+  if (fatbin == nullptr) {
+    return Fail(mcErrorInvalidDeviceFunction);
+  }
+  const MacaKernel* kernel = FindRegisteredKernel(*fatbin, device_name);
+  if (kernel == nullptr) {
+    return Fail(mcErrorSymbolNotFound);
+  }
+  const size_t visible = kernel->metadata.VisibleArgCount();
+  if (visible != 0 && args == nullptr) {
+    return Fail(mcErrorInvalidValue);
+  }
+  KernelArgPack packed;
+  for (size_t index = 0; index < visible; ++index) {
+    PushArgument(&packed, kernel->metadata.args[index], args[index]);
+  }
+  const LaunchConfig config{
+      .grid_dim_x = numBlocks.x,
+      .grid_dim_y = numBlocks.y,
+      .grid_dim_z = numBlocks.z,
+      .block_dim_x = dimBlocks.x,
+      .block_dim_y = dimBlocks.y,
+      .block_dim_z = dimBlocks.z,
+      .shared_memory_bytes = static_cast<uint32_t>(sharedMemBytes),
+  };
+  const LaunchResult result = State().runtime.LaunchKernel(
+      *kernel, config, packed, ExecutionMode::Functional);
+  if (!result.ok) {
+    std::fprintf(stderr, "mcLaunchKernel(%s) failed: %s\n", kernel->name.c_str(),
+                 result.error_message.c_str());
+    return Fail(mcErrorUnknown);
+  }
+  return mcSuccess;
 }
 
 }  // extern "C"

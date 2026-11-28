@@ -104,6 +104,7 @@
 |------|----------|--------|
 | `maca_api/mc_api_memory_test.cpp` | mcMalloc/Free/MallocManaged/MallocHost、H2D/D2H/D2D memcpy、memset、stream 生命周期、设备属性 | P0 |
 | `maca_api/mc_api_moduleload_test.cpp` | mcModuleLoad（`.mcfb` offload bundle）、mcModuleGetFunction、mcModuleLaunchKernel（MC_LAUNCH_PARAM_BUFFER）、mcFuncGetAttributes、vectoradd 结果校验 | P0 |
+| `maca_api/mc_api_implicit_vectoradd_test.cpp` | mxcc `<<<>>>` 隐式启动（`__mcRegisterFatBinary/Function`、`__mcPush/PopCallConfiguration`、`mcLaunchKernel`）+ vectoradd 结果校验；通过 `LD_PRELOAD` 使用 model shim | P0 |
 
 ```bash
 ctest --test-dir build-ninja -R mc_api --output-on-failure

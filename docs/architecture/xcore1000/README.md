@@ -104,6 +104,9 @@ python3 tools/xcore_isa/extract_map500_isa.py --check
 - `.mcfb` 是 Clang offload bundle：magic `__CLANG_OFFLOAD_BUNDLE__` + u64 entry 数 + 每项 `{u64 offset, u64 size, u64 triple_len, triple_bytes}`（无 padding）；选取 `maca-mxc-metax-macahca--map500`（非 `-bc`）条目即为 `elf64-metaxgpu`。`MacaDeviceImageLoader` 已直接支持
 - `enable_setup_of_stregs` 目前见过的组合：`0x0a`=dispatch+kernarg、`0x08`=kernarg、`0x2a`=dispatch+kernarg+flat_private_init（bit5 也按成对 STReg 占位；模型用 0 基址）
 - mask 寄存器别名：`s104/s105 = smsk`、`s106/s107 = cmsk`、`s124/s125 = xmsk`；反汇编只打印基名（如 `s2`），寄存器宽度由指令规则决定（B64 操作数即 `sN:sN+1` 对）
+- mxcc host 可执行文件把 device 代码放进 `.mc_fatbin`（Clang offload bundle），`.mcFatBinSegment` 的 wrapper（magic `ACAM`、version、image 指针）由构造器传给 `__mcRegisterFatBinary`；随后 `__mcRegisterFunction(handle, host_stub, device_name, ...)` 建立 stub→kernel 映射，`__mcRegisterVar` 注册 device globals
+- `<<<>>>` lowering：`__mcPushCallConfiguration(grid, block, shared, stream)` → host stub `__device_stub__*` → `__mcPopCallConfiguration` → `mcLaunchKernel(stub, grid, block, args, shared, stream)`
+- `libmccompiler.so` 也导出 `__mcRegister*` 钩子；模型 shim 需要以 `LD_PRELOAD` 方式优先接管这些符号
 - 16-bit 指令的反汇编会标 `_lo/_hi` 半寄存器，但当前 decoder 未暴露该选择位；模型里 16-bit 写按低半处理，并把 `add_u16 <dst>, 0, 0` 视为高半清零惯用式（待补完整 half 建模）
 - 条件执行使用 `cmsk/xmsk`，同步使用 `arrive slcnt(...)/gvmcnt(...)`，结束使用 `endk`
 - vecadd 共 ~24 条指令、200 字节，是最小可用的功能验证闭环

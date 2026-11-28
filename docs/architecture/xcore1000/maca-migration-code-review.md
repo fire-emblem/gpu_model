@@ -20,7 +20,8 @@
 - 第二轮：loader 解析 `macahca.version`、`.dcompcapab`、`.kd_symbol` 及 `.rodata` 中的 64 字节 `.kd` descriptor（entry offset + `mxc_compute_program_resource1/2` 位域）；`MacaRuntime` 增加 `GetFunction`/`GetFuncAttributes`（对齐 `mcFuncGetAttributes`），按 metadata 自动设置静态 shared、校验 `max_block_size` 与参数、填充 hidden global offsets、按 `kernarg_align_bytes` 对齐 kernarg。
 - 第三轮：`xcore::Machine` 支持 1D/2D/3D launch、HSA 风格 dispatch packet（work-item 粒度 grid、private/group segment、kernarg 地址）、按 `.kd` `enable_setup_of_stregs` 分配 dispatch/kernarg 指针 STReg、WGID 从 `s[user_streg_count]` 起、block 内多 wave 锁步调度 + barrier rendezvous；补齐 xmsk/cmsk/smsk 别名（s124/125、s106/107、s104/105）、CSEL/SCMOV/SCSEL、SANDN/ORN 与 16-bit 子寄存器写规则。
 - 第四轮：新增 model 版 MACA runtime API（`gpu_model_mc_runtime`），实现设备查询、mcMalloc/mcMemcpy/mcMemset/mcMallocManaged、stream、`mcModuleLoad`（`.mcfb`/`elf64-metaxgpu`）、`mcModuleGetFunction`、`mcModuleLaunchKernel`（含 `MC_LAUNCH_PARAM_BUFFER`）与 `mcFuncGetAttributes`；`MacaDeviceImageLoader` 直接解析 Clang offload bundle；从 mcruntime `tests/runtime_api` 移植 memory 与 moduleload 两个测试并通过 CTest 在模型上执行。
-- 仍未完成：编译器 `<<<>>>` 隐式启动的 host-stub/fatbin 映射、managed memory 主机侧直接解引用、graph/IPC/2D/3D memcpy 等 API、private segment 基址、`queue_ptr`/`private_segment_buffer` 等 setup 位、ADD_CO/ADDC 的 CMSK carry、16-bit `_hi/_lo` 选择（目前仅覆盖 ADD_U16 清零惯用式）、MACA cycle backend、05-15 的 demo 接线、trace 原生事件。
+- 第五轮：支持编译器 `<<<>>>` 隐式启动——`__mcRegisterFatBinary` 解析 `.mc_fatbin` fatbin、`__mcRegisterFunction` 建立 host stub→kernel 映射、`__mcPush/PopCallConfiguration` 传递 launch 配置、`mcLaunchKernel(stub, ...)` 解包参数并走 `MacaRuntime`。mxcc 编译的 vectoradd 测试以 `LD_PRELOAD` 方式接入 CTest。
+- 仍未完成：managed memory 主机侧直接解引用、graph/IPC/host-register/2D-3D memcpy/event 等 API、private segment 基址、`queue_ptr`/`private_segment_buffer` 等 setup 位、ADD_CO/ADDC 的 CMSK carry、16-bit `_hi/_lo` 选择（目前仅覆盖 ADD_U16 清零惯用式）、MACA cycle backend、05-15 的 demo 接线、trace 原生事件。
 
 ## 2. 当前架构事实
 
@@ -287,7 +288,7 @@ mxcc / host app
 ```text
 MacaDeviceImageLoaderTest + MacaRuntimeTest: 14/14 PASS
 xcore focused tests (loader/runtime/decode/execution/operand/examples): 29/29 PASS
-model-backed MC API tests (ctest -R mc_api): 2/2 PASS
+model-backed MC API tests (ctest -R mc_api): 3/3 PASS (memory, moduleload, implicit vectoradd)
 examples 01-04 run.sh + mxcc pipeline: PASS
 full gpu_model_tests: 988 tests / 147 suites, 980 PASSED, 8 SKIPPED, 0 FAILED
 ```
