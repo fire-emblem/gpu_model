@@ -47,7 +47,7 @@ without `MACA_PATH`.
 - **googletest** v1.15.2 and **nlohmann/json** v3.11.3 fetched via CMake FetchContent
 - Library targets compile with `-Wall -Wextra -Wpedantic -Werror`
 - Test target (`gpu_model_tests`) compiles with warnings **without** `-Werror`
-- Current `gpu_model_tests`: **97 cases / 21 suites**
+- Current `gpu_model_tests`: **99 cases / 21 suites**
 
 ## Test Commands
 
@@ -290,6 +290,9 @@ src/
   round-robin up to `issue_width`, with GVM/LDU/BSM latency queues, `ARRIVE`
   waits and `BARRIER` rendezvous. Cycle values are **model time**, not physical
   time. Trace events: `WaveLaunch`, `WaveStep`, `Barrier`, `WaveExit`.
+- Kernels execute the **module-wide `.text`** at the symbol's entry offset, so
+  non-inlined device functions reached with `get_pc`/`set_pc` work; zero words
+  between functions are skipped as alignment padding by the decoder.
 
 Static and dynamic shared memory, 1D/2D/3D launches, HSA-style dispatch
 packets and the xmsk/cmsk/smsk register aliases are modeled.

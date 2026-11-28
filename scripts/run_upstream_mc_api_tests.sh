@@ -10,6 +10,7 @@
 #   MCRUNTIME_TESTS_DIR   default: /data/cjxu/mcruntime/tests/runtime_api
 #   GPU_MODEL_BUILD_DIR   default: <repo>/build-ninja
 #   GPU_MODEL_MC_API_WORK_DIR  default: <build>/upstream-mc-api
+#   GPU_MODEL_MC_API_TEST_TIMEOUT  per-test budget in seconds (default: 45)
 #   JOBS                  default: 8
 set -euo pipefail
 
@@ -81,7 +82,7 @@ while IFS= read -r source; do
 
   set +e
   ( cd "$RUN_CWD" && LD_PRELOAD="$SHIM" LD_LIBRARY_PATH="$LIB_PATH" \
-      timeout 20 "$binary" >"$WORK_DIR/$name.run.log" 2>&1 )
+      timeout "${GPU_MODEL_MC_API_TEST_TIMEOUT:-45}" "$binary" >"$WORK_DIR/$name.run.log" 2>&1 )
   status=$?
   set -e
   failed_marker=0

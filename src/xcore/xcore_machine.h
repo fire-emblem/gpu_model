@@ -35,6 +35,11 @@ struct KernelAddresses {
   /// Model address of the kernel's first instruction; get_pc returns
   /// addresses in this coordinate space (used for PC-relative data).
   uint64_t code_address = 0;
+  /// Initial program counter within `text` (module-relative when the whole
+  /// module text is passed).
+  uint64_t entry_pc = 0;
+  /// Treat zero words as inter-function padding instead of end-of-code.
+  bool skip_zero_padding = false;
 };
 
 /// Cycle-mode timing knobs (model cycles: relative ordering, not wall time).

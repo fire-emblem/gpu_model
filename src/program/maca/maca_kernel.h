@@ -139,6 +139,19 @@ struct MacaKernel {
   /// Model global address the text is mapped at (text_address + image base);
   /// get_pc returns addresses in this coordinate space.
   uint64_t code_address = 0;
+  /// Whole module .text. Device functions are reached with get_pc/set_pc and
+  /// may live outside the kernel symbol's text slice, so launches execute in
+  /// this coordinate space when it is available.
+  std::vector<std::byte> module_text;
+  /// ELF virtual address of module_text[0].
+  uint64_t module_text_address = 0;
+  /// Model global address of module_text[0] (module_text_address + base).
+  uint64_t module_code_address = 0;
+  /// Kernel entry offset within module_text.
+  uint64_t entry_offset = 0;
+  /// True when the kernel's code contains get_pc/set_pc call sites; only
+  /// these kernels need the module-wide text at launch.
+  bool uses_device_calls = false;
 };
 
 /// One loadable section of a device image. Empty bytes mean zero-fill (.bss).

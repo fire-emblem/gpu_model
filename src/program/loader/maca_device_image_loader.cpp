@@ -590,6 +590,30 @@ MacaDeviceImage MacaDeviceImageLoader::LoadImageFromBytes(
                            static_cast<std::ptrdiff_t>(text_offset + symbol.st_size));
     kernel.metadata = metadata_it->second;
     kernel.text_address = symbol.st_value;
+    // SET_PC encodes as STE1 opcode 26: low 13 bits == 0x1a0. Call sites use
+    // get_pc/set_pc, so only such kernels need the module-wide text.
+    for (size_t offset = 0; offset + 8 <= kernel.text.size(); offset += 8) {
+      uint64_t word = 0;
+      std::memcpy(&word, kernel.text.data() + offset, sizeof(word));
+      if ((word & 0x1fffu) == 0x1a0u) {
+        kernel.uses_device_calls = true;
+        break;
+      }
+    }
+    // Keep the module-wide code image: device functions are reached with
+    // get_pc/set_pc and may live outside the kernel symbol's text slice.
+    if (elf.text->sh_offset + elf.text->sh_size <= file_bytes.size()) {
+      kernel.module_text.assign(
+          file_bytes.begin() +
+              static_cast<std::ptrdiff_t>(elf.text->sh_offset),
+          file_bytes.begin() + static_cast<std::ptrdiff_t>(
+                                   elf.text->sh_offset + elf.text->sh_size));
+      kernel.module_text_address = elf.text->sh_addr;
+      kernel.entry_offset =
+          symbol.st_value >= elf.text->sh_addr
+              ? symbol.st_value - elf.text->sh_addr
+              : 0;
+    }
     const std::string kd_name = kernel.metadata.kd_symbol.empty()
                                     ? kernel.name + ".kd"
                                     : kernel.metadata.kd_symbol;

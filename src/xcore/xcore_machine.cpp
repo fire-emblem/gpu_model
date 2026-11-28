@@ -2961,6 +2961,21 @@ void ExecuteInstruction(const DecodedInstruction& instruction,
       wave.pc += instruction.size_bytes;
       return;
     }
+    case Opcode::SET_PC: {
+      // Device function calls pair get_pc with set_pc; the target is a model
+      // code address in the same coordinate space get_pc returned.
+      if (operands.empty() ||
+          operands[0].kind != DecodedOperandKind::ScalarReg) {
+        throw std::runtime_error("xcore machine: malformed SET_PC");
+      }
+      const uint64_t target = ReadScalarValue(operands[0], wave, 64);
+      if (target < wave.code_address) {
+        throw std::runtime_error("xcore machine: SET_PC below code base");
+      }
+      wave.pc = target - wave.code_address;
+      ++executed;
+      return;
+    }
     case Opcode::TRAP: {
       // A trap aborts the wave before any following instruction executes.
       // Trap handlers are not modeled, so the wave simply exits.
@@ -3111,7 +3126,7 @@ MachineResult Machine::Run(std::span<const std::byte> text,
   MachineResult result;
   try {
     const BinaryDecoder decoder;
-    const auto instructions = decoder.Decode(text);
+    const auto instructions = decoder.Decode(text, addresses.skip_zero_padding);
     if (instructions.empty()) {
       throw std::runtime_error("xcore machine: empty code image");
     }
@@ -3199,6 +3214,7 @@ MachineResult Machine::Run(std::span<const std::byte> text,
               (static_cast<uint64_t>(tid_z) << 20u);
         }
         wave.code_address = addresses.code_address;
+        wave.pc = addresses.entry_pc;
         SetupScalarRegisters(wave, launch, addresses, block_x, block_y,
                              block_z);
       }
@@ -3338,6 +3354,7 @@ MachineResult Machine::Run(std::span<const std::byte> text,
                 (static_cast<uint64_t>(tid_z) << 20u);
           }
           wave.code_address = addresses.code_address;
+          wave.pc = addresses.entry_pc;
           SetupScalarRegisters(wave, launch, addresses, block_x, block_y,
                                block_z);
         }

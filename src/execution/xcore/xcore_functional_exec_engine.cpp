@@ -44,9 +44,18 @@ LaunchResult XcoreFunctionalExecEngine::Run(const MacaLaunchRequest& request,
             ? DefaultFunctionalParallelWorkerCount()
             : request.functional.worker_threads;
   }
+  // Device functions are reached with get_pc/set_pc and may live outside the
+  // kernel symbol's slice; only those kernels execute the module-wide .text
+  // (the slice fast path keeps tight launch loops cheap).
+  const bool use_module_text = request.kernel->uses_device_calls &&
+                               !request.kernel->module_text.empty();
+  const std::span<const std::byte> code =
+      use_module_text
+          ? std::span<const std::byte>(request.kernel->module_text)
+          : std::span<const std::byte>(request.kernel->text);
   const xcore::Machine machine;
   const xcore::MachineResult machine_result = machine.Run(
-      request.kernel->text,
+      code,
       xcore::LaunchConfig{
           .grid_dim_x = request.config.grid_dim_x,
           .grid_dim_y = request.config.grid_dim_y,
@@ -65,7 +74,12 @@ LaunchResult XcoreFunctionalExecEngine::Run(const MacaLaunchRequest& request,
       xcore::KernelAddresses{
           .dispatch = request.addresses.dispatch,
           .kernarg = request.addresses.kernarg,
-          .code_address = request.kernel->code_address,
+          .code_address = use_module_text
+                              ? request.kernel->module_code_address
+                              : request.kernel->code_address,
+          .entry_pc =
+              use_module_text ? request.kernel->entry_offset : 0,
+          .skip_zero_padding = use_module_text,
       },
       memory, run_options);
 

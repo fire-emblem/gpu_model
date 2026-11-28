@@ -620,7 +620,7 @@ XcoreMemorySegment SegmentFromBits(uint8_t encoding_id, uint8_t bits) {
 }  // namespace
 
 std::vector<DecodedInstruction> BinaryDecoder::Decode(
-    std::span<const std::byte> text) const {
+    std::span<const std::byte> text, bool skip_zero_padding) const {
   const XcoreIsaTable& table = RequireTable();
   if (text.size() % 8 != 0) {
     throw std::runtime_error("xcore decoder: code size is not a multiple of 8");
@@ -632,6 +632,13 @@ std::vector<DecodedInstruction> BinaryDecoder::Decode(
   while (offset < text.size()) {
     const uint64_t word = ReadWord(text, offset);
     if (word == 0) {
+      if (skip_zero_padding) {
+        // Alignment padding between functions in a module-wide .text; skip it
+        // so code after the gap still gets decoded. Executing a padding slot
+        // remains invalid (no instruction is mapped there).
+        offset += 8;
+        continue;
+      }
       break;  // trailing padding after ENDK
     }
     const uint32_t low = static_cast<uint32_t>(word);

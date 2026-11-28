@@ -157,5 +157,20 @@ TEST(DecodeCoverageTest, ShflExtensionProducesSixteenByteInstruction) {
   EXPECT_EQ(instructions[0].shfl_word, 0u);
 }
 
+TEST(DecodeCoverageTest, SkipsZeroPaddingBetweenCodeRegionsWhenRequested) {
+  std::vector<std::byte> text;
+  const auto endk = MakeInstruction(0, 51, XcoreMemorySegment::None);
+  text.insert(text.end(), endk.begin(), endk.end());
+  text.insert(text.end(), 8, std::byte{0});  // inter-function padding
+  text.insert(text.end(), endk.begin(), endk.end());
+
+  const BinaryDecoder decoder;
+  EXPECT_EQ(decoder.Decode(text).size(), 1u);
+  const auto padded = decoder.Decode(text, /*skip_zero_padding=*/true);
+  ASSERT_EQ(padded.size(), 2u);
+  EXPECT_EQ(padded[0].pc, 0u);
+  EXPECT_EQ(padded[1].pc, 16u);
+}
+
 }  // namespace
 }  // namespace gpu_model::xcore

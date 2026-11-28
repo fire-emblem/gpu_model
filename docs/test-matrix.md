@@ -28,7 +28,7 @@ W7 删除，本文不再为它们提供过滤命令。所有命令使用 `dev-fa
 
 | 测试文件 | 覆盖范围 | 优先级 |
 |----------|----------|--------|
-| `tests/xcore/maca_device_image_loader_test.cpp` | `elf64-metaxgpu` loader（`.macahca_kernel` + `.kd`）、mcFuncAttributes 等价接口、launch 校验；vecadd / shared / 2D sm_copy / multi-wave barrier / dynamic shared / block reduce 执行；`functional st == mt`；`cycle == functional`（含 shared + barrier）；cycle 延迟模型；trace/occupancy/stats 快照 | P0 |
+| `tests/xcore/maca_device_image_loader_test.cpp` | `elf64-metaxgpu` loader（`.macahca_kernel` + `.kd`）、data relocation、mcFuncAttributes 等价接口、launch 校验；vecadd / shared / 2D sm_copy / multi-wave barrier / dynamic shared / block reduce 执行；模块 `.text` + `get_pc/set_pc` 的 noinline device function 调用；`functional st == mt`；`cycle == functional`（含 shared + barrier）；cycle 延迟模型；trace/occupancy/stats 快照 | P0 |
 
 ```bash
 ./build-ninja/tests/gpu_model_tests --gtest_filter='MacaDeviceImageLoaderTest.*:MacaRuntimeTest.*'
@@ -87,6 +87,8 @@ ctest --test-dir build-ninja -R mc_api --output-on-failure
   `MacaImageRelocation` 把 GOT/data 槽重定位到 model 基址。`mcMemMapIova` 为 identity
   映射；`mcMalloc3D` 返回 host 可直接访问的 mapped pitched 分配，
   `ReadBytesFrom/WriteBytesTo` 统一走 `ResolveDeviceAddress`。
+- 单测预算默认 45s（`GPU_MODEL_MC_API_TEST_TIMEOUT` 可覆盖）；包含 call site 的
+  kernel 按模块 `.text` 执行，普通 kernel 使用切片快速路径。
 
 ```bash
 MACA_PATH=... ./scripts/run_upstream_mc_api_tests.sh [/path/to/tests/runtime_api]
@@ -140,17 +142,17 @@ cmpswap 的 `src/cmp` 操作数顺序）。剩余 2 项均为非目标：设备�
 
 | 分类 | 套件数 | 用例数 |
 |------|--------|--------|
-| xcore ISA + MACA runtime | 11 | 37 |
+| xcore ISA + MACA runtime | 11 | 39 |
 | arch + occupancy | 8 | 44 |
 | ISA table + mapper | 2 | 16 |
-| **总计（`gpu_model_tests`）** | **21** | **97** |
+| **总计（`gpu_model_tests`）** | **21** | **99** |
 | MC API ctest | 7 | 7 |
 
 > 旧后端的 runtime 兼容层/ld_preload、instruction/execution/state/cycle/loader/program/
 > validation 套件、trace/timeline 套件与 IssueConfig 已随 W7 删除，不再提供 gtest
 > 过滤命令；当前覆盖由第 1-6 节承担。
 
-当前基线（2026-11-28）：`gpu_model_tests` 97/97 通过；`ctest -R mc_api` 7/7；
+当前基线（2026-11-28）：`gpu_model_tests` 99/99 通过；`ctest -R mc_api` 7/7；
 `gpu_model_examples_demo`（01-04 fixtures）4/4 PASS；CTS smoke 24/26。
 
 ---

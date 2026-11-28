@@ -105,6 +105,9 @@ void MapDeviceImage(MemorySystem& memory, MacaDeviceImage& image) {
   image.base = base;
   for (MacaKernel& kernel : image.kernels) {
     kernel.code_address = base + kernel.text_address;
+    if (!kernel.module_text.empty()) {
+      kernel.module_code_address = base + kernel.module_text_address;
+    }
   }
   for (MacaImageSymbol& symbol : image.symbols) {
     symbol.address += base;

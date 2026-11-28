@@ -167,6 +167,43 @@ TEST(MacaRuntimeTest, FindsFunctionByMangledName) {
   EXPECT_EQ(runtime.GetFunction("missing"), nullptr);
 }
 
+TEST(MacaRuntimeTest, LaunchesNoinlineDeviceFunctionThroughModuleText) {
+  constexpr uint32_t kElementCount = 64;
+
+  MacaRuntime runtime;
+  const std::vector<MacaKernel>& kernels =
+      runtime.LoadModule(FixturePath("device_call.device.elf"));
+  ASSERT_EQ(kernels.size(), 1u);
+  // The kernel reaches its noinline helper at a lower .text address via
+  // get_pc/set_pc, so the launch must execute the module-wide text.
+  EXPECT_FALSE(kernels.front().module_text.empty());
+  EXPECT_EQ(kernels.front().module_text_address, 0x1000u);
+  EXPECT_EQ(kernels.front().entry_offset, 0x100u);
+
+  const uint64_t in = runtime.Malloc(kElementCount * sizeof(int32_t));
+  const uint64_t out = runtime.Malloc(kElementCount * sizeof(int32_t));
+  std::vector<int32_t> host_in(kElementCount);
+  std::vector<int32_t> host_out(kElementCount, -1);
+  for (uint32_t index = 0; index < kElementCount; ++index) {
+    host_in[index] = static_cast<int32_t>(index);
+  }
+  runtime.CopyToDevice(in, std::span<const int32_t>(host_in));
+  runtime.CopyToDevice(out, std::span<const int32_t>(host_out));
+
+  KernelArgPack args;
+  args.PushU64(in);
+  args.PushU64(out);
+  args.PushU32(kElementCount);
+  const LaunchResult result = runtime.LaunchKernel(
+      kernels.front(), LaunchConfig{.grid_dim_x = 1, .block_dim_x = 64}, args);
+  ASSERT_TRUE(result.ok) << result.error_message;
+  runtime.CopyFromDevice(out, std::span<int32_t>(host_out));
+  for (uint32_t index = 0; index < kElementCount; ++index) {
+    EXPECT_EQ(host_out[index], static_cast<int32_t>(3 * index + 1))
+        << "index=" << index;
+  }
+}
+
 TEST(MacaRuntimeTest, LaunchesDeviceImageThroughModelRuntime) {
   constexpr uint32_t kElementCount = 4096;
   constexpr uint32_t kBlockSize = 256;
