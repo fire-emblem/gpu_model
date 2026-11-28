@@ -223,6 +223,8 @@ LaunchResult ExecEngineImpl::LaunchMacaKernel(const MacaLaunchRequest& request) 
           timing.launch_timing.block_launch_cycles;
       configured.cycle.issue_width = timing.issue_width;
       configured.cycle.ap_count = spec->total_ap_count();
+      configured.cycle.peu_per_ap =
+          std::max<uint32_t>(1, spec->peu_per_ap);
       configured.cycle.scalar_alu_issue_cycles =
           classes.scalar_alu.value_or(4);
       configured.cycle.vector_alu_issue_cycles =

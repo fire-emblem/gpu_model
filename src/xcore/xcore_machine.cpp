@@ -3766,7 +3766,29 @@ MachineResult Machine::Run(std::span<const std::byte> text,
                                 scoreboards[w]);
                 }
                 ++class_issued[static_cast<size_t>(issue_timing.issue_class)];
-                ready[w] = cycle + issue_timing.issue_cycles;
+                uint64_t wave_issue_cycles = issue_timing.issue_cycles;
+                const uint32_t peu_count =
+                    std::max<uint32_t>(1u, timing.peu_per_ap);
+                if (peu_count > 1 &&
+                    timing.peu_wave_rank_issue_step_percent > 0) {
+                  const size_t peu = w % peu_count;
+                  uint32_t rank = 0;
+                  for (size_t other = 0; other < waves.size(); ++other) {
+                    if (other == w || waves[other].exited) {
+                      continue;
+                    }
+                    if (other % peu_count == peu && other < w) {
+                      ++rank;
+                    }
+                  }
+                  if (rank > 0) {
+                    wave_issue_cycles =
+                        wave_issue_cycles *
+                        (100u + rank * timing.peu_wave_rank_issue_step_percent) /
+                        100u;
+                  }
+                }
+                ready[w] = cycle + wave_issue_cycles;
               }
               next_wave = (w + 1) % waves.size();
               found = true;

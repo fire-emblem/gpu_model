@@ -143,17 +143,17 @@ cmpswap 的 `src/cmp` 操作数顺序）。剩余 2 项均为非目标：设备�
 
 | 分类 | 套件数 | 用例数 |
 |------|--------|--------|
-| xcore ISA + MACA runtime | 12 | 44 |
+| xcore ISA + MACA runtime | 12 | 45 |
 | arch + occupancy | 8 | 44 |
 | ISA table + mapper | 2 | 16 |
-| **总计（`gpu_model_tests`）** | **22** | **104** |
+| **总计（`gpu_model_tests`）** | **22** | **105** |
 | MC API ctest | 7 | 7 |
 
 > 旧后端的 runtime 兼容层/ld_preload、instruction/execution/state/cycle/loader/program/
 > validation 套件、trace/timeline 套件与 IssueConfig 已随 W7 删除，不再提供 gtest
 > 过滤命令；当前覆盖由第 1-6 节承担。
 
-当前基线（2026-11-29）：`gpu_model_tests` 104/104 通过；`ctest -R mc_api` 7/7；
+当前基线（2026-11-29）：`gpu_model_tests` 105/105 通过；`ctest -R mc_api` 7/7；
 `gpu_model_examples_demo`（01-04 fixtures）4/4 PASS；CTS smoke 24/26。
 
 ---

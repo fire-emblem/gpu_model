@@ -38,6 +38,11 @@
   每个 AP 串行执行其块，总 cycle 取最慢 AP；同一 AP 上 2 个 resident block 的并发
   尚未建模。块内 wave 仍 round-robin。`ap_count` 由 `GpuArchSpec::total_ap_count()`
   （xcore1000 = 104）经 `ExecEngine` 注入，直接调用 `xcore::Machine` 时默认为 1。
+- **PEU wave 共享**：wave 按 `wave_id % peu_per_ap` 归属 PEU；同一 PEU 上每多一个
+  更老的活跃 wave，该 wave 的 issue 间隔乘以 `100% + rank*60%`（最老 wave 保持
+  100%）。这是对实测“第 2/3 个 wave 慢 1.5-1.7x / 1.8-2.3x、最老 wave 不慢”的
+  现象学近似；wave 启动流水线（~0.4-0.6k/6k 分组延迟）和精确的 PEU 发射仲裁
+  尚未建模。`peu_per_ap` 由 spec 注入（xcore1000 = 4），直接调用时默认 1（关闭）。
 - **发射**：每 cycle 最多 `issue_width` 条指令；支持 **每类每周期发射上限**
   （branch/scalar/vector ALU/vector memory/shared/special）。
 - **依赖记分牌**：每 wave 维护标量/向量寄存器可读 cycle；源操作数未就绪时该 wave
@@ -140,10 +145,11 @@ per-wave issue state、统计/timeline），但其**参数值和若干语义是 
 - 已完成：分类 issue/结果延迟（分离 issue 间隔与结果延迟）、寄存器依赖记分牌、
   每类发射上限、issue width 配置化、cycle 回归测试（`CycleTimingTest`）；
   C500 clock64 校准（第 7 节）与可复现基准（`tools/cycle_calibration/`）。
-- 已完成：AP 级 block 并行（round-robin 放置，每 AP 串行执行其块）。
+- 已完成：AP 级 block 并行（round-robin 放置，每 AP 串行执行其块）；PEU 级
+  wave 归属与 rank 惩罚（最老 wave 100%，每多一个更老活跃 wave +60% issue 间隔）。
 - 下一步（按优先级）：
-  1. PEU 级拓扑调度：按实测的 4 波并行、2+ wave/PEU 共享、~0.4-0.6k/6k 启动
-     分组重建 resident/issuable 调度，并支持同一 AP 的 2 个 resident block；
+  1. 同一 AP 的 2 个 resident block 并发与 wave 启动流水线（实测第 9-12 wave
+     ~0.4-0.6k 延后、第 13+ wave 等首波退出 ~6k）；
   2. 波前/发射流水线（wave generation/dispatch/launch）与 block launch 成本；
   3. 存储层次：LDS bank conflict、GVM coalescing/带宽、区分 L1/L2/DRAM（当前只有
      flat ~390 拍）；
@@ -194,14 +200,17 @@ MACA 3.0.1465.20261104；mxcc 20261104；64-thread wave；104 blocks（每 AP �
   - `independent_chains` 256 threads / 32 iters：模型 3104 拍 vs 实测 2960 拍
     （+4.9%）；
   - 104-block grid 的 cycle 总时长 = 单 block 时长（AP 并行），而旧实现为 104 倍
-    串行（`CycleTimingTest.BlocksExecuteInParallelAcrossAps`）。
+    串行（`CycleTimingTest.BlocksExecuteInParallelAcrossAps`）；
+  - 4 waves（每 PEU 1 个）vs 8 waves（每 PEU 2 个），32 iters：模型
+    3104 → 4288 拍（1.38x），实测约 2960 → 4512-4930 拍（1.5-1.7x）；
+    `CycleTimingTest.PeuWaveSharingSlowsLaterWaves` 守住该行为。
 
 ### 7.3 仍未建模（对应第 4 节）
 
 - 同一 AP 上 2 个 resident block 的并发（当前每 AP 串行执行其块；grid ≤ 104 时
   与硬件一致，> 104 时偏保守）；
-- 多 wave/PEU 的 issue 带宽共享与 oldest-wave 优先（实测老 wave 不慢化、新 wave
-  1.5-2.3x；当前引擎按 wave 独立推进）；
+- PEU 发射仲裁的精确建模（当前是 rank 百分比惩罚，未模拟 token/管道占用和
+  wave 退出后 rank 重排的完整动态；第 2/3 wave 的绝对慢化因子取 1.6/2.2x）；
 - wave 启动流水线（第 9-12 wave ~0.4-0.6k 延后、第 13+ wave ~6k 等待）；
 - WAR/读完成停顿（`mov r9` 复用导致 8-FMKA 循环 92 vs 68 拍/迭代的差异）；
 - L1/L2/DRAM 分层（当前 GVM 延迟 flat ~390 拍）、coalescing、bank conflict；

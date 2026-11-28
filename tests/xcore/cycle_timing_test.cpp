@@ -114,6 +114,21 @@ TEST(CycleTimingTest, BlocksExecuteInParallelAcrossAps) {
   EXPECT_EQ(multi.output, functional.output);
 }
 
+TEST(CycleTimingTest, PeuWaveSharingSlowsLaterWaves) {
+  ExecEngine engine;
+  const KernelRun one_per_peu = RunChainKernel(
+      engine, "independent_chains.device.elf", 256, 32, ExecutionMode::Cycle);
+  const KernelRun shared = RunChainKernel(
+      engine, "independent_chains.device.elf", 512, 32, ExecutionMode::Cycle);
+  const KernelRun functional = RunChainKernel(
+      engine, "independent_chains.device.elf", 512, 32,
+      ExecutionMode::Functional);
+  EXPECT_GT(one_per_peu.cycles, 0u);
+  // A second wave on the same PEU issues more slowly than the first.
+  EXPECT_GT(shared.cycles, one_per_peu.cycles);
+  EXPECT_EQ(shared.output, functional.output);
+}
+
 TEST(CycleTimingTest, FunctionalAndCycleResultsMatch) {
   ExecEngine engine;
   const KernelRun functional = RunChainKernel(

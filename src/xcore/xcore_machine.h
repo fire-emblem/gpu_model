@@ -77,6 +77,14 @@ struct CycleTiming {
   /// executes its blocks serially in this stage. 1 keeps the serial block
   /// loop used by direct xcore::Machine callers.
   uint32_t ap_count = 1;
+  /// PEUs per AP used for wave placement (wave_id % peu_per_ap). 1 disables
+  /// the shared-PEU issue penalty below.
+  uint32_t peu_per_ap = 1;
+  /// Extra issue interval (percent of the base cadence) per older active wave
+  /// resident on the same PEU. C500 measurements (single block, 64 iters):
+  /// the 2nd wave on a PEU runs ~1.55-1.67x the base cadence, the 3rd
+  /// ~1.8-2.3x; the oldest wave keeps the base cadence. 0 disables.
+  uint32_t peu_wave_rank_issue_step_percent = 60;
   /// Minimum gap between two issues by the same wave, by instruction class.
   /// Measured marginal issue cadence: vector ALU 8, scalar ALU 4,
   /// BSM 28; other classes estimated from the same stream.
