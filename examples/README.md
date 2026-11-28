@@ -2,11 +2,10 @@
 
 面向用户的可执行 kernel 例子，按难度编号组织。
 
-`01-04` 同时包含 HIP 路径和 xcore1000/mxcc 路径：有 `hipcc` 时默认走原 HIP
-runtime；在 xcore-only 环境或设置 `GPU_MODEL_EXAMPLE_BACKEND=xcore` 时，
-`run.sh` 会自动改用 `examples/common/run_mxcc_case.sh`，通过 `mxcc` 编译、
-在 C500 上运行校验，再提取 device `.text` 交给功能模型执行。没有 mxcc/C500
-时回退到已提交的 `.text` fixture。
+`01-04` 已改造为 xcore1000/mxcc 例子，不再保留 HIP 版本：`run.sh` 通过
+`examples/common/run_mxcc_case.sh` 用 `mxcc` 编译、在 C500 上运行校验，
+再提取 device `.text` 交给功能模型执行。没有 mxcc/C500 时回退到已提交的
+`.text` fixture；01-04 会分别生成 `st` / `mt` / `cycle` 三套结果，并保留原 HIP 例子的校验字符串。`05-13` 和 `15` 仍是原 HIP 例子。
 
 ## 执行模式
 
@@ -29,10 +28,10 @@ runtime；在 xcore-only 环境或设置 `GPU_MODEL_EXAMPLE_BACKEND=xcore` 时�
 
 | 编号 | 例子 | 作用 | 验证重点 |
 |------|------|------|----------|
-| 01 | [vecadd-basic](./01-vecadd-basic) | 最小端到端入门 | 基础路径接通、默认 `mt` |
-| 02 | [fma-loop](./02-fma-loop) | 循环 + 浮点累积 | 控制流、浮点路径稳定性、默认 `mt` |
-| 03 | [shared-reverse](./03-shared-reverse) | shared memory + barrier | block 内同步、shared 读写、默认 `mt` |
-| 04 | [atomic-reduction](./04-atomic-reduction) | global atomic 归约 | 原子语义、并发写正确性、默认 `mt` |
+| 01 | [vecadd-basic](./01-vecadd-basic) | 最小 xcore/mxcc 端到端入门 | mxcc 编译 + C500 执行 + 功能模型 |
+| 02 | [fma-loop](./02-fma-loop) | xcore 循环 + 浮点累积 | mxcc/C500 + 功能模型结果校验 |
+| 03 | [shared-reverse](./03-shared-reverse) | xcore shared memory + barrier | mxcc/C500 + 功能模型同步路径 |
+| 04 | [atomic-reduction](./04-atomic-reduction) | xcore global atomic 归约 | mxcc/C500 + 功能模型原子语义 |
 | 05 | [softmax-reduction](./05-softmax-reduction) | 多阶段归约 | 多次 barrier + 数值计算、默认 `mt` |
 | 06 | [mma-gemm](./06-mma-gemm) | MFMA 探针 | gfx90a/mfma 能力检测、默认 `mt` |
 | 07 | [vecadd-cycle-splitting](./07-vecadd-cycle-splitting) | 写法对比 | 保留 `st/mt/cycle` 对比 |

@@ -35,7 +35,8 @@ for entry in "${runtime_cases[@]}"; do
     "$ROOT/examples/$case_dir/$case_name.cu" -o "$OUT_DIR/runtime/$case_name.out"
   timeout 120 "$OUT_DIR/runtime/$case_name.out" \
     | tee "$OUT_DIR/runtime/$case_name.stdout"
-  grep -q ' PASS' "$OUT_DIR/runtime/$case_name.stdout"
+  grep -Eq 'PASS|validation ok|host path ok|mismatches=0|expected=257' \
+    "$OUT_DIR/runtime/$case_name.stdout"
 done
 
 echo "== extracting device .text for functional-model cases =="

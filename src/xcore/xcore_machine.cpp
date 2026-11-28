@@ -658,15 +658,15 @@ bool ApplyOperation(const XcoreOpcodeInfoDef& info, std::string_view mnemonic,
   } else if (operation == "Not") {
     result = ~lhs;
   } else if (operation == "ShiftLeft") {
-    result = lhs << (rhs & (bits - 1));
+    result = rhs << (lhs & (bits - 1));
   } else if (operation == "ShiftRight") {
     result = is_signed
-                 ? static_cast<uint64_t>(static_cast<int64_t>(lhs << (64 - bits)) >>
-                                         ((rhs & (bits - 1)) + (64 - bits)))
-                 : lhs >> (rhs & (bits - 1));
+                 ? static_cast<uint64_t>(static_cast<int64_t>(rhs << (64 - bits)) >>
+                                         ((lhs & (bits - 1)) + (64 - bits)))
+                 : rhs >> (lhs & (bits - 1));
   } else if (operation == "ArithmeticShiftRight") {
-    result = static_cast<uint64_t>(static_cast<int64_t>(lhs << (64 - bits)) >>
-                                   ((rhs & (bits - 1)) + (64 - bits)));
+    result = static_cast<uint64_t>(static_cast<int64_t>(rhs << (64 - bits)) >>
+                                   ((lhs & (bits - 1)) + (64 - bits)));
   } else if (operation == "Min") {
     if (is_signed) {
       const int64_t slhs = static_cast<int64_t>(lhs << (64 - bits)) >> (64 - bits);
@@ -1830,7 +1830,7 @@ bool TryExecuteMemory(const DecodedInstruction& instruction, WaveState& wave,
     }
     const uint64_t vector_address =
         wave.r.at(address_reg).at(lane) |
-        (wave.r.at(address_reg + 1).at(lane) << 32u);
+        (has_saddr ? 0 : (wave.r.at(address_reg + 1).at(lane) << 32u));
     const uint64_t address = shared_base + vector_address + offset;
     if (is_load) {
       const auto value = ReadGlobalBytes(memory, address, bytes);
@@ -1865,7 +1865,8 @@ bool TryExecuteAtomic(const DecodedInstruction& instruction, WaveState& wave,
   }
 
   const bool shared_segment = instruction.encoding_id == 11;
-  const bool has_return = info.atomic_return;
+  const bool has_return = shared_segment ? info.atomic_return
+                                         : instruction.atomic_returns;
   const auto& operands = instruction.operands;
   uint32_t address_index = 0;
   uint32_t offset_index = 1;
@@ -1882,12 +1883,17 @@ bool TryExecuteAtomic(const DecodedInstruction& instruction, WaveState& wave,
       address_index = 0;
       offset_index = 1;
     }
-  } else {
+  } else if (has_return) {
     destination_index = 0;
     has_scalar_base = operands.size() == 5;
     address_index = has_scalar_base ? 2u : 1u;
     offset_index = has_scalar_base ? 3u : 2u;
     scalar_base_index = has_scalar_base ? 1u : 0u;
+  } else {
+    has_scalar_base = operands.size() == 4;
+    address_index = has_scalar_base ? 1u : 0u;
+    offset_index = has_scalar_base ? 2u : 1u;
+    scalar_base_index = 0;
   }
 
   const std::string_view operation = info.atomic_op;
@@ -1957,7 +1963,7 @@ bool TryExecuteAtomic(const DecodedInstruction& instruction, WaveState& wave,
     const uint32_t address_reg = operands[address_index].index;
     const uint64_t vector_address =
         wave.r.at(address_reg).at(lane) |
-        (wave.r.at(address_reg + 1).at(lane) << 32u);
+        (has_scalar_base ? 0 : (wave.r.at(address_reg + 1).at(lane) << 32u));
     const uint64_t address = scalar_base + vector_address +
                              static_cast<uint64_t>(operands[offset_index].value);
     if (shared_segment) {
@@ -2102,6 +2108,12 @@ bool TryExecuteControl(const DecodedInstruction& instruction, WaveState& wave,
     } else if (mnemonic.find("CMSKNZ") != std::string_view::npos) {
       take = wave.cmsk != 0;
     } else if (mnemonic.find("SMSKNZ") != std::string_view::npos) {
+      take = wave.smsk != 0;
+    } else if (mnemonic.find("XMSKS") != std::string_view::npos) {
+      take = wave.xmsk.any();
+    } else if (mnemonic.find("CMSKS") != std::string_view::npos) {
+      take = wave.cmsk != 0;
+    } else if (mnemonic.find("SMSKS") != std::string_view::npos) {
       take = wave.smsk != 0;
     }
     if (take && instruction.branch_target_pc >= 0) {
@@ -2405,33 +2417,6 @@ void ExecuteInstruction(const DecodedInstruction& instruction,
         } else {
           wave.r.at(dest).at(lane) = (src0 ^ src1) + src2;
         }
-      }
-      ++executed;
-      wave.pc += instruction.size_bytes;
-      return;
-    }
-    case Opcode::ATOM_GLOBAL_ADD_I32:
-    case Opcode::ATOM_GLOBAL_ADD_U32: {
-      const uint32_t rdst = operands.at(0).index;
-      const uint32_t saddr = operands.at(1).index;
-      const uint32_t addr_reg = operands.at(2).index;
-      const int64_t offset = static_cast<int64_t>(operands.at(3).value);
-      const uint32_t data_reg = operands.at(4).index;
-      const uint64_t scalar_base =
-          wave.s.at(saddr) | (wave.s.at(saddr + 1) << 32u);
-      for (uint32_t lane = 0; lane < wave.thread_count && lane < 64; ++lane) {
-        if (!wave.xmsk.test(lane)) {
-          continue;
-        }
-        const uint64_t vector_offset =
-            wave.r.at(addr_reg).at(lane) |
-            (wave.r.at(addr_reg + 1).at(lane) << 32u);
-        const uint64_t address =
-            scalar_base + vector_offset + static_cast<uint64_t>(offset);
-        const uint32_t old_value = ReadGlobalU32(memory, address);
-        const uint32_t data = static_cast<uint32_t>(wave.r.at(data_reg).at(lane));
-        WriteGlobalU32(memory, address, old_value + data);
-        wave.r.at(rdst).at(lane) = old_value;
       }
       ++executed;
       wave.pc += instruction.size_bytes;

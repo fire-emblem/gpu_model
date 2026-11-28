@@ -81,6 +81,7 @@ Golden 来源：本目录下的 `map500_ISA_golden_v1.5.xlsx`。
 - 原生 Machine 执行：全部 572 个 golden opcode 均有执行路径（`ExecutionCoverageTest` 逐条探测，无 unsupported）；覆盖 scalar/vector ALU、compare/mask、conversion/rounding/unary math、bitfield、fused ops、division、MMA、8/16/32/64/96/128/256-bit LDU/BSM/GVM load/store、16/32/64-bit atomics、branch/control。MMA layout、division 边界与少数硬件特殊语义按功能模型近似实现，后续需按硬件文档/实测继续校准；当前全部 xcore examples 通过
 - 操作数覆盖：`OperandCoverageTest` 对全部 572 条指令生成 `streg` / `mtreg` / `inline` / `const` / `shuffle` 变体，逐条校验解码并经 Machine 单指令执行；`GenericExecutionTest` 对 MTREG、STREG、INLINE、CONST、SHFL mirror 模式做带结果断言的实际执行校验
 - mxcc 端到端：`examples/common/run_mxcc_pipeline.sh` 用真实 `mxcc` 编译 5 个基础程序并在 C500 上运行验证，再提取 device `.text` 交给功能模型执行 4 个 kernel（全部 PASS）
+- 示例兼容：`examples/01-04` 的 `run.sh` 在 mxcc/C500 上执行原 HIP 参数与校验字符串，并在功能模型中生成 `st`/`mt`/`cycle` 三套 `stdout.txt`/`trace.txt`/`trace.jsonl`/`timeline.perfetto.json`/`launch_summary.txt`
 
 生成与校验：
 

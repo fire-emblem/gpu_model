@@ -484,11 +484,15 @@ std::vector<DecodedOperand> DecodeGvm(uint64_t word,
     return operands;
   }
   if (info.is_atomic) {
-    operands.push_back(DecodedOperand::VectorReg(rdst, dest_count));
+    const bool atomic_returns = ((word >> 29u) & 1u) != 0;
+    if (atomic_returns) {
+      operands.push_back(DecodedOperand::VectorReg(rdst, dest_count));
+    }
     if (saddr_enabled) {
       operands.push_back(DecodedOperand::ScalarReg(saddr, saddr_count));
     }
-    operands.push_back(DecodedOperand::VectorReg(addr, addr_count));
+    operands.push_back(DecodedOperand::VectorReg(
+        addr, saddr_enabled ? 1 : addr_count));
     operands.push_back(DecodedOperand::Immediate(
         static_cast<uint64_t>(offset)));
     operands.push_back(DecodedOperand::VectorReg(data, data_count));
@@ -619,6 +623,9 @@ std::vector<DecodedInstruction> BinaryDecoder::Decode(
         .branch_target_pc = -1,
     };
 
+    if (encoding_id == 12 && info->is_atomic) {
+      instruction.atomic_returns = ((low >> 29u) & 1u) != 0;
+    }
     const uint8_t s0sel = static_cast<uint8_t>((low >> 13u) & 0x3u);
     if ((encoding_id == 5 || encoding_id == 6 || encoding_id == 7) &&
         definition->can_follow_shfl && s0sel == 2u) {

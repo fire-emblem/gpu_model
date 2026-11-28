@@ -60,7 +60,7 @@ GPU_MODEL_TEST_PROFILE=full ./build-ninja/tests/gpu_model_tests
 
 ## Examples
 
-Examples 01-13 and 15 compile HIP kernel source with `hipcc` and run the resulting executable under `LD_PRELOAD=libgpu_model_hip_ld_preload.so`. Examples 01-04 also carry xcore1000 `.cu`/`.text` variants; their `run.sh` switches to `examples/common/run_mxcc_case.sh` (mxcc compile + C500 run + functional-model execution) when `hipcc` is unavailable or `GPU_MODEL_EXAMPLE_BACKEND=xcore`. Example 23 is an xcore/mxcc runtime-only saxpy case. Examples 14, 16-22 are **pure C++** CMake targets and run without ROCm.
+Examples 01-04 are xcore1000/mxcc examples: `run.sh` compiles the `.cu` source with `mxcc`, runs on C500, extracts the device `.text`, then executes it in the functional model for `st`/`mt`/`cycle` while writing `stdout.txt`, `trace.txt`, `trace.jsonl`, `timeline.perfetto.json`, and `launch_summary.txt` under `results/<mode>/` (`examples/common/run_mxcc_case.sh`); no HIP source is kept. The original HIP validation strings are preserved. Examples 05-13 and 15 compile HIP kernel source with `hipcc` and run under `LD_PRELOAD=libgpu_model_hip_ld_preload.so`. Example 23 is an xcore/mxcc runtime-only saxpy case. Examples 14, 16-22 are **pure C++** CMake targets and run without ROCm.
 
 Each `examples/*/run.sh` hard-codes the modes it exercises: most non-comparison examples run `mt`, example 01 currently runs `cycle`, examples 11-13 exercise multiple modes, and examples 15, 17-22 run `cycle` only.
 

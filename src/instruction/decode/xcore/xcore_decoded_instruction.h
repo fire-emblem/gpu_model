@@ -67,6 +67,8 @@ struct DecodedInstruction {
   /// True when S0SEL selects a trailing SHFL dword; size_bytes becomes 16.
   bool has_shfl_extension = false;
   uint64_t shfl_word = 0;
+  /// GVM atomics use the DEVC bit to select the return-value form.
+  bool atomic_returns = false;
 };
 
 }  // namespace gpu_model::xcore

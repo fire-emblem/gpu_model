@@ -1,46 +1,60 @@
 #include <cuda_runtime.h>
 
 #include <cstdio>
+#include <vector>
 
-__global__ void shared_reverse(float* out, const float* in, int n) {
-  extern __shared__ float smem[];
+__global__ void shared_reverse(const int* in, int* out, int n) {
+  __shared__ int scratch[64];
   int tid = threadIdx.x;
-  int i = blockIdx.x * blockDim.x + tid;
-  if (i < n) {
-    smem[tid] = in[i];
-    __syncthreads();
-    out[i] = smem[blockDim.x - 1 - tid];
+  int idx = blockIdx.x * blockDim.x + tid;
+  if (idx < n) {
+    scratch[tid] = in[idx];
+  }
+  __syncthreads();
+  if (idx < n) {
+    out[idx] = scratch[blockDim.x - 1 - tid];
   }
 }
 
 int main() {
-  constexpr int N = 64;
-  float host_in[N];
-  float host_out[N];
-  for (int i = 0; i < N; ++i) {
-    host_in[i] = static_cast<float>(i);
-    host_out[i] = -1.0f;
+  constexpr int n = 128;
+  std::vector<int> in(n), out(n, -1), expect(n, -1);
+  for (int i = 0; i < n; ++i) {
+    in[i] = i + 1;
   }
-  float* device_out = nullptr;
-  float* device_in = nullptr;
-  cudaMalloc(&device_out, sizeof(host_out));
-  cudaMalloc(&device_in, sizeof(host_in));
-  cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice);
-  shared_reverse<<<1, 64, N * sizeof(float)>>>(device_out, device_in, N);
-  const cudaError_t error = cudaDeviceSynchronize();
-  if (error != cudaSuccess) {
-    std::printf("shared_reverse device error: %s\n", cudaGetErrorString(error));
-    return 1;
-  }
-  cudaMemcpy(host_out, device_out, sizeof(host_out), cudaMemcpyDeviceToHost);
-  cudaFree(device_out);
-  cudaFree(device_in);
-  for (int i = 0; i < N; ++i) {
-    if (host_out[i] != static_cast<float>(N - 1 - i)) {
-      std::printf("shared_reverse mismatch at %d: %f\n", i, host_out[i]);
-      return 1;
+  for (int block = 0; block < 2; ++block) {
+    const int base = block * 64;
+    for (int lane = 0; lane < 64; ++lane) {
+      expect[base + lane] = in[base + (63 - lane)];
     }
   }
-  std::printf("shared_reverse PASS\n");
-  return 0;
+
+  int* din = nullptr;
+  int* dout = nullptr;
+  if (cudaMalloc(&din, n * sizeof(int)) != cudaSuccess) return 10;
+  if (cudaMalloc(&dout, n * sizeof(int)) != cudaSuccess) return 11;
+  if (cudaMemcpy(din, in.data(), n * sizeof(int), cudaMemcpyHostToDevice) !=
+      cudaSuccess)
+    return 12;
+  if (cudaMemcpy(dout, out.data(), n * sizeof(int), cudaMemcpyHostToDevice) !=
+      cudaSuccess)
+    return 13;
+
+  shared_reverse<<<2, 64>>>(din, dout, n);
+  if (cudaDeviceSynchronize() != cudaSuccess) return 14;
+  if (cudaMemcpy(out.data(), dout, n * sizeof(int), cudaMemcpyDeviceToHost) !=
+      cudaSuccess)
+    return 15;
+
+  int mismatches = 0;
+  for (int i = 0; i < n; ++i) {
+    if (out[i] != expect[i]) {
+      if (mismatches < 8) {
+        std::printf("mismatch %d got=%d expected=%d\n", i, out[i], expect[i]);
+      }
+      ++mismatches;
+    }
+  }
+  std::printf("shared_reverse mismatches=%d n=%d\n", mismatches, n);
+  return mismatches == 0 ? 0 : 20;
 }
