@@ -7,13 +7,13 @@
 
 | 能力 | GCN 参考实现 | MACA 现状 | 目标 | 状态 |
 |---|---|---|---|---|
-| functional st | `FunctionalExecEngine::RunSequential` | `xcore::Machine` 串行 | 显式 st 路径 | ⏳ W2 |
-| functional mt | worker 池 + AP/PEU 调度 | 无（`RuntimeConfig` 不生效） | block 级 worker 池 + `Mapper::Place` | ⏳ W2 |
-| cycle | `CycleExecEngine` tick 驱动 | `ExecutionMode::Cycle` 被静默降级 | xcore tick 引擎 | ⏳ W3 |
+| functional st | `FunctionalExecEngine::RunSequential` | `xcore::Machine` 串行 | 显式 st 路径 | ✅ W2 |
+| functional mt | worker 池 + AP/PEU 调度 | 无（`RuntimeConfig` 不生效） | block 级 worker 池（AP/PEU 放置留待 W4 trace） | ✅ W2 |
+| cycle | `CycleExecEngine` tick 驱动 | `ExecutionMode::Cycle` 被静默降级 | xcore tick 引擎 | ⏳ W3（下一步） |
 | trace | TraceSink/Recorder/timeline | `request.trace` 被丢弃 | 事件/快照/artifacts | ⏳ W4 |
 | occupancy | launch 时计算 | 仅 metadata | `OccupancyCalculator` + `[OCCUPANCY]` | ⏳ W4 |
 | stats | ProgramCycleStats/ExecutionStats | 伪值（指令数） | 真实统计 | ⏳ W4 |
-| launch 校验 | `ExecEngine` 统一路径 | `LaunchMacaKernel` 旁路 | 统一校验/arch override | ⏳ W5 |
+| launch 校验 | `ExecEngine` 统一路径 | `LaunchMacaKernel` 旁路（已透传 functional 配置） | 统一校验/arch override | ⏳ W5 |
 | program/module | ProgramObject/Encoded | `MacaKernel` + segments/symbols | 元数据/符号/段对齐 | ✅ 基础 |
 | 设备镜像数据 | — | `.rodata/.data/.bss` 映射 + 符号 | 对齐 | ✅ W0 |
 | `__managed__` 变量 | 主机槽位 + 设备槽位 | 主机 mmap 映射 + 设备槽位绑定 | SVM 语义 | ✅ W0 |
