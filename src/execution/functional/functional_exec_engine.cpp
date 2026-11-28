@@ -28,6 +28,7 @@
 #include "debug/trace/event_factory.h"
 #include "debug/trace/instruction_trace.h"
 #include "debug/trace/wave_launch_trace.h"
+#include "execution/internal/worker_pool.h"
 #include "execution/internal/plan/semantics.h"
 #include "execution/internal/commit_logic/async_scoreboard.h"
 #include "execution/internal/issue_logic/instruction_issue_classification.h"
@@ -49,83 +50,6 @@ namespace gpu_model {
 namespace {
 
 // Shared issue-quantum helpers live in state/wave/wave_timing.h.
-
-uint32_t DefaultFunctionalParallelWorkerCount() {
-  const uint32_t cpu_count = std::max(1u, std::thread::hardware_concurrency());
-  return std::max(1u, (cpu_count * 9u) / 10u);
-}
-
-class GlobalFunctionalWorkerPool {
- public:
-  static GlobalFunctionalWorkerPool& Instance() {
-    static GlobalFunctionalWorkerPool pool(DefaultFunctionalParallelWorkerCount());
-    return pool;
-  }
-
-  void EnsureWorkerCount(uint32_t desired) {
-    std::lock_guard<std::mutex> lock(mutex_);
-    if (desired <= workers_.size()) {
-      return;
-    }
-    for (size_t i = workers_.size(); i < desired; ++i) {
-      workers_.emplace_back([this] { WorkerLoop(); });
-    }
-  }
-
-  std::future<void> Submit(std::function<void()> task) {
-    std::packaged_task<void()> packaged(std::move(task));
-    auto future = packaged.get_future();
-    {
-      std::lock_guard<std::mutex> lock(mutex_);
-      tasks_.push(std::move(packaged));
-    }
-    cv_.notify_one();
-    return future;
-  }
-
-  ~GlobalFunctionalWorkerPool() {
-    {
-      std::lock_guard<std::mutex> lock(mutex_);
-      stop_ = true;
-    }
-    cv_.notify_all();
-    for (auto& worker : workers_) {
-      if (worker.joinable()) {
-        worker.join();
-      }
-    }
-  }
-
- private:
-  explicit GlobalFunctionalWorkerPool(uint32_t initial_workers) {
-    workers_.reserve(initial_workers);
-    for (uint32_t i = 0; i < initial_workers; ++i) {
-      workers_.emplace_back([this] { WorkerLoop(); });
-    }
-  }
-
-  void WorkerLoop() {
-    while (true) {
-      std::packaged_task<void()> task;
-      {
-        std::unique_lock<std::mutex> lock(mutex_);
-        cv_.wait(lock, [&] { return stop_ || !tasks_.empty(); });
-        if (stop_ && tasks_.empty()) {
-          return;
-        }
-        task = std::move(tasks_.front());
-        tasks_.pop();
-      }
-      task();
-    }
-  }
-
-  std::mutex mutex_;
-  std::condition_variable cv_;
-  bool stop_ = false;
-  std::vector<std::thread> workers_;
-  std::queue<std::packaged_task<void()>> tasks_;
-};
 
 struct PendingMemoryOp {
   MemoryWaitDomain domain = MemoryWaitDomain::None;

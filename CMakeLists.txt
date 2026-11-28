@@ -156,6 +156,7 @@ add_library(gpu_model SHARED
   src/execution/internal/plan/semantic_handler.cpp
   src/execution/internal/plan/semantics.cpp
   src/execution/internal/block_schedule/wave_context_builder.cpp
+  src/execution/internal/worker_pool.cpp
   src/execution/internal/issue_logic/issue_scheduler.cpp
   src/execution/internal/issue_logic/issue_eligibility.cpp
   src/execution/internal/commit_logic/async_scoreboard.cpp
