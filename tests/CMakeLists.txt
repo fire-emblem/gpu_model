@@ -169,3 +169,20 @@ target_compile_definitions(gpu_model_tests
 
 # Use warnings without -Werror for tests (test code may have intentional patterns)
 gpu_model_enable_warnings_no_error(gpu_model_tests)
+
+# Model-backed MC runtime API tests (adapted from mcruntime runtime_api tests).
+if(TARGET gpu_model_mc_runtime)
+  foreach(mc_test IN ITEMS mc_api_memory_test mc_api_moduleload_test)
+    add_executable(gpu_model_${mc_test} maca_api/${mc_test}.cpp)
+    target_include_directories(gpu_model_${mc_test} SYSTEM PRIVATE
+      "${GPU_MODEL_MACA_INCLUDE_DIR}"
+      "${GPU_MODEL_MACA_INCLUDE_DIR}/mcr"
+    )
+    target_compile_definitions(gpu_model_${mc_test} PRIVATE
+      GPU_MODEL_TEST_REPO_ROOT="${GPU_MODEL_TEST_REPO_ROOT_REAL}"
+    )
+    target_link_libraries(gpu_model_${mc_test} PRIVATE gpu_model_mc_runtime)
+    gpu_model_enable_warnings_no_error(gpu_model_${mc_test})
+    add_test(NAME ${mc_test} COMMAND gpu_model_${mc_test})
+  endforeach()
+endif()

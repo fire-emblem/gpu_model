@@ -2690,9 +2690,10 @@ constexpr uint32_t kSetupPrivateSegmentBuffer = 1u << 0;
 constexpr uint32_t kSetupDispatchPtr = 1u << 1;
 constexpr uint32_t kSetupQueuePtr = 1u << 2;
 constexpr uint32_t kSetupKernargPtr = 1u << 3;
+constexpr uint32_t kSetupFlatPrivateInit = 1u << 5;
 constexpr uint32_t kSetupUnsupported =
-    kSetupPrivateSegmentBuffer | (1u << 4) | (1u << 5) | (1u << 6) |
-    (1u << 7) | (1u << 8) | (1u << 9);
+    kSetupPrivateSegmentBuffer | (1u << 4) | (1u << 6) | (1u << 7) |
+    (1u << 8) | (1u << 9);
 
 /// Mirrors how C500 loads the kernel object setup values into STRegs:
 /// enabled pointer setups occupy consecutive register pairs in bit order,
@@ -2714,6 +2715,11 @@ void SetupScalarRegisters(WaveState& wave, const LaunchConfig& launch,
   }
   if ((launch.enable_setup_of_stregs & kSetupKernargPtr) != 0) {
     wave.s.at(slot) = addresses.kernarg;
+    slot += 2;
+  }
+  if ((launch.enable_setup_of_stregs & kSetupFlatPrivateInit) != 0) {
+    // Flat private segment base; private memory is not modeled, so the
+    // pair stays zero. The slot itself still shifts WGID placement.
     slot += 2;
   }
   const uint32_t wgid_base = launch.user_streg_count;

@@ -458,14 +458,63 @@ std::optional<std::vector<std::byte>> ReadSymbolBytes(const ParsedElf& elf,
   return std::vector<std::byte>(begin, begin + symbol.st_size);
 }
 
+constexpr std::string_view kOffloadBundleMagic = "__CLANG_OFFLOAD_BUNDLE__";
+
+/// Returns the map500 device ELF inside a Clang offload bundle, or an empty
+/// span when the input is not a bundle.
+std::span<const std::byte> ExtractOffloadBundleEntry(
+    std::span<const std::byte> bytes) {
+  if (bytes.size() < 32 ||
+      std::memcmp(bytes.data(), kOffloadBundleMagic.data(),
+                  kOffloadBundleMagic.size()) != 0) {
+    return {};
+  }
+  uint64_t count = 0;
+  std::memcpy(&count, bytes.data() + 24, sizeof(count));
+  size_t offset = 32;
+  for (uint64_t index = 0; index < count; ++index) {
+    if (offset + 24 > bytes.size()) {
+      return {};
+    }
+    uint64_t entry_offset = 0;
+    uint64_t entry_size = 0;
+    uint64_t name_size = 0;
+    std::memcpy(&entry_offset, bytes.data() + offset, sizeof(entry_offset));
+    std::memcpy(&entry_size, bytes.data() + offset + 8, sizeof(entry_size));
+    std::memcpy(&name_size, bytes.data() + offset + 16, sizeof(name_size));
+    offset += 24;
+    if (offset + name_size > bytes.size()) {
+      return {};
+    }
+    const std::string_view name(
+        reinterpret_cast<const char*>(bytes.data() + offset),
+        static_cast<size_t>(name_size));
+    offset += static_cast<size_t>(name_size);
+    if (name.starts_with("maca-") && !name.ends_with("-bc")) {
+      if (entry_offset + entry_size > bytes.size()) {
+        return {};
+      }
+      return bytes.subspan(static_cast<size_t>(entry_offset),
+                           static_cast<size_t>(entry_size));
+    }
+  }
+  return {};
+}
 }  // namespace
 
-std::vector<MacaKernel> MacaDeviceImageLoader::Load(
-    const std::filesystem::path& path) const {
-  const std::vector<std::byte> file_bytes = ReadFile(path);
+std::vector<MacaKernel> MacaDeviceImageLoader::LoadFromBytes(
+    std::span<const std::byte> input, std::string_view source_name) const {
+  std::span<const std::byte> file_bytes = input;
+  if (const std::span<const std::byte> bundled =
+          ExtractOffloadBundleEntry(input);
+      !bundled.empty()) {
+    file_bytes = bundled;
+  }
+  const std::string source =
+      source_name.empty() ? std::string("<memory>") : std::string(source_name);
   const ParsedElf elf = ParseElf(file_bytes);
   if (elf.note == nullptr) {
-    throw std::runtime_error("device image has no .note metadata: " + path.string());
+    throw std::runtime_error("device image has no .note metadata: " + source);
   }
   if (elf.note->sh_offset + elf.note->sh_size > file_bytes.size()) {
     throw std::runtime_error("device image .note section is out of range");
@@ -548,9 +597,15 @@ std::vector<MacaKernel> MacaDeviceImageLoader::Load(
   }
   if (result.empty()) {
     throw std::runtime_error("no macahca kernel found in device image: " +
-                             path.string());
+                             source);
   }
   return result;
 }
+
+std::vector<MacaKernel> MacaDeviceImageLoader::Load(
+    const std::filesystem::path& path) const {
+  return LoadFromBytes(ReadFile(path), path.string());
+}
+
 
 }  // namespace gpu_model

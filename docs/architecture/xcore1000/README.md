@@ -101,6 +101,8 @@ python3 tools/xcore_isa/extract_map500_isa.py --check
 - 指针 STReg 按 `enable_setup_of_stregs` 的 bit 顺序成对分配：dispatch→`s0:s1`、kernarg→`s2:s3`；只有 kernarg 时它在 `s0:s1`（sm_copy/transpose_shared），两者都有时 dispatch 在 s0、kernarg 在 s2（vecadd 等）。`WGID.x/y/z` 固定在 `s[user_streg_count]` 起的 3 个寄存器
 - thread id 在 `r0` 中按 10-bit 字段打包：`x | y<<10 | z<<20`（kernel 用 `and 0x3ff` / `bfe 10,10` 解包）；wave 内 lane 仍按线性 tid 排列
 - dispatch 块是 HSA 风格的 64 B packet：`+0x4` 起 u16 `workgroup_size_x/y/z` + reserved；`+0x0c` 起 u32 `grid_size_x/y/z`，**单位是 work-item 总数（gridDim × blockDim）**；`+0x18` private segment size、`+0x1c` group segment size、`+0x28` kernarg 地址（kernel 用 `ldu_b32 s0, s0, 0x4` 读 blockDim，`ldu_b32 s0, s0, 0xc` 读总线程数）
+- `.mcfb` 是 Clang offload bundle：magic `__CLANG_OFFLOAD_BUNDLE__` + u64 entry 数 + 每项 `{u64 offset, u64 size, u64 triple_len, triple_bytes}`（无 padding）；选取 `maca-mxc-metax-macahca--map500`（非 `-bc`）条目即为 `elf64-metaxgpu`。`MacaDeviceImageLoader` 已直接支持
+- `enable_setup_of_stregs` 目前见过的组合：`0x0a`=dispatch+kernarg、`0x08`=kernarg、`0x2a`=dispatch+kernarg+flat_private_init（bit5 也按成对 STReg 占位；模型用 0 基址）
 - mask 寄存器别名：`s104/s105 = smsk`、`s106/s107 = cmsk`、`s124/s125 = xmsk`；反汇编只打印基名（如 `s2`），寄存器宽度由指令规则决定（B64 操作数即 `sN:sN+1` 对）
 - 16-bit 指令的反汇编会标 `_lo/_hi` 半寄存器，但当前 decoder 未暴露该选择位；模型里 16-bit 写按低半处理，并把 `add_u16 <dst>, 0, 0` 视为高半清零惯用式（待补完整 half 建模）
 - 条件执行使用 `cmsk/xmsk`，同步使用 `arrive slcnt(...)/gvmcnt(...)`，结束使用 `endk`

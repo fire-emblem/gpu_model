@@ -98,6 +98,17 @@
 ./examples/common/run_mxcc_pipeline.sh
 ```
 
+### 4.5 Model-backed MACA runtime API（mc_* ABI）
+
+| 测试 | 覆盖范围 | 优先级 |
+|------|----------|--------|
+| `maca_api/mc_api_memory_test.cpp` | mcMalloc/Free/MallocManaged/MallocHost、H2D/D2H/D2D memcpy、memset、stream 生命周期、设备属性 | P0 |
+| `maca_api/mc_api_moduleload_test.cpp` | mcModuleLoad（`.mcfb` offload bundle）、mcModuleGetFunction、mcModuleLaunchKernel（MC_LAUNCH_PARAM_BUFFER）、mcFuncGetAttributes、vectoradd 结果校验 | P0 |
+
+```bash
+ctest --test-dir build-ninja -R mc_api --output-on-failure
+```
+
 **运行命令：**
 ```bash
 # Functional
@@ -144,4 +155,4 @@
 
 ---
 
-*最后更新: 2026-04-12*
+*最后更新: 2026-11-28*

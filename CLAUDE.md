@@ -28,6 +28,7 @@ The `dev-fast` preset uses Ninja and outputs to `build-ninja/`. Examples and scr
 
 - **C++20** standard (`CMAKE_CXX_STANDARD 20`), extensions off
 - `gpu_model` is built as a **shared library** (`libgpu_model.so`); tests and demos link it directly
+- `gpu_model_mc_runtime` is a shared library implementing the MACA `mc_*` runtime API over the model; it is built when `<MACA_PATH>/include/mcr/mc_runtime_api.h` exists
 - **ASan** auto-enabled in Debug builds (`GPU_MODEL_ENABLE_ASAN`); set to OFF to disable
 - **ccache** and **mold** auto-detected and used if available (`GPU_MODEL_ENABLE_MOLD` toggles mold)
 - **googletest** v1.15.2 and **nlohmann/json** v3.11.3 fetched via CMake FetchContent
@@ -49,6 +50,9 @@ GPU_MODEL_TEST_PROFILE=full ./build-ninja/tests/gpu_model_tests
 
 # Run specific test pattern
 ./build-ninja/tests/gpu_model_tests --gtest_filter=*waitcnt*
+
+# Model-backed MACA runtime API tests (adapted from mcruntime runtime_api)
+ctest --test-dir build-ninja -R mc_api --output-on-failure
 
 # Run by test category (see docs/test-matrix.md for full matrix)
 ./build-ninja/tests/gpu_model_tests --gtest_filter='CycleSmokeTest.*:AsyncMemoryCycleTest.*:SharedBarrierCycleTest.*'
@@ -284,6 +288,8 @@ The native `gpu_model::xcore` decoder covers all 572 golden opcodes (`DecodeCove
 `MacaDeviceImageLoader` parses `elf64-metaxgpu` `.text`, the MetaX `.note` (`macahca.version`, `.macahca_kernel` args/resources, `kd_symbol`) and the 64-byte `.kd` descriptor (`kernel_object_t`/`mxc.h` bitfields, including `enable_setup_of_stregs`). `MacaRuntime` mirrors `mcModuleGetFunction`/`mcFuncGetAttributes` and derives kernarg layout, hidden arguments, static shared memory and `max_block_size` validation from that metadata. The xcore functional backend supports 1D/2D/3D launches, HSA-style dispatch packets, multi-wave blocks with barrier rendezvous, dynamic shared memory and the xmsk/cmsk/smsk register aliases; `MacaDeviceImageLoaderTest`/`MacaRuntimeTest` cover the vecadd, shared-reverse, 2D sm_copy, conditional-multibarrier, dynamic-shared-sum and block-reduce kernels. Cycle execution remains a separate gap.
 
 `examples/common/run_mxcc_pipeline.sh` compiles validated CUDA-style programs with real `mxcc`, runs them on C500, extracts `elf64-metaxgpu` device images, and executes four kernels through `MacaRuntime -> ModelRuntime -> ExecEngine -> XcoreFunctionalExecEngine` via `gpu_model_examples_demo --device-root`. It requires `MACA_PATH`, `CUDA_PATH`, `mxcc`, and `mxobjdump-open`.
+
+`MacaDeviceImageLoader` also accepts `.mcfb` Clang offload bundles and selects the `maca-mxc-metax-macahca--map500` entry. `gpu_model_mc_runtime` exposes the model through the real `mc_runtime_api` subset (memory, streams, `mcModuleLoad`/`mcModuleGetFunction`/`mcModuleLaunchKernel` with `MC_LAUNCH_PARAM_BUFFER`, device properties and attributes); the adapted `mcruntime` memory and moduleload tests under `tests/maca_api/` run through CTest (`ctest -R mc_api`). Compiler-generated `<<<>>>` launches (host-stub/fatbin mapping) are not wired yet.
 
 ## Engineering Constraints (from AGENTS.md)
 

@@ -348,8 +348,6 @@ target_compile_definitions(gpu_model_examples_demo PRIVATE
 )
 gpu_model_enable_warnings(gpu_model_examples_demo)
 
-add_subdirectory(tests)
-
 # MACA/MetaX toolchain discovery (used for mxcc device images and C500 examples).
 option(GPU_MODEL_ENABLE_MACA "Enable MACA/MetaX toolchain discovery" ON)
 set(GPU_MODEL_MACA_PATH "$ENV{MACA_PATH}" CACHE PATH "MACA installation path")
@@ -361,12 +359,32 @@ if(GPU_MODEL_ENABLE_MACA)
     HINTS "${GPU_MODEL_MACA_PATH}/mxgpu_llvm/bin" "${GPU_MODEL_MACA_PATH}/bin")
   find_program(GPU_MODEL_LLVM_OBJCOPY_EXECUTABLE llvm-objcopy
     HINTS "${GPU_MODEL_MACA_PATH}/mxgpu_llvm/bin")
+  find_path(GPU_MODEL_MACA_INCLUDE_DIR
+    NAMES mcr/mc_runtime_api.h
+    HINTS "${GPU_MODEL_MACA_PATH}/include")
   if(GPU_MODEL_MXCC_EXECUTABLE AND GPU_MODEL_MXOBJDUMP_OPEN_EXECUTABLE)
     message(STATUS "Using MACA toolchain: ${GPU_MODEL_MXCC_EXECUTABLE}")
   else()
     message(STATUS "MACA toolchain not found; MC device-image examples are disabled")
   endif()
+  if(GPU_MODEL_MACA_INCLUDE_DIR)
+    add_library(gpu_model_mc_runtime SHARED
+      src/runtime/maca_runtime/mc_runtime_api.cpp
+    )
+    target_include_directories(gpu_model_mc_runtime SYSTEM PRIVATE
+      "${GPU_MODEL_MACA_INCLUDE_DIR}"
+      "${GPU_MODEL_MACA_INCLUDE_DIR}/mcr"
+    )
+    target_link_libraries(gpu_model_mc_runtime PRIVATE gpu_model)
+    gpu_model_enable_warnings(gpu_model_mc_runtime)
+    message(STATUS "Building model-backed MC runtime API: gpu_model_mc_runtime")
+  else()
+    message(STATUS "MACA runtime headers not found; MC API tests are disabled")
+  endif()
 endif()
+
+enable_testing()
+add_subdirectory(tests)
 
 # 支持自定义 ROCm 路径 (优先使用环境变量 ROCM_PATH)
 set(GPU_MODEL_ROCM_PATH "${ROCM_PATH}" CACHE PATH "ROCm installation path")
