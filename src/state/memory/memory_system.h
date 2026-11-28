@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <mutex>
 #include <span>
 #include <vector>
 
@@ -13,6 +14,12 @@ namespace gpu_model {
 
 class MemorySystem {
  public:
+  MemorySystem() = default;
+  MemorySystem(MemorySystem&& other) noexcept;
+  MemorySystem& operator=(MemorySystem&& other) noexcept;
+  MemorySystem(const MemorySystem&) = delete;
+  MemorySystem& operator=(const MemorySystem&) = delete;
+
   uint64_t Allocate(MemoryPoolKind pool, size_t bytes);
   void EnsureSize(MemoryPoolKind pool, size_t bytes);
   void Write(MemoryPoolKind pool, uint64_t addr, std::span<const std::byte> data);
@@ -36,6 +43,11 @@ class MemorySystem {
   bool WriteMapped(uint64_t addr, std::span<const std::byte> data);
 
   size_t global_memory_size() const { return pool_memory_size(MemoryPoolKind::Global); }
+
+  /// Serializes memory operations. Block-parallel execution (functional mt)
+  /// takes this lock around read-modify-write sequences (atomics); every
+  /// MemorySystem accessor also locks it recursively for thread safety.
+  std::recursive_mutex& mutex() const { return mutex_; }
 
   template <typename T>
   void StoreValue(MemoryPoolKind pool, uint64_t addr, const T& value) {
@@ -78,6 +90,7 @@ class MemorySystem {
   };
   std::array<std::vector<std::byte>, kPoolCount> pool_memory_{};
   std::vector<MappedRange> mapped_ranges_;
+  mutable std::recursive_mutex mutex_;
 };
 
 }  // namespace gpu_model

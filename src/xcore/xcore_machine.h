@@ -36,6 +36,13 @@ struct KernelAddresses {
   uint64_t code_address = 0;
 };
 
+/// Execution strategy for the machine.
+struct RunOptions {
+  /// > 1 runs independent blocks on the shared worker pool (functional mt);
+  /// 1 keeps the serial block loop (functional st).
+  uint32_t worker_threads = 1;
+};
+
 struct MachineResult {
   bool ok = true;
   std::string error;
@@ -52,7 +59,8 @@ class Machine {
   MachineResult Run(std::span<const std::byte> text,
                     const LaunchConfig& launch,
                     const KernelAddresses& addresses,
-                    MemorySystem& memory) const;
+                    MemorySystem& memory,
+                    RunOptions options = {}) const;
 };
 
 }  // namespace xcore

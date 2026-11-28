@@ -264,7 +264,9 @@ LaunchResult ExecEngineImpl::LaunchMacaKernel(const MacaLaunchRequest& request) 
     result.error_message = "unsupported mc execution mode";
     return result;
   }
-  return XcoreFunctionalExecEngine{}.Run(request, memory_);
+  MacaLaunchRequest configured = request;
+  configured.functional = functional_execution_config_;
+  return XcoreFunctionalExecEngine{}.Run(configured, memory_);
 }
 
 LaunchResult ExecEngineImpl::Launch(const LaunchRequest& request) {

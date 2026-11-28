@@ -275,6 +275,7 @@ LaunchResult MacaRuntime::LaunchKernel(const MacaKernel& kernel,
       .config = config,
       .addresses = MacaKernelAddresses{.dispatch = dispatch, .kernarg = kernarg},
       .mode = mode,
+      .functional = FunctionalExecutionConfig{},
       .trace = trace,
   };
   return model_runtime_.LaunchMacaKernel(request);

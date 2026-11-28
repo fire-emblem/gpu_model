@@ -6,6 +6,21 @@
 
 namespace gpu_model {
 
+MemorySystem::MemorySystem(MemorySystem&& other) noexcept {
+  std::lock_guard<std::recursive_mutex> lock(other.mutex_);
+  pool_memory_ = std::move(other.pool_memory_);
+  mapped_ranges_ = std::move(other.mapped_ranges_);
+}
+
+MemorySystem& MemorySystem::operator=(MemorySystem&& other) noexcept {
+  if (this != &other) {
+    std::scoped_lock lock(mutex_, other.mutex_);
+    pool_memory_ = std::move(other.pool_memory_);
+    mapped_ranges_ = std::move(other.mapped_ranges_);
+  }
+  return *this;
+}
+
 namespace {
 
 constexpr uint64_t kPoolTagMask = 0xF000000000000000ull;
@@ -55,6 +70,7 @@ bool IsPoolAddress(MemoryPoolKind pool, uint64_t addr) {
 }  // namespace
 
 uint64_t MemorySystem::Allocate(MemoryPoolKind pool, size_t bytes) {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
   auto& storage = pool_memory_[PoolIndex(pool)];
   const uint64_t addr = PoolBase(pool) + storage.size();
   storage.resize(storage.size() + bytes, std::byte{0});
@@ -62,6 +78,7 @@ uint64_t MemorySystem::Allocate(MemoryPoolKind pool, size_t bytes) {
 }
 
 void MemorySystem::EnsureSize(MemoryPoolKind pool, size_t bytes) {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
   auto& storage = pool_memory_[PoolIndex(pool)];
   if (storage.size() < bytes) {
     storage.resize(bytes, std::byte{0});
@@ -69,6 +86,7 @@ void MemorySystem::EnsureSize(MemoryPoolKind pool, size_t bytes) {
 }
 
 void MemorySystem::Write(MemoryPoolKind pool, uint64_t addr, std::span<const std::byte> data) {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
   auto& storage = pool_memory_[PoolIndex(pool)];
   const uint64_t offset = PoolOffset(pool, addr);
   const size_t end = static_cast<size_t>(offset) + data.size();
@@ -77,6 +95,7 @@ void MemorySystem::Write(MemoryPoolKind pool, uint64_t addr, std::span<const std
 }
 
 void MemorySystem::Read(MemoryPoolKind pool, uint64_t addr, std::span<std::byte> data) const {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
   const auto& storage = pool_memory_[PoolIndex(pool)];
   const uint64_t offset = PoolOffset(pool, addr);
   const size_t end = static_cast<size_t>(offset) + data.size();
@@ -88,10 +107,12 @@ void MemorySystem::Read(MemoryPoolKind pool, uint64_t addr, std::span<std::byte>
 }
 
 size_t MemorySystem::pool_memory_size(MemoryPoolKind pool) const {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
   return pool_memory_[PoolIndex(pool)].size();
 }
 
 void MemorySystem::MapHostRange(uint64_t address, void* host, size_t size) {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
   if (size == 0) {
     return;
   }
@@ -101,6 +122,7 @@ void MemorySystem::MapHostRange(uint64_t address, void* host, size_t size) {
 }
 
 void MemorySystem::UnmapHostRange(uint64_t address) {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
   mapped_ranges_.erase(
       std::remove_if(mapped_ranges_.begin(), mapped_ranges_.end(),
                      [address](const MappedRange& range) {
@@ -110,6 +132,7 @@ void MemorySystem::UnmapHostRange(uint64_t address) {
 }
 
 bool MemorySystem::HasMappedRange(uint64_t addr, size_t bytes) const {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
   for (const MappedRange& range : mapped_ranges_) {
     if (addr >= range.address && addr + bytes <= range.address + range.size) {
       return true;
@@ -119,6 +142,7 @@ bool MemorySystem::HasMappedRange(uint64_t addr, size_t bytes) const {
 }
 
 bool MemorySystem::ReadMapped(uint64_t addr, std::span<std::byte> data) const {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
   for (const MappedRange& range : mapped_ranges_) {
     if (addr >= range.address && addr + data.size() <= range.address + range.size) {
       std::memcpy(data.data(), range.host + (addr - range.address), data.size());
@@ -130,6 +154,7 @@ bool MemorySystem::ReadMapped(uint64_t addr, std::span<std::byte> data) const {
 
 bool MemorySystem::WriteMapped(uint64_t addr,
                                std::span<const std::byte> data) {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
   for (const MappedRange& range : mapped_ranges_) {
     if (addr >= range.address && addr + data.size() <= range.address + range.size) {
       std::memcpy(range.host + (addr - range.address), data.data(), data.size());
@@ -140,6 +165,7 @@ bool MemorySystem::WriteMapped(uint64_t addr,
 }
 
 bool MemorySystem::HasRange(MemoryPoolKind pool, uint64_t addr, size_t bytes) const {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
   const auto& storage = pool_memory_[PoolIndex(pool)];
   if (!IsPoolAddress(pool, addr)) {
     return false;
@@ -158,6 +184,7 @@ void MemorySystem::EnsureGlobalSize(size_t bytes) {
 }
 
 void MemorySystem::WriteGlobal(uint64_t addr, std::span<const std::byte> data) {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
   if (WriteMapped(addr, data)) {
     return;
   }
@@ -173,6 +200,7 @@ void MemorySystem::WriteGlobal(uint64_t addr, std::span<const std::byte> data) {
 }
 
 void MemorySystem::ReadGlobal(uint64_t addr, std::span<std::byte> data) const {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
   if (ReadMapped(addr, data)) {
     return;
   }
@@ -188,6 +216,7 @@ void MemorySystem::ReadGlobal(uint64_t addr, std::span<std::byte> data) const {
 }
 
 bool MemorySystem::HasGlobalRange(uint64_t addr, size_t bytes) const {
+  std::lock_guard<std::recursive_mutex> lock(mutex_);
   if (HasMappedRange(addr, bytes)) {
     return true;
   }

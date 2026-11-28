@@ -2,6 +2,10 @@
 
 #include <algorithm>
 #include <array>
+#include <atomic>
+#include <exception>
+#include <future>
+#include <mutex>
 #include <bit>
 #include <bitset>
 #include <cmath>
@@ -13,6 +17,7 @@
 #include <string_view>
 #include <vector>
 
+#include "execution/internal/worker_pool.h"
 #include "instruction/decode/xcore/xcore_binary_decoder.h"
 #include "state/memory/memory_system.h"
 #include "utils/math/float_convert.h"
@@ -2202,6 +2207,9 @@ bool TryExecuteAtomic(const DecodedInstruction& instruction, WaveState& wave,
   if (!supported) {
     return false;
   }
+  // Hold the memory lock across the whole read-modify-write so atomics from
+  // concurrently executing blocks cannot lose updates.
+  std::lock_guard<std::recursive_mutex> atomic_lock(memory.mutex());
   auto read_register = [&](const DecodedOperand& operand, uint32_t offset,
                            uint32_t lane) {
     if (operand.kind == DecodedOperandKind::VectorReg) {
@@ -2958,7 +2966,8 @@ void WriteDispatchPacket(MemorySystem& memory, uint64_t dispatch,
 MachineResult Machine::Run(std::span<const std::byte> text,
                            const LaunchConfig& launch,
                            const KernelAddresses& addresses,
-                           MemorySystem& memory) const {
+                           MemorySystem& memory,
+                           RunOptions options) const {
   MachineResult result;
   try {
     const BinaryDecoder decoder;
@@ -2995,8 +3004,11 @@ MachineResult Machine::Run(std::span<const std::byte> text,
     WriteDispatchPacket(memory, addresses.dispatch, launch, addresses.kernarg);
     const uint32_t waves_per_block =
         static_cast<uint32_t>((block_threads + 63u) / 64u);
-    for (uint64_t linear_block = 0; linear_block < block_count;
-         ++linear_block) {
+    // A block owns its waves and shared memory; blocks are independent apart
+    // from global memory, which is serialized by MemorySystem's mutex
+    // (atomics hold it across the whole read-modify-write).
+    auto run_block = [&](uint64_t linear_block) -> uint64_t {
+      uint64_t executed = 0;
       const uint32_t block_x =
           static_cast<uint32_t>(linear_block % launch.grid_dim_x);
       const uint32_t block_y = static_cast<uint32_t>(
@@ -3058,7 +3070,7 @@ MachineResult Machine::Run(std::span<const std::byte> text,
                              memory,
                              std::span<std::byte>(shared_memory.data(),
                                                   shared_memory.size()),
-                             result.instructions_executed);
+                             executed);
         }
         bool any_active = false;
         bool all_waiting = true;
@@ -3081,6 +3093,55 @@ MachineResult Machine::Run(std::span<const std::byte> text,
         if (!progressed) {
           throw std::runtime_error("xcore machine: barrier deadlock");
         }
+      }
+      return executed;
+    };
+    const uint32_t workers = std::max<uint32_t>(1u, options.worker_threads);
+    if (workers <= 1 || block_count <= 1) {
+      for (uint64_t linear_block = 0; linear_block < block_count;
+           ++linear_block) {
+        result.instructions_executed += run_block(linear_block);
+      }
+    } else {
+      auto& pool = GlobalFunctionalWorkerPool::Instance();
+      const uint32_t actual_workers = static_cast<uint32_t>(
+          std::min<uint64_t>(workers, block_count));
+      pool.EnsureWorkerCount(actual_workers);
+      std::atomic<uint64_t> next_block{0};
+      std::atomic<bool> failed{false};
+      std::mutex result_mutex;
+      std::exception_ptr failure;
+      uint64_t total_executed = 0;
+      std::vector<std::future<void>> futures;
+      futures.reserve(actual_workers);
+      for (uint32_t worker = 0; worker < actual_workers; ++worker) {
+        futures.push_back(pool.Submit([&] {
+          while (!failed.load(std::memory_order_relaxed)) {
+            const uint64_t index =
+                next_block.fetch_add(1, std::memory_order_relaxed);
+            if (index >= block_count) {
+              break;
+            }
+            try {
+              const uint64_t executed = run_block(index);
+              std::lock_guard<std::mutex> lock(result_mutex);
+              total_executed += executed;
+            } catch (...) {
+              failed.store(true, std::memory_order_relaxed);
+              std::lock_guard<std::mutex> lock(result_mutex);
+              if (failure == nullptr) {
+                failure = std::current_exception();
+              }
+            }
+          }
+        }));
+      }
+      for (auto& future : futures) {
+        future.get();
+      }
+      result.instructions_executed = total_executed;
+      if (failure != nullptr) {
+        std::rethrow_exception(failure);
       }
     }
   } catch (const std::exception& error) {

@@ -22,6 +22,7 @@ struct MacaLaunchRequest {
   LaunchConfig config;
   MacaKernelAddresses addresses;
   ExecutionMode mode = ExecutionMode::Functional;
+  FunctionalExecutionConfig functional;
   TraceSink* trace = nullptr;
 };
 

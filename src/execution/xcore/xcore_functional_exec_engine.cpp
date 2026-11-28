@@ -2,6 +2,7 @@
 
 #include <stdexcept>
 
+#include "execution/internal/worker_pool.h"
 #include "state/memory/memory_system.h"
 #include "xcore/xcore_machine.h"
 
@@ -26,6 +27,13 @@ LaunchResult XcoreFunctionalExecEngine::Run(const MacaLaunchRequest& request,
   // clear and never read the segment, so its absence is not an error.
   (void)request.trace;
 
+  xcore::RunOptions run_options;
+  if (request.functional.mode == FunctionalExecutionMode::MultiThreaded) {
+    run_options.worker_threads =
+        request.functional.worker_threads == 0
+            ? DefaultFunctionalParallelWorkerCount()
+            : request.functional.worker_threads;
+  }
   const xcore::Machine machine;
   const xcore::MachineResult machine_result = machine.Run(
       request.kernel->text,
@@ -49,7 +57,7 @@ LaunchResult XcoreFunctionalExecEngine::Run(const MacaLaunchRequest& request,
           .kernarg = request.addresses.kernarg,
           .code_address = request.kernel->code_address,
       },
-      memory);
+      memory, run_options);
 
   result.ok = machine_result.ok;
   result.error_message = machine_result.error;
