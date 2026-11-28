@@ -102,6 +102,13 @@ struct CycleTiming {
   uint64_t vector_alu_result_latency = 36;
   uint64_t branch_result_latency = 0;
   uint64_t special_result_latency = 1;
+  /// Shared-memory bank-conflict model (C500 calibrated): lanes per bank
+  /// served without replay and the replay cost per extra lane.
+  bool shared_bank_model_enabled = false;
+  uint32_t shared_bank_count = 32;
+  uint32_t shared_bank_width_bytes = 4;
+  uint32_t shared_bank_free_lanes = 6;
+  uint32_t shared_bank_replay_cycles = 1;
   /// Per-class issue slots per model cycle.
   CycleIssueLimits issue_limits{};
 };

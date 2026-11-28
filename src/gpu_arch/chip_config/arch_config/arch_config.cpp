@@ -94,6 +94,10 @@ static ArchConfig ParseJson(const json& root) {
     cfg.shared_bank_count = ValueOr(b, "bank_count", uint32_t(32));
     cfg.shared_bank_width_bytes =
         ValueOr(b, "bank_width_bytes", uint32_t(4));
+    cfg.shared_bank_free_lanes =
+        ValueOr(b, "free_lanes_per_bank", uint32_t(6));
+    cfg.shared_bank_replay_cycles =
+        ValueOr(b, "replay_cycles", uint32_t(1));
   }
 
   if (root.contains("launch_timing") && root["launch_timing"].is_object()) {
@@ -227,6 +231,8 @@ std::shared_ptr<const GpuArchSpec> BuildGpuArchSpec(const ArchConfig& cfg) {
   spec->shared_bank_model.enabled = cfg.shared_bank_enabled;
   spec->shared_bank_model.bank_count = cfg.shared_bank_count;
   spec->shared_bank_model.bank_width_bytes = cfg.shared_bank_width_bytes;
+  spec->shared_bank_model.free_lanes_per_bank = cfg.shared_bank_free_lanes;
+  spec->shared_bank_model.replay_cycles = cfg.shared_bank_replay_cycles;
 
   spec->launch_timing.kernel_launch_gap_cycles = cfg.kernel_launch_gap_cycles;
   spec->launch_timing.kernel_launch_cycles = cfg.kernel_launch_cycles;

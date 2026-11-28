@@ -36,9 +36,11 @@
     "l2_line_capacity": 256
   },
   "shared_bank": {
-    "enabled": false,
+    "enabled": true,
     "bank_count": 32,
-    "bank_width_bytes": 4
+    "bank_width_bytes": 4,
+    "free_lanes_per_bank": 6,
+    "replay_cycles": 1
   },
   "launch_timing": {
     "kernel_launch_gap_cycles": 8,

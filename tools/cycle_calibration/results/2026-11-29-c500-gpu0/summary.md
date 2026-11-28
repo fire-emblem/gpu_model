@@ -24,6 +24,7 @@ Values below are derived from the minimum/median of those runs.
 |---|---|---|
 | BSM/LDS dependent load latency | **72.6 cycles/load** | `ldsb`: 4648 for 64 rounds, len 16..4096 |
 | BSM/LDS issue cadence | **27.5 cycles/load** | `ldstp`: marginal 220 ticks per 8 independent loads |
+| LDS bank conflicts | base 27.7/load; **+2.5 / +10.5 / +26.5 / +58.5** for 8 / 16 / 32 / 64 distinct words per bank | `bank.csv`: strides 4/8/16/32; broadcast and stride-1/2 patterns free |
 | GVM dependent load latency | **~390 cycles/load** | `gvmd`: 404/395/384 ticks per load at 1MB/4MB/256MB working sets |
 | GVM independent-load throughput | ~90-125 cycles/load | `gvmtp` with 8 outstanding loads; address math included, pattern-dependent |
 
@@ -68,6 +69,14 @@ Model vs measurement on the committed fixtures:
 | `dependent_chain` 64 threads, 64 iters | 2882 (slope 36.0/iter) | ~2490 min (loop-only) | +~390 launch/prologue offset; slope exact |
 | `independent_chains` 256 threads, 32 iters | 3104 | 2960 | +4.9% |
 
-Not modeled yet: multiple waves per PEU sharing issue bandwidth, wave
-start/dispatch pipeline (~400-600 and ~6000 tick groups), WAR/read-completion
-stalls, L1/L2 separation, bank conflicts, warp switching.
+Not modeled yet: the exact wave start/dispatch pipeline (only the duration
+penalty is modeled), WAR/read-completion stalls, L1/L2 separation and DRAM
+bandwidth/coalescing, LDS store write-masking and atomic conflicts, warp
+switching. The bank-conflict model charges loads and stores the same replay
+cost and only covers the single/double-element BSM paths that the interpreter
+executes through `TryExecuteMemory`/`LDS_B32`/`STS_B32`.
+
+Model-side bank check: `CycleTimingTest.SharedBankConflictsAddIssueCycles`
+runs `shared_bank_conflict.device.elf` with stride 1 (2 words/bank) and stride
+32 (64 words/bank); the model adds exactly 8 loads x 64 iterations x 58 = 29,696
+cycles for the conflicting stride.

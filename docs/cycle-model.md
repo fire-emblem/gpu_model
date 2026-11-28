@@ -53,6 +53,10 @@
 - **barrier**：全部未退出 wave 到达后，按 `max(ready)+barrier_cycles` 释放；
   `barrier_cycles` 默认 140，与 barrier 指令自身 4 拍 special issue 合计约 144 拍
   （实测单 wave 单次 barrier 成本）。
+- **BSM bank conflict**：按每条 shared load/store 的活跃 lane 地址统计每个 bank 的
+  不同 word 数；`max(0, words_per_bank - 6) × replay_cycles` 加到该指令的 issue
+  间隔（C500 实测：broadcast/stride-1/2 free，8/16/32/64 words/bank 分别
+  +2.5/+10.5/+26.5/+58.5 拍/指令）。
 - **功能等价**：functional 与 cycle 走同一 `ExecuteInstruction`，结果逐位一致
   （`CycleTimingTest.FunctionalAndCycleResultsMatch`）。
 
@@ -77,7 +81,7 @@ W7 删除的 GCN 模型包含完整调度器（`cycle_exec_engine`、resident sl
 | `max_resident_waves_per_peu=8`、`max_issuable_waves_per_peu=4` | GCN CU/SIMD 资源 | C500 实测：前 4 wave 各占一个 PEU 时无慢化；第 5-8 wave 共享 PEU 后约 1.5-1.7x；第 9-12 wave 延后 ~0.4-0.6k 启动、约 1.8-2.3x；第 13+ wave 等首波退出（~6k）后才启动 | 拓扑调度需按“4 PEU × 多 wave 共享 + 启动流水线”重建；数值见第 7 节 |
 | `resident_block_limit_per_ap=2`、`barrier_slots_per_ap=16`、shared 64KB/AP | GCN CU 资源 | xcore C500 拓扑（104 AP、4 PEU/AP）与资源需按硬件手册/实测核对 | 纳入 AP 调度与 occupancy 模型 |
 | Cache：`l1_hit=8`、`l2_hit=20`、`dram=40`、64B line、64/256 line 容量 | GCN 存储层次 | C500 实测**依赖 GVM load 延迟在 1MB/4MB/256MB working set 上均为 ~390 拍**，当前测量无法区分 L1/L2/HBM | 已将 GVM 结果延迟设为 390（flat load-to-use）；分层/带宽/coalescing 待后续微基准 |
-| `SharedBankModelSpec` 32 bank × 4B、dual-pump TODO | GCN LDS | C500 实测 BSM 依赖延迟 ~72 拍、8 独立 load 的边际 issue ~27.5 拍/条；bank 几何仍未测 | 已设 BSM latency 72 / issue 28；bank conflict 模型仍关闭，待测后启用 |
+| `SharedBankModelSpec` 32 bank × 4B、dual-pump TODO | GCN LDS | C500 实测 BSM 依赖延迟 ~72 拍、边际 issue ~27.5 拍/条；bank conflict：≤4 words/bank free，8/16/32/64 words/bank 分别 +2.5/+10.5/+26.5/+58.5 拍/指令 | 已启用：latency 72 / issue 28 / replay = max(0, words_per_bank-6) |
 | AP/PEU resident slot、issue bundle、per-wave `next_issue_cycle`/`switch_ready_cycle` | GCN 调度器通用机制（非 GCN 独有） | 结构上适用于 xcore，但需按 104 AP × 4 PEU × 8 wave slot 重写 | **复用设计（历史实现可参考 `9054d5d^`），重建到 xcore 引擎** |
 | 块串行、无 AP 并行 | W7 后的简化 | 与 xcore 拓扑不符，丢失 AP 级并行 | 重做为 AP/PEU 感知调度 |
 | `gvmcnt/bsmcnt/slcnt` + ARRIVE | xcore 自有异步计数 | xcore 专有，必须保留 | 已适配；延迟参数待校准 |
@@ -196,6 +200,10 @@ MACA 3.0.1465.20261104；mxcc 20261104；64-thread wave；104 blocks（每 AP �
 - `ExecEngine` 的 cycle 配置改为使用 `GpuArchSpec::scalar_load_latency` /
   `shared_load_latency` 与 `cache_model.dram_latency`；旧值（l1_hit=8 等）不再作为
   依赖延迟来源。
+- LDS bank conflict 模型：每条 shared load/store 按活跃 lane 地址统计 bank 内的不同
+  word 数，`max(0, words_per_bank - 6)` 追加到 issue 间隔；`shared_bank_conflict`
+  fixture 的 stride-32 用例在模型侧精确增加 512×58 = 29,696 拍
+  （`CycleTimingTest.SharedBankConflictsAddIssueCycles`）。
 - 模型与实测对比：
   - `dependent_chain` 64 threads / 64 iters：模型 2882 拍，斜率 36.0/迭代（实测
     斜率精确一致；差值为未建模的 launch/prologue 偏移）；
@@ -220,7 +228,9 @@ MACA 3.0.1465.20261104；mxcc 20261104；64-thread wave；104 blocks（每 AP �
   的驻留限制）。起始偏移的 run-to-run 波动大（整组可达 2.5-3.7k），当前只建模
   时长惩罚（rank +60% issue 间隔），不建模起始偏移；
 - WAR/读完成停顿（`mov r9` 复用导致 8-FMKA 循环 92 vs 68 拍/迭代的差异）；
-- L1/L2/DRAM 分层（当前 GVM 延迟 flat ~390 拍）、coalescing、bank conflict；
+- L1/L2/DRAM 分层（当前 GVM 延迟 flat ~390 拍）、coalescing、DRAM 带宽；
+- LDS 的 store write-masking、atomic 冲突、以及 128-bit/multi-phase BSM 的冲突
+  细分（当前 load/store 同价，覆盖解释器实际执行的 BSM 路径）；
 - warp switch、block launch gap。
 
 ### 7.4 采集限制：cycle-trace-ng 指令 token

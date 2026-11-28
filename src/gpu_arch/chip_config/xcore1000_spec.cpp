@@ -48,9 +48,11 @@ std::shared_ptr<const GpuArchSpec> MakeXcore1000Spec() {
   s.cache_model.line_bytes = 64;
   s.cache_model.l1_line_capacity = 64;
   s.cache_model.l2_line_capacity = 256;
-  s.shared_bank_model.enabled = false;
+  s.shared_bank_model.enabled = true;
   s.shared_bank_model.bank_count = 32;
   s.shared_bank_model.bank_width_bytes = 4;
+  s.shared_bank_model.free_lanes_per_bank = 6;
+  s.shared_bank_model.replay_cycles = 1;
   s.launch_timing.kernel_launch_gap_cycles = 8;
   s.launch_timing.wave_generation_cycles = 128;
   s.launch_timing.wave_dispatch_cycles = 256;

@@ -45,6 +45,27 @@ KernelRun RunChainKernel(ExecEngine& engine, const char* fixture,
   return KernelRun{result.total_cycles, host};
 }
 
+KernelRun RunBankKernel(ExecEngine& engine, uint32_t stride,
+                        ExecutionMode mode) {
+  MacaRuntime runtime(&engine);
+  const std::vector<MacaKernel>& kernels = runtime.LoadModule(
+      FixturePath("shared_bank_conflict.device.elf"));
+  EXPECT_EQ(kernels.size(), 1u);
+  const uint64_t out = runtime.Malloc(64 * sizeof(float));
+  std::vector<float> host(64, 1.0f);
+  runtime.CopyToDevice(out, std::span<const float>(host));
+  KernelArgPack args;
+  args.PushU64(out);
+  args.PushU32(64);      // iterations
+  args.PushU32(stride);  // lane address stride in words
+  const LaunchResult result = runtime.LaunchKernel(
+      kernels.front(), LaunchConfig{.grid_dim_x = 1, .block_dim_x = 64}, args,
+      mode);
+  EXPECT_TRUE(result.ok) << result.error_message;
+  runtime.CopyFromDevice(out, std::span<float>(host));
+  return KernelRun{result.total_cycles, host};
+}
+
 TEST(CycleTimingTest, DependentChainScalesWithResultLatency) {
   ExecEngine engine;
   engine.SetIssueCycleClassOverrides(
@@ -156,6 +177,26 @@ TEST(CycleTimingTest, MatchesC500Calibration) {
       engine, "independent_chains.device.elf", 512, 32, ExecutionMode::Cycle);
   EXPECT_NEAR(static_cast<double>(shared_peu.cycles), 4750.0,
               0.15 * 4750.0);
+}
+
+TEST(CycleTimingTest, SharedBankConflictsAddIssueCycles) {
+  // C500 2026-11-29 (tools/cycle_calibration bank mode): 8 independent LDS
+  // loads, 64 lanes: stride 1 (2 words/bank) runs at the 27.7-cycle base
+  // cadence; stride 32 (64 words/bank) costs +58.5 cycles per load. The model
+  // replays (distinct_words_per_bank - 6) cycles per instruction.
+  ExecEngine engine;
+  const KernelRun free_bank = RunBankKernel(engine, 1, ExecutionMode::Cycle);
+  const KernelRun conflict = RunBankKernel(engine, 32, ExecutionMode::Cycle);
+  const KernelRun functional = RunBankKernel(engine, 32,
+                                             ExecutionMode::Functional);
+  EXPECT_GT(free_bank.cycles, 0u);
+  EXPECT_GT(conflict.cycles, free_bank.cycles * 3 / 2);
+  // 8 loads x 64 iterations, 58 replay cycles each: +29,696 model cycles.
+  EXPECT_NEAR(static_cast<double>(conflict.cycles - free_bank.cycles),
+              512.0 * 58.0, 512.0);
+  EXPECT_EQ(conflict.output, functional.output);
+  EXPECT_EQ(free_bank.output, RunBankKernel(engine, 1,
+                                            ExecutionMode::Functional).output);
 }
 
 TEST(CycleTimingTest, FunctionalAndCycleResultsMatch) {

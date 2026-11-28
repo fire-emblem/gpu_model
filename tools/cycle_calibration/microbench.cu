@@ -187,6 +187,34 @@ extern "C" __global__ void k_gvm_bcast(long long *tm, int *out, int *g, int roun
   if (threadIdx.x == 0) tm[blockIdx.x] = (long long)(t1 - t0);
 }
 
+// LDS bank-conflict throughput: 8 independent loads per round.
+// stride == 0 -> all lanes read the same address (broadcast);
+// stride > 0 -> lane l reads idx[(l*stride + r*8 + k) & 4095].
+extern "C" __global__ void k_lds_bank(long long *tm, int *out, int stride, int rounds) {
+  __shared__ int idx[4096];
+  for (int j = threadIdx.x; j < 4096; j += blockDim.x) idx[j] = j * 3 + 1;
+  __syncthreads();
+  int lane = threadIdx.x;
+  int a0 = 0, a1 = 0, a2 = 0, a3 = 0, a4 = 0, a5 = 0, a6 = 0, a7 = 0;
+  unsigned long long t0 = clock64();
+#pragma unroll 1
+  for (int r = 0; r < rounds; ++r) {
+    int base = (stride == 0) ? (r * 8) : (lane * stride + r * 8);
+    a0 += idx[(base + 0) & 4095];
+    a1 += idx[(base + 1) & 4095];
+    a2 += idx[(base + 2) & 4095];
+    a3 += idx[(base + 3) & 4095];
+    a4 += idx[(base + 4) & 4095];
+    a5 += idx[(base + 5) & 4095];
+    a6 += idx[(base + 6) & 4095];
+    a7 += idx[(base + 7) & 4095];
+  }
+  unsigned long long t1 = clock64();
+  int s = a0 + a1 + a2 + a3 + a4 + a5 + a6 + a7;
+  if (s == 0x12345) out[blockIdx.x * blockDim.x + lane] = s;
+  if (threadIdx.x == 0) tm[blockIdx.x] = (long long)(t1 - t0);
+}
+
 // GVM throughput: 8 independent loads per iteration from a small array.
 extern "C" __global__ void k_gvm_tp(long long *tm, int *g, int rounds, int mask) {
   int lane = threadIdx.x;
@@ -373,6 +401,19 @@ int main(int argc, char **argv) {
         printf("ldstp,%d,64,%d,%d,%lld,%lld,%lld\n", rounds, grid, r,
                (long long)v.front(), (long long)v[v.size() / 2],
                (long long)v.back());
+      }
+    }
+  } else if (!strcmp(mode, "bank")) {
+    for (int stride : {0, 1, 2, 4, 8, 16, 32}) {
+      for (int rounds : {16, 64}) {
+        for (int r = 0; r < 3; ++r) {
+          k_lds_bank<<<grid, 64>>>(d_tm, dint, stride, rounds);
+          mcDeviceSynchronize();
+          std::vector<long long> v = Fetch(grid);
+          printf("ldsbank,%d,%d,64,%d,%d,%lld,%lld,%lld\n", stride, rounds,
+                 grid, r, (long long)v.front(), (long long)v[v.size() / 2],
+                 (long long)v.back());
+        }
       }
     }
   } else if (!strcmp(mode, "gvm")) {

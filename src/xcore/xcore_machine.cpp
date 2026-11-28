@@ -2283,10 +2283,71 @@ void ReadVectorBytes(const WaveState& wave, uint32_t reg, uint32_t lane,
   }
 }
 
+/// Shared-memory bank geometry used by the cycle bank-conflict model.
+struct SharedBankTiming {
+  uint32_t bank_count = 32;
+  uint32_t bank_width_bytes = 4;
+  uint32_t free_lanes = 6;
+  uint32_t replay_cycles = 1;
+};
+
+struct SharedBankStats {
+  /// Extra issue cycles caused by bank conflicts on the executed instruction.
+  uint32_t conflict_cycles = 0;
+};
+
+constexpr uint32_t kSharedBankTableBanks = 64;
+constexpr uint32_t kSharedBankTableSlots = 64;
+
+/// Adds max(0, distinct_words_per_bank - free_lanes) * replay_cycles for one
+/// shared-memory phase. Distinct words (not lanes) model broadcasts free of
+/// charge: the C500 measurements show 4 lanes per bank run at the base cadence
+/// and each lane per bank beyond 6 adds one replay cycle.
+void AddSharedBankConflict(const uint32_t* addresses, uint32_t count,
+                           const SharedBankTiming& timing,
+                           SharedBankStats* stats) {
+  if (stats == nullptr || timing.bank_count == 0 ||
+      timing.bank_width_bytes == 0 || count == 0) {
+    return;
+  }
+  // Uninitialized scratch: only entries below counts[bank] are read.
+  std::array<uint32_t, kSharedBankTableBanks * kSharedBankTableSlots> words;
+  std::array<uint8_t, kSharedBankTableBanks> counts{};
+  const uint32_t bank_limit =
+      std::min<uint32_t>(timing.bank_count, kSharedBankTableBanks);
+  uint32_t max_distinct = 0;
+  for (uint32_t i = 0; i < count; ++i) {
+    const uint32_t word = addresses[i] / timing.bank_width_bytes;
+    const uint32_t bank = word % timing.bank_count;
+    if (bank >= bank_limit) {
+      continue;
+    }
+    uint8_t& used = counts[bank];
+    bool seen = false;
+    for (uint8_t k = 0; k < used; ++k) {
+      if (words[bank * kSharedBankTableSlots + k] == word) {
+        seen = true;
+        break;
+      }
+    }
+    if (!seen && used < kSharedBankTableSlots) {
+      words[bank * kSharedBankTableSlots + used] = word;
+      ++used;
+    }
+    max_distinct = std::max<uint32_t>(max_distinct, used);
+  }
+  if (max_distinct > timing.free_lanes) {
+    stats->conflict_cycles +=
+        (max_distinct - timing.free_lanes) * timing.replay_cycles;
+  }
+}
+
 bool TryExecuteMemory(const DecodedInstruction& instruction, WaveState& wave,
                       MemorySystem& memory,
                       std::span<std::byte> shared_memory,
-                      std::span<std::byte> private_memory, uint64_t& executed) {
+                      std::span<std::byte> private_memory, uint64_t& executed,
+                      const SharedBankTiming* bank_timing = nullptr,
+                      SharedBankStats* bank_stats = nullptr) {
   const XcoreOpcodeInfoDef& info = *instruction.info;
   if (!info.is_memory || info.is_atomic || instruction.operands.size() < 3) {
     return false;
@@ -2313,12 +2374,17 @@ bool TryExecuteMemory(const DecodedInstruction& instruction, WaveState& wave,
                                       : instruction.operands[1].value;
       const uint32_t data_reg = is_load ? instruction.operands[0].index
                                         : instruction.operands[2].index;
+      std::array<uint32_t, 64> bank_addresses;
+      uint32_t bank_address_count = 0;
       for (uint32_t lane = 0; lane < wave.thread_count && lane < 64; ++lane) {
         if (!wave.xmsk.test(lane)) {
           continue;
         }
         const uint64_t address =
             static_cast<uint32_t>(wave.r.at(address_reg).at(lane)) + offset;
+        if (bank_stats != nullptr && bank_address_count < bank_addresses.size()) {
+          bank_addresses[bank_address_count++] = static_cast<uint32_t>(address);
+        }
         if (address + bytes > shared_memory.size()) {
           throw std::runtime_error("xcore machine: shared access out of range");
         }
@@ -2332,6 +2398,10 @@ bool TryExecuteMemory(const DecodedInstruction& instruction, WaveState& wave,
           ReadVectorBytes(wave, data_reg, lane, bytes, value);
           std::memcpy(shared_memory.data() + address, value.data(), bytes);
         }
+      }
+      if (bank_stats != nullptr && bank_timing != nullptr) {
+        AddSharedBankConflict(bank_addresses.data(), bank_address_count,
+                              *bank_timing, bank_stats);
       }
       ++executed;
       wave.pc += instruction.size_bytes;
@@ -2355,6 +2425,10 @@ bool TryExecuteMemory(const DecodedInstruction& instruction, WaveState& wave,
       const uint32_t data_reg1 =
           x2_load ? (instruction.operands[0].index + element_bytes / 4u)
                   : instruction.operands[4].index;
+      std::array<uint32_t, 64> bank_addresses0;
+      std::array<uint32_t, 64> bank_addresses1;
+      uint32_t bank_count0 = 0;
+      uint32_t bank_count1 = 0;
       for (uint32_t lane = 0; lane < wave.thread_count && lane < 64; ++lane) {
         if (!wave.xmsk.test(lane)) {
           continue;
@@ -2364,6 +2438,13 @@ bool TryExecuteMemory(const DecodedInstruction& instruction, WaveState& wave,
         for (uint32_t element = 0; element < 2; ++element) {
           const uint64_t address =
               base + (element == 0 ? offset0 : offset1);
+          if (bank_stats != nullptr) {
+            if (element == 0 && bank_count0 < bank_addresses0.size()) {
+              bank_addresses0[bank_count0++] = static_cast<uint32_t>(address);
+            } else if (element == 1 && bank_count1 < bank_addresses1.size()) {
+              bank_addresses1[bank_count1++] = static_cast<uint32_t>(address);
+            }
+          }
           if (address + element_bytes > shared_memory.size()) {
             throw std::runtime_error(
                 "xcore machine: shared access out of range");
@@ -2382,6 +2463,12 @@ bool TryExecuteMemory(const DecodedInstruction& instruction, WaveState& wave,
                         element_bytes);
           }
         }
+      }
+      if (bank_stats != nullptr && bank_timing != nullptr) {
+        AddSharedBankConflict(bank_addresses0.data(), bank_count0, *bank_timing,
+                              bank_stats);
+        AddSharedBankConflict(bank_addresses1.data(), bank_count1, *bank_timing,
+                              bank_stats);
       }
       ++executed;
       wave.pc += instruction.size_bytes;
@@ -2763,7 +2850,9 @@ void ExecuteInstruction(const DecodedInstruction& instruction,
                         MemorySystem& memory,
                         std::span<std::byte> shared_memory,
                         std::span<std::byte> private_memory,
-                        uint64_t& executed) {
+                        uint64_t& executed,
+                        const SharedBankTiming* bank_timing = nullptr,
+                        SharedBankStats* bank_stats = nullptr) {
   if (instruction.has_shfl_extension &&
       TryExecuteAlu(instruction, wave, executed)) {
     return;
@@ -2957,7 +3046,8 @@ void ExecuteInstruction(const DecodedInstruction& instruction,
       if (operands.size() > 1 &&
           operands.at(1).kind == DecodedOperandKind::ScalarReg) {
         if (TryExecuteMemory(instruction, wave, memory, shared_memory,
-                             private_memory, executed)) {
+                             private_memory, executed, bank_timing,
+                             bank_stats)) {
           return;
         }
         throw std::runtime_error("xcore machine: unsupported LDG saddr form");
@@ -2989,7 +3079,8 @@ void ExecuteInstruction(const DecodedInstruction& instruction,
       if (!operands.empty() &&
           operands.at(0).kind == DecodedOperandKind::ScalarReg) {
         if (TryExecuteMemory(instruction, wave, memory, shared_memory,
-                             private_memory, executed)) {
+                             private_memory, executed, bank_timing,
+                             bank_stats)) {
           return;
         }
         throw std::runtime_error("xcore machine: unsupported STG saddr form");
@@ -3136,12 +3227,17 @@ void ExecuteInstruction(const DecodedInstruction& instruction,
         const uint32_t dest = operands.at(0).index;
         const uint32_t addr_reg = operands.at(1).index;
         const uint32_t offset = static_cast<uint32_t>(operands.at(2).value);
+        std::array<uint32_t, 64> bank_addresses;
+        uint32_t bank_address_count = 0;
         for (uint32_t lane = 0; lane < wave.thread_count && lane < 64; ++lane) {
           if (!wave.xmsk.test(lane)) {
             continue;
           }
           const uint64_t address =
               static_cast<uint32_t>(wave.r.at(addr_reg).at(lane)) + offset;
+          if (bank_stats != nullptr && bank_address_count < bank_addresses.size()) {
+            bank_addresses[bank_address_count++] = static_cast<uint32_t>(address);
+          }
           if (address + 4 > shared_memory.size()) {
             throw std::runtime_error(
                 "xcore machine: shared load out of range: address=" +
@@ -3153,16 +3249,25 @@ void ExecuteInstruction(const DecodedInstruction& instruction,
           std::memcpy(&value, shared_memory.data() + address, sizeof(value));
           wave.r.at(dest).at(lane) = value;
         }
+        if (bank_stats != nullptr && bank_timing != nullptr) {
+          AddSharedBankConflict(bank_addresses.data(), bank_address_count,
+                                *bank_timing, bank_stats);
+        }
       } else {
         const uint32_t addr_reg = operands.at(0).index;
         const uint32_t offset = static_cast<uint32_t>(operands.at(1).value);
         const uint32_t data_reg = operands.at(2).index;
+        std::array<uint32_t, 64> bank_addresses;
+        uint32_t bank_address_count = 0;
         for (uint32_t lane = 0; lane < wave.thread_count && lane < 64; ++lane) {
           if (!wave.xmsk.test(lane)) {
             continue;
           }
           const uint64_t address =
               static_cast<uint32_t>(wave.r.at(addr_reg).at(lane)) + offset;
+          if (bank_stats != nullptr && bank_address_count < bank_addresses.size()) {
+            bank_addresses[bank_address_count++] = static_cast<uint32_t>(address);
+          }
           if (address + 4 > shared_memory.size()) {
             throw std::runtime_error(
                 "xcore machine: shared store out of range: address=" +
@@ -3171,6 +3276,10 @@ void ExecuteInstruction(const DecodedInstruction& instruction,
           }
           const uint32_t value = static_cast<uint32_t>(wave.r.at(data_reg).at(lane));
           std::memcpy(shared_memory.data() + address, &value, sizeof(value));
+        }
+        if (bank_stats != nullptr && bank_timing != nullptr) {
+          AddSharedBankConflict(bank_addresses.data(), bank_address_count,
+                                *bank_timing, bank_stats);
         }
       }
       ++executed;
@@ -3243,7 +3352,8 @@ void ExecuteInstruction(const DecodedInstruction& instruction,
         return;
       }
       if (TryExecuteMemory(instruction, wave, memory, shared_memory,
-                           private_memory, executed)) {
+                           private_memory, executed, bank_timing,
+                           bank_stats)) {
         return;
       }
       if (TryExecuteControl(instruction, wave, executed)) {
@@ -3542,6 +3652,9 @@ MachineResult Machine::Run(std::span<const std::byte> text,
     if (options.cycle_mode) {
       const CycleTiming& timing = options.cycle;
       const uint64_t issue_width = std::max<uint64_t>(1u, timing.issue_width);
+      const SharedBankTiming bank_timing{
+          timing.shared_bank_count, timing.shared_bank_width_bytes,
+          timing.shared_bank_free_lanes, timing.shared_bank_replay_cycles};
       uint64_t cycle = 0;
       uint64_t executed = 0;
       MachineCounters counters;
@@ -3737,13 +3850,15 @@ MachineResult Machine::Run(std::span<const std::byte> text,
                 ++executed;
                 ++counters.barriers;
               } else {
+                SharedBankStats bank_stats{};
                 ExecuteInstruction(
                     current, wave, memory,
                     std::span<std::byte>(shared_memory.data(),
                                          shared_memory.size()),
                     std::span<std::byte>(private_memory.data(),
                                          private_memory.size()),
-                    executed);
+                    executed, &bank_timing,
+                    timing.shared_bank_model_enabled ? &bank_stats : nullptr);
                 CountExecutedInstruction(current, counters);
                 if (trace_sink != nullptr &&
                     (current.opcode == Opcode::ENDK ||
@@ -3788,6 +3903,7 @@ MachineResult Machine::Run(std::span<const std::byte> text,
                         100u;
                   }
                 }
+                wave_issue_cycles += bank_stats.conflict_cycles;
                 ready[w] = cycle + wave_issue_cycles;
               }
               next_wave = (w + 1) % waves.size();

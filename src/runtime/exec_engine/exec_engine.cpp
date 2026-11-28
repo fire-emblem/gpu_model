@@ -243,6 +243,15 @@ LaunchResult ExecEngineImpl::LaunchMacaKernel(const MacaLaunchRequest& request) 
           latencies.vector_alu.value_or(36);
       configured.cycle.branch_result_latency = latencies.branch.value_or(0);
       configured.cycle.special_result_latency = latencies.special.value_or(1);
+      configured.cycle.shared_bank_model_enabled =
+          timing.shared_bank_model.enabled;
+      configured.cycle.shared_bank_count = timing.shared_bank_model.bank_count;
+      configured.cycle.shared_bank_width_bytes =
+          timing.shared_bank_model.bank_width_bytes;
+      configured.cycle.shared_bank_free_lanes =
+          timing.shared_bank_model.free_lanes_per_bank;
+      configured.cycle.shared_bank_replay_cycles =
+          timing.shared_bank_model.replay_cycles;
       configured.cycle.issue_limits = xcore::CycleIssueLimits{
           .branch = timing.issue_limits.branch,
           .scalar = timing.issue_limits.scalar_alu_or_memory,

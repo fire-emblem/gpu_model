@@ -29,7 +29,7 @@ mxcc -O2 -offload-arch=xcore1000 \
   -L"$MACA_PATH/lib" -lruntime_cu \
   "$HERE/microbench.cu" -o "$BUILD/microbench"
 
-for mode in dep ind waves scalar mix lds gvm barrier launch; do
+for mode in dep ind waves scalar mix lds bank gvm barrier launch; do
   echo "[cycle-calibration] run $mode"
   MACA_VISIBLE_DEVICES="${MACA_VISIBLE_DEVICES:-0}" \
     "$BUILD/microbench" "$mode" | tee "$OUT/$mode.csv"

@@ -58,6 +58,8 @@ struct ArchConfig {
   bool shared_bank_enabled = false;
   uint32_t shared_bank_count = 32;
   uint32_t shared_bank_width_bytes = 4;
+  uint32_t shared_bank_free_lanes = 6;
+  uint32_t shared_bank_replay_cycles = 1;
 
   // Launch timing
   uint64_t kernel_launch_gap_cycles = 8;
