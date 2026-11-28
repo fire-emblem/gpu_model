@@ -166,7 +166,8 @@ MacaFuncAttributes MacaRuntime::GetFuncAttributes(
 LaunchResult MacaRuntime::LaunchKernel(const MacaKernel& kernel,
                                      LaunchConfig config,
                                      const KernelArgPack& args,
-                                     ExecutionMode mode, TraceSink* trace) {
+                                     ExecutionMode mode, TraceSink* trace,
+                                     uint64_t launch_index) {
   LaunchResult result;
   const RuntimeDeviceProperties device = model_runtime_.GetDeviceProperties();
 
@@ -278,6 +279,7 @@ LaunchResult MacaRuntime::LaunchKernel(const MacaKernel& kernel,
       .functional = FunctionalExecutionConfig{},
       .cycle = MacaCycleTiming{},
       .trace = trace,
+      .launch_index = launch_index,
   };
   return model_runtime_.LaunchMacaKernel(request);
 }

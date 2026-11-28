@@ -26,6 +26,7 @@
 #include <vector>
 
 #include "program/loader/maca_device_image_loader.h"
+#include "debug/trace/artifact_recorder.h"
 #include "runtime/maca_runtime/maca_runtime.h"
 #include "utils/config/runtime_config.h"
 
@@ -168,8 +169,42 @@ struct CaptureState {
 };
 
 
+std::unique_ptr<TraceArtifactRecorder> CreateTraceArtifactRecorderFromEnv() {
+  const char* disable_trace = std::getenv("GPU_MODEL_DISABLE_TRACE");
+  if (disable_trace == nullptr || std::string_view(disable_trace) != "0") {
+    return nullptr;
+  }
+  const char* trace_dir = std::getenv("GPU_MODEL_TRACE_DIR");
+  if (trace_dir == nullptr || trace_dir[0] == '\0') {
+    return nullptr;
+  }
+  return std::make_unique<TraceArtifactRecorder>(std::filesystem::path(trace_dir));
+}
+
 struct ApiState {
-  MacaRuntime runtime;
+  struct TraceRuntime {
+    std::unique_ptr<TraceArtifactRecorder> recorder;
+    ExecEngine engine;
+    MacaRuntime runtime;
+
+    TraceRuntime()
+        : recorder(CreateTraceArtifactRecorderFromEnv()),
+          engine(recorder.get()),
+          runtime(&engine) {}
+
+    ~TraceRuntime() {
+      if (recorder != nullptr) {
+        try {
+          recorder->FlushTimeline();
+        } catch (...) {
+        }
+      }
+    }
+  };
+
+  TraceRuntime trace_runtime;
+  MacaRuntime& runtime = trace_runtime.runtime;
+  uint64_t next_launch_index = 0;
   mcError_t last_error = mcSuccess;
   std::vector<std::unique_ptr<McModuleHandle>> modules;
   std::vector<std::unique_ptr<McFatbinHandle>> fatbins;
@@ -679,7 +714,8 @@ mcError_t LaunchFunction(const McFunctionHandle& function, unsigned int grid_x,
       .shared_memory_bytes = shared_bytes,
   };
   const LaunchResult result = State().runtime.LaunchKernel(
-      *function.kernel, config, args, ConfiguredExecutionMode());
+      *function.kernel, config, args, ConfiguredExecutionMode(), nullptr,
+      State().next_launch_index++);
   if (!result.ok) {
     std::fprintf(stderr, "mcLaunchKernel(%s) failed: %s\n",
                  function.kernel->name.c_str(), result.error_message.c_str());
@@ -736,7 +772,8 @@ bool ExecuteGraphNode(McGraphNode& node) {
           .shared_memory_bytes = node.shared,
       };
       const LaunchResult result = State().runtime.LaunchKernel(
-          *node.kernel, config, node.kernel_args, ConfiguredExecutionMode());
+          *node.kernel, config, node.kernel_args, ConfiguredExecutionMode(),
+          nullptr, State().next_launch_index++);
       if (!result.ok) {
         std::fprintf(stderr, "graph kernel %s failed: %s\n",
                      node.kernel->name.c_str(), result.error_message.c_str());
@@ -1670,7 +1707,8 @@ mcError_t mcLaunchKernel(const void* function_address, dim3 numBlocks,
                  dimBlocks.z, visible);
   }
   const LaunchResult result = State().runtime.LaunchKernel(
-      *kernel, config, packed, ConfiguredExecutionMode());
+      *kernel, config, packed, ConfiguredExecutionMode(), nullptr,
+      State().next_launch_index++);
   if (!result.ok) {
     std::fprintf(stderr, "mcLaunchKernel(%s) failed: %s\n", kernel->name.c_str(),
                  result.error_message.c_str());

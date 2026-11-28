@@ -266,8 +266,46 @@ LaunchResult ExecEngineImpl::LaunchMacaKernel(const MacaLaunchRequest& request) 
   }
   MacaLaunchRequest configured = request;
   configured.functional = functional_execution_config_;
+
+  const auto spec = ArchRegistry::Get("xcore1000");
+  std::optional<OccupancyResult> occupancy;
+  KernelResourceUsage resource_usage;
+  PlacementMap placement;
+  if (spec) {
+    resource_usage.block_size = request.config.block_dim_x *
+                                request.config.block_dim_y *
+                                request.config.block_dim_z;
+    resource_usage.shared_memory_bytes =
+        request.kernel->metadata.shared_memory_bytes +
+        request.config.shared_memory_bytes;
+    resource_usage.private_memory_bytes =
+        request.kernel->metadata.private_memory_bytes;
+    resource_usage.vgpr_count = request.kernel->metadata.mtreg_count;
+    resource_usage.sgpr_count = request.kernel->metadata.streg_count;
+    occupancy = OccupancyCalculator(*spec).Calculate(resource_usage);
+    placement = Mapper::Place(*spec, request.config);
+  }
+
+  LaunchRequest trace_request;
+  trace_request.mode = request.mode;
+  trace_request.functional_mode =
+      request.mode == ExecutionMode::Cycle
+          ? ""
+          : (functional_execution_config_.mode ==
+                     FunctionalExecutionMode::MultiThreaded
+                 ? "mt"
+                 : "st");
+  trace_request.config = request.config;
+  trace_request.launch_index = request.launch_index;
+  TraceSink& trace = ResolveTraceSink(request.trace);
+  if (spec) {
+    EmitLaunchTracePreamble(trace, trace_request, *spec, request.kernel->name,
+                            false, /*submit_cycle=*/0, nullptr, placement,
+                            occupancy, resource_usage);
+  }
+
   if (request.mode == ExecutionMode::Cycle) {
-    if (const auto spec = ArchRegistry::Get("xcore1000")) {
+    if (spec) {
       const CycleTimingConfig timing = ResolveCycleTimingConfig(*spec);
       configured.cycle.global_memory_latency = timing.cache_model.dram_latency;
       configured.cycle.scalar_load_latency = timing.cache_model.l1_hit_latency;
@@ -278,7 +316,14 @@ LaunchResult ExecEngineImpl::LaunchMacaKernel(const MacaLaunchRequest& request) 
       configured.cycle.issue_width = 1;
     }
   }
-  return XcoreFunctionalExecEngine{}.Run(configured, memory_);
+
+  LaunchResult launched = XcoreFunctionalExecEngine{}.Run(configured, memory_);
+  launched.placement = placement;
+  if (spec) {
+    EmitLaunchTraceSummary(trace, trace_request, launched,
+                           IssuePolicySummary{}, occupancy);
+  }
+  return launched;
 }
 
 LaunchResult ExecEngineImpl::Launch(const LaunchRequest& request) {

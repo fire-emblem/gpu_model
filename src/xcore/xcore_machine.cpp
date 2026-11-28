@@ -178,6 +178,57 @@ uint64_t WidthMask(uint32_t bits) {
   return (1ull << bits) - 1ull;
 }
 
+struct ExecutedBlock {
+  uint64_t executed = 0;
+  MachineCounters counters;
+};
+
+void CountExecutedInstruction(const DecodedInstruction& instruction,
+                              MachineCounters& counters) {
+  if (instruction.opcode == Opcode::BARRIER) {
+    ++counters.barriers;
+    return;
+  }
+  if (instruction.opcode == Opcode::ENDK || instruction.opcode == Opcode::TRAP) {
+    ++counters.wave_exits;
+    return;
+  }
+  const XcoreOpcodeInfoDef& info = *instruction.info;
+  const bool is_load = info.memory_kind == "Load";
+  const bool is_store = info.memory_kind == "Store";
+  if (info.is_atomic) {
+    ++counters.memory_ops;
+    return;
+  }
+  if (!is_load && !is_store) {
+    return;
+  }
+  ++counters.memory_ops;
+  switch (instruction.encoding_id) {
+    case 4:  // LDU: scalar/uniform loads.
+      if (is_load) {
+        ++counters.scalar_loads;
+      }
+      break;
+    case 11:  // BSM: shared memory.
+      if (is_load) {
+        ++counters.shared_loads;
+      } else {
+        ++counters.shared_stores;
+      }
+      break;
+    case 12:  // GVM: global/private/generic memory.
+      if (is_load) {
+        ++counters.global_loads;
+      } else {
+        ++counters.global_stores;
+      }
+      break;
+    default:
+      break;
+  }
+}
+
 uint64_t ReadScalarValueRaw(const DecodedOperand& operand,
                             const WaveState& wave, uint32_t bits) {
   if (operand.kind == DecodedOperandKind::Immediate) {
@@ -3008,7 +3059,7 @@ MachineResult Machine::Run(std::span<const std::byte> text,
     // A block owns its waves and shared memory; blocks are independent apart
     // from global memory, which is serialized by MemorySystem's mutex
     // (atomics hold it across the whole read-modify-write).
-    auto run_block = [&](uint64_t linear_block) -> uint64_t {
+    auto run_block = [&](uint64_t linear_block) -> ExecutedBlock {
       uint64_t executed = 0;
       const uint32_t block_x =
           static_cast<uint32_t>(linear_block % launch.grid_dim_x);
@@ -3044,6 +3095,7 @@ MachineResult Machine::Run(std::span<const std::byte> text,
         SetupScalarRegisters(wave, launch, addresses, block_x, block_y,
                              block_z);
       }
+      MachineCounters block_counters;
       while (true) {
         bool progressed = false;
         for (size_t wave_index = 0; wave_index < waves.size(); ++wave_index) {
@@ -3067,11 +3119,13 @@ MachineResult Machine::Run(std::span<const std::byte> text,
           if (++wave_steps[wave_index] > kMaxStepsPerWave) {
             throw std::runtime_error("xcore machine: instruction step limit");
           }
-          ExecuteInstruction(instructions[instruction_by_slot[slot]], wave,
-                             memory,
+          const DecodedInstruction& current =
+              instructions[instruction_by_slot[slot]];
+          ExecuteInstruction(current, wave, memory,
                              std::span<std::byte>(shared_memory.data(),
                                                   shared_memory.size()),
                              executed);
+          CountExecutedInstruction(current, block_counters);
         }
         bool any_active = false;
         bool all_waiting = true;
@@ -3095,13 +3149,14 @@ MachineResult Machine::Run(std::span<const std::byte> text,
           throw std::runtime_error("xcore machine: barrier deadlock");
         }
       }
-      return executed;
+      return ExecutedBlock{executed, block_counters};
     };
     if (options.cycle_mode) {
       const CycleTiming& timing = options.cycle;
       const uint64_t issue_width = std::max<uint64_t>(1u, timing.issue_width);
       uint64_t cycle = 0;
       uint64_t executed = 0;
+      MachineCounters counters;
       for (uint64_t linear_block = 0; linear_block < block_count;
            ++linear_block) {
         if (linear_block != 0) {
@@ -3238,12 +3293,14 @@ MachineResult Machine::Run(std::span<const std::byte> text,
                 ready[w] = cycle;
                 wave.pc += current.size_bytes;
                 ++executed;
+                ++counters.barriers;
               } else {
                 ExecuteInstruction(
                     current, wave, memory,
                     std::span<std::byte>(shared_memory.data(),
                                          shared_memory.size()),
                     executed);
+                CountExecutedInstruction(current, counters);
                 if (current.encoding_id == 4) {
                   sl_pending[w].push_back(cycle + timing.scalar_load_latency);
                 } else if (current.encoding_id == 11) {
@@ -3284,12 +3341,15 @@ MachineResult Machine::Run(std::span<const std::byte> text,
       }
       result.instructions_executed = executed;
       result.cycles_executed = cycle;
+      result.counters = counters;
     } else {
       const uint32_t workers = std::max<uint32_t>(1u, options.worker_threads);
       if (workers <= 1 || block_count <= 1) {
         for (uint64_t linear_block = 0; linear_block < block_count;
              ++linear_block) {
-          result.instructions_executed += run_block(linear_block);
+          const ExecutedBlock outcome = run_block(linear_block);
+          result.instructions_executed += outcome.executed;
+          result.counters.Add(outcome.counters);
         }
       } else {
         auto& pool = GlobalFunctionalWorkerPool::Instance();
@@ -3301,6 +3361,7 @@ MachineResult Machine::Run(std::span<const std::byte> text,
         std::mutex result_mutex;
         std::exception_ptr failure;
         uint64_t total_executed = 0;
+        MachineCounters total_counters;
         std::vector<std::future<void>> futures;
         futures.reserve(actual_workers);
         for (uint32_t worker = 0; worker < actual_workers; ++worker) {
@@ -3312,9 +3373,10 @@ MachineResult Machine::Run(std::span<const std::byte> text,
                 break;
               }
               try {
-                const uint64_t executed = run_block(index);
+                const ExecutedBlock outcome = run_block(index);
                 std::lock_guard<std::mutex> lock(result_mutex);
-                total_executed += executed;
+                total_executed += outcome.executed;
+                total_counters.Add(outcome.counters);
               } catch (...) {
                 failed.store(true, std::memory_order_relaxed);
                 std::lock_guard<std::mutex> lock(result_mutex);
@@ -3329,6 +3391,7 @@ MachineResult Machine::Run(std::span<const std::byte> text,
           future.get();
         }
         result.instructions_executed = total_executed;
+        result.counters.Add(total_counters);
         if (failure != nullptr) {
           std::rethrow_exception(failure);
         }

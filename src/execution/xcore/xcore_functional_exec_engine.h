@@ -35,6 +35,7 @@ struct MacaLaunchRequest {
   FunctionalExecutionConfig functional;
   MacaCycleTiming cycle;
   TraceSink* trace = nullptr;
+  uint64_t launch_index = 0;
 };
 
 /// Executes an mc device kernel through the native xcore functional machine.

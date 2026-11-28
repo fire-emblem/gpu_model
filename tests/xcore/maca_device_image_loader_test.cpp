@@ -8,6 +8,9 @@
 #include <string_view>
 #include <vector>
 
+#include "debug/trace/document.h"
+#include "debug/trace/event.h"
+#include "debug/trace/sink.h"
 #include "program/loader/maca_device_image_loader.h"
 #include "runtime/exec_engine/exec_engine.h"
 #include "runtime/maca_runtime/maca_runtime.h"
@@ -190,6 +193,79 @@ TEST(MacaRuntimeTest, LaunchesDeviceImageThroughModelRuntime) {
           << "mode=" << static_cast<int>(mode) << " index=" << index;
     }
   }
+}
+
+class RecordingTraceSink : public TraceSink {
+ public:
+  void OnEvent(const TraceEvent& event) override { events.push_back(event); }
+  void OnKernelSnapshot(const TraceKernelSnapshot& snapshot) override {
+    kernel = snapshot;
+    has_kernel = true;
+  }
+  void OnSummarySnapshot(const TraceSummarySnapshot& snapshot) override {
+    summary = snapshot;
+    has_summary = true;
+  }
+
+  std::vector<TraceEvent> events;
+  TraceKernelSnapshot kernel;
+  TraceSummarySnapshot summary;
+  bool has_kernel = false;
+  bool has_summary = false;
+};
+
+TEST(MacaRuntimeTest, EmitsOccupancyAndTraceSummary) {
+  constexpr uint32_t kElementCount = 1024;
+  RecordingTraceSink sink;
+  ExecEngine engine(&sink);
+  MacaRuntime runtime(&engine);
+  const std::vector<MacaKernel>& kernels = runtime.LoadModule(DeviceImagePath());
+  ASSERT_EQ(kernels.size(), 1u);
+
+  const uint64_t a = runtime.Malloc(kElementCount * sizeof(float));
+  const uint64_t b = runtime.Malloc(kElementCount * sizeof(float));
+  const uint64_t c = runtime.Malloc(kElementCount * sizeof(float));
+  std::vector<float> host(kElementCount, 1.0f);
+  runtime.CopyToDevice(a, std::span<const float>(host));
+  runtime.CopyToDevice(b, std::span<const float>(host));
+
+  KernelArgPack args;
+  args.PushU64(a);
+  args.PushU64(b);
+  args.PushU64(c);
+  args.PushU32(kElementCount);
+
+  const LaunchResult result = runtime.LaunchKernel(
+      kernels.front(),
+      LaunchConfig{.grid_dim_x = 4, .block_dim_x = 256}, args,
+      ExecutionMode::Functional);
+  ASSERT_TRUE(result.ok) << result.error_message;
+
+  ASSERT_TRUE(sink.has_kernel);
+  EXPECT_EQ(sink.kernel.kernel_name, "_Z6vecAddPKfS0_Pfi");
+  EXPECT_EQ(sink.kernel.grid_dim_x, 4u);
+  EXPECT_EQ(sink.kernel.block_dim_x, 256u);
+  EXPECT_EQ(sink.kernel.kernel_vgpr_count, 8u);
+  EXPECT_EQ(sink.kernel.kernel_sgpr_count, 12u);
+  EXPECT_GT(sink.kernel.theoretical_max_waves_per_peu, 0u);
+  EXPECT_GT(sink.kernel.theoretical_max_blocks_per_ap, 0u);
+  EXPECT_GE(sink.kernel.theoretical_occupancy_pct, 0.0f);
+
+  ASSERT_TRUE(sink.has_summary);
+  EXPECT_EQ(sink.summary.kernel_status, "PASS");
+  EXPECT_GT(sink.summary.gpu_tot_sim_cycle, 0u);
+  EXPECT_EQ(sink.summary.gpu_tot_sim_insn, result.stats.instructions_issued);
+
+  bool saw_launch_event = false;
+  bool saw_block_event = false;
+  for (const TraceEvent& event : sink.events) {
+    saw_launch_event = saw_launch_event || event.kind == TraceEventKind::Launch;
+    saw_block_event = saw_block_event || event.kind == TraceEventKind::BlockPlaced;
+  }
+  EXPECT_TRUE(saw_launch_event);
+  EXPECT_TRUE(saw_block_event);
+  EXPECT_EQ(result.stats.memory_ops > 0, true);
+  EXPECT_GT(result.stats.global_loads, 0u);
 }
 
 TEST(MacaRuntimeTest, CycleModeHonorsMemoryLatencyModel) {

@@ -80,7 +80,8 @@ class MacaRuntime {
   LaunchResult LaunchKernel(const MacaKernel& kernel, LaunchConfig config,
                             const KernelArgPack& args,
                             ExecutionMode mode = ExecutionMode::Functional,
-                            TraceSink* trace = nullptr);
+                            TraceSink* trace = nullptr,
+                            uint64_t launch_index = 0);
 
   MemorySystem& memory();
   const MemorySystem& memory() const;

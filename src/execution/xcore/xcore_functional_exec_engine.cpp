@@ -76,7 +76,38 @@ LaunchResult XcoreFunctionalExecEngine::Run(const MacaLaunchRequest& request,
   result.end_cycle = result.begin_cycle + result.total_cycles;
   result.stats.instructions_issued = machine_result.instructions_executed;
   result.stats.wave_steps = machine_result.instructions_executed;
-  result.stats.wave_exits = machine_result.instructions_executed == 0 ? 0 : 1;
+  result.stats.memory_ops = machine_result.counters.memory_ops;
+  result.stats.global_loads = machine_result.counters.global_loads;
+  result.stats.global_stores = machine_result.counters.global_stores;
+  result.stats.shared_loads = machine_result.counters.shared_loads;
+  result.stats.shared_stores = machine_result.counters.shared_stores;
+  result.stats.constant_loads = machine_result.counters.scalar_loads;
+  result.stats.barriers = machine_result.counters.barriers;
+  result.stats.wave_exits = machine_result.counters.wave_exits;
+
+  ProgramCycleStats program_stats;
+  program_stats.total_cycles = result.total_cycles;
+  program_stats.instructions_executed = machine_result.instructions_executed;
+  program_stats.issued_instructions = machine_result.instructions_executed;
+  program_stats.executed_instructions = machine_result.instructions_executed;
+  program_stats.global_loads = machine_result.counters.global_loads;
+  program_stats.global_stores = machine_result.counters.global_stores;
+  program_stats.shared_loads = machine_result.counters.shared_loads;
+  program_stats.shared_stores = machine_result.counters.shared_stores;
+  program_stats.scalar_loads = machine_result.counters.scalar_loads;
+  program_stats.sync_insts = machine_result.counters.barriers;
+  const uint64_t blocks = static_cast<uint64_t>(request.config.grid_dim_x) *
+                          request.config.grid_dim_y *
+                          request.config.grid_dim_z;
+  const uint64_t threads = static_cast<uint64_t>(request.config.block_dim_x) *
+                           request.config.block_dim_y *
+                           request.config.block_dim_z;
+  const uint64_t waves_per_block = std::max<uint64_t>(1, (threads + 63u) / 64u);
+  program_stats.waves_launched =
+      static_cast<uint32_t>(blocks * waves_per_block);
+  program_stats.waves_completed =
+      result.ok ? program_stats.waves_launched : 0;
+  result.program_cycle_stats = program_stats;
   return result;
 }
 

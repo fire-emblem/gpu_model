@@ -63,12 +63,36 @@ struct RunOptions {
   CycleTiming cycle{};
 };
 
+/// Per-launch execution counters (trace/occupancy/stats consumers).
+struct MachineCounters {
+  uint64_t memory_ops = 0;
+  uint64_t global_loads = 0;
+  uint64_t global_stores = 0;
+  uint64_t shared_loads = 0;
+  uint64_t shared_stores = 0;
+  uint64_t scalar_loads = 0;
+  uint64_t barriers = 0;
+  uint64_t wave_exits = 0;
+
+  void Add(const MachineCounters& other) {
+    memory_ops += other.memory_ops;
+    global_loads += other.global_loads;
+    global_stores += other.global_stores;
+    shared_loads += other.shared_loads;
+    shared_stores += other.shared_stores;
+    scalar_loads += other.scalar_loads;
+    barriers += other.barriers;
+    wave_exits += other.wave_exits;
+  }
+};
+
 struct MachineResult {
   bool ok = true;
   std::string error;
   uint64_t instructions_executed = 0;
   /// Model cycles consumed by the last run (cycle_mode only).
   uint64_t cycles_executed = 0;
+  MachineCounters counters;
 };
 
 /// Functional MAP500 kernel executor for the xcore1000 subset.
