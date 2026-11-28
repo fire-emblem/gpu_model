@@ -288,7 +288,7 @@ mxcc / host app
 ```text
 MacaDeviceImageLoaderTest + MacaRuntimeTest: 14/14 PASS
 xcore focused tests (loader/runtime/decode/execution/operand/examples): 29/29 PASS
-model-backed MC API tests (ctest -R mc_api): 3/3 PASS (memory, moduleload, implicit vectoradd)
+model-backed MC API tests (ctest -R mc_api): 4/4 PASS (memory, moduleload, implicit vectoradd, streams)
 examples 01-04 run.sh + mxcc pipeline: PASS
 full gpu_model_tests: 988 tests / 147 suites, 980 PASSED, 8 SKIPPED, 0 FAILED
 ```

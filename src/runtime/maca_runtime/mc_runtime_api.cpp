@@ -549,6 +549,11 @@ mcError_t mcStreamSynchronize(mcStream_t stream) {
 
 mcError_t mcDeviceSynchronize(void) { return mcSuccess; }
 
+mcError_t mcDeviceReset(void) {
+  State().runtime.model_runtime().Reset();
+  return mcSuccess;
+}
+
 mcError_t mcModuleLoad(mcModule_t* module, const char* fname) {
   if (module == nullptr || fname == nullptr) {
     return Fail(mcErrorInvalidValue);
