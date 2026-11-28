@@ -246,6 +246,29 @@ const MacaKernel* FindRegisteredKernel(const McFatbinHandle& fatbin,
   return nullptr;
 }
 
+mcError_t LoadModuleFromImage(mcModule_t* module, const void* image) {
+  if (module == nullptr || image == nullptr) {
+    return Fail(mcErrorInvalidValue);
+  }
+  const size_t extent = DeviceImageExtent(image);
+  if (extent == 0) {
+    return Fail(mcErrorInvalidValue);
+  }
+  try {
+    auto handle = std::make_unique<McModuleHandle>();
+    MacaDeviceImageLoader loader;
+    handle->kernels = loader.LoadFromBytes(
+        std::span<const std::byte>(static_cast<const std::byte*>(image),
+                                   extent),
+        "<module-image>");
+    *module = reinterpret_cast<mcModule_t>(handle.get());
+    State().modules.push_back(std::move(handle));
+  } catch (const std::exception&) {
+    return Fail(mcErrorInvalidValue);
+  }
+  return mcSuccess;
+}
+
 bool TakeFromConfig(void** extra, void** buffer, size_t* buffer_size) {
   if (extra == nullptr) {
     return false;
@@ -362,8 +385,10 @@ mcError_t mcGetDevice(int* device_id) {
 }
 
 mcError_t mcSetDevice(int device_id) {
-  if (!State().runtime.model_runtime().SetDevice(device_id)) {
-    return Fail(mcErrorInvalidValue);
+  const int count = State().runtime.model_runtime().GetDeviceCount();
+  if (device_id < 0 || device_id >= count ||
+      !State().runtime.model_runtime().SetDevice(device_id)) {
+    return Fail(mcErrorInvalidDevice);
   }
   return mcSuccess;
 }
@@ -405,6 +430,126 @@ mcError_t mcGetDeviceProperties(mcDeviceProp_t* prop, int device_id) {
   prop->asyncEngineCount = props.async_engine_count;
   prop->maxThreadsPerMultiProcessor = props.max_threads_per_multiprocessor;
   prop->computeMode = 0;
+  return mcSuccess;
+}
+
+mcError_t mcDeviceGetName(char* name, int len, mcDevice_t device) {
+  if (name == nullptr || len <= 0) {
+    return Fail(mcErrorInvalidValue);
+  }
+  const RuntimeDeviceProperties props =
+      State().runtime.model_runtime().GetDeviceProperties(device);
+  std::snprintf(name, static_cast<size_t>(len), "%s", props.name.c_str());
+  return mcSuccess;
+}
+
+mcError_t mcDeviceGetAttribute(int* value, enum mcDeviceAttribute_t attr,
+                               int device_id) {
+  if (value == nullptr) {
+    return Fail(mcErrorInvalidValue);
+  }
+  const RuntimeDeviceProperties props =
+      State().runtime.model_runtime().GetDeviceProperties(device_id);
+  switch (attr) {
+    case mcDeviceAttributeWarpSize:
+      *value = props.warp_size;
+      break;
+    case mcDeviceAttributeMaxThreadsPerBlock:
+      *value = props.max_threads_per_block;
+      break;
+    case mcDeviceAttributeMaxBlockDimX:
+      *value = props.max_threads_dim[0];
+      break;
+    case mcDeviceAttributeMaxBlockDimY:
+      *value = props.max_threads_dim[1];
+      break;
+    case mcDeviceAttributeMaxBlockDimZ:
+      *value = props.max_threads_dim[2];
+      break;
+    case mcDeviceAttributeMaxGridDimX:
+      *value = props.max_grid_size[0];
+      break;
+    case mcDeviceAttributeMaxGridDimY:
+      *value = props.max_grid_size[1];
+      break;
+    case mcDeviceAttributeMaxGridDimZ:
+      *value = props.max_grid_size[2];
+      break;
+    case mcDeviceAttributeMaxSharedMemoryPerBlock:
+      *value = static_cast<int>(props.shared_mem_per_block);
+      break;
+    case mcDeviceAttributeMaxSharedMemoryPerMultiprocessor:
+      *value = static_cast<int>(props.max_shared_mem_per_multiprocessor);
+      break;
+    case mcDeviceAttributeTotalConstantMemory:
+      *value = static_cast<int>(props.total_const_mem);
+      break;
+    case mcDeviceAttributeMaxRegistersPerBlock:
+      *value = props.regs_per_block;
+      break;
+    case mcDeviceAttributeMaxRegistersPerMultiprocessor:
+      *value = props.regs_per_multiprocessor;
+      break;
+    case mcDeviceAttributeClockRate:
+      *value = props.clock_rate_khz;
+      break;
+    case mcDeviceAttributeMemoryClockRate:
+      *value = props.memory_clock_rate_khz;
+      break;
+    case mcDeviceAttributeMemoryBusWidth:
+      *value = props.memory_bus_width_bits;
+      break;
+    case mcDeviceAttributeL2CacheSize:
+      *value = props.l2_cache_size;
+      break;
+    case mcDeviceAttributeMultiProcessorCount:
+      *value = props.multi_processor_count;
+      break;
+    case mcDeviceAttributeMaxThreadsPerMultiProcessor:
+      *value = props.max_threads_per_multiprocessor;
+      break;
+    case mcDeviceAttributeAsyncEngineCount:
+      *value = props.async_engine_count;
+      break;
+    case mcDeviceAttributeIntegrated:
+      *value = props.integrated;
+      break;
+    case mcDeviceAttributeCanMapHostMemory:
+      *value = props.can_map_host_memory;
+      break;
+    case mcDeviceAttributeComputeMode:
+      *value = 0;
+      break;
+    case mcDeviceAttributeConcurrentKernels:
+      *value = props.concurrent_kernels;
+      break;
+    case mcDeviceAttributeEccEnabled:
+      *value = 0;
+      break;
+    case mcDeviceAttributeUnifiedAddressing:
+      *value = props.unified_addressing;
+      break;
+    case mcDeviceAttributeManagedMemory:
+      *value = props.managed_memory;
+      break;
+    case mcDeviceAttributeConcurrentManagedAccess:
+      *value = props.concurrent_managed_access;
+      break;
+    case mcDeviceAttributeCooperativeLaunch:
+      *value = props.cooperative_launch;
+      break;
+    case mcDeviceAttributeComputeCapabilityMajor:
+      *value = props.compute_capability_major;
+      break;
+    case mcDeviceAttributeComputeCapabilityMinor:
+      *value = props.compute_capability_minor;
+      break;
+    case mcDeviceAttributeMaxPitch:
+      *value = 0;
+      break;
+    default:
+      return Fail(mcErrorInvalidValue);
+  }
   return mcSuccess;
 }
 
@@ -529,6 +674,12 @@ mcError_t mcMemset(void* dst, int value, size_t size_bytes) {
   return mcSuccess;
 }
 
+mcError_t mcMemsetAsync(void* dst, int value, size_t size_bytes,
+                        mcStream_t stream) {
+  (void)stream;
+  return mcMemset(dst, value, size_bytes);
+}
+
 mcError_t mcStreamCreate(mcStream_t* stream) {
   if (stream == nullptr) {
     return Fail(mcErrorInvalidValue);
@@ -569,6 +720,14 @@ mcError_t mcModuleLoad(mcModule_t* module, const char* fname) {
     return Fail(mcErrorFileNotFound);
   }
   return mcSuccess;
+}
+
+mcError_t mcModuleLoadData(mcModule_t* module, const void* image) {
+  return LoadModuleFromImage(module, image);
+}
+
+mcError_t mcModuleLoadFatBinary(mcModule_t* module, const void* fatbin) {
+  return LoadModuleFromImage(module, fatbin);
 }
 
 mcError_t mcModuleUnload(mcModule_t module) {

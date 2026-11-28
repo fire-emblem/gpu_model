@@ -172,7 +172,8 @@ gpu_model_enable_warnings_no_error(gpu_model_tests)
 
 # Model-backed MC runtime API tests (adapted from mcruntime runtime_api tests).
 if(TARGET gpu_model_mc_runtime)
-  foreach(mc_test IN ITEMS mc_api_memory_test mc_api_moduleload_test)
+  foreach(mc_test IN ITEMS mc_api_memory_test mc_api_moduleload_test
+      mc_api_device_test mc_api_fatbin_module_test)
     add_executable(gpu_model_${mc_test} maca_api/${mc_test}.cpp)
     target_include_directories(gpu_model_${mc_test} SYSTEM PRIVATE
       "${GPU_MODEL_MACA_INCLUDE_DIR}"
