@@ -31,12 +31,7 @@ LaunchResult XcoreFunctionalExecEngine::Run(const MacaLaunchRequest& request,
   run_options.trace = request.trace;
   if (request.mode == ExecutionMode::Cycle) {
     run_options.cycle_mode = true;
-    run_options.cycle.global_memory_latency = request.cycle.global_memory_latency;
-    run_options.cycle.scalar_load_latency = request.cycle.scalar_load_latency;
-    run_options.cycle.shared_memory_latency = request.cycle.shared_memory_latency;
-    run_options.cycle.barrier_cycles = request.cycle.barrier_cycles;
-    run_options.cycle.block_launch_cycles = request.cycle.block_launch_cycles;
-    run_options.cycle.issue_width = request.cycle.issue_width;
+    run_options.cycle = request.cycle;
   } else if (request.functional.mode ==
              FunctionalExecutionMode::MultiThreaded) {
     run_options.worker_threads =

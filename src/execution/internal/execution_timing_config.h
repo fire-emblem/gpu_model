@@ -16,6 +16,8 @@ struct CycleTimingConfig {
   std::optional<ArchitecturalIssuePolicy> issue_policy;
   EligibleWaveSelectionPolicy eligible_wave_selection_policy =
       EligibleWaveSelectionPolicy::RoundRobin;
+  /// Instructions a block may issue per model cycle.
+  uint32_t issue_width = 1;
 };
 
 }  // namespace gpu_model

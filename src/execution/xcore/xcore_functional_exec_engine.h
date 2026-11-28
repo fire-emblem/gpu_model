@@ -6,6 +6,7 @@
 #include "runtime/exec_engine/launch_result.h"
 #include "utils/config/execution_mode.h"
 #include "utils/config/launch_config.h"
+#include "xcore/xcore_machine.h"
 
 namespace gpu_model {
 
@@ -17,15 +18,9 @@ struct MacaKernelAddresses {
   uint64_t kernarg = 0;
 };
 
-/// Model-cycle timing knobs for the xcore cycle engine.
-struct MacaCycleTiming {
-  uint64_t global_memory_latency = 40;
-  uint64_t scalar_load_latency = 8;
-  uint64_t shared_memory_latency = 8;
-  uint64_t barrier_cycles = 1;
-  uint64_t block_launch_cycles = 0;
-  uint32_t issue_width = 1;
-};
+/// Model-cycle timing knobs for the xcore cycle engine. The engine keeps a
+/// single definition so issue/latency knobs cannot drift between layers.
+using MacaCycleTiming = xcore::CycleTiming;
 
 struct MacaLaunchRequest {
   const MacaKernel* kernel = nullptr;

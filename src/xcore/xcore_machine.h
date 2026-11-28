@@ -42,6 +42,16 @@ struct KernelAddresses {
   bool skip_zero_padding = false;
 };
 
+/// Per-class issue limits per model cycle (0 disables the class).
+struct CycleIssueLimits {
+  uint32_t branch = 1;
+  uint32_t scalar = 1;
+  uint32_t vector_alu = 1;
+  uint32_t vector_memory = 1;
+  uint32_t shared_memory = 1;
+  uint32_t special = 1;
+};
+
 /// Cycle-mode timing knobs (model cycles: relative ordering, not wall time).
 struct CycleTiming {
   /// Latency of GVM loads/stores/atomics (LDG/STG/GVM) in model cycles.
@@ -56,6 +66,16 @@ struct CycleTiming {
   uint64_t block_launch_cycles = 0;
   /// Instructions issued per block per model cycle.
   uint32_t issue_width = 1;
+  /// Minimum gap between two issues by the same wave, by instruction class.
+  uint64_t scalar_alu_issue_cycles = 1;
+  uint64_t vector_alu_issue_cycles = 1;
+  uint64_t scalar_memory_issue_cycles = 1;
+  uint64_t vector_memory_issue_cycles = 1;
+  uint64_t local_data_share_issue_cycles = 1;
+  uint64_t branch_issue_cycles = 1;
+  uint64_t special_issue_cycles = 1;
+  /// Per-class issue slots per model cycle.
+  CycleIssueLimits issue_limits{};
 };
 
 /// Execution strategy for the machine.

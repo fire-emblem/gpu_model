@@ -50,6 +50,8 @@ class ExecEngine {
   void SetCycleIssueLimits(const ArchitecturalIssueLimits& limits);
   void SetCycleIssuePolicy(const ArchitecturalIssuePolicy& policy);
   void SetCycleEligibleWaveSelectionPolicy(EligibleWaveSelectionPolicy policy);
+  /// Instructions a block may issue per model cycle (cycle mode).
+  void SetCycleIssueWidth(uint32_t issue_width);
   void SetFunctionalExecutionConfig(FunctionalExecutionConfig config);
   void SetFunctionalExecutionMode(FunctionalExecutionMode mode);
   const FunctionalExecutionConfig& functional_execution_config() const;

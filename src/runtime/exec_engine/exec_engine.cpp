@@ -50,6 +50,7 @@ class ExecEngineImpl {
   void SetCycleEligibleWaveSelectionPolicy(EligibleWaveSelectionPolicy policy) {
     cycle_timing_overrides_.eligible_wave_selection_policy = policy;
   }
+  void SetCycleIssueWidth(uint32_t issue_width);
   void SetFunctionalExecutionConfig(FunctionalExecutionConfig config) {
     functional_execution_config_ = config;
   }
@@ -129,6 +130,10 @@ void ExecEngineImpl::SetIssueCycleClassOverrides(const IssueCycleClassOverridesS
   cycle_timing_overrides_.issue_cycle_class_overrides = overrides;
 }
 
+void ExecEngineImpl::SetCycleIssueWidth(uint32_t issue_width) {
+  cycle_timing_overrides_.issue_width = issue_width;
+}
+
 void ExecEngineImpl::SetIssueCycleOpOverrides(const IssueCycleOpOverridesSpec& overrides) {
   cycle_timing_overrides_.issue_cycle_op_overrides = overrides;
 }
@@ -143,6 +148,10 @@ void ExecEngine::SetCycleIssuePolicy(const ArchitecturalIssuePolicy& policy) {
 
 void ExecEngine::SetCycleEligibleWaveSelectionPolicy(EligibleWaveSelectionPolicy policy) {
   impl_->SetCycleEligibleWaveSelectionPolicy(policy);
+}
+
+void ExecEngine::SetCycleIssueWidth(uint32_t issue_width) {
+  impl_->SetCycleIssueWidth(issue_width);
 }
 
 LaunchResult ExecEngineImpl::LaunchMacaKernel(const MacaLaunchRequest& request) {
@@ -199,13 +208,32 @@ LaunchResult ExecEngineImpl::LaunchMacaKernel(const MacaLaunchRequest& request) 
   if (request.mode == ExecutionMode::Cycle) {
     if (spec) {
       const CycleTimingConfig timing = ResolveCycleTimingConfig(*spec);
+      const IssueCycleClassOverridesSpec& classes =
+          timing.issue_cycle_class_overrides;
       configured.cycle.global_memory_latency = timing.cache_model.dram_latency;
       configured.cycle.scalar_load_latency = timing.cache_model.l1_hit_latency;
       configured.cycle.shared_memory_latency = timing.cache_model.l1_hit_latency;
       configured.cycle.barrier_cycles = 1;
       configured.cycle.block_launch_cycles =
           timing.launch_timing.block_launch_cycles;
-      configured.cycle.issue_width = 1;
+      configured.cycle.issue_width = timing.issue_width;
+      configured.cycle.scalar_alu_issue_cycles =
+          classes.scalar_alu.value_or(1);
+      configured.cycle.vector_alu_issue_cycles =
+          classes.vector_alu.value_or(1);
+      configured.cycle.scalar_memory_issue_cycles =
+          classes.scalar_memory.value_or(1);
+      configured.cycle.vector_memory_issue_cycles =
+          classes.vector_memory.value_or(1);
+      configured.cycle.branch_issue_cycles = classes.branch.value_or(1);
+      configured.cycle.issue_limits = xcore::CycleIssueLimits{
+          .branch = timing.issue_limits.branch,
+          .scalar = timing.issue_limits.scalar_alu_or_memory,
+          .vector_alu = timing.issue_limits.vector_alu,
+          .vector_memory = timing.issue_limits.vector_memory,
+          .shared_memory = timing.issue_limits.local_data_share,
+          .special = timing.issue_limits.special,
+      };
     }
   }
 

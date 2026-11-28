@@ -16,12 +16,13 @@ W7 删除，本文不再为它们提供过滤命令。所有命令使用 `dev-fa
 | `tests/xcore/shared_memory_test.cpp` | 动态 shared + 全局 work-item 索引（`SSHL*_ADD_U32` 移位加）跨 block 回归 | P0 |
 | `tests/xcore/fma_test.cpp` | FMA_F32/FMAC_F32 单次舍入；mxcc remquof 软件序列逐位对齐主机 | P0 |
 | `tests/xcore/atomic_test.cpp` | atomicAdd 返回值目标、64 位 MAD_U32 地址、cmpswap 操作数顺序；SVM 风格主机映射哈希表 | P0 |
+| `tests/xcore/cycle_timing_test.cpp` | cycle 发射间隔、issue width、依赖记分牌与 functional/cycle 等价 | P0 |
 | `tests/xcore/example_kernels_test.cpp` | fma-loop / shared-reverse / atomic-reduction 示例执行 | P0 |
 | `tests/xcore/generic_execution_test.cpp` | generic 向量 ALU、宽 global store、通用执行路径 | P1 |
 
 ```bash
 ./build-ninja/tests/gpu_model_tests \
-  --gtest_filter='DecodeCoverageTest.*:ExecutionCoverageTest.*:OperandCoverageTest.*:VecaddTest.*:SharedMemoryTest.*:FmaTest.*:AtomicTest.*:ExampleKernelsTest.*:GenericExecutionTest.*'
+  --gtest_filter='DecodeCoverageTest.*:ExecutionCoverageTest.*:OperandCoverageTest.*:VecaddTest.*:SharedMemoryTest.*:FmaTest.*:AtomicTest.*:CycleTimingTest.*:ExampleKernelsTest.*:GenericExecutionTest.*'
 ```
 
 ## 2. MACA runtime（loader + MacaRuntime + 模式/cycle/trace）
@@ -142,17 +143,17 @@ cmpswap 的 `src/cmp` 操作数顺序）。剩余 2 项均为非目标：设备�
 
 | 分类 | 套件数 | 用例数 |
 |------|--------|--------|
-| xcore ISA + MACA runtime | 11 | 39 |
+| xcore ISA + MACA runtime | 12 | 42 |
 | arch + occupancy | 8 | 44 |
 | ISA table + mapper | 2 | 16 |
-| **总计（`gpu_model_tests`）** | **21** | **99** |
+| **总计（`gpu_model_tests`）** | **22** | **102** |
 | MC API ctest | 7 | 7 |
 
 > 旧后端的 runtime 兼容层/ld_preload、instruction/execution/state/cycle/loader/program/
 > validation 套件、trace/timeline 套件与 IssueConfig 已随 W7 删除，不再提供 gtest
 > 过滤命令；当前覆盖由第 1-6 节承担。
 
-当前基线（2026-11-28）：`gpu_model_tests` 99/99 通过；`ctest -R mc_api` 7/7；
+当前基线（2026-11-29）：`gpu_model_tests` 102/102 通过；`ctest -R mc_api` 7/7；
 `gpu_model_examples_demo`（01-04 fixtures）4/4 PASS；CTS smoke 24/26。
 
 ---

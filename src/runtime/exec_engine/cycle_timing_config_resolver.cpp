@@ -73,6 +73,9 @@ CycleTimingConfig ResolveCycleTimingConfigWithOverrides(
   if (overrides.eligible_wave_selection_policy.has_value()) {
     config.eligible_wave_selection_policy = *overrides.eligible_wave_selection_policy;
   }
+  if (overrides.issue_width.has_value()) {
+    config.issue_width = *overrides.issue_width;
+  }
   if (has_issue_policy_override) {
     config.issue_policy = *overrides.issue_policy;
     config.issue_limits = overrides.issue_policy->type_limits;

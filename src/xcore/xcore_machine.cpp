@@ -31,6 +31,238 @@ namespace {
 
 constexpr uint32_t kMaxStepsPerWave = 1u << 20;
 
+/// Instruction classes used by the cycle model for issue cadence and limits.
+enum class IssueClass : uint8_t {
+  Branch = 0,
+  Scalar = 1,
+  VectorAlu = 2,
+  VectorMemory = 3,
+  SharedMemory = 4,
+  Special = 5,
+};
+
+constexpr size_t kIssueClassCount = 6;
+
+struct InstructionTiming {
+  IssueClass issue_class = IssueClass::VectorAlu;
+  /// Minimum gap before the same wave may issue again.
+  uint64_t issue_cycles = 1;
+  /// Cycles from issue until destination registers are readable; 0 means the
+  /// instruction produces no tracked register result.
+  uint64_t result_latency = 0;
+};
+
+/// Per-wave register scoreboard: the model cycle at which each register's
+/// pending write becomes readable. Functional semantics are unchanged; only
+/// issue eligibility uses these times.
+struct WaveScoreboard {
+  std::array<uint64_t, 128> scalar_ready{};
+  std::array<uint64_t, 256> vector_ready{};
+};
+
+template <typename Fn>
+void ForEachRegister(const DecodedOperand& operand, Fn&& fn) {
+  const uint32_t count = std::max<uint32_t>(1, operand.register_count);
+  switch (operand.kind) {
+    case DecodedOperandKind::VectorReg:
+      for (uint32_t index = 0; index < count; ++index) {
+        fn(true, operand.index + index);
+      }
+      break;
+    case DecodedOperandKind::ScalarReg:
+      for (uint32_t index = 0; index < count; ++index) {
+        fn(false, operand.index + index);
+      }
+      break;
+    default:
+      break;
+  }
+}
+
+/// Classifies operands as sources/destinations. Memory operations use a
+/// synthesized operand layout, so their roles come from the memory kind and
+/// the atomic return flag; other instructions use the golden metadata roles
+/// when the decoded list aligns with it.
+template <typename SourceFn, typename DestFn>
+void ForEachOperandAccess(const DecodedInstruction& instruction,
+                          SourceFn&& on_source, DestFn&& on_dest) {
+  const XcoreOpcodeInfoDef& info = *instruction.info;
+  const auto& operands = instruction.operands;
+  const bool has_dest =
+      !operands.empty() &&
+      (operands[0].kind == DecodedOperandKind::VectorReg ||
+       operands[0].kind == DecodedOperandKind::ScalarReg ||
+       operands[0].kind == DecodedOperandKind::MaskReg);
+  if (info.is_memory) {
+    const bool load = info.memory_kind == "Load";
+    const bool atomic_returns =
+        info.is_atomic &&
+        (instruction.encoding_id == 11 ? info.atomic_return
+                                       : instruction.atomic_returns);
+    const size_t first_source = (load || atomic_returns) ? 1u : 0u;
+    if (load || atomic_returns) {
+      if (has_dest) {
+        on_dest(operands[0]);
+      }
+    }
+    for (size_t index = first_source; index < operands.size(); ++index) {
+      on_source(operands[index]);
+    }
+    return;
+  }
+  if (info.operands.size() == operands.size()) {
+    for (size_t index = 0; index < operands.size(); ++index) {
+      switch (info.operands[index].role) {
+        case XcoreOperandRole::Dest:
+          on_dest(operands[index]);
+          break;
+        case XcoreOperandRole::Source:
+        case XcoreOperandRole::Constant:
+          on_source(operands[index]);
+          break;
+      }
+    }
+    return;
+  }
+  if (has_dest) {
+    on_dest(operands[0]);
+  }
+  for (size_t index = has_dest ? 1u : 0u; index < operands.size(); ++index) {
+    on_source(operands[index]);
+  }
+}
+
+/// FMAC reads its destination as the accumulator.
+bool ReadsDestination(const DecodedInstruction& instruction) {
+  return instruction.opcode == Opcode::FMAC_F32 ||
+         instruction.mnemonic.find("FMAC") != std::string_view::npos;
+}
+
+uint64_t SourceReadyCycle(const DecodedInstruction& instruction,
+                          const WaveScoreboard& scoreboard) {
+  uint64_t ready = 0;
+  const auto include = [&](const DecodedOperand& operand) {
+    ForEachRegister(operand, [&](bool vector, uint32_t index) {
+      if (vector) {
+        if (index < scoreboard.vector_ready.size()) {
+          ready = std::max(ready, scoreboard.vector_ready[index]);
+        }
+      } else if (index < scoreboard.scalar_ready.size()) {
+        ready = std::max(ready, scoreboard.scalar_ready[index]);
+      }
+    });
+  };
+  ForEachOperandAccess(instruction, include, [](const DecodedOperand&) {});
+  if (ReadsDestination(instruction)) {
+    ForEachOperandAccess(instruction, [](const DecodedOperand&) {}, include);
+  }
+  return ready;
+}
+
+void MarkDestReady(const DecodedInstruction& instruction, uint64_t ready_at,
+                   WaveScoreboard& scoreboard) {
+  ForEachOperandAccess(instruction, [](const DecodedOperand&) {},
+                       [&](const DecodedOperand& operand) {
+                         ForEachRegister(operand, [&](bool vector, uint32_t index) {
+                           if (vector) {
+                             if (index < scoreboard.vector_ready.size()) {
+                               scoreboard.vector_ready[index] = ready_at;
+                             }
+                           } else if (index < scoreboard.scalar_ready.size()) {
+                             scoreboard.scalar_ready[index] = ready_at;
+                           }
+                         });
+                       });
+}
+
+InstructionTiming ResolveInstructionTiming(const DecodedInstruction& instruction,
+                                           const CycleTiming& timing) {
+  const XcoreOpcodeInfoDef& info = *instruction.info;
+  InstructionTiming result;
+  auto clamp_issue = [](uint64_t cycles) {
+    return std::max<uint64_t>(1, cycles);
+  };
+  if (instruction.encoding_id == 4) {
+    result.issue_class = IssueClass::Scalar;
+    result.issue_cycles = clamp_issue(timing.scalar_memory_issue_cycles);
+    if (info.memory_kind == "Load") {
+      result.result_latency = timing.scalar_load_latency;
+    }
+    return result;
+  }
+  if (instruction.encoding_id == 11) {
+    result.issue_class = IssueClass::SharedMemory;
+    result.issue_cycles = clamp_issue(timing.local_data_share_issue_cycles);
+    if (info.memory_kind == "Load" ||
+        (info.is_atomic && info.atomic_return)) {
+      result.result_latency = timing.shared_memory_latency;
+    }
+    return result;
+  }
+  if (instruction.encoding_id == 12) {
+    result.issue_class = IssueClass::VectorMemory;
+    result.issue_cycles = clamp_issue(timing.vector_memory_issue_cycles);
+    const bool atomic_returns =
+        info.is_atomic && instruction.atomic_returns;
+    if (info.memory_kind == "Load" || atomic_returns) {
+      result.result_latency = timing.global_memory_latency;
+    }
+    return result;
+  }
+  if (info.is_branch || info.opcode_class == XcoreOpcodeClass::Branch ||
+      info.opcode_class == XcoreOpcodeClass::Call) {
+    result.issue_class = IssueClass::Branch;
+    result.issue_cycles = clamp_issue(timing.branch_issue_cycles);
+    return result;
+  }
+  if (info.opcode_class == XcoreOpcodeClass::Special ||
+      info.opcode_class == XcoreOpcodeClass::Control ||
+      info.opcode_class == XcoreOpcodeClass::Barrier ||
+      info.opcode_class == XcoreOpcodeClass::Arrive ||
+      info.opcode_class == XcoreOpcodeClass::Timer ||
+      info.opcode_class == XcoreOpcodeClass::CacheControl) {
+    result.issue_class = IssueClass::Special;
+    result.issue_cycles = clamp_issue(timing.special_issue_cycles);
+    result.result_latency = result.issue_cycles;
+    return result;
+  }
+  const bool scalar_destination =
+      !instruction.operands.empty() &&
+      instruction.operands[0].kind == DecodedOperandKind::ScalarReg;
+  result.issue_class =
+      scalar_destination ? IssueClass::Scalar : IssueClass::VectorAlu;
+  result.issue_cycles =
+      clamp_issue(scalar_destination ? timing.scalar_alu_issue_cycles
+                                     : timing.vector_alu_issue_cycles);
+  result.result_latency = result.issue_cycles;
+  return result;
+}
+
+uint32_t IssueLimitForClass(const CycleIssueLimits& limits, IssueClass cls) {
+  uint32_t limit = 1;
+  switch (cls) {
+    case IssueClass::Branch:
+      limit = limits.branch;
+      break;
+    case IssueClass::Scalar:
+      limit = limits.scalar;
+      break;
+    case IssueClass::VectorAlu:
+      limit = limits.vector_alu;
+      break;
+    case IssueClass::VectorMemory:
+      limit = limits.vector_memory;
+      break;
+    case IssueClass::SharedMemory:
+      limit = limits.shared_memory;
+      break;
+    case IssueClass::Special:
+      limit = limits.special;
+      break;
+  }
+  return std::max<uint32_t>(1, limit);
+}
+
 struct WaveState {
   std::array<uint64_t, 128> s{};
   std::array<std::array<uint64_t, 64>, 256> r{};
@@ -3331,6 +3563,7 @@ MachineResult Machine::Run(std::span<const std::byte> text,
         std::vector<std::deque<uint64_t>> gvm_pending(waves_per_block);
         std::vector<std::deque<uint64_t>> sl_pending(waves_per_block);
         std::vector<std::deque<uint64_t>> bsm_pending(waves_per_block);
+        std::vector<WaveScoreboard> scoreboards(waves_per_block);
         for (uint32_t wave_id = 0; wave_id < waves_per_block; ++wave_id) {
           WaveState& wave = waves[wave_id];
           const uint64_t first_thread = static_cast<uint64_t>(wave_id) * 64u;
@@ -3409,6 +3642,8 @@ MachineResult Machine::Run(std::span<const std::byte> text,
             continue;
           }
           bool issued_any = false;
+          bool limited_only = false;
+          std::array<uint32_t, kIssueClassCount> class_issued{};
           for (uint64_t issue = 0; issue < issue_width; ++issue) {
             bool found = false;
             for (size_t offset = 0; offset < waves.size(); ++offset) {
@@ -3425,12 +3660,32 @@ MachineResult Machine::Run(std::span<const std::byte> text,
                   instruction_by_slot[slot] == kInvalidIndex) {
                 throw std::runtime_error("xcore machine: pc out of range");
               }
+              const DecodedInstruction& current =
+                  instructions[instruction_by_slot[slot]];
+              const bool control =
+                  current.opcode == Opcode::ARRIVE ||
+                  current.opcode == Opcode::BARRIER;
+              const InstructionTiming issue_timing =
+                  control ? InstructionTiming{}
+                          : ResolveInstructionTiming(current, timing);
+              if (!control) {
+                const uint64_t source_ready =
+                    SourceReadyCycle(current, scoreboards[w]);
+                if (source_ready > cycle) {
+                  ready[w] = std::max(ready[w], source_ready);
+                  continue;
+                }
+                const uint32_t limit = IssueLimitForClass(
+                    timing.issue_limits, issue_timing.issue_class);
+                if (class_issued[static_cast<size_t>(issue_timing.issue_class)] >= limit) {
+                  limited_only = true;
+                  continue;
+                }
+              }
               if (++wave_steps[w] > kMaxStepsPerWave) {
                 throw std::runtime_error(
                     "xcore machine: instruction step limit");
               }
-              const DecodedInstruction& current =
-                  instructions[instruction_by_slot[slot]];
               if (trace_sink != nullptr) {
                 EmitTrace(MakeTraceWaveStepEvent(
                     WaveView(linear_block, static_cast<uint32_t>(w), wave.pc),
@@ -3496,7 +3751,12 @@ MachineResult Machine::Run(std::span<const std::byte> text,
                   gvm_pending[w].push_back(cycle +
                                            timing.global_memory_latency);
                 }
-                ready[w] = cycle + 1;
+                if (issue_timing.result_latency > 0) {
+                  MarkDestReady(current, cycle + issue_timing.result_latency,
+                                scoreboards[w]);
+                }
+                ++class_issued[static_cast<size_t>(issue_timing.issue_class)];
+                ready[w] = cycle + issue_timing.issue_cycles;
               }
               next_wave = (w + 1) % waves.size();
               found = true;
@@ -3507,7 +3767,9 @@ MachineResult Machine::Run(std::span<const std::byte> text,
             }
             issued_any = true;
           }
-          if (issued_any) {
+          if (issued_any || limited_only) {
+            // Class issue limits reset next cycle; eligible-but-limited waves
+            // simply wait one cycle instead of stalling the whole block.
             ++cycle;
           } else {
             uint64_t next_cycle = std::numeric_limits<uint64_t>::max();

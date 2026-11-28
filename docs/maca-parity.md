@@ -27,7 +27,7 @@
 | TRAP | 终止 wave | wave 退出 | 对齐 | ✅ W0 |
 | runtime ABI | （已删除） | MC API (`mc_*`，按 `GPU_MODEL_EXECUTION_MODE` 选择 functional/cycle) | 仅 MC API | ✅ W7 |
 | arch/config | （已删除） | 仅 xcore1000/c500（gfx JSON 已删除；wave32 覆盖由合成 spec 测试保留） | 仅 xcore | ✅ W7 |
-| 测试/示例/脚本/文档 | （GCN 用例已删除） | 99 个 MACA 单测 + mc_api + CTS + examples 01-16/23 | 迁移并裁剪 | ✅ W6/W7 |
+| 测试/示例/脚本/文档 | （GCN 用例已删除） | 102 个 MACA 单测 + mc_api + CTS + examples 01-16/23 | 迁移并裁剪 | ✅ W6/W7 |
 
 ## W0 基线验证（2026-11-28）
 
@@ -79,9 +79,12 @@
   device function 调用可执行；decoder 在模块级解码时跳过函数间零填充。
   只有包含 call site 的 kernel 才走模块 `.text`，普通 kernel 保持切片快速路径。
   vendor/外部运行器的单测预算抬到 45s（默认，可配置）。
+- cycle 模型 v2 第一阶段：分类 issue/结果延迟、每 wave 寄存器依赖记分牌、每类
+  发射上限与 issue width 可配置；新增 `CycleTimingTest` 回归。GCN→xcore 参数审计
+  与 C500/cycle-trace-ng 校准计划见 `docs/cycle-model.md`。
 - 当前 CTS smoke：**24/26**；剩余 2 项均为非目标：`basic_kernel_call_kernel`
   （设备端动态并行）与 `hostcall_fprint1`（设备端 hostcall/printf）。
-- 当前单测：**99/99**；`ctest -R mc_api` 7/7；vendor MC_API_Test
+- 当前单测：**102/102**；`ctest -R mc_api` 7/7；vendor MC_API_Test
   **67 PASS / 47 FAIL（13 timeout）/ 12 BUILD_FAIL / 0 regression**。
 
 ## 后续工作流
@@ -95,9 +98,9 @@ W7 删除 GCN/AMD 代码与构建/配置。
 - 已删除：GCN ISA 解码/语义/编码表、ProgramObject/Encoded/AMDGPU loader、functional/encoded/cycle 引擎与 internal 调度、GCN runtime state、HipRuntime/compat/module registry、GCN debug 文件、HIP/ROCm 构建与脚本、gfx 架构配置、example 11/14/17-22。
 - 保留：xcore ISA/runtime/execution、MC API shim、通用 arch/occupancy/issue-config、trace/recorder/timeline、MemorySystem、Mapper、Rust?（无）、worker_pool、execution timing 配置。
 - Phase 8 验证：
-  - 无 MACA 工具链干净配置+构建成功（`-DGPU_MODEL_ENABLE_MACA=OFF`），93/93 单测通过（W7 时点；当前 99/99）。
+  - 无 MACA 工具链干净配置+构建成功（`-DGPU_MODEL_ENABLE_MACA=OFF`），93/93 单测通过（W7 时点；当前 102/102）。
   - `-Werror` 全量构建通过；`ctest -R mc_api` 7/7。
   - 完整 push gate 通过（全量单测 + mc_api + examples 01-04）。
   - examples 01-16、23 全部通过（01-04 st/mt/cycle；05-10/12/13/15/23 MACA runtime）。
   - 残余 `hip/HIP/ROCm/gfx/amdgcn` 引用仅存在于 vendor 兼容脚本说明与 mxcc 的 HIP-compat 示例源码（由 MACA 工具链编译，不依赖 AMD runtime）。
-- 覆盖变化：GCN 驱动且无法在 MACA 上复用的测试（trace/timeline/cycle 语义、HIP CTS 等）随源码删除；MACA 覆盖由 99 个单测、mc_api、CTS/MC_API_Test 外部矩阵与 examples 承担。
+- 覆盖变化：GCN 驱动且无法在 MACA 上复用的测试（trace/timeline/cycle 语义、HIP CTS 等）随源码删除；MACA 覆盖由 102 个单测、mc_api、CTS/MC_API_Test 外部矩阵与 examples 承担。

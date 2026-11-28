@@ -47,7 +47,7 @@ without `MACA_PATH`.
 - **googletest** v1.15.2 and **nlohmann/json** v3.11.3 fetched via CMake FetchContent
 - Library targets compile with `-Wall -Wextra -Wpedantic -Werror`
 - Test target (`gpu_model_tests`) compiles with warnings **without** `-Werror`
-- Current `gpu_model_tests`: **99 cases / 21 suites**
+- Current `gpu_model_tests`: **102 cases / 22 suites**
 
 ## Test Commands
 
@@ -57,7 +57,7 @@ without `MACA_PATH`.
 
 # Run the xcore ISA + MACA runtime subset
 ./build-ninja/tests/gpu_model_tests \
-  --gtest_filter='DecodeCoverageTest.*:ExecutionCoverageTest.*:OperandCoverageTest.*:VecaddTest.*:SharedMemoryTest.*:FmaTest.*:AtomicTest.*:ExampleKernelsTest.*:GenericExecutionTest.*:MacaDeviceImageLoaderTest.*:MacaRuntimeTest.*'
+  --gtest_filter='DecodeCoverageTest.*:ExecutionCoverageTest.*:OperandCoverageTest.*:VecaddTest.*:SharedMemoryTest.*:FmaTest.*:AtomicTest.*:CycleTimingTest.*:ExampleKernelsTest.*:GenericExecutionTest.*:MacaDeviceImageLoaderTest.*:MacaRuntimeTest.*'
 
 # Run single suite / test
 ./build-ninja/tests/gpu_model_tests --gtest_filter=MacaRuntimeTest.*
@@ -74,9 +74,9 @@ ctest --test-dir build-ninja -R mc_api --output-on-failure
 Test categories (see `docs/test-matrix.md` for the full matrix):
 
 ```bash
-# xcore ISA decode/execution (11 suites / 36 cases)
+# xcore ISA decode/execution (12 suites / 42 cases)
 ./build-ninja/tests/gpu_model_tests \
-  --gtest_filter='DecodeCoverageTest.*:ExecutionCoverageTest.*:OperandCoverageTest.*:VecaddTest.*:SharedMemoryTest.*:FmaTest.*:AtomicTest.*:ExampleKernelsTest.*:GenericExecutionTest.*:MacaDeviceImageLoaderTest.*:MacaRuntimeTest.*'
+  --gtest_filter='DecodeCoverageTest.*:ExecutionCoverageTest.*:OperandCoverageTest.*:VecaddTest.*:SharedMemoryTest.*:FmaTest.*:AtomicTest.*:CycleTimingTest.*:ExampleKernelsTest.*:GenericExecutionTest.*:MacaDeviceImageLoaderTest.*:MacaRuntimeTest.*'
 # arch + occupancy (5 + 3 suites / 14 + 30 cases)
 ./build-ninja/tests/gpu_model_tests \
   --gtest_filter='ArchRegistryTest.*:ArchProfileTest.*:GenerationTest.*:GpuArchSpecTest.*:TopologyDefaultsTest.*:OccupancyCalculatorTest.*:ArchConfigTest.*:WaveSizeComparison.*'
@@ -288,8 +288,11 @@ src/
 - **Cycle**: tick-driven, single global model cycle. Blocks execute serially
   (`block_launch_cycles` between blocks); within a block, ready waves issue
   round-robin up to `issue_width`, with GVM/LDU/BSM latency queues, `ARRIVE`
-  waits and `BARRIER` rendezvous. Cycle values are **model time**, not physical
-  time. Trace events: `WaveLaunch`, `WaveStep`, `Barrier`, `WaveExit`.
+  waits and `BARRIER` rendezvous. Per-class issue/result timing and a
+  per-wave register scoreboard gate issue; cycle values are **model time**, not
+  physical time. See `docs/cycle-model.md` for the contract, the GCN-derived
+  parameter audit and the C500 calibration plan. Trace events: `WaveLaunch`,
+  `WaveStep`, `Barrier`, `WaveExit`.
 - Kernels execute the **module-wide `.text`** at the symbol's entry offset, so
   non-inlined device functions reached with `get_pc`/`set_pc` work; zero words
   between functions are skipped as alignment padding by the decoder.

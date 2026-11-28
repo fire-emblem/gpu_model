@@ -11,6 +11,7 @@
 - [runtime-layering.md](./runtime-layering.md) — MC API → MacaRuntime → ModelRuntime → ExecEngine → xcore 后端
 - [test-matrix.md](./test-matrix.md) — 当前测试矩阵与 gtest/ctest 命令
 - [trace-structured-output.md](./trace-structured-output.md) — trace.txt / trace.jsonl 字段说明
+- [cycle-model.md](./cycle-model.md) — xcore cycle 模型契约、GCN 遗留假设审计与 C500 校准计划
 - [architecture/xcore1000/README.md](./architecture/xcore1000/README.md) — MetaX C500 / xcore1000 Golden ISA 与代际接口
 - [architecture/xcore1000/isa/README.md](./architecture/xcore1000/isa/README.md) — MAP500 完整 ISA 参考（572 指令 / 11 encoding）
 - [architecture/xcore1000/llvm-metaxgpu-backend.md](./architecture/xcore1000/llvm-metaxgpu-backend.md) — xcore1000 LLVM MetaXGPU 后端提取与 golden ISA 交叉核对
