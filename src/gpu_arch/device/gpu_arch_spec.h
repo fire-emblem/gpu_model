@@ -75,6 +75,7 @@ struct LaunchTimingSpec {
 struct IssueCycleClassOverridesSpec {
   std::optional<uint64_t> scalar_alu;
   std::optional<uint64_t> vector_alu;
+  std::optional<uint64_t> vector_simple;
   std::optional<uint64_t> scalar_memory;
   std::optional<uint64_t> vector_memory;
   std::optional<uint64_t> local_data_share;
@@ -88,6 +89,7 @@ struct IssueCycleClassOverridesSpec {
 struct IssueCycleLatencyOverridesSpec {
   std::optional<uint64_t> scalar_alu;
   std::optional<uint64_t> vector_alu;
+  std::optional<uint64_t> vector_simple;
   std::optional<uint64_t> branch;
   std::optional<uint64_t> special;
 };

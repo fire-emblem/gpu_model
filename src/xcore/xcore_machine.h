@@ -89,7 +89,12 @@ struct CycleTiming {
   /// Measured marginal issue cadence: vector ALU 8, scalar ALU 4,
   /// BSM 28; other classes estimated from the same stream.
   uint64_t scalar_alu_issue_cycles = 4;
+  /// FMA/Mul/Mad vector operations (measured FMKA 8 cycles).
   uint64_t vector_alu_issue_cycles = 8;
+  /// Simple vector ALU (move/bitwise/shift/compare/select/min-max and integer
+  /// add/sub). Estimated from C500 integer chains (xorshift ~9 ticks/op,
+  /// mov ~3)' as the 36-cycle FP pipeline does not apply.
+  uint64_t vector_simple_issue_cycles = 3;
   uint64_t scalar_memory_issue_cycles = 8;
   uint64_t vector_memory_issue_cycles = 8;
   uint64_t local_data_share_issue_cycles = 28;
@@ -100,6 +105,7 @@ struct CycleTiming {
   /// Scalar latency is estimated from the two-op scalar chain (~40 total).
   uint64_t scalar_alu_result_latency = 20;
   uint64_t vector_alu_result_latency = 36;
+  uint64_t vector_simple_result_latency = 8;
   uint64_t branch_result_latency = 0;
   uint64_t special_result_latency = 1;
   /// Shared-memory bank-conflict model (C500 calibrated): lanes per bank

@@ -48,6 +48,9 @@
   **按指令类的独立发射流**（scalar/vector/shared/GVM 可重叠），类内按 issue
   间隔节流；`block_ready` 统一承载源依赖、ARRIVE 与 barrier 等待。C500 实测
   k_mix（8 FMKA + 标量链）68.75 拍/迭代 vs 串行模型 92 拍，故采用独立流。
+  向量 ALU 再分两类：FMA/Mul/Mad/MulHigh、浮点算术、转换/特殊数学保持
+  8 拍 issue / 36 拍延迟；Move/Bitwise/Shift/Compare/Select/MinMax 与整数
+  Add/Sub 用简单类 3 拍 / 8 拍（由整数链实测估计，见 7.1）。
 - **依赖记分牌**：每 wave 维护标量/向量寄存器可读 cycle；源操作数未就绪时该 wave
   阻塞，目的寄存器在 `issue + result_latency` 后可读。默认参数下行为与旧实现一致。
 - **分类时延**：scalar/vector ALU、LDU、BSM、GVM 按类分别设置 **issue 间隔** 与
@@ -188,6 +191,7 @@ MACA 3.0.1465.20261104；mxcc 20261104；64-thread wave；104 blocks（每 AP �
 | 向量 ALU issue 间隔 | **8 拍/指令** | `ind` 1/2/4/8/16 链 @64 迭代 = 2304/2832/3856/5904/10000；每增一链每迭代 +8.0 |
 | 标量 ALU 依赖延迟 | **~20 拍/指令（估计）** | `scalar` 每迭代 `smul`+`sadd` 依赖对 = 40 拍 |
 | 标量 issue 成本 | **~4 拍/指令** | `mix`：8 FMKA + NS 标量链；每增 2 条标量链每迭代 +~640/64≈4/op |
+| 整数向量链（估计简单类） | mad 链 40 拍/迭代；xorshift 链 56 拍/迭代（6 op，~9.3/op）；mad8 92 拍/迭代 | `alu_kinds` 临时基准；用于简单向量类的 3 拍 issue / 8 拍延迟估计 |
 | BSM/LDS 依赖延迟 | **72.6 拍/load** | `ldsb` 64 rounds、len 16..4096 均为 4648 拍 |
 | BSM/LDS issue 间隔 | **27.5 拍/load** | `ldstp` 每 8 条独立 load 边际 220 拍 |
 | GVM 依赖延迟 | **~390 拍/load** | `gvmd` 1MB/4MB/256MB 分别 ~404/395/384 拍/load |
@@ -233,8 +237,12 @@ MACA 3.0.1465.20261104；mxcc 20261104；64-thread wave；104 blocks（每 AP �
 - 模型与实测对比：
   - `dependent_chain` 64 threads / 64 iters：模型 2882 拍，斜率 36.0/迭代（实测
     斜率精确一致；差值为未建模的 launch/prologue 偏移）；
-  - `independent_chains` 256 threads / 32 iters：模型 3104 拍 vs 实测 2960 拍
-    （+4.9%）；
+  - `independent_chains` 256 threads / 32 iters：模型 2980 拍 vs 实测 2960 拍
+    （+0.7%）；
+  - `gvm_coalesce` 单 block：模型 39,239/97,831 拍（stride 1/32）vs 实测
+    23,256/85,192（+69%/+15%），差值仍与实测对齐（~58.6k vs 61.9k）；
+  - `gvm_store` 单 block：模型 17,104/67,216 vs 实测 11,568/63,684
+    （+48%/+6%）；
   - 104-block grid 的 cycle 总时长 = 单 block 时长（AP 并行），而旧实现为 104 倍
     串行（`CycleTimingTest.BlocksExecuteInParallelAcrossAps`）；
   - 4 waves（每 PEU 1 个）vs 8 waves（每 PEU 2 个），32 iters：模型

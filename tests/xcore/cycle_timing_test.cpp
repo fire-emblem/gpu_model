@@ -277,6 +277,20 @@ TEST(CycleTimingTest, GvmStoreCostScalesWithLines) {
   EXPECT_NEAR(delta, 512.0 * 102.0, 0.15 * 512.0 * 102.0);
 }
 
+TEST(CycleTimingTest, SimpleVectorLatencyAffectsAddressMath) {
+  // Integer address/move operations use the simple-vector class; their
+  // latency gates the dependent global loads in the coalescing fixture.
+  ExecEngine engine;
+  engine.SetIssueCycleLatencyOverrides(
+      IssueCycleLatencyOverridesSpec{.vector_simple = 1});
+  const KernelRun fast = RunGvmKernel(engine, 1, ExecutionMode::Cycle);
+  engine.SetIssueCycleLatencyOverrides(
+      IssueCycleLatencyOverridesSpec{.vector_simple = 50});
+  const KernelRun slow = RunGvmKernel(engine, 1, ExecutionMode::Cycle);
+  EXPECT_GT(fast.cycles, 0u);
+  EXPECT_GT(slow.cycles, fast.cycles);
+}
+
 TEST(CycleTimingTest, SharedBankConflictsAddIssueCycles) {
   // C500 2026-11-29 (tools/cycle_calibration bank mode): 8 independent LDS
   // loads, 64 lanes: stride 1 (2 words/bank) runs at the 27.7-cycle base

@@ -71,7 +71,9 @@ Model vs measurement on the committed fixtures:
 | workload | model cycles | measured ticks | delta |
 |---|---|---|---|
 | `dependent_chain` 64 threads, 64 iters | 2882 (slope 36.0/iter) | ~2490 min (loop-only) | +~390 launch/prologue offset; slope exact |
-| `independent_chains` 256 threads, 32 iters | 3104 | 2960 | +4.9% |
+| `independent_chains` 256 threads, 32 iters | 2980 | 2960 | +0.7% |
+| `gvm_coalesce` 1 block, stride 1 / 32 | 39,239 / 97,831 | 23,256 / 85,192 | +69% / +15% |
+| `gvm_store` 1 block, stride 1 / 32 | 17,104 / 67,216 | 11,568 / 63,684 | +48% / +6% |
 
 Not modeled yet: the exact wave start/dispatch pipeline (only the duration
 penalty is modeled), WAR/read-completion stalls, L1/L2 separation, request

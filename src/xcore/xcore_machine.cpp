@@ -175,6 +175,31 @@ void MarkDestReady(const DecodedInstruction& instruction, uint64_t ready_at,
                        });
 }
 
+bool IsHeavyVectorOperation(const XcoreOpcodeInfoDef& info) {
+  const std::string_view op = info.operation;
+  if (op == "Fma" || op == "Mul" || op == "Mad" || op == "MulHigh") {
+    return true;
+  }
+  if (info.opcode_class == XcoreOpcodeClass::Division ||
+      info.opcode_class == XcoreOpcodeClass::UnaryMath ||
+      info.opcode_class == XcoreOpcodeClass::Conversion ||
+      info.opcode_class == XcoreOpcodeClass::Rounding ||
+      info.is_tensor) {
+    return true;
+  }
+  constexpr uint32_t kFloatMask =
+      static_cast<uint32_t>(XcoreDataTypeMask::F16) |
+      static_cast<uint32_t>(XcoreDataTypeMask::F32) |
+      static_cast<uint32_t>(XcoreDataTypeMask::F64) |
+      static_cast<uint32_t>(XcoreDataTypeMask::BF16);
+  const bool is_float =
+      (static_cast<uint32_t>(info.data_type_mask) & kFloatMask) != 0;
+  if (info.opcode_class == XcoreOpcodeClass::Arithmetic && is_float) {
+    return true;
+  }
+  return false;
+}
+
 InstructionTiming ResolveInstructionTiming(const DecodedInstruction& instruction,
                                            const CycleTiming& timing) {
   const XcoreOpcodeInfoDef& info = *instruction.info;
@@ -232,12 +257,17 @@ InstructionTiming ResolveInstructionTiming(const DecodedInstruction& instruction
       instruction.operands[0].kind == DecodedOperandKind::ScalarReg;
   result.issue_class =
       scalar_destination ? IssueClass::Scalar : IssueClass::VectorAlu;
-  result.issue_cycles =
-      clamp_issue(scalar_destination ? timing.scalar_alu_issue_cycles
-                                     : timing.vector_alu_issue_cycles);
-  result.result_latency = scalar_destination
-                              ? timing.scalar_alu_result_latency
-                              : timing.vector_alu_result_latency;
+  const bool heavy_vector = !scalar_destination && IsHeavyVectorOperation(info);
+  if (scalar_destination) {
+    result.issue_cycles = clamp_issue(timing.scalar_alu_issue_cycles);
+    result.result_latency = timing.scalar_alu_result_latency;
+  } else if (heavy_vector) {
+    result.issue_cycles = clamp_issue(timing.vector_alu_issue_cycles);
+    result.result_latency = timing.vector_alu_result_latency;
+  } else {
+    result.issue_cycles = clamp_issue(timing.vector_simple_issue_cycles);
+    result.result_latency = timing.vector_simple_result_latency;
+  }
   return result;
 }
 
