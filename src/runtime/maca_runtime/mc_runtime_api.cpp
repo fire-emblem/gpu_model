@@ -12,6 +12,8 @@
 #include <elf.h>
 
 #include <algorithm>
+#include <fstream>
+#include <set>
 #include <cstdio>
 #include <cstring>
 #include <filesystem>
@@ -60,12 +62,97 @@ struct CallConfiguration {
   bool valid = false;
 };
 
+struct McEventHandle {
+  uint64_t timestamp = 0;
+  bool recorded = false;
+};
+
+struct AllocationRecord {
+  void* pointer = nullptr;
+  size_t size = 0;
+  bool managed = false;
+};
+
+struct HostRegistration {
+  void* pointer = nullptr;
+  size_t size = 0;
+};
+
+struct SymbolRecord {
+  const void* host_symbol = nullptr;
+  uint64_t address = 0;
+  size_t size = 0;
+};
+
+struct HostAllocation {
+  void* pointer = nullptr;
+  size_t size = 0;
+};
+
+// --- Graphs and stream capture --------------------------------------------
+
+enum class McGraphNodeKind {
+  Kernel,
+  Memcpy1D,
+  Memcpy3D,
+  Memset,
+  Host,
+  Empty,
+  SymbolTo,
+  SymbolFrom,
+};
+
+struct McGraphNode;
+
+struct McGraph {
+  std::vector<std::unique_ptr<McGraphNode>> nodes;
+};
+
+struct McGraphNode {
+  McGraphNodeKind kind = McGraphNodeKind::Empty;
+  std::vector<McGraphNode*> dependencies;
+  const MacaKernel* kernel = nullptr;
+  KernelArgPack kernel_args;
+  dim3 grid{1, 1, 1};
+  dim3 block{1, 1, 1};
+  unsigned int shared = 0;
+  void* dst = nullptr;
+  const void* src = nullptr;
+  size_t count = 0;
+  mcMemcpyKind memcpy_kind = mcMemcpyDefault;
+  mcMemcpy3DParms copy3d{};
+  mcMemsetParams memset_params{};
+  mcHostNodeParams host_params{};
+  const void* symbol = nullptr;
+  size_t offset = 0;
+  size_t size = 0;
+};
+
+struct McGraphExec {
+  McGraph* graph = nullptr;
+};
+
+struct CaptureState {
+  bool active = false;
+  McGraph* graph = nullptr;
+  mcStreamCaptureMode mode = mcStreamCaptureModeGlobal;
+};
+
+
 struct ApiState {
   MacaRuntime runtime;
   mcError_t last_error = mcSuccess;
   std::vector<std::unique_ptr<McModuleHandle>> modules;
   std::vector<std::unique_ptr<McFatbinHandle>> fatbins;
   CallConfiguration call_config;
+  std::vector<AllocationRecord> allocations;
+  std::vector<HostRegistration> host_registrations;
+  std::vector<SymbolRecord> symbols;
+  std::vector<HostAllocation> host_allocations;
+  uint64_t event_clock = 0;
+  std::vector<std::unique_ptr<McGraph>> graphs;
+  std::vector<std::unique_ptr<McGraphExec>> graph_execs;
+  CaptureState capture;
 };
 
 ApiState& State() {
@@ -106,6 +193,99 @@ bool IsDevicePointer(const void* pointer) {
     }
   }
   return false;
+}
+
+bool IsDeviceMemoryType(mcMemoryType type) {
+  return type == mcMemoryTypeDevice || type == mcMemoryTypeManaged ||
+         type == mcMemoryTypeUnified;
+}
+
+void RegisterAllocation(void* pointer, size_t size, bool managed) {
+  State().allocations.push_back(AllocationRecord{pointer, size, managed});
+}
+
+void UnregisterAllocation(void* pointer) {
+  auto& allocations = State().allocations;
+  allocations.erase(
+      std::remove_if(allocations.begin(), allocations.end(),
+                     [pointer](const AllocationRecord& record) {
+                       return record.pointer == pointer;
+                     }),
+      allocations.end());
+}
+
+const AllocationRecord* FindAllocation(const void* pointer) {
+  const uintptr_t value = reinterpret_cast<uintptr_t>(pointer);
+  for (const AllocationRecord& record : State().allocations) {
+    const uintptr_t base = reinterpret_cast<uintptr_t>(record.pointer);
+    if (value >= base && value < base + record.size) {
+      return &record;
+    }
+  }
+  return nullptr;
+}
+
+void ReadBytesFrom(const void* source, bool device, std::byte* destination,
+                   size_t count) {
+  if (device) {
+    State().runtime.memory().ReadGlobal(
+        DecodeDevicePointer(source),
+        std::span<std::byte>(destination, count));
+  } else {
+    std::memcpy(destination, source, count);
+  }
+}
+
+void WriteBytesTo(void* destination, bool device, const std::byte* source,
+                  size_t count) {
+  if (device) {
+    State().runtime.memory().WriteGlobal(
+        DecodeDevicePointer(destination),
+        std::span<const std::byte>(source, count));
+  } else {
+    std::memcpy(destination, source, count);
+  }
+}
+
+mcError_t Copy2D(void* dst, size_t dpitch, const void* src, size_t spitch,
+                 size_t width, size_t height, bool dst_device,
+                 bool src_device) {
+  if (width == 0 || height == 0) {
+    return mcSuccess;
+  }
+  try {
+    std::vector<std::byte> row(width);
+    for (size_t y = 0; y < height; ++y) {
+      const auto* source = static_cast<const std::byte*>(src) + y * spitch;
+      auto* destination = static_cast<std::byte*>(dst) + y * dpitch;
+      ReadBytesFrom(source, src_device, row.data(), width);
+      WriteBytesTo(destination, dst_device, row.data(), width);
+    }
+  } catch (const std::exception&) {
+    return Fail(mcErrorInvalidValue);
+  }
+  return mcSuccess;
+}
+
+mcError_t Fill2D(void* dst, size_t dpitch, const std::vector<std::byte>& value,
+                 size_t width, size_t height) {
+  if (width == 0 || height == 0) {
+    return mcSuccess;
+  }
+  try {
+    std::vector<std::byte> row(width);
+    for (size_t offset = 0; offset < width; offset += value.size()) {
+      const size_t chunk = std::min(value.size(), width - offset);
+      std::memcpy(row.data() + offset, value.data(), chunk);
+    }
+    for (size_t y = 0; y < height; ++y) {
+      WriteBytesTo(static_cast<std::byte*>(dst) + y * dpitch, true, row.data(),
+                   width);
+    }
+  } catch (const std::exception&) {
+    return Fail(mcErrorInvalidValue);
+  }
+  return mcSuccess;
 }
 
 McFunctionHandle* FindFunction(const void* handle) {
@@ -150,13 +330,31 @@ void PushArgument(KernelArgPack* args, const MacaKernelArg& arg,
   if (arg.size_bytes != 0 && data != nullptr) {
     std::memcpy(copy.data(), data, arg.size_bytes);
   }
-  // Device buffer arguments arrive as tagged device pointers; the kernel
-  // needs the raw model pool address.
-  if (arg.param_pass == "global_buffer" && arg.size_bytes == sizeof(uint64_t)) {
+  // Device pointers arrive tagged. Decode global_buffer arguments, and also
+  // by-value 64-bit arguments whose tagged form resolves to model memory
+  // (e.g. kernels taking a device address as uint64_t).
+  if (arg.size_bytes == sizeof(uint64_t)) {
     uint64_t value = 0;
     std::memcpy(&value, copy.data(), sizeof(value));
-    value = DecodeDevicePointer(reinterpret_cast<const void*>(value));
-    std::memcpy(copy.data(), &value, sizeof(value));
+    bool decode = arg.param_pass == "global_buffer";
+    if (!decode && (value & kDevicePointerTag) != 0) {
+      const uint64_t candidate = value ^ kDevicePointerTag;
+      MemorySystem& memory = State().runtime.memory();
+      for (const MemoryPoolKind pool :
+           {MemoryPoolKind::Global, MemoryPoolKind::Constant,
+            MemoryPoolKind::Shared, MemoryPoolKind::Private,
+            MemoryPoolKind::Managed, MemoryPoolKind::Kernarg,
+            MemoryPoolKind::Code, MemoryPoolKind::RawData}) {
+        if (memory.HasRange(pool, candidate, 1)) {
+          decode = true;
+          break;
+        }
+      }
+    }
+    if (decode) {
+      value ^= kDevicePointerTag;
+      std::memcpy(copy.data(), &value, sizeof(value));
+    }
   }
   args->PushBytes(copy);
 }
@@ -360,6 +558,195 @@ mcError_t LaunchFunction(const McFunctionHandle& function, unsigned int grid_x,
   return mcSuccess;
 }
 
+bool IsCapturing() {
+  return State().capture.active && State().capture.graph != nullptr;
+}
+
+const MacaKernel* ResolveImplicitKernel(const void* stub,
+                                        std::string* device_name) {
+  for (const auto& handle : State().fatbins) {
+    for (const auto& function : handle->functions) {
+      if (function.stub == stub) {
+        *device_name = function.device_name;
+        return FindRegisteredKernel(*handle, function.device_name);
+      }
+    }
+  }
+  return nullptr;
+}
+
+McGraphNode* AddGraphNode(McGraph& graph, const mcGraphNode_t* dependencies,
+                        size_t dependency_count, McGraphNodeKind kind) {
+  auto node = std::make_unique<McGraphNode>();
+  node->kind = kind;
+  for (size_t index = 0; index < dependency_count; ++index) {
+    if (dependencies != nullptr && dependencies[index] != nullptr) {
+      node->dependencies.push_back(
+          reinterpret_cast<McGraphNode*>(dependencies[index]));
+    }
+  }
+  McGraphNode* raw = node.get();
+  graph.nodes.push_back(std::move(node));
+  return raw;
+}
+
+bool ExecuteGraphNode(McGraphNode& node) {
+  switch (node.kind) {
+    case McGraphNodeKind::Kernel: {
+      if (node.kernel == nullptr) {
+        return false;
+      }
+      const LaunchConfig config{
+          .grid_dim_x = node.grid.x,
+          .grid_dim_y = node.grid.y,
+          .grid_dim_z = node.grid.z,
+          .block_dim_x = node.block.x,
+          .block_dim_y = node.block.y,
+          .block_dim_z = node.block.z,
+          .shared_memory_bytes = node.shared,
+      };
+      const LaunchResult result = State().runtime.LaunchKernel(
+          *node.kernel, config, node.kernel_args, ExecutionMode::Functional);
+      if (!result.ok) {
+        std::fprintf(stderr, "graph kernel %s failed: %s\n",
+                     node.kernel->name.c_str(), result.error_message.c_str());
+        return false;
+      }
+      return true;
+    }
+    case McGraphNodeKind::Memcpy1D:
+      return mcMemcpy(node.dst, node.src, node.count, node.memcpy_kind) ==
+             mcSuccess;
+    case McGraphNodeKind::Memcpy3D:
+      return mcMemcpy3D(&node.copy3d) == mcSuccess;
+    case McGraphNodeKind::Memset: {
+      const size_t element = node.memset_params.elementSize;
+      if (element == 0 || element > 8) {
+        return false;
+      }
+      std::vector<std::byte> pattern(element);
+      const uint32_t value = node.memset_params.value;
+      std::memcpy(pattern.data(), &value, element);
+      return Fill2D(node.memset_params.dst, node.memset_params.pitch, pattern,
+                    node.memset_params.width * element,
+                    node.memset_params.height) == mcSuccess;
+    }
+    case McGraphNodeKind::Host:
+      if (node.host_params.fn != nullptr) {
+        node.host_params.fn(node.host_params.userData);
+      }
+      return true;
+    case McGraphNodeKind::SymbolTo:
+      return mcMemcpyToSymbol(node.symbol, node.src, node.size, node.offset,
+                              node.memcpy_kind) == mcSuccess;
+    case McGraphNodeKind::SymbolFrom:
+      return mcMemcpyFromSymbol(node.dst, node.symbol, node.size, node.offset,
+                                node.memcpy_kind) == mcSuccess;
+    case McGraphNodeKind::Empty:
+      return true;
+  }
+  return false;
+}
+
+bool RunGraphNode(McGraphNode& node, std::set<McGraphNode*>* done,
+                  std::set<McGraphNode*>* visiting) {
+  if (done->count(&node) != 0) {
+    return true;
+  }
+  if (!visiting->insert(&node).second) {
+    return false;  // dependency cycle
+  }
+  for (McGraphNode* dependency : node.dependencies) {
+    if (dependency != nullptr && !RunGraphNode(*dependency, done, visiting)) {
+      return false;
+    }
+  }
+  visiting->erase(&node);
+  if (!ExecuteGraphNode(node)) {
+    return false;
+  }
+  done->insert(&node);
+  return true;
+}
+
+bool RunGraph(McGraph& graph) {
+  std::set<McGraphNode*> done;
+  std::set<McGraphNode*> visiting;
+  for (const auto& node : graph.nodes) {
+    if (!RunGraphNode(*node, &done, &visiting)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+McGraph* FindGraph(mcGraph_t graph) {
+  auto* pointer = reinterpret_cast<McGraph*>(graph);
+  for (const auto& entry : State().graphs) {
+    if (entry.get() == pointer) {
+      return entry.get();
+    }
+  }
+  return nullptr;
+}
+
+McGraphExec* FindGraphExec(mcGraphExec_t exec) {
+  auto* pointer = reinterpret_cast<McGraphExec*>(exec);
+  for (const auto& entry : State().graph_execs) {
+    if (entry.get() == pointer) {
+      return entry.get();
+    }
+  }
+  return nullptr;
+}
+
+mcError_t CaptureKernelNode(const MacaKernel& kernel, dim3 grid, dim3 block,
+                            unsigned int shared, void** kernel_params,
+                            void** extra) {
+  KernelArgPack args;
+  McFunctionHandle function;
+  function.kernel = &kernel;
+  const mcError_t packed =
+      BuildArguments(function, kernel_params, extra, &args);
+  if (packed != mcSuccess) {
+    return Fail(packed);
+  }
+  McGraphNode* node = AddGraphNode(*State().capture.graph, nullptr, 0,
+                                 McGraphNodeKind::Kernel);
+  node->kernel = &kernel;
+  node->kernel_args = std::move(args);
+  node->grid = grid;
+  node->block = block;
+  node->shared = shared;
+  return mcSuccess;
+}
+
+mcError_t CaptureMemcpyNode(void* dst, const void* src, size_t count,
+                            mcMemcpyKind kind) {
+  McGraphNode* node =
+      AddGraphNode(*State().capture.graph, nullptr, 0, McGraphNodeKind::Memcpy1D);
+  node->dst = dst;
+  node->src = src;
+  node->count = count;
+  node->memcpy_kind = kind;
+  return mcSuccess;
+}
+
+mcError_t CaptureSymbolNode(bool to_symbol, const void* symbol, void* dst,
+                            const void* src, size_t size, size_t offset,
+                            mcMemcpyKind kind) {
+  McGraphNode* node = AddGraphNode(
+      *State().capture.graph, nullptr, 0,
+      to_symbol ? McGraphNodeKind::SymbolTo : McGraphNodeKind::SymbolFrom);
+  node->symbol = symbol;
+  node->dst = dst;
+  node->src = src;
+  node->size = size;
+  node->offset = offset;
+  node->memcpy_kind = kind;
+  return mcSuccess;
+}
+
 }  // namespace
 }  // namespace gpu_model::maca_api
 
@@ -558,7 +945,9 @@ mcError_t mcMalloc(void** ptr, size_t bytesize) {
     return Fail(mcErrorInvalidValue);
   }
   try {
-    *ptr = EncodeDevicePointer(State().runtime.Malloc(bytesize));
+    const uint64_t address = State().runtime.Malloc(bytesize);
+    *ptr = EncodeDevicePointer(address);
+    RegisterAllocation(*ptr, bytesize, false);
   } catch (const std::exception&) {
     return Fail(mcErrorMemoryAllocation);
   }
@@ -572,6 +961,7 @@ mcError_t mcFree(void* ptr) {
   if (!IsDevicePointer(ptr)) {
     return Fail(mcErrorInvalidDevicePointer);
   }
+  UnregisterAllocation(ptr);
   State().runtime.Free(DecodeDevicePointer(ptr));
   return mcSuccess;
 }
@@ -582,7 +972,9 @@ mcError_t mcMallocManaged(void** dev_ptr, size_t size, unsigned int flags) {
     return Fail(mcErrorInvalidValue);
   }
   try {
-    *dev_ptr = EncodeDevicePointer(State().runtime.MallocManaged(size));
+    const uint64_t address = State().runtime.MallocManaged(size);
+    *dev_ptr = EncodeDevicePointer(address);
+    RegisterAllocation(*dev_ptr, size, true);
   } catch (const std::exception&) {
     return Fail(mcErrorMemoryAllocation);
   }
@@ -598,11 +990,50 @@ mcError_t mcMallocHost(void** ptr, size_t size, unsigned int flags) {
   if (*ptr == nullptr && size != 0) {
     return Fail(mcErrorMemoryAllocation);
   }
+  State().host_allocations.push_back(HostAllocation{*ptr, size});
   return mcSuccess;
 }
 
 mcError_t mcFreeHost(void* ptr) {
+  auto& allocations = State().host_allocations;
+  allocations.erase(
+      std::remove_if(allocations.begin(), allocations.end(),
+                     [ptr](const HostAllocation& record) {
+                       return record.pointer == ptr;
+                     }),
+      allocations.end());
   std::free(ptr);
+  return mcSuccess;
+}
+
+mcError_t mcHostGetDevicePointer(void** device_ptr, void* host_ptr,
+                                 unsigned int flags) {
+  (void)flags;
+  if (device_ptr == nullptr || host_ptr == nullptr) {
+    return Fail(mcErrorInvalidValue);
+  }
+  size_t size = 0;
+  for (const HostAllocation& record : State().host_allocations) {
+    const uintptr_t value = reinterpret_cast<uintptr_t>(host_ptr);
+    const uintptr_t base = reinterpret_cast<uintptr_t>(record.pointer);
+    if (value >= base && value < base + record.size) {
+      size = record.size - (value - base);
+      break;
+    }
+  }
+  try {
+    const uint64_t address =
+        State().runtime.Malloc(size == 0 ? 4096 : size);
+    if (size != 0) {
+      std::vector<std::byte> data(size);
+      std::memcpy(data.data(), host_ptr, size);
+      State().runtime.memory().WriteGlobal(address, data);
+    }
+    *device_ptr = EncodeDevicePointer(address);
+    RegisterAllocation(*device_ptr, size == 0 ? 4096 : size, false);
+  } catch (const std::exception&) {
+    return Fail(mcErrorMemoryAllocation);
+  }
   return mcSuccess;
 }
 
@@ -617,8 +1048,16 @@ mcError_t mcMemcpy(void* dst, const void* src, size_t count,
   try {
     switch (kind) {
       case mcMemcpyHostToDevice:
+        // Some callers pass a device pointer with an explicit H2D kind;
+        // handle it as a device-to-device copy.
+        if (IsDevicePointer(src)) {
+          return CopyDeviceToDevice(dst, src, count);
+        }
         return CopyHostToDevice(dst, src, count);
       case mcMemcpyDeviceToHost:
+        if (IsDevicePointer(dst)) {
+          return CopyDeviceToDevice(dst, src, count);
+        }
         return CopyDeviceToHost(dst, src, count);
       case mcMemcpyDeviceToDevice:
         return CopyDeviceToDevice(dst, src, count);
@@ -650,6 +1089,9 @@ mcError_t mcMemcpy(void* dst, const void* src, size_t count,
 mcError_t mcMemcpyAsync(void* dst, const void* src, size_t count,
                         mcMemcpyKind kind, mcStream_t stream) {
   (void)stream;
+  if (IsCapturing()) {
+    return CaptureMemcpyNode(dst, src, count, kind);
+  }
   return mcMemcpy(dst, src, count, kind);
 }
 
@@ -782,6 +1224,12 @@ mcError_t mcModuleLaunchKernel(mcFunction_t f, unsigned int gridDimX,
   McFunctionHandle* function = FindFunction(f);
   if (function == nullptr) {
     return Fail(mcErrorInvalidDeviceFunction);
+  }
+  if (IsCapturing()) {
+    return CaptureKernelNode(*function->kernel,
+                             dim3{gridDimX, gridDimY, gridDimZ},
+                             dim3{blockDimX, blockDimY, blockDimZ},
+                             sharedMemBytes, kernelParams, extra);
   }
   return LaunchFunction(*function, gridDimX, gridDimY, gridDimZ, blockDimX,
                         blockDimY, blockDimZ, sharedMemBytes, kernelParams,
@@ -942,11 +1390,20 @@ void __mcRegisterVar(void** handle, const void* address, const char* name,
                      const char* device_name, unsigned int flags,
                      size_t size) {
   (void)handle;
-  (void)address;
   (void)name;
   (void)device_name;
   (void)flags;
-  (void)size;
+  if (address == nullptr || size == 0) {
+    return;
+  }
+  try {
+    const uint64_t device_address = State().runtime.Malloc(size);
+    std::vector<std::byte> data(size);
+    std::memcpy(data.data(), address, size);
+    State().runtime.memory().WriteGlobal(device_address, data);
+    State().symbols.push_back(SymbolRecord{address, device_address, size});
+  } catch (const std::exception&) {
+  }
 }
 
 void __mcUnregisterFatBinary(void** handle) {
@@ -999,26 +1456,18 @@ mcError_t mcLaunchKernel(const void* function_address, dim3 numBlocks,
   if (sharedMemBytes > 0xffffffffu) {
     return Fail(mcErrorInvalidValue);
   }
-  McFatbinHandle* fatbin = nullptr;
   std::string device_name;
-  for (const auto& handle : State().fatbins) {
-    for (const auto& function : handle->functions) {
-      if (function.stub == function_address) {
-        fatbin = handle.get();
-        device_name = function.device_name;
-        break;
-      }
-    }
-    if (fatbin != nullptr) {
-      break;
-    }
-  }
-  if (fatbin == nullptr) {
+  const MacaKernel* kernel =
+      ResolveImplicitKernel(function_address, &device_name);
+  if (kernel == nullptr) {
+    std::fprintf(stderr, "mcLaunchKernel: unresolved stub %p (%s)\n",
+                 function_address, device_name.c_str());
     return Fail(mcErrorInvalidDeviceFunction);
   }
-  const MacaKernel* kernel = FindRegisteredKernel(*fatbin, device_name);
-  if (kernel == nullptr) {
-    return Fail(mcErrorSymbolNotFound);
+  if (IsCapturing()) {
+    return CaptureKernelNode(*kernel, numBlocks, dimBlocks,
+                             static_cast<unsigned int>(sharedMemBytes), args,
+                             nullptr);
   }
   const size_t visible = kernel->metadata.VisibleArgCount();
   if (visible != 0 && args == nullptr) {
@@ -1037,6 +1486,14 @@ mcError_t mcLaunchKernel(const void* function_address, dim3 numBlocks,
       .block_dim_z = dimBlocks.z,
       .shared_memory_bytes = static_cast<uint32_t>(sharedMemBytes),
   };
+  if (std::getenv("MC_API_DEBUG") != nullptr) {
+    std::fprintf(stderr,
+                 "mcLaunchKernel: stub=%p kernel=%s grid=(%u,%u,%u) "
+                 "block=(%u,%u,%u) args=%zu\n",
+                 function_address, kernel->name.c_str(), numBlocks.x,
+                 numBlocks.y, numBlocks.z, dimBlocks.x, dimBlocks.y,
+                 dimBlocks.z, visible);
+  }
   const LaunchResult result = State().runtime.LaunchKernel(
       *kernel, config, packed, ExecutionMode::Functional);
   if (!result.ok) {
@@ -1044,6 +1501,884 @@ mcError_t mcLaunchKernel(const void* function_address, dim3 numBlocks,
                  result.error_message.c_str());
     return Fail(mcErrorUnknown);
   }
+  return mcSuccess;
+}
+
+
+// --- Pitched / 2D / 3D memory ---------------------------------------------
+
+mcError_t mcMallocPitch(void** ptr, size_t* pitch, size_t width, size_t height) {
+  if (ptr == nullptr || pitch == nullptr) {
+    return Fail(mcErrorInvalidValue);
+  }
+  try {
+    const size_t aligned = (width + 255u) & ~size_t{255};
+    const size_t total = aligned * height;
+    const uint64_t address = State().runtime.Malloc(total == 0 ? 1 : total);
+    *ptr = EncodeDevicePointer(address);
+    *pitch = aligned;
+    RegisterAllocation(*ptr, total, false);
+  } catch (const std::exception&) {
+    return Fail(mcErrorMemoryAllocation);
+  }
+  return mcSuccess;
+}
+
+mcError_t mcMalloc3D(struct mcPitchedPtr* pitched, struct mcExtent extent) {
+  if (pitched == nullptr) {
+    return Fail(mcErrorInvalidValue);
+  }
+  try {
+    const size_t total = extent.width * extent.height * extent.depth;
+    const uint64_t address = State().runtime.Malloc(total == 0 ? 1 : total);
+    pitched->ptr = EncodeDevicePointer(address);
+    pitched->pitch = extent.width;
+    pitched->xsize = extent.width;
+    pitched->ysize = extent.height;
+    RegisterAllocation(pitched->ptr, total, false);
+  } catch (const std::exception&) {
+    return Fail(mcErrorMemoryAllocation);
+  }
+  return mcSuccess;
+}
+
+mcError_t mcMemcpy2D(void* dst, size_t dpitch, const void* src, size_t spitch,
+                     size_t width, size_t height, mcMemcpyKind kind) {
+  bool dst_device = false;
+  bool src_device = false;
+  switch (kind) {
+    case mcMemcpyHostToDevice:
+      dst_device = true;
+      break;
+    case mcMemcpyDeviceToHost:
+      src_device = true;
+      break;
+    case mcMemcpyDeviceToDevice:
+      dst_device = true;
+      src_device = true;
+      break;
+    case mcMemcpyHostToHost:
+      break;
+    case mcMemcpyDefault:
+      dst_device = IsDevicePointer(dst);
+      src_device = IsDevicePointer(src);
+      break;
+    default:
+      return Fail(mcErrorInvalidValue);
+  }
+  return Copy2D(dst, dpitch, src, spitch, width, height, dst_device, src_device);
+}
+
+mcError_t mcMemcpy2DAsync(void* dst, size_t dpitch, const void* src,
+                          size_t spitch, size_t width, size_t height,
+                          mcMemcpyKind kind, mcStream_t stream) {
+  (void)stream;
+  return mcMemcpy2D(dst, dpitch, src, spitch, width, height, kind);
+}
+
+mcError_t CopyParam2D(const mc_Memcpy2D* copy) {
+  if (copy == nullptr) {
+    return Fail(mcErrorInvalidValue);
+  }
+  const bool src_device = IsDeviceMemoryType(copy->srcMemoryType);
+  const bool dst_device = IsDeviceMemoryType(copy->dstMemoryType);
+  const void* src = src_device ? copy->srcDevice : copy->srcHost;
+  void* dst = dst_device ? copy->dstDevice : copy->dstHost;
+  if (src == nullptr || dst == nullptr) {
+    return Fail(mcErrorInvalidValue);
+  }
+  const auto* src_base = static_cast<const std::byte*>(src) +
+                         copy->srcY * copy->srcPitch + copy->srcXInBytes;
+  auto* dst_base = static_cast<std::byte*>(dst) +
+                   copy->dstY * copy->dstPitch + copy->dstXInBytes;
+  return Copy2D(dst_base, copy->dstPitch, src_base, copy->srcPitch,
+                copy->WidthInBytes, copy->Height, dst_device, src_device);
+}
+
+mcError_t mcMemcpyParam2D(const mc_Memcpy2D* copy) {
+  return CopyParam2D(copy);
+}
+
+mcError_t mcMemcpyParam2DAsync(const mc_Memcpy2D* copy, mcStream_t stream) {
+  (void)stream;
+  return CopyParam2D(copy);
+}
+
+mcError_t mcMemcpy2DUnaligned(const mc_Memcpy2D* copy) {
+  return CopyParam2D(copy);
+}
+
+mcError_t mcMemset2D(void* dst, size_t pitch, int value, size_t width,
+                     size_t height) {
+  const std::vector<std::byte> fill(1, static_cast<std::byte>(value & 0xff));
+  return Fill2D(dst, pitch, fill, width, height);
+}
+
+mcError_t mcMemset2DAsync(void* dst, size_t pitch, int value, size_t width,
+                          size_t height, mcStream_t stream) {
+  (void)stream;
+  return mcMemset2D(dst, pitch, value, width, height);
+}
+
+mcError_t MemsetRow(mcDeviceptr_t dst, size_t pitch, const void* value,
+                    size_t value_size, size_t width, size_t height) {
+  std::vector<std::byte> pattern(value_size);
+  std::memcpy(pattern.data(), value, value_size);
+  return Fill2D(dst, pitch, pattern, width * value_size, height);
+}
+
+mcError_t mcMemsetD2D8(mcDeviceptr_t dst, size_t pitch, unsigned char value,
+                       size_t width, size_t height) {
+  return MemsetRow(dst, pitch, &value, sizeof(value), width, height);
+}
+
+mcError_t mcMemsetD2D16(mcDeviceptr_t dst, size_t pitch, unsigned short value,
+                        size_t width, size_t height) {
+  return MemsetRow(dst, pitch, &value, sizeof(value), width, height);
+}
+
+mcError_t mcMemsetD2D32(mcDeviceptr_t dst, size_t pitch, unsigned int value,
+                        size_t width, size_t height) {
+  return MemsetRow(dst, pitch, &value, sizeof(value), width, height);
+}
+
+mcError_t mcMemsetD2D8Async(mcDeviceptr_t dst, size_t pitch,
+                            unsigned char value, size_t width, size_t height,
+                            mcStream_t stream) {
+  (void)stream;
+  return mcMemsetD2D8(dst, pitch, value, width, height);
+}
+
+mcError_t mcMemsetD2D16Async(mcDeviceptr_t dst, size_t pitch,
+                             unsigned short value, size_t width, size_t height,
+                             mcStream_t stream) {
+  (void)stream;
+  return mcMemsetD2D16(dst, pitch, value, width, height);
+}
+
+mcError_t mcMemsetD2D32Async(mcDeviceptr_t dst, size_t pitch,
+                             unsigned int value, size_t width, size_t height,
+                             mcStream_t stream) {
+  (void)stream;
+  return mcMemsetD2D32(dst, pitch, value, width, height);
+}
+
+mcError_t MemsetLinear(mcDeviceptr_t dst, const void* value, size_t value_size,
+                       size_t count) {
+  if (dst == nullptr || count == 0) {
+    return mcSuccess;
+  }
+  std::vector<std::byte> bytes(count * value_size);
+  for (size_t index = 0; index < count; ++index) {
+    std::memcpy(bytes.data() + index * value_size, value, value_size);
+  }
+  return mcMemset(dst, 0, 0), [&]() {
+    try {
+      State().runtime.memory().WriteGlobal(DecodeDevicePointer(dst), bytes);
+    } catch (const std::exception&) {
+      return Fail(mcErrorInvalidValue);
+    }
+    return mcSuccess;
+  }();
+}
+
+mcError_t mcMemsetD8(mcDeviceptr_t dst, unsigned char value, size_t count) {
+  return MemsetLinear(dst, &value, sizeof(value), count);
+}
+
+mcError_t mcMemsetD16(mcDeviceptr_t dst, unsigned short value, size_t count) {
+  return MemsetLinear(dst, &value, sizeof(value), count);
+}
+
+mcError_t mcMemsetD32(mcDeviceptr_t dst, unsigned int value, size_t count) {
+  return MemsetLinear(dst, &value, sizeof(value), count);
+}
+
+mcError_t mcMemsetD8Async(mcDeviceptr_t dst, unsigned char value, size_t count,
+                          mcStream_t stream) {
+  (void)stream;
+  return mcMemsetD8(dst, value, count);
+}
+
+mcError_t mcMemsetD16Async(mcDeviceptr_t dst, unsigned short value,
+                           size_t count, mcStream_t stream) {
+  (void)stream;
+  return mcMemsetD16(dst, value, count);
+}
+
+mcError_t mcMemsetD32Async(mcDeviceptr_t dst, unsigned int value, size_t count,
+                           mcStream_t stream) {
+  (void)stream;
+  return mcMemsetD32(dst, value, count);
+}
+
+mcError_t mcMemcpy3D(const struct mcMemcpy3DParms* copy) {
+  if (copy == nullptr) {
+    return Fail(mcErrorInvalidValue);
+  }
+  bool src_device = false;
+  bool dst_device = false;
+  switch (copy->kind) {
+    case mcMemcpyHostToDevice:
+      dst_device = true;
+      break;
+    case mcMemcpyDeviceToHost:
+      src_device = true;
+      break;
+    case mcMemcpyDeviceToDevice:
+      dst_device = true;
+      src_device = true;
+      break;
+    case mcMemcpyHostToHost:
+      break;
+    case mcMemcpyDefault:
+      dst_device = IsDevicePointer(copy->dstPtr.ptr);
+      src_device = IsDevicePointer(copy->srcPtr.ptr);
+      break;
+    default:
+      return Fail(mcErrorInvalidValue);
+  }
+  try {
+    std::vector<std::byte> row(copy->extent.width);
+    for (size_t z = 0; z < copy->extent.depth; ++z) {
+      for (size_t y = 0; y < copy->extent.height; ++y) {
+        const auto* src = static_cast<const std::byte*>(copy->srcPtr.ptr) +
+                          (copy->srcPos.z + z) * copy->srcPtr.pitch *
+                              copy->srcPtr.ysize +
+                          (copy->srcPos.y + y) * copy->srcPtr.pitch +
+                          copy->srcPos.x;
+        auto* dst = static_cast<std::byte*>(copy->dstPtr.ptr) +
+                    (copy->dstPos.z + z) * copy->dstPtr.pitch *
+                        copy->dstPtr.ysize +
+                    (copy->dstPos.y + y) * copy->dstPtr.pitch + copy->dstPos.x;
+        ReadBytesFrom(src, src_device, row.data(), copy->extent.width);
+        WriteBytesTo(dst, dst_device, row.data(), copy->extent.width);
+      }
+    }
+  } catch (const std::exception&) {
+    return Fail(mcErrorInvalidValue);
+  }
+  return mcSuccess;
+}
+
+mcError_t mcMemcpy3DAsync(const struct mcMemcpy3DParms* copy,
+                          mcStream_t stream) {
+  (void)stream;
+  return mcMemcpy3D(copy);
+}
+
+mcError_t mcMemset3D(struct mcPitchedPtr pitched, int value,
+                     struct mcExtent extent) {
+  const std::vector<std::byte> fill(1, static_cast<std::byte>(value & 0xff));
+  const size_t slice_stride = pitched.pitch * pitched.ysize;
+  try {
+    for (size_t z = 0; z < extent.depth; ++z) {
+      auto* slice = static_cast<std::byte*>(pitched.ptr) + z * slice_stride;
+      const mcError_t status =
+          Fill2D(slice, pitched.pitch, fill, extent.width, extent.height);
+      if (status != mcSuccess) {
+        return status;
+      }
+    }
+  } catch (const std::exception&) {
+    return Fail(mcErrorInvalidValue);
+  }
+  return mcSuccess;
+}
+
+mcError_t mcMemset3DAsync(struct mcPitchedPtr pitched, int value,
+                          struct mcExtent extent, mcStream_t stream) {
+  (void)stream;
+  return mcMemset3D(pitched, value, extent);
+}
+
+mcError_t mcMemcpyDtoD(mcDeviceptr_t dst, mcDeviceptr_t src, size_t count) {
+  return mcMemcpy(dst, src, count, mcMemcpyDeviceToDevice);
+}
+
+mcError_t mcMemcpyDtoDAsync(mcDeviceptr_t dst, mcDeviceptr_t src, size_t count,
+                            mcStream_t stream) {
+  return mcMemcpyAsync(dst, src, count, mcMemcpyDeviceToDevice, stream);
+}
+
+mcError_t mcMemcpyDtoH(void* dst, mcDeviceptr_t src, size_t count) {
+  return mcMemcpy(dst, src, count, mcMemcpyDeviceToHost);
+}
+
+mcError_t mcMemcpyDtoHAsync(void* dst, mcDeviceptr_t src, size_t count,
+                            mcStream_t stream) {
+  return mcMemcpyAsync(dst, src, count, mcMemcpyDeviceToHost, stream);
+}
+
+mcError_t mcMemcpyHtoD(mcDeviceptr_t dst, const void* src, size_t count) {
+  return mcMemcpy(dst, src, count, mcMemcpyHostToDevice);
+}
+
+mcError_t mcMemcpyHtoDAsync(mcDeviceptr_t dst, const void* src, size_t count,
+                            mcStream_t stream) {
+  return mcMemcpyAsync(dst, src, count, mcMemcpyHostToDevice, stream);
+}
+
+mcError_t mcStreamCreateWithFlags(mcStream_t* stream, unsigned int flags) {
+  (void)flags;
+  return mcStreamCreate(stream);
+}
+
+mcError_t mcHostRegister(void* host_ptr, size_t size_bytes,
+                         unsigned int flags) {
+  (void)flags;
+  if (host_ptr == nullptr || size_bytes == 0) {
+    return Fail(mcErrorInvalidValue);
+  }
+  State().host_registrations.push_back(HostRegistration{host_ptr, size_bytes});
+  return mcSuccess;
+}
+
+mcError_t mcHostUnregister(void* host_ptr) {
+  auto& registrations = State().host_registrations;
+  registrations.erase(
+      std::remove_if(registrations.begin(), registrations.end(),
+                     [host_ptr](const HostRegistration& record) {
+                       return record.pointer == host_ptr;
+                     }),
+      registrations.end());
+  return mcSuccess;
+}
+
+mcError_t mcMemGetAddressRange(mcDeviceptr_t* base, size_t* size,
+                               mcDeviceptr_t ptr) {
+  if (base == nullptr || size == nullptr) {
+    return Fail(mcErrorInvalidValue);
+  }
+  const AllocationRecord* allocation = FindAllocation(ptr);
+  if (allocation == nullptr) {
+    return Fail(mcErrorInvalidValue);
+  }
+  *base = allocation->pointer;
+  *size = allocation->size;
+  return mcSuccess;
+}
+
+void FillPointerAttributes(mcPointerAttribute_t* attributes, const void* ptr) {
+  std::memset(attributes, 0, sizeof(*attributes));
+  if (const AllocationRecord* allocation = FindAllocation(ptr)) {
+    attributes->type = allocation->managed ? mcMemoryTypeHost
+                                           : mcMemoryTypeDevice;
+    attributes->memoryType = attributes->type;
+    attributes->device = 0;
+    attributes->devicePointer = const_cast<void*>(ptr);
+    attributes->isManaged = allocation->managed;
+    attributes->rangeStartAddr = allocation->pointer;
+    attributes->rangeSize = allocation->size;
+    attributes->isMapped = false;
+    attributes->bufferID =
+        static_cast<unsigned long>(reinterpret_cast<uintptr_t>(
+            allocation->pointer));
+    return;
+  }
+  for (const HostRegistration& registration : State().host_registrations) {
+    const uintptr_t value = reinterpret_cast<uintptr_t>(ptr);
+    const uintptr_t base = reinterpret_cast<uintptr_t>(registration.pointer);
+    if (value >= base && value < base + registration.size) {
+      attributes->type = mcMemoryTypeHost;
+      attributes->memoryType = mcMemoryTypeHost;
+      attributes->device = 0;
+      attributes->hostPointer = registration.pointer;
+      attributes->rangeStartAddr = registration.pointer;
+      attributes->rangeSize = registration.size;
+      attributes->isMapped = false;
+      return;
+    }
+  }
+  attributes->type = mcMemoryTypeUnregistered;
+  attributes->memoryType = mcMemoryTypeUnregistered;
+}
+
+mcError_t mcPointerGetAttributes(mcPointerAttribute_t* attributes,
+                                 const void* ptr) {
+  if (attributes == nullptr || ptr == nullptr) {
+    return Fail(mcErrorInvalidValue);
+  }
+  FillPointerAttributes(attributes, ptr);
+  return mcSuccess;
+}
+
+mcError_t mcPointerGetAttribute(void* data,
+                                mcPointerAttributeType_t attribute_type,
+                                mcDeviceptr_t ptr) {
+  if (data == nullptr || ptr == nullptr) {
+    return Fail(mcErrorInvalidValue);
+  }
+  mcPointerAttribute_t attributes;
+  FillPointerAttributes(&attributes, ptr);
+  switch (attribute_type) {
+    case mcPointerAttributeMemoryType:
+      *static_cast<mcMemoryType*>(data) = attributes.type;
+      break;
+    case mcPointerAttributeDevice:
+      *static_cast<int*>(data) = attributes.device;
+      break;
+    case mcPointerAttributeDevicePointer:
+      *static_cast<void**>(data) = attributes.devicePointer;
+      break;
+    case mcPointerAttributeHostPointer:
+      *static_cast<void**>(data) = attributes.hostPointer;
+      break;
+    case mcPointerAttributeSyncMemops:
+      *static_cast<int*>(data) = 0;
+      break;
+    case mcPointerAttributeIsManaged:
+      *static_cast<bool*>(data) = attributes.isManaged;
+      break;
+    case mcPointerAttributeAllocationFlags:
+      *static_cast<unsigned*>(data) = attributes.allocationFlags;
+      break;
+    case mcPointerAttributeRangeStartAddr:
+      *static_cast<void**>(data) = attributes.rangeStartAddr;
+      break;
+    case mcPointerAttributeRangeSize:
+      *static_cast<size_t*>(data) = attributes.rangeSize;
+      break;
+    case mcPointerAttributeBufferID:
+      *static_cast<unsigned long*>(data) = attributes.bufferID;
+      break;
+    case mcPointerAttributeMapped:
+      *static_cast<bool*>(data) = attributes.isMapped;
+      break;
+    default:
+      return Fail(mcErrorInvalidValue);
+  }
+  return mcSuccess;
+}
+
+const SymbolRecord* FindSymbol(const void* host_symbol) {
+  for (const SymbolRecord& record : State().symbols) {
+    if (record.host_symbol == host_symbol) {
+      return &record;
+    }
+  }
+  return nullptr;
+}
+
+mcError_t mcGetSymbolAddress(void** device_ptr, const void* symbol) {
+  if (device_ptr == nullptr) {
+    return Fail(mcErrorInvalidValue);
+  }
+  const SymbolRecord* record = FindSymbol(symbol);
+  if (record == nullptr) {
+    return Fail(mcErrorSymbolNotFound);
+  }
+  *device_ptr = EncodeDevicePointer(record->address);
+  return mcSuccess;
+}
+
+mcError_t mcGetSymbolSize(size_t* size, const void* symbol) {
+  if (size == nullptr) {
+    return Fail(mcErrorInvalidValue);
+  }
+  const SymbolRecord* record = FindSymbol(symbol);
+  if (record == nullptr) {
+    return Fail(mcErrorSymbolNotFound);
+  }
+  *size = record->size;
+  return mcSuccess;
+}
+
+mcError_t mcMemcpyToSymbol(const void* symbol, const void* src,
+                           size_t size_bytes, size_t offset,
+                           mcMemcpyKind kind) {
+  const SymbolRecord* record = FindSymbol(symbol);
+  if (record == nullptr || offset + size_bytes > record->size) {
+    return Fail(mcErrorSymbolNotFound);
+  }
+  if (kind == mcMemcpyHostToDevice || kind == mcMemcpyDefault) {
+    return mcMemcpy(EncodeDevicePointer(record->address + offset), src,
+                    size_bytes, mcMemcpyHostToDevice);
+  }
+  return Fail(mcErrorInvalidValue);
+}
+
+mcError_t mcMemcpyFromSymbol(void* dst, const void* symbol, size_t size_bytes,
+                             size_t offset, mcMemcpyKind kind) {
+  const SymbolRecord* record = FindSymbol(symbol);
+  if (record == nullptr || offset + size_bytes > record->size) {
+    return Fail(mcErrorSymbolNotFound);
+  }
+  if (kind == mcMemcpyDeviceToHost || kind == mcMemcpyDefault) {
+    return mcMemcpy(dst, EncodeDevicePointer(record->address + offset),
+                    size_bytes, mcMemcpyDeviceToHost);
+  }
+  return Fail(mcErrorInvalidValue);
+}
+
+mcError_t mcMemcpyToSymbolAsync(const void* symbol, const void* src,
+                                size_t size_bytes, size_t offset,
+                                mcMemcpyKind kind, mcStream_t stream) {
+  (void)stream;
+  if (IsCapturing()) {
+    return CaptureSymbolNode(true, symbol, nullptr, src, size_bytes, offset,
+                             kind);
+  }
+  return mcMemcpyToSymbol(symbol, src, size_bytes, offset, kind);
+}
+
+mcError_t mcMemcpyFromSymbolAsync(void* dst, const void* symbol,
+                                  size_t size_bytes, size_t offset,
+                                  mcMemcpyKind kind, mcStream_t stream) {
+  (void)stream;
+  if (IsCapturing()) {
+    return CaptureSymbolNode(false, symbol, dst, nullptr, size_bytes, offset,
+                             kind);
+  }
+  return mcMemcpyFromSymbol(dst, symbol, size_bytes, offset, kind);
+}
+
+// --- Events ---------------------------------------------------------------
+
+mcError_t mcEventCreate(mcEvent_t* event) {
+  if (event == nullptr) {
+    return Fail(mcErrorInvalidValue);
+  }
+  *event = reinterpret_cast<mcEvent_t>(new McEventHandle);
+  return mcSuccess;
+}
+
+mcError_t mcEventCreateWithFlags(mcEvent_t* event, unsigned int flags) {
+  (void)flags;
+  return mcEventCreate(event);
+}
+
+mcError_t mcEventRecord(mcEvent_t event, mcStream_t stream) {
+  (void)stream;
+  auto* handle = reinterpret_cast<McEventHandle*>(event);
+  if (handle == nullptr) {
+    return Fail(mcErrorInvalidResourceHandle);
+  }
+  handle->timestamp = ++State().event_clock;
+  handle->recorded = true;
+  return mcSuccess;
+}
+
+mcError_t mcEventRecordWithFlags(mcEvent_t event, mcStream_t stream,
+                                 unsigned int flags) {
+  (void)flags;
+  return mcEventRecord(event, stream);
+}
+
+mcError_t mcEventSynchronize(mcEvent_t event) {
+  (void)event;
+  return mcSuccess;
+}
+
+mcError_t mcEventElapsedTime(float* ms, mcEvent_t start, mcEvent_t stop) {
+  if (ms == nullptr) {
+    return Fail(mcErrorInvalidValue);
+  }
+  const auto* start_handle = reinterpret_cast<const McEventHandle*>(start);
+  const auto* stop_handle = reinterpret_cast<const McEventHandle*>(stop);
+  if (start_handle == nullptr || stop_handle == nullptr) {
+    return Fail(mcErrorInvalidResourceHandle);
+  }
+  *ms = static_cast<float>(stop_handle->timestamp - start_handle->timestamp) *
+        0.001f;
+  return mcSuccess;
+}
+
+mcError_t mcEventElapsedTimeWithFlags(float* ms, mcEvent_t start,
+                                      mcEvent_t stop, unsigned int flags) {
+  (void)flags;
+  return mcEventElapsedTime(ms, start, stop);
+}
+
+mcError_t mcEventDestroy(mcEvent_t event) {
+  delete reinterpret_cast<McEventHandle*>(event);
+  return mcSuccess;
+}
+
+
+// --- Graph API ------------------------------------------------------------
+
+mcError_t mcStreamBeginCapture(mcStream_t stream, mcStreamCaptureMode mode) {
+  (void)stream;
+  if (State().capture.active) {
+    return Fail(mcErrorInvalidValue);
+  }
+  auto graph = std::make_unique<McGraph>();
+  State().capture.active = true;
+  State().capture.graph = graph.get();
+  State().capture.mode = mode;
+  State().graphs.push_back(std::move(graph));
+  return mcSuccess;
+}
+
+mcError_t mcStreamEndCapture(mcStream_t stream, mcGraph_t* pGraph) {
+  (void)stream;
+  if (!State().capture.active || pGraph == nullptr) {
+    return Fail(mcErrorInvalidValue);
+  }
+  *pGraph = reinterpret_cast<mcGraph_t>(State().capture.graph);
+  State().capture.active = false;
+  State().capture.graph = nullptr;
+  return mcSuccess;
+}
+
+mcError_t mcStreamWaitEvent(mcStream_t stream, mcEvent_t event,
+                            unsigned int flags) {
+  (void)stream;
+  (void)event;
+  (void)flags;
+  return mcSuccess;
+}
+
+mcError_t mcGraphCreate(mcGraph_t* pGraph, unsigned int flags) {
+  (void)flags;
+  if (pGraph == nullptr) {
+    return Fail(mcErrorInvalidValue);
+  }
+  auto graph = std::make_unique<McGraph>();
+  *pGraph = reinterpret_cast<mcGraph_t>(graph.get());
+  State().graphs.push_back(std::move(graph));
+  return mcSuccess;
+}
+
+mcError_t mcGraphDestroy(mcGraph_t graph) {
+  auto* pointer = reinterpret_cast<McGraph*>(graph);
+  auto& graphs = State().graphs;
+  graphs.erase(std::remove_if(graphs.begin(), graphs.end(),
+                              [pointer](const std::unique_ptr<McGraph>& entry) {
+                                return entry.get() == pointer;
+                              }),
+               graphs.end());
+  return mcSuccess;
+}
+
+mcError_t mcGraphExecDestroy(mcGraphExec_t exec) {
+  auto* pointer = reinterpret_cast<McGraphExec*>(exec);
+  auto& execs = State().graph_execs;
+  execs.erase(
+      std::remove_if(execs.begin(), execs.end(),
+                     [pointer](const std::unique_ptr<McGraphExec>& entry) {
+                       return entry.get() == pointer;
+                     }),
+      execs.end());
+  return mcSuccess;
+}
+
+mcError_t mcGraphAddKernelNode(mcGraphNode_t* pGraphNode, mcGraph_t graph,
+                               const mcGraphNode_t* pDependencies,
+                               size_t numDependencies,
+                               const mcKernelNodeParams* pNodeParams) {
+  McGraph* target = FindGraph(graph);
+  if (target == nullptr || pNodeParams == nullptr) {
+    return Fail(mcErrorInvalidValue);
+  }
+  std::string device_name;
+  const MacaKernel* kernel =
+      ResolveImplicitKernel(pNodeParams->func, &device_name);
+  if (kernel == nullptr) {
+    return Fail(mcErrorInvalidDeviceFunction);
+  }
+  KernelArgPack args;
+  McFunctionHandle function;
+  function.kernel = kernel;
+  const mcError_t packed = BuildArguments(
+      function, pNodeParams->kernelParams, pNodeParams->extra, &args);
+  if (packed != mcSuccess) {
+    return Fail(packed);
+  }
+  McGraphNode* node = AddGraphNode(*target, pDependencies, numDependencies,
+                                 McGraphNodeKind::Kernel);
+  node->kernel = kernel;
+  node->kernel_args = std::move(args);
+  node->grid = pNodeParams->gridDim;
+  node->block = pNodeParams->blockDim;
+  node->shared = pNodeParams->sharedMemBytes;
+  if (pGraphNode != nullptr) {
+    *pGraphNode = reinterpret_cast<mcGraphNode_t>(node);
+  }
+  return mcSuccess;
+}
+
+mcError_t mcGraphAddMemcpyNode1D(mcGraphNode_t* pGraphNode, mcGraph_t graph,
+                                 const mcGraphNode_t* pDependencies,
+                                 size_t numDependencies, void* dst,
+                                 const void* src, size_t count,
+                                 mcMemcpyKind kind) {
+  McGraph* target = FindGraph(graph);
+  if (target == nullptr) {
+    return Fail(mcErrorInvalidValue);
+  }
+  McGraphNode* node = AddGraphNode(*target, pDependencies, numDependencies,
+                                 McGraphNodeKind::Memcpy1D);
+  node->dst = dst;
+  node->src = src;
+  node->count = count;
+  node->memcpy_kind = kind;
+  if (pGraphNode != nullptr) {
+    *pGraphNode = reinterpret_cast<mcGraphNode_t>(node);
+  }
+  return mcSuccess;
+}
+
+mcError_t mcGraphAddMemcpyNode(mcGraphNode_t* pGraphNode, mcGraph_t graph,
+                               const mcGraphNode_t* pDependencies,
+                               size_t numDependencies,
+                               const struct mcMemcpy3DParms* pCopyParams) {
+  McGraph* target = FindGraph(graph);
+  if (target == nullptr || pCopyParams == nullptr) {
+    return Fail(mcErrorInvalidValue);
+  }
+  McGraphNode* node = AddGraphNode(*target, pDependencies, numDependencies,
+                                 McGraphNodeKind::Memcpy3D);
+  node->copy3d = *pCopyParams;
+  if (pGraphNode != nullptr) {
+    *pGraphNode = reinterpret_cast<mcGraphNode_t>(node);
+  }
+  return mcSuccess;
+}
+
+mcError_t mcGraphAddMemsetNode(mcGraphNode_t* pGraphNode, mcGraph_t graph,
+                               const mcGraphNode_t* pDependencies,
+                               size_t numDependencies,
+                               const mcMemsetParams* pMemsetParams) {
+  McGraph* target = FindGraph(graph);
+  if (target == nullptr || pMemsetParams == nullptr) {
+    return Fail(mcErrorInvalidValue);
+  }
+  McGraphNode* node = AddGraphNode(*target, pDependencies, numDependencies,
+                                 McGraphNodeKind::Memset);
+  node->memset_params = *pMemsetParams;
+  if (pGraphNode != nullptr) {
+    *pGraphNode = reinterpret_cast<mcGraphNode_t>(node);
+  }
+  return mcSuccess;
+}
+
+mcError_t mcGraphAddHostNode(mcGraphNode_t* pGraphNode, mcGraph_t graph,
+                             const mcGraphNode_t* pDependencies,
+                             size_t numDependencies,
+                             const mcHostNodeParams* pNodeParams) {
+  McGraph* target = FindGraph(graph);
+  if (target == nullptr || pNodeParams == nullptr) {
+    return Fail(mcErrorInvalidValue);
+  }
+  McGraphNode* node = AddGraphNode(*target, pDependencies, numDependencies,
+                                 McGraphNodeKind::Host);
+  node->host_params = *pNodeParams;
+  if (pGraphNode != nullptr) {
+    *pGraphNode = reinterpret_cast<mcGraphNode_t>(node);
+  }
+  return mcSuccess;
+}
+
+mcError_t mcGraphAddEmptyNode(mcGraphNode_t* pGraphNode, mcGraph_t graph,
+                              const mcGraphNode_t* pDependencies,
+                              size_t numDependencies) {
+  McGraph* target = FindGraph(graph);
+  if (target == nullptr) {
+    return Fail(mcErrorInvalidValue);
+  }
+  McGraphNode* node = AddGraphNode(*target, pDependencies, numDependencies,
+                                 McGraphNodeKind::Empty);
+  if (pGraphNode != nullptr) {
+    *pGraphNode = reinterpret_cast<mcGraphNode_t>(node);
+  }
+  return mcSuccess;
+}
+
+mcError_t mcGraphInstantiate(mcGraphExec_t* pGraphExec, mcGraph_t graph,
+                             mcGraphNode_t* pErrorNode, char* pLogBuffer,
+                             size_t bufferSize) {
+  McGraph* target = FindGraph(graph);
+  if (target == nullptr || pGraphExec == nullptr) {
+    return Fail(mcErrorInvalidValue);
+  }
+  auto exec = std::make_unique<McGraphExec>();
+  exec->graph = target;
+  *pGraphExec = reinterpret_cast<mcGraphExec_t>(exec.get());
+  State().graph_execs.push_back(std::move(exec));
+  if (pErrorNode != nullptr) {
+    *pErrorNode = nullptr;
+  }
+  if (pLogBuffer != nullptr && bufferSize != 0) {
+    pLogBuffer[0] = '\0';
+  }
+  return mcSuccess;
+}
+
+mcError_t mcGraphLaunch(mcGraphExec_t graphExec, mcStream_t stream) {
+  (void)stream;
+  McGraphExec* exec = FindGraphExec(graphExec);
+  if (exec == nullptr || exec->graph == nullptr) {
+    return Fail(mcErrorInvalidValue);
+  }
+  return RunGraph(*exec->graph) ? mcSuccess : Fail(mcErrorUnknown);
+}
+
+mcError_t mcGraphGetNodes(mcGraph_t graph, mcGraphNode_t* nodes,
+                          size_t* numNodes) {
+  McGraph* target = FindGraph(graph);
+  if (target == nullptr || numNodes == nullptr) {
+    return Fail(mcErrorInvalidValue);
+  }
+  if (nodes == nullptr) {
+    *numNodes = target->nodes.size();
+    return mcSuccess;
+  }
+  const size_t count = std::min(*numNodes, target->nodes.size());
+  for (size_t index = 0; index < count; ++index) {
+    nodes[index] = reinterpret_cast<mcGraphNode_t>(target->nodes[index].get());
+  }
+  *numNodes = count;
+  return mcSuccess;
+}
+
+mcError_t mcGraphGetRootNodes(mcGraph_t graph, mcGraphNode_t* rootNodes,
+                              size_t* numRootNodes) {
+  McGraph* target = FindGraph(graph);
+  if (target == nullptr || numRootNodes == nullptr) {
+    return Fail(mcErrorInvalidValue);
+  }
+  std::vector<McGraphNode*> roots;
+  for (const auto& node : target->nodes) {
+    if (node->dependencies.empty()) {
+      roots.push_back(node.get());
+    }
+  }
+  if (rootNodes == nullptr) {
+    *numRootNodes = roots.size();
+    return mcSuccess;
+  }
+  const size_t count = std::min(*numRootNodes, roots.size());
+  for (size_t index = 0; index < count; ++index) {
+    rootNodes[index] = reinterpret_cast<mcGraphNode_t>(roots[index]);
+  }
+  *numRootNodes = count;
+  return mcSuccess;
+}
+
+mcError_t mcGraphDebugDotPrint(mcGraph_t graph, const char* path,
+                               unsigned int flags) {
+  (void)flags;
+  McGraph* target = FindGraph(graph);
+  if (target == nullptr || path == nullptr) {
+    return Fail(mcErrorInvalidValue);
+  }
+  std::ofstream out(path);
+  if (!out.good()) {
+    return Fail(mcErrorInvalidValue);
+  }
+  out << "digraph graph {\n";
+  for (const auto& node : target->nodes) {
+    out << "  n" << reinterpret_cast<uintptr_t>(node.get()) << ";\n";
+    for (McGraphNode* dependency : node->dependencies) {
+      if (dependency != nullptr) {
+        out << "  n" << reinterpret_cast<uintptr_t>(dependency) << " -> n"
+            << reinterpret_cast<uintptr_t>(node.get()) << ";\n";
+      }
+    }
+  }
+  out << "}\n";
   return mcSuccess;
 }
 

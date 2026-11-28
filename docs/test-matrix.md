@@ -109,9 +109,20 @@
 | `maca_api/mc_api_device_test.cpp` | 设备枚举/属性（warp、block/grid 维度、shared、regs、clock、L2、managed 等）、`mcDeviceGetName`、`mcGetLastError` 错误状态、`mcMallocHost`、`mcMemcpyAsync`、`mcMemsetAsync`、stream | P0 |
 | `maca_api/mc_api_fatbin_module_test.cpp` | `mcModuleLoadFatBinary` / `mcModuleLoadData`（内存中的 `.mcfb` bundle）+ `mcModuleGetFunction`/`mcModuleLaunchKernel` + vectoradd 结果校验 | P0 |
 
+| `maca_api/mc_api_graph_test.cpp` | stream capture（HtoD + kernel + DtoH）→ `mcGraphInstantiate`/`mcGraphLaunch` + 结果校验（mxcc 编译，`LD_PRELOAD`） | P0 |
+
 ```bash
 ctest --test-dir build-ninja -R mc_api --output-on-failure
 ```
+
+#### 上游 mcruntime runtime_api 全量矩阵
+
+`scripts/run_upstream_mc_api_tests.sh` 会用 mxcc 编译 `/data/cjxu/mcruntime/tests/runtime_api`
+下的全部 49 个测试，并用 model shim 执行。当前结果：**28 PASS / 16 UNSUPPORTED / 5 BUILD_FAIL（上游源码问题）/ 0 regression**。
+
+- PASS：device/device_memory、moduleload、vectoradd（普通与 async）、streams、memory 的 malloc/memcpy/memset/2D/3D/param2D/host-register/pointer-attributes，以及 graph 的 vectorAdd/manual/capture/HtoDAsync 4 个用例
+- UNSUPPORTED：conditional graph、device-global 重定位（`testGetSymbolAddress`、`mcMemcpyToFromSymbolAsync`）、managed memory 主机侧解引用、设备侧 malloc/private memory（`test_device_memory`）、3D 的 host memset（UVA 假设）、双设备 DtoD、`mcMemMapIova`、`testMemsetKernel` 的循环形态、IPC、mcrtc JIT
+- BUILD_FAIL：`testIpcMemHandle`、`testMalloc`、`testManaged`、`rtc/link/link_demo`、`stream_parallel`（上游源码自身编译错误）
 
 **运行命令：**
 ```bash

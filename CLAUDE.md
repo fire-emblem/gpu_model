@@ -118,6 +118,9 @@ Key examples: 14-chip-design-sweep (hardware parameter sweep across AP count, SM
 # Verify trace isolation (GPU_MODEL_DISABLE_TRACE=1)
 ./scripts/run_disable_trace_smoke.sh
 
+# Full upstream mcruntime runtime_api matrix against the model (mxcc + LD_PRELOAD)
+./scripts/run_upstream_mc_api_tests.sh
+
 # Quality checks (opt-in: jscpd, lizard, cppcheck; not part of push gate)
 ./scripts/run_quality_checks.sh
 
@@ -289,7 +292,7 @@ The native `gpu_model::xcore` decoder covers all 572 golden opcodes (`DecodeCove
 
 `examples/common/run_mxcc_pipeline.sh` compiles validated CUDA-style programs with real `mxcc`, runs them on C500, extracts `elf64-metaxgpu` device images, and executes four kernels through `MacaRuntime -> ModelRuntime -> ExecEngine -> XcoreFunctionalExecEngine` via `gpu_model_examples_demo --device-root`. It requires `MACA_PATH`, `CUDA_PATH`, `mxcc`, and `mxobjdump-open`.
 
-`MacaDeviceImageLoader` also accepts `.mcfb` / `.mc_fatbin` Clang offload bundles and selects the `maca-mxc-metax-macahca--*` ELF entry. `gpu_model_mc_runtime` exposes the model through the real `mc_runtime_api` subset (memory, streams, `mcModuleLoad`/`mcModuleGetFunction`/`mcModuleLaunchKernel` with `MC_LAUNCH_PARAM_BUFFER`, device properties and attributes). It also serves compiler-generated `<<<>>>` launches: `__mcRegisterFatBinary`/`__mcRegisterFunction` capture the embedded fatbin, `__mcPush/PopCallConfiguration` carry grid/block/shared/stream, and `mcLaunchKernel(stub, ...)` resolves the host stub to the device kernel. Because `libmccompiler.so` also exports the registration hooks, the CTest test preloads the shim with `LD_PRELOAD`. The adapted `mcruntime` memory, moduleload, device/attribute, fatbin-module, implicit vectoradd and stream tests live under `tests/maca_api/` (`ctest -R mc_api`).
+`MacaDeviceImageLoader` also accepts `.mcfb` / `.mc_fatbin` Clang offload bundles and selects the `maca-mxc-metax-macahca--*` ELF entry. `gpu_model_mc_runtime` exposes the model through the real `mc_runtime_api` subset (memory, streams, `mcModuleLoad`/`mcModuleGetFunction`/`mcModuleLaunchKernel` with `MC_LAUNCH_PARAM_BUFFER`, device properties and attributes). It also serves compiler-generated `<<<>>>` launches: `__mcRegisterFatBinary`/`__mcRegisterFunction` capture the embedded fatbin, `__mcPush/PopCallConfiguration` carry grid/block/shared/stream, and `mcLaunchKernel(stub, ...)` resolves the host stub to the device kernel. Graphs and stream capture (`mcStreamBeginCapture`/`EndCapture`, manual graph nodes, `mcGraphInstantiate`/`Launch`) execute synchronously on the model. Because `libmccompiler.so` also exports the registration hooks, the CTest tests preload the shim with `LD_PRELOAD`. The adapted `mcruntime` memory, moduleload, device/attribute, fatbin-module, implicit vectoradd, stream and graph tests live under `tests/maca_api/` (`ctest -R mc_api`); `scripts/run_upstream_mc_api_tests.sh` builds and runs the full upstream `runtime_api` suite (28 PASS / 16 unsupported / 5 upstream build failures).
 
 ## Engineering Constraints (from AGENTS.md)
 

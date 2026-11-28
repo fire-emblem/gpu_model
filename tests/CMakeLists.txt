@@ -192,7 +192,7 @@ if(TARGET gpu_model_mc_runtime)
   # libmccompiler also exports the compiler runtime hooks.
   if(GPU_MODEL_MXCC_EXECUTABLE)
     foreach(mc_mxcc_test IN ITEMS
-        mc_api_implicit_vectoradd_test mc_api_streams_test)
+        mc_api_implicit_vectoradd_test mc_api_streams_test mc_api_graph_test)
       set(mc_mxcc_source ${CMAKE_CURRENT_SOURCE_DIR}/maca_api/${mc_mxcc_test}.cpp)
       set(mc_mxcc_binary ${CMAKE_CURRENT_BINARY_DIR}/${mc_mxcc_test})
       add_custom_command(
