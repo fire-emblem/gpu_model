@@ -222,6 +222,7 @@ LaunchResult ExecEngineImpl::LaunchMacaKernel(const MacaLaunchRequest& request) 
       configured.cycle.block_launch_cycles =
           timing.launch_timing.block_launch_cycles;
       configured.cycle.issue_width = timing.issue_width;
+      configured.cycle.ap_count = spec->total_ap_count();
       configured.cycle.scalar_alu_issue_cycles =
           classes.scalar_alu.value_or(4);
       configured.cycle.vector_alu_issue_cycles =

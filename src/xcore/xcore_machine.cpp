@@ -3456,7 +3456,8 @@ MachineResult Machine::Run(std::span<const std::byte> text,
       if (trace_sink != nullptr) {
         for (uint32_t wave_id = 0; wave_id < waves_per_block; ++wave_id) {
           EmitTrace(MakeTraceWaveLaunchEvent(WaveView(linear_block, wave_id, 0),
-                                             0, "", TraceSlotModelKind::LogicalUnbounded));
+                                             0, "",
+                                             TraceSlotModelKind::LogicalUnbounded));
         }
       }
       MachineCounters block_counters;
@@ -3544,11 +3545,17 @@ MachineResult Machine::Run(std::span<const std::byte> text,
       uint64_t cycle = 0;
       uint64_t executed = 0;
       MachineCounters counters;
+      const uint32_t ap_count = std::max<uint32_t>(1u, timing.ap_count);
+      std::vector<uint64_t> ap_next(ap_count, 0);
+      std::vector<bool> ap_used(ap_count, false);
       for (uint64_t linear_block = 0; linear_block < block_count;
            ++linear_block) {
-        if (linear_block != 0) {
+        const uint32_t ap = static_cast<uint32_t>(linear_block % ap_count);
+        cycle = ap_next[ap];
+        if (ap_used[ap]) {
           cycle += timing.block_launch_cycles;
         }
+        ap_used[ap] = true;
         const uint32_t block_x =
             static_cast<uint32_t>(linear_block % launch.grid_dim_x);
         const uint32_t block_y = static_cast<uint32_t>(
@@ -3789,9 +3796,11 @@ MachineResult Machine::Run(std::span<const std::byte> text,
             cycle = next_cycle;
           }
         }
+        ap_next[ap] = cycle;
       }
       result.instructions_executed = executed;
-      result.cycles_executed = cycle;
+      result.cycles_executed =
+          *std::max_element(ap_next.begin(), ap_next.end());
       result.counters = counters;
     } else {
       const uint32_t workers = std::max<uint32_t>(1u, options.worker_threads);

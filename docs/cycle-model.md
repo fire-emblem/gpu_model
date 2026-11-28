@@ -34,7 +34,10 @@
 
 `src/xcore/xcore_machine.cpp` 的 cycle 分支当前模型：
 
-- **块串行**：按 `block_launch_cycles` 逐块执行；块内 wave round-robin。
+- **AP 并行**：block 按 `block_id % ap_count` 分配到 AP（与 `Mapper::Place` 一致），
+  每个 AP 串行执行其块，总 cycle 取最慢 AP；同一 AP 上 2 个 resident block 的并发
+  尚未建模。块内 wave 仍 round-robin。`ap_count` 由 `GpuArchSpec::total_ap_count()`
+  （xcore1000 = 104）经 `ExecEngine` 注入，直接调用 `xcore::Machine` 时默认为 1。
 - **发射**：每 cycle 最多 `issue_width` 条指令；支持 **每类每周期发射上限**
   （branch/scalar/vector ALU/vector memory/shared/special）。
 - **依赖记分牌**：每 wave 维护标量/向量寄存器可读 cycle；源操作数未就绪时该 wave
@@ -83,10 +86,11 @@ per-wave issue state、统计/timeline），但其**参数值和若干语义是 
 ## 4. xcore 需要的关键调整
 
 1. **拓扑感知调度**（P0）
-   - block → AP（104 个）放置，wave → PEU（4 个）放置；每 AP resident block 上限、
-     shared/barrier slot 预算；所有 AP 并行推进，总 cycle 取最慢 AP。
-   - 复用历史 `ExecutableBlock/ScheduledWave/ResidentIssueSlot/ApResidentState` 设计，
-     替换为 xcore 拓扑常量。
+   - ✅ 已完成 block → AP 的 round-robin 放置与 AP 并行推进（总 cycle 取最慢 AP）。
+   - 待做：同一 AP 的 2 个 resident block 并发、wave → PEU 放置与 PEU 级发射带宽共享
+     （实测 2 waves/PEU 时后到 wave 慢 1.5-1.7x，3 waves/PEU 慢约 1.8-2.3x）、
+     shared/barrier slot 预算；复用历史 `ExecutableBlock/ScheduledWave/
+     ResidentIssueSlot/ApResidentState` 设计并替换为 xcore 拓扑常量。
 2. **xcore 指令时序表**（P0）
    - 逐 opcode-class（VALU/SALU/LDU/BSM/GVM/MMA/SFU/conversion/branch/special）的
      issue 间隔与结果延迟；支持 macro-op（FMKA/FMAC/MFMA/宽 load-store）。
@@ -136,9 +140,10 @@ per-wave issue state、统计/timeline），但其**参数值和若干语义是 
 - 已完成：分类 issue/结果延迟（分离 issue 间隔与结果延迟）、寄存器依赖记分牌、
   每类发射上限、issue width 配置化、cycle 回归测试（`CycleTimingTest`）；
   C500 clock64 校准（第 7 节）与可复现基准（`tools/cycle_calibration/`）。
+- 已完成：AP 级 block 并行（round-robin 放置，每 AP 串行执行其块）。
 - 下一步（按优先级）：
-  1. AP/PEU 拓扑调度：按实测的 4 波并行、2+ wave/PEU 共享、~0.4-0.6k/6k 启动
-     分组重建 resident/issuable 调度；
+  1. PEU 级拓扑调度：按实测的 4 波并行、2+ wave/PEU 共享、~0.4-0.6k/6k 启动
+     分组重建 resident/issuable 调度，并支持同一 AP 的 2 个 resident block；
   2. 波前/发射流水线（wave generation/dispatch/launch）与 block launch 成本；
   3. 存储层次：LDS bank conflict、GVM coalescing/带宽、区分 L1/L2/DRAM（当前只有
      flat ~390 拍）；
@@ -187,10 +192,14 @@ MACA 3.0.1465.20261104；mxcc 20261104；64-thread wave；104 blocks（每 AP �
   - `dependent_chain` 64 threads / 64 iters：模型 2882 拍，斜率 36.0/迭代（实测
     斜率精确一致；差值为未建模的 launch/prologue 偏移）；
   - `independent_chains` 256 threads / 32 iters：模型 3104 拍 vs 实测 2960 拍
-    （+4.9%）。
+    （+4.9%）；
+  - 104-block grid 的 cycle 总时长 = 单 block 时长（AP 并行），而旧实现为 104 倍
+    串行（`CycleTimingTest.BlocksExecuteInParallelAcrossAps`）。
 
 ### 7.3 仍未建模（对应第 4 节）
 
+- 同一 AP 上 2 个 resident block 的并发（当前每 AP 串行执行其块；grid ≤ 104 时
+  与硬件一致，> 104 时偏保守）；
 - 多 wave/PEU 的 issue 带宽共享与 oldest-wave 优先（实测老 wave 不慢化、新 wave
   1.5-2.3x；当前引擎按 wave 独立推进）；
 - wave 启动流水线（第 9-12 wave ~0.4-0.6k 延后、第 13+ wave ~6k 等待）；

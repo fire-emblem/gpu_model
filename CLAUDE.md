@@ -47,7 +47,7 @@ without `MACA_PATH`.
 - **googletest** v1.15.2 and **nlohmann/json** v3.11.3 fetched via CMake FetchContent
 - Library targets compile with `-Wall -Wextra -Wpedantic -Werror`
 - Test target (`gpu_model_tests`) compiles with warnings **without** `-Werror`
-- Current `gpu_model_tests`: **103 cases / 22 suites**
+- Current `gpu_model_tests`: **104 cases / 22 suites**
 
 ## Test Commands
 
@@ -74,7 +74,7 @@ ctest --test-dir build-ninja -R mc_api --output-on-failure
 Test categories (see `docs/test-matrix.md` for the full matrix):
 
 ```bash
-# xcore ISA decode/execution (12 suites / 43 cases)
+# xcore ISA decode/execution (12 suites / 44 cases)
 ./build-ninja/tests/gpu_model_tests \
   --gtest_filter='DecodeCoverageTest.*:ExecutionCoverageTest.*:OperandCoverageTest.*:VecaddTest.*:SharedMemoryTest.*:FmaTest.*:AtomicTest.*:CycleTimingTest.*:ExampleKernelsTest.*:GenericExecutionTest.*:MacaDeviceImageLoaderTest.*:MacaRuntimeTest.*'
 # arch + occupancy (5 + 3 suites / 14 + 30 cases)
@@ -288,8 +288,9 @@ src/
 - **Functional mt**: blocks are distributed over the shared
   `GlobalFunctionalWorkerPool`; results match st. Worker count comes from
   `GPU_MODEL_FUNCTIONAL_WORKERS` (default: 90% of hardware threads).
-- **Cycle**: tick-driven, single global model cycle. Blocks execute serially
-  (`block_launch_cycles` between blocks); within a block, ready waves issue
+- **Cycle**: tick-driven, single global model cycle. Blocks are distributed
+  round-robin over the APs (`block_id % ap_count`, 104 for xcore1000) and run
+  AP-parallel with per-AP serial blocks; within a block, ready waves issue
   round-robin up to `issue_width`, with GVM/LDU/BSM latency queues, `ARRIVE`
   waits and `BARRIER` rendezvous. Per-class issue/result timing and a
   per-wave register scoreboard gate issue; the default issue cadence/result

@@ -56,8 +56,8 @@ struct CycleIssueLimits {
 ///
 /// Defaults marked "measured" come from the C500 (xcore1000) clock64
 /// microbenchmarks documented in docs/cycle-model.md (2026-11-29). They are
-/// single-wave, single-PEU figures; AP/PEU topology effects are not modeled
-/// here yet. Every value is model time, not physical time.
+/// single-wave, single-PEU figures; PEU-level wave sharing (2+ waves per PEU)
+/// is not modeled here yet. Every value is model time, not physical time.
 struct CycleTiming {
   /// Result latency of dependent GVM loads (LDG/GVM); measured ~390 cycles.
   uint64_t global_memory_latency = 390;
@@ -68,10 +68,15 @@ struct CycleTiming {
   /// Extra cycles spent releasing a block-wide barrier; measured ~140 for one
   /// resident wave (~+4 per extra wave).
   uint64_t barrier_cycles = 140;
-  /// Gap inserted between consecutively scheduled blocks.
+  /// Gap inserted between consecutively scheduled blocks on the same AP.
   uint64_t block_launch_cycles = 0;
   /// Instructions issued per block per model cycle.
   uint32_t issue_width = 1;
+  /// APs used for block-level parallelism in cycle mode. Blocks are assigned
+  /// round-robin (block_id % ap_count, matching Mapper::Place) and each AP
+  /// executes its blocks serially in this stage. 1 keeps the serial block
+  /// loop used by direct xcore::Machine callers.
+  uint32_t ap_count = 1;
   /// Minimum gap between two issues by the same wave, by instruction class.
   /// Measured marginal issue cadence: vector ALU 8, scalar ALU 4,
   /// BSM 28; other classes estimated from the same stream.

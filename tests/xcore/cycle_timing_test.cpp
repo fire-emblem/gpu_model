@@ -25,19 +25,20 @@ struct KernelRun {
 
 KernelRun RunChainKernel(ExecEngine& engine, const char* fixture,
                          uint32_t block_size, uint32_t iterations,
-                         ExecutionMode mode) {
+                         ExecutionMode mode, uint32_t grid = 1) {
   MacaRuntime runtime(&engine);
   const std::vector<MacaKernel>& kernels =
       runtime.LoadModule(FixturePath(fixture));
   EXPECT_EQ(kernels.size(), 1u);
-  const uint64_t out = runtime.Malloc(block_size * sizeof(float));
-  std::vector<float> host(block_size, 1.0f);
+  const uint64_t element_count = static_cast<uint64_t>(grid) * block_size;
+  const uint64_t out = runtime.Malloc(element_count * sizeof(float));
+  std::vector<float> host(element_count, 1.0f);
   runtime.CopyToDevice(out, std::span<const float>(host));
   KernelArgPack args;
   args.PushU64(out);
   args.PushU32(iterations);
   const LaunchResult result = runtime.LaunchKernel(
-      kernels.front(), LaunchConfig{.grid_dim_x = 1, .block_dim_x = block_size},
+      kernels.front(), LaunchConfig{.grid_dim_x = grid, .block_dim_x = block_size},
       args, mode);
   EXPECT_TRUE(result.ok) << result.error_message;
   runtime.CopyFromDevice(out, std::span<float>(host));
@@ -96,6 +97,21 @@ TEST(CycleTimingTest, IssueWidthExploitsIndependentWaves) {
   EXPECT_GT(narrow.cycles, 0u);
   EXPECT_LT(wide.cycles, narrow.cycles);
   EXPECT_EQ(narrow.output, wide.output);
+}
+
+TEST(CycleTimingTest, BlocksExecuteInParallelAcrossAps) {
+  ExecEngine engine;
+  const KernelRun single = RunChainKernel(
+      engine, "dependent_chain.device.elf", 64, 16, ExecutionMode::Cycle, 1);
+  const KernelRun multi = RunChainKernel(
+      engine, "dependent_chain.device.elf", 64, 16, ExecutionMode::Cycle, 104);
+  const KernelRun functional = RunChainKernel(
+      engine, "dependent_chain.device.elf", 64, 16,
+      ExecutionMode::Functional, 104);
+  EXPECT_GT(single.cycles, 0u);
+  // 104 blocks map one per AP and run concurrently, not 104x serially.
+  EXPECT_LT(multi.cycles, single.cycles * 2);
+  EXPECT_EQ(multi.output, functional.output);
 }
 
 TEST(CycleTimingTest, FunctionalAndCycleResultsMatch) {
