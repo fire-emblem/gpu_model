@@ -204,6 +204,9 @@ MACA 3.0.1465.20261104；mxcc 20261104；64-thread wave；104 blocks（每 AP �
   - 4 waves（每 PEU 1 个）vs 8 waves（每 PEU 2 个），32 iters：模型
     3104 → 4288 拍（1.38x），实测约 2960 → 4512-4930 拍（1.5-1.7x）；
     `CycleTimingTest.PeuWaveSharingSlowsLaterWaves` 守住该行为。
+- 校准回归：`CycleTimingTest.MatchesC500Calibration` 断言依赖链斜率
+  36±2 拍/指令、4-wave 2960±15%、2-wave/PEU 4750±15%（由 64 迭代实测折半）；
+  这是 `tools/cycle_calibration/` 结果的模型侧差分门槛。
 
 ### 7.3 仍未建模（对应第 4 节）
 

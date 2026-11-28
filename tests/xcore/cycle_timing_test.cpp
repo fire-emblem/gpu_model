@@ -129,6 +129,35 @@ TEST(CycleTimingTest, PeuWaveSharingSlowsLaterWaves) {
   EXPECT_EQ(shared.output, functional.output);
 }
 
+TEST(CycleTimingTest, MatchesC500Calibration) {
+  // Provenance: tools/cycle_calibration/results/2026-11-29-c500-gpu0/,
+  // physical GPU 0, driver 3.8.23, MACA 3.0.1465.20261104. The microbench and
+  // the fixture binaries have different prologues, so only slopes and
+  // multi-wave ratios are compared, not absolute loop ticks.
+  ExecEngine engine;
+  const KernelRun dep16 = RunChainKernel(
+      engine, "dependent_chain.device.elf", 64, 16, ExecutionMode::Cycle);
+  const KernelRun dep64 = RunChainKernel(
+      engine, "dependent_chain.device.elf", 64, 64, ExecutionMode::Cycle);
+  const double slope =
+      static_cast<double>(dep64.cycles - dep16.cycles) / 48.0;
+  // Measured 36.0 ticks per dependent FMKA (slopes 35.88..36.25).
+  EXPECT_NEAR(slope, 36.0, 2.0);
+
+  // 4 waves, one per PEU, 8 accumulators x 32 iterations: measured 2960 ticks.
+  const KernelRun one_per_peu = RunChainKernel(
+      engine, "independent_chains.device.elf", 256, 32, ExecutionMode::Cycle);
+  EXPECT_NEAR(static_cast<double>(one_per_peu.cycles), 2960.0,
+              0.15 * 2960.0);
+
+  // 8 waves, two per PEU, same work: measured 4512..4930 ticks (halved from
+  // the 64-iteration wave-4..7 durations 9024..9860).
+  const KernelRun shared_peu = RunChainKernel(
+      engine, "independent_chains.device.elf", 512, 32, ExecutionMode::Cycle);
+  EXPECT_NEAR(static_cast<double>(shared_peu.cycles), 4750.0,
+              0.15 * 4750.0);
+}
+
 TEST(CycleTimingTest, FunctionalAndCycleResultsMatch) {
   ExecEngine engine;
   const KernelRun functional = RunChainKernel(
