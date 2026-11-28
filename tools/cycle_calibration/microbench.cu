@@ -302,10 +302,15 @@ int main(int argc, char **argv) {
     RunInd<8>("ind8", 64, 64, grid, 5, dout);
     RunInd<16>("ind16", 64, 64, grid, 5, dout);
   } else if (!strcmp(mode, "waves")) {
-    const int blocks[] = {64, 128, 256, 512, 768, 1024};
+    // Cover 1..16 waves to expose the wave launch/dispatch grouping.
+    // argv[2] optionally overrides the iteration count (default 64); a short
+    // loop separates the wave dispatch delay from wave-slot residency.
+    const int wv_iters = argc > 2 ? atoi(argv[2]) : 64;
+    const int blocks[] = {64,  128, 192, 256, 320, 384, 448, 512,
+                          576, 640, 704, 768, 832, 896, 960, 1024};
     for (int block : blocks) {
       int waves = block / 64;
-      k_wavestart<8><<<grid, block>>>(dout, d_tm, 64);
+      k_wavestart<8><<<grid, block>>>(dout, d_tm, wv_iters);
       mcDeviceSynchronize();
       mcMemcpy(h_tm, d_tm, (size_t)grid * 64 * sizeof(long long),
                mcMemcpyDeviceToHost);

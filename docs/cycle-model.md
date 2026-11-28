@@ -149,7 +149,8 @@ per-wave issue state、统计/timeline），但其**参数值和若干语义是 
   wave 归属与 rank 惩罚（最老 wave 100%，每多一个更老活跃 wave +60% issue 间隔）。
 - 下一步（按优先级）：
   1. 同一 AP 的 2 个 resident block 并发与 wave 启动流水线（实测第 9-12 wave
-     ~0.4-0.6k 延后、第 13+ wave 等首波退出 ~6k）；
+     dispatch ~0.4-0.8k 延后、第 13+ wave 等首波退出；起始偏移噪声大，需更多
+     静置/重复测量后再固化）；
   2. 波前/发射流水线（wave generation/dispatch/launch）与 block launch 成本；
   3. 存储层次：LDS bank conflict、GVM coalescing/带宽、区分 L1/L2/DRAM（当前只有
      flat ~390 拍）；
@@ -179,8 +180,9 @@ MACA 3.0.1465.20261104；mxcc 20261104；64-thread wave；104 blocks（每 AP �
 | barrier 随 wave 数 | **144 + 4×(waves-1)** | 2/4/8 waves：148/156/172 |
 | 1-4 waves（每 PEU 1 个） | **无慢化** | `waves` 64..1024 threads，wave 0-3 均 5904 @64 迭代 |
 | 2 waves/PEU | **1.5-1.7x** | 第 5-8 wave：block 0 9860-9868，跨块最小 9024-9068 |
-| 3 waves/PEU | **~1.8-2.3x** | 第 9-12 wave：block 0 13460-13500，跨块最小 10460-11212；启动延后 ~577 |
-| 4th wave/PEU | 等首波退出 | 第 13-16 wave 启动偏移 ~5800-6134，dur ~9300-12532 |
+| 3 waves/PEU | **~2.28x** | 第 9-12 wave：block 0 13460-13500，跨块最小 10460-11212；启动延后 ~400-800 |
+| 4th wave/PEU | **等首波退出** | 短循环实验（`waves 8`）：首波 ~750 退出、第 4 组 ~1330 启动；64 迭代：~4.3-6.4k 启动（首波 ~5.9k 退出） |
+| wave dispatch | 第 3 组延后 ~0.4-0.8k | 第 2 组 ~40-100；整组启动偏移 run-to-run 波动可达 ~2.5-3.7k，模型只编码时长惩罚，不编码起始偏移 |
 | launch | 空 kernel dur=4 拍 | 但跨 AP 的 entry clock 相差 ~1.8M 拍 → **各 AP 时钟域不同，绝对时间戳不可跨 AP 比较** |
 
 > `clock64` 读对本身 = 4 拍，所有数值为 4 的倍数；表中取跨 block 的最小/中位数。
@@ -214,7 +216,9 @@ MACA 3.0.1465.20261104；mxcc 20261104；64-thread wave；104 blocks（每 AP �
   与硬件一致，> 104 时偏保守）；
 - PEU 发射仲裁的精确建模（当前是 rank 百分比惩罚，未模拟 token/管道占用和
   wave 退出后 rank 重排的完整动态；第 2/3 wave 的绝对慢化因子取 1.6/2.2x）；
-- wave 启动流水线（第 9-12 wave ~0.4-0.6k 延后、第 13+ wave ~6k 等待）；
+- wave 启动/dispatch 流水线：第 3 组 ~0.4-0.8k 延后、第 4 组等首波退出（~3 waves/PEU
+  的驻留限制）。起始偏移的 run-to-run 波动大（整组可达 2.5-3.7k），当前只建模
+  时长惩罚（rank +60% issue 间隔），不建模起始偏移；
 - WAR/读完成停顿（`mov r9` 复用导致 8-FMKA 循环 92 vs 68 拍/迭代的差异）；
 - L1/L2/DRAM 分层（当前 GVM 延迟 flat ~390 拍）、coalescing、bank conflict；
 - warp switch、block launch gap。

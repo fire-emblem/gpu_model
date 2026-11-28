@@ -34,14 +34,18 @@ Values below are derived from the minimum/median of those runs.
 | barrier per rendezvous, 1 wave | **144 cycles** | `barrier` 64 reps: (9248-32)/64 = 144 |
 | barrier cost vs waves | **144 + 4*(waves-1)** | reps=64: 2 waves 148, 4 waves 156, 8 waves 172 |
 | 1-4 waves, one per PEU | **no slowdown** | `waves`: waves 0-3 all 5904 ticks at 64 iters, block 64..1024 |
-| 2 waves/PEU (5th-8th wave) | **1.5-1.7x** | block 0: 9860-9868 vs 5904; min over blocks 9024-9068 |
-| 3 waves/PEU (9th-12th wave) | **~1.8-2.3x** | block 0: 13460-13500; min over blocks 10460-11212; start offset ~580 |
-| 4th wave/PEU (13th-16th) | starts after first waves exit | start offset ~5800-6100, dur ~9300-12500 |
-| 4th wave/PEU start delay | **~400-600 cycles for wave 9+; ~6000 for wave 13+** | `waves.csv` `wavecfg` |
+| 2nd wave/PEU (5th-8th wave) | **1.55-1.67x** | block 0: 9860-9868 vs 5904; min over blocks 9024-9068 |
+| 3rd wave/PEU (9th-12th wave) | **~2.28x** | block 0: 13460-13500; min over blocks 10460-11212; start offset ~400-800 when the die is quiet |
+| 4th wave/PEU (13th-16th wave) | starts when an earlier wave exits | short-loop run (`waves 8`): first waves exit ~750, 4th group starts ~1330; 64-iter run: starts ~4.3-6.4k as the first waves exit (~5.9k) |
+| wave dispatch | 3rd group delayed ~0.4-0.8k | 2nd group starts ~40-100; whole-group start offsets vary by ~2.5-3.7k run to run, so only durations are used for calibration |
 
 The launch mode confirms per-AP clock domains: empty-kernel durations are 4
 ticks, but block entry clocks differ by ~1.8M ticks across APs, so absolute
-entry times are not comparable across APs.
+entry times are not comparable across APs. The `waves` mode covers 1..16 waves
+(steps of 64 threads) and takes an optional iteration count (`waves 8`) to
+separate dispatch delay from wave-slot residency. Wave *durations* are stable;
+start offsets are noisy (a whole 1024-thread block can start 2.5-3.7k late in
+some runs), so the model only encodes the duration penalty.
 
 ## Model mapping (this commit)
 
