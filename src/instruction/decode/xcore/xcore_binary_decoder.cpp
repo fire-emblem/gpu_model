@@ -427,8 +427,11 @@ std::vector<DecodedOperand> DecodeGvm(uint64_t word,
                                       const XcoreOpcodeInfoDef& info) {
   const uint32_t rdst = Field(word, 62, 55);
   const uint32_t saddr = Field(word, 54, 48);
-  // The GVM saddr field encodes an even STReg pair index (1 -> s2).
-  const uint32_t saddr_reg = saddr * 2u;
+  // Global/generic GVM forms encode an even STReg pair index (1 -> s2);
+  // private (`ldp/stp`) forms take a single 32-bit STReg scratch offset.
+  const uint32_t saddr_reg = info.memory_segment == XcoreMemorySegment::Private
+                                 ? saddr
+                                 : saddr * 2u;
   const uint32_t data = Field(word, 47, 40);
   const uint32_t addr = Field(word, 39, 32);
   const int64_t offset = SignExtend(Field(word, 25, 13), 13);

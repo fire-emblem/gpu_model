@@ -14,6 +14,8 @@
 #   JOBS                       default: 4
 #
 # Tests listed in scripts/mc_api_test_expected_pass.txt must pass; other
+# Per-test budget defaults to 45s (model runs can be slower than hardware);
+# override with GPU_MODEL_MC_API_TEST_TIMEOUT.
 # failures are reported but do not fail the run (documented model limits).
 set -euo pipefail
 
@@ -103,7 +105,7 @@ while IFS= read -r line; do
   [[ -x "$WORK_DIR/bin/$name" ]] || continue
   set +e
   ( cd "$RUN_CWD" && LD_PRELOAD="$SHIM" LD_LIBRARY_PATH="$LIB_PATH" \
-      timeout 20 "$WORK_DIR/bin/$name" > "$WORK_DIR/log/$name.run.log" 2>&1 )
+      timeout "${GPU_MODEL_MC_API_TEST_TIMEOUT:-45}" "$WORK_DIR/bin/$name" > "$WORK_DIR/log/$name.run.log" 2>&1 )
   status=$?
   set -e
   marker=0

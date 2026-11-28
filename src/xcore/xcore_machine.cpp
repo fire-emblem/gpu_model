@@ -41,6 +41,10 @@ struct WaveState {
   uint64_t pc = 0;
   /// Model address corresponding to pc 0 in the kernel text (get_pc base).
   uint64_t code_address = 0;
+  /// Private-memory slice for this wave: first thread index and per-thread
+  /// stride in bytes.
+  uint32_t private_thread_base = 0;
+  uint64_t private_stride = 0;
   bool exited = false;
   bool at_barrier = false;
 };
@@ -2045,7 +2049,8 @@ void ReadVectorBytes(const WaveState& wave, uint32_t reg, uint32_t lane,
 
 bool TryExecuteMemory(const DecodedInstruction& instruction, WaveState& wave,
                       MemorySystem& memory,
-                      std::span<std::byte> shared_memory, uint64_t& executed) {
+                      std::span<std::byte> shared_memory,
+                      std::span<std::byte> private_memory, uint64_t& executed) {
   const XcoreOpcodeInfoDef& info = *instruction.info;
   if (!info.is_memory || info.is_atomic || instruction.operands.size() < 3) {
     return false;
@@ -2153,15 +2158,22 @@ bool TryExecuteMemory(const DecodedInstruction& instruction, WaveState& wave,
     return false;
   }
   const bool is_load = kind == "Load";
+  const bool private_segment =
+      info.memory_segment == XcoreMemorySegment::Private;
   const bool has_saddr =
       instruction.operands.size() >= 4 &&
       instruction.operands[is_load ? 1 : 0].kind ==
           DecodedOperandKind::ScalarReg;
-  const uint64_t shared_base =
-      has_saddr ? (wave.s.at(instruction.operands[is_load ? 1 : 0].index) |
-                   (wave.s.at(instruction.operands[is_load ? 1 : 0].index + 1)
-                    << 32u))
-                : 0;
+  const uint32_t saddr_index =
+      has_saddr ? instruction.operands[is_load ? 1 : 0].index : 0;
+  const uint64_t scalar_base =
+      has_saddr
+          ? (private_segment
+                 ? (wave.s.at(saddr_index) |
+                    (wave.s.at(104) | (wave.s.at(105) << 32u)))
+                 : (wave.s.at(saddr_index) |
+                    (wave.s.at(saddr_index + 1) << 32u)))
+          : 0;
   const uint32_t address_reg =
       is_load ? instruction.operands[has_saddr ? 2 : 1].index
               : instruction.operands[has_saddr ? 1 : 0].index;
@@ -2177,8 +2189,31 @@ bool TryExecuteMemory(const DecodedInstruction& instruction, WaveState& wave,
     const uint64_t vector_address =
         wave.r.at(address_reg).at(lane) |
         (has_saddr ? 0 : (wave.r.at(address_reg + 1).at(lane) << 32u));
-    const uint64_t address = shared_base + vector_address + offset;
-    if (is_load) {
+    const uint64_t address = scalar_base + vector_address + offset;
+    if (private_segment) {
+      const uint64_t thread_slice =
+          wave.private_stride == 0
+              ? 0
+              : static_cast<uint64_t>(wave.private_thread_base + lane) *
+                    wave.private_stride;
+      if (thread_slice + address + bytes > private_memory.size()) {
+        throw std::runtime_error(
+            "xcore machine: private access out of range address=0x" +
+            std::to_string(address));
+      }
+      if (is_load) {
+        std::array<std::byte, 32> value{};
+        std::memcpy(value.data(),
+                    private_memory.data() + thread_slice + address, bytes);
+        WriteVectorBytes(wave, data_reg, lane,
+                         std::span<const std::byte>(value.data(), bytes));
+      } else {
+        std::array<std::byte, 32> value{};
+        ReadVectorBytes(wave, data_reg, lane, bytes, value);
+        std::memcpy(private_memory.data() + thread_slice + address,
+                    value.data(), bytes);
+      }
+    } else if (is_load) {
       const auto value = ReadGlobalBytes(memory, address, bytes);
       WriteVectorBytes(wave, data_reg, lane,
                        std::span<const std::byte>(value.data(), bytes));
@@ -2490,6 +2525,7 @@ void ExecuteInstruction(const DecodedInstruction& instruction,
                         WaveState& wave,
                         MemorySystem& memory,
                         std::span<std::byte> shared_memory,
+                        std::span<std::byte> private_memory,
                         uint64_t& executed) {
   if (instruction.has_shfl_extension &&
       TryExecuteAlu(instruction, wave, executed)) {
@@ -2663,7 +2699,7 @@ void ExecuteInstruction(const DecodedInstruction& instruction,
       if (operands.size() > 1 &&
           operands.at(1).kind == DecodedOperandKind::ScalarReg) {
         if (TryExecuteMemory(instruction, wave, memory, shared_memory,
-                             executed)) {
+                             private_memory, executed)) {
           return;
         }
         throw std::runtime_error("xcore machine: unsupported LDG saddr form");
@@ -2695,7 +2731,7 @@ void ExecuteInstruction(const DecodedInstruction& instruction,
       if (!operands.empty() &&
           operands.at(0).kind == DecodedOperandKind::ScalarReg) {
         if (TryExecuteMemory(instruction, wave, memory, shared_memory,
-                             executed)) {
+                             private_memory, executed)) {
           return;
         }
         throw std::runtime_error("xcore machine: unsupported STG saddr form");
@@ -2907,7 +2943,8 @@ void ExecuteInstruction(const DecodedInstruction& instruction,
       if (TryExecuteAtomic(instruction, wave, memory, shared_memory, executed)) {
         return;
       }
-      if (TryExecuteMemory(instruction, wave, memory, shared_memory, executed)) {
+      if (TryExecuteMemory(instruction, wave, memory, shared_memory,
+                           private_memory, executed)) {
         return;
       }
       if (TryExecuteControl(instruction, wave, executed)) {
@@ -3084,6 +3121,9 @@ MachineResult Machine::Run(std::span<const std::byte> text,
           linear_block /
           (static_cast<uint64_t>(launch.grid_dim_x) * launch.grid_dim_y));
       std::vector<std::byte> shared_memory(launch.shared_memory_bytes);
+      std::vector<std::byte> private_memory(
+          static_cast<size_t>(block_threads) *
+          std::max<uint64_t>(1, launch.private_segment_bytes));
       std::vector<WaveState> waves(waves_per_block);
       std::vector<uint64_t> wave_steps(waves_per_block, 0);
       for (uint32_t wave_id = 0; wave_id < waves_per_block; ++wave_id) {
@@ -3092,6 +3132,9 @@ MachineResult Machine::Run(std::span<const std::byte> text,
         const uint64_t remaining = block_threads - first_thread;
         wave.thread_count =
             static_cast<uint32_t>(std::min<uint64_t>(64u, remaining));
+        wave.private_thread_base = static_cast<uint32_t>(first_thread);
+        wave.private_stride =
+            std::max<uint64_t>(1, launch.private_segment_bytes);
         for (uint32_t lane = 0; lane < wave.thread_count; ++lane) {
           wave.xmsk.set(lane);
           // MTReg id packs each block dimension into a 10-bit field:
@@ -3153,6 +3196,8 @@ MachineResult Machine::Run(std::span<const std::byte> text,
           ExecuteInstruction(current, wave, memory,
                              std::span<std::byte>(shared_memory.data(),
                                                   shared_memory.size()),
+                             std::span<std::byte>(private_memory.data(),
+                                                  private_memory.size()),
                              executed);
           CountExecutedInstruction(current, block_counters);
           if (trace_sink != nullptr &&
@@ -3212,6 +3257,9 @@ MachineResult Machine::Run(std::span<const std::byte> text,
             linear_block /
             (static_cast<uint64_t>(launch.grid_dim_x) * launch.grid_dim_y));
         std::vector<std::byte> shared_memory(launch.shared_memory_bytes);
+        std::vector<std::byte> private_memory(
+            static_cast<size_t>(block_threads) *
+            std::max<uint64_t>(1, launch.private_segment_bytes));
         std::vector<WaveState> waves(waves_per_block);
         std::vector<uint64_t> wave_steps(waves_per_block, 0);
         std::vector<uint64_t> ready(waves_per_block, cycle);
@@ -3224,6 +3272,9 @@ MachineResult Machine::Run(std::span<const std::byte> text,
           const uint64_t remaining = block_threads - first_thread;
           wave.thread_count =
               static_cast<uint32_t>(std::min<uint64_t>(64u, remaining));
+          wave.private_thread_base = static_cast<uint32_t>(first_thread);
+          wave.private_stride =
+              std::max<uint64_t>(1, launch.private_segment_bytes);
           for (uint32_t lane = 0; lane < wave.thread_count; ++lane) {
             wave.xmsk.set(lane);
             const uint32_t tid = static_cast<uint32_t>(first_thread + lane);
@@ -3359,6 +3410,8 @@ MachineResult Machine::Run(std::span<const std::byte> text,
                     current, wave, memory,
                     std::span<std::byte>(shared_memory.data(),
                                          shared_memory.size()),
+                    std::span<std::byte>(private_memory.data(),
+                                         private_memory.size()),
                     executed);
                 CountExecutedInstruction(current, counters);
                 if (trace_sink != nullptr &&
