@@ -1,4 +1,4 @@
-#include <hip/hip_runtime.h>
+#include "maca_compat.h"
 
 #include <cstdio>
 #include <vector>

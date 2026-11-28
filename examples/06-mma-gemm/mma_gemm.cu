@@ -1,4 +1,4 @@
-#include <hip/hip_runtime.h>
+#include "maca_compat.h"
 
 #include <cmath>
 #include <cstdio>
@@ -7,7 +7,7 @@ typedef float v4f __attribute__((ext_vector_type(4)));
 
 extern "C" __global__ void mma_gemm_probe(float* out) {
   v4f acc = {0.0f, 0.0f, 0.0f, 0.0f};
-  acc = __builtin_amdgcn_mfma_f32_16x16x4f32(1.0f, 1.0f, acc, 0, 0, 0);
+  acc = __builtin_mxc_mma_16x16x4f32(1.0f, 1.0f, acc);
   if (threadIdx.x == 0) {
     out[0] = acc[0] ;
   }

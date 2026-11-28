@@ -5,7 +5,7 @@
 `01-04` 已改造为 xcore1000/mxcc 例子，不再保留 HIP 版本：`run.sh` 通过
 `examples/common/run_mxcc_case.sh` 用 `mxcc` 编译、在 C500 上运行校验，
 再提取 device `.text` 交给功能模型执行。没有 mxcc/C500 时回退到已提交的
-`.text` fixture；01-04 会分别生成 `st` / `mt` / `cycle` 三套结果，并保留原 HIP 例子的校验字符串。`05-13` 和 `15` 仍是原 HIP 例子。
+`.text` fixture；01-04 会分别生成 `st` / `mt` / `cycle` 三套结果，并保留原 HIP 例子的校验字符串。`05-13` 和 `15` 也已转换为 MACA `.cu`，通过 `mxcc` 在 C500 上编译运行。
 
 ## 执行模式
 
@@ -14,7 +14,7 @@
 - 非对比型 example 默认只跑 `mt`
 - 对比型 / 可视化型 example 显式保留 `st` / `mt` / `cycle`
 - 专项例子可以只跑单一模式，例如 `15-sm-copy` 只跑 `cycle`
-- 默认启用 `tools/hipcc_cache.sh` 复用 example 编译结果，可用 `GPU_MODEL_USE_HIPCC_CACHE=0` 关闭
+- 01-13/15 的 MACA 例子直接使用 `mxcc`，不再依赖 `hipcc`
 
 模式说明：
 
@@ -101,8 +101,8 @@ cmake --build --preset dev-fast
 ./examples/01-vecadd-basic/run.sh
 cat examples/01-vecadd-basic/results/mt/stdout.txt
 
-# 4. 如需禁用 example 的 hipcc 缓存
-GPU_MODEL_USE_HIPCC_CACHE=0 ./examples/01-vecadd-basic/run.sh
+# 4. 如需检查 MACA 工具链
+mxcc --version
 ```
 
 ## Trace 产物

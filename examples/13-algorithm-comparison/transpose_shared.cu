@@ -1,12 +1,10 @@
-#include <hip/hip_runtime.h>
+#include "maca_compat.h"
 
 #include <cstdlib>
 #include <cstdio>
 #include <vector>
 
-// Naive Algorithm: Direct transpose
-// Each thread reads column-wise (coalesced) and writes row-wise (strided)
-// Good for read, bad for write - causes memory bank conflicts
+// Optimized Algorithm: Shared memory transpose using dynamic shared memory
 constexpr int TILE = 16;
 
 int ReadMatrixDimEnv(const char* name, int fallback) {
@@ -22,14 +20,25 @@ int ReadMatrixDimEnv(const char* name, int fallback) {
   return static_cast<int>(parsed);
 }
 
-extern "C" __global__ void transpose_naive(const float* in, float* out, int width, int height) {
-  int x = blockIdx.x * blockDim.x + threadIdx.x;
-  int y = blockIdx.y * blockDim.y + threadIdx.y;
+extern "C" __global__ void transpose_shared(const float* in, float* out, int width, int height) {
+  // Use dynamic shared memory
+  extern __shared__ float tile[];
+
+  // Load from input block (bx, by) - coalesced reads
+  int x = blockIdx.x * TILE + threadIdx.x;
+  int y = blockIdx.y * TILE + threadIdx.y;
 
   if (x < width && y < height) {
-    // Transpose: out[x][y] = in[y][x]
-    // For row-major: out[x * height + y] = in[y * width + x]
-    out[x * height + y] = in[y * width + x];
+    tile[threadIdx.y * TILE + threadIdx.x] = in[y * width + x];
+  }
+  __syncthreads();
+
+  // Write to output block (by, bx) - coalesced writes
+  x = blockIdx.y * TILE + threadIdx.x;
+  y = blockIdx.x * TILE + threadIdx.y;
+
+  if (x < height && y < width) {
+    out[y * width + x] = tile[threadIdx.x * TILE + threadIdx.y];
   }
 }
 
@@ -50,18 +59,18 @@ int main() {
 
   dim3 block(TILE, TILE);
   dim3 grid((width + TILE - 1) / TILE, (height + TILE - 1) / TILE);
-  hipLaunchKernelGGL(transpose_naive, grid, block, 0, 0, d_in, d_out, width, height);
+  hipLaunchKernelGGL(transpose_shared, grid, block, TILE * TILE * sizeof(float), 0, d_in, d_out, width, height);
   if (hipDeviceSynchronize() != hipSuccess) return 15;
   if (hipMemcpy(out.data(), d_out, n * sizeof(float), hipMemcpyDeviceToHost) != hipSuccess) return 16;
 
-  // Validate
+  // Validate: out[y][x] should equal in[x][y]
   int mismatches = 0;
   for (int y = 0; y < height; ++y) {
     for (int x = 0; x < width; ++x) {
-      float expected = in[y * width + x];
-      if (out[x * height + y] != expected) {
+      float expected = in[x * height + y];
+      if (out[y * width + x] != expected) {
         if (mismatches < 5) {
-          printf("mismatch at (%d,%d): got %.0f expected %.0f\n", x, y, out[x * height + y], expected);
+          printf("mismatch at (%d,%d): got %.0f expected %.0f\n", x, y, out[y * width + x], expected);
         }
         ++mismatches;
       }
@@ -69,9 +78,9 @@ int main() {
   }
 
   if (mismatches != 0) {
-    printf("transpose_naive: %d mismatches\n", mismatches);
+    printf("transpose_shared: %d mismatches\n", mismatches);
     return 20;
   }
-  puts("transpose_naive validation ok");
+  puts("transpose_shared validation ok");
   return 0;
 }
