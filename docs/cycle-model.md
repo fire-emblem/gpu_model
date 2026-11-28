@@ -279,4 +279,27 @@ instruction 事件（wave token 正常）。已知成功采集（2026-09）使�
 tracer/driver 组合。因此本阶段以 `clock64()` 端到端测量为准；待有匹配版本的
 `cycle-trace-ng` 后，再按 5.2 流程做逐指令对齐。
 
+## 8. 当前对齐状态（2026-11-29）
+
+| 实测行为 | 模型组件 | 校准数据/测试 | 状态 |
+|---|---|---|---|
+| 向量 FMA 依赖 36 拍、issue 8 | `vector_alu_*` + 记分牌 | `dep`/`ind`、`MatchesC500Calibration` | 对齐（斜率精确） |
+| 简单向量整数/位运算 | `vector_simple_*`（3/8） | `alu`（mad 40/iter、xorshift ~9.3/op、mad8 11.5/op）、`SimpleVectorLatencyAffectsAddressMath` | 估计（未逐 op 校准） |
+| 标量 ALU | `scalar_alu_*`（4/20） | `scalar`/`mix` | issue 实测，延迟估计 |
+| LDS 延迟 72 / issue 27.5 / bank conflict | `shared_memory_*` + `SharedBankModelSpec` | `ldsb`/`ldstp`/`bank`、`SharedBankConflictsAddIssueCycles` | 对齐（单 block） |
+| GVM load/store 事务 + 聚合带宽 | `GlobalAccessModelSpec` | `gvmd`/`coalesce`/`store`、GVM 三个测试 | 对齐（单 block；满占用散列/分区残余） |
+| barrier 144 拍 + 4/wave | `barrier_cycles` | `barrier`、examples | 对齐 |
+| AP 并行（104 AP） | `ap_count` | `BlocksExecuteInParallelAcrossAps` | 对齐 |
+| PEU wave 共享（2/3 wave 慢化） | rank 惩罚（+60%/rank） | `PeuWaveSharingSlowsLaterWaves` | 近似（模型 1.38x vs 实测 1.5-1.7x） |
+| 多 wave 启动/驻留分组 | 未建模 | `waves`（3rd group ~0.4-0.8k，4th 等首波退出） | **缺口** |
+| 请求队列/分区级服务 | 未建模（仅带宽上限） | `coalesce`/`store` 104-block 散列 | **缺口** |
+| L1/L2/DRAM 延迟分层 | flat 390 拍 | `gvmd`（1MB/4MB/256MB 相同） | 未观测到差异 |
+| 指令级 WAR/读完成停顿 | 未建模 | `ind` 的 mov 复用（92 vs 68 拍/迭代） | **缺口** |
+| issue slot/停顿统计、timeline | 未建模 | — | **缺口** |
+
+结论：除表中明确标注“估计”的项外，cycle 参数均来自 `tools/cycle_calibration/`
+的 C500 `clock64` 测量；模型在微基准上的相对斜率/差值与单 block 绝对量级已由
+`CycleTimingTest` 回归守住。剩余缺口（wave 启动/驻留、请求队列/分区、L1/L2、
+WAR、统计）均已在第 7.3 节记录并附实测线索。
+
 *最后更新: 2026-11-29*

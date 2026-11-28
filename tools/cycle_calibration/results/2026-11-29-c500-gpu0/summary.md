@@ -16,6 +16,9 @@ Values below are derived from the minimum/median of those runs.
 | vector ALU issue cadence | **8 cycles/instruction** | `ind`: 2304/2832/3856/5904/10000 for 1/2/4/8/16 chains at 64 iters; marginal 8.0 per accumulator per iteration |
 | scalar ALU dependent latency | **~20 cycles/instruction (estimated)** | `scalar`: 40 cycles/iteration for `smul`+`sadd` dependent pair |
 | scalar issue cost in a vector-bound loop | **~4 cycles/instruction** | `mix`: ns1 4400, ns2 5040, ns4 5936, ns8 7984 at 64 iters; +2 scalar chains ≈ +640 ticks (≈4/op) |
+| vector integer mad chain | **40 cycles/iteration** | `alu.csv`: mad1 2788 -> 10468 for 64 -> 256 iters |
+| vector xorshift chain | **56 cycles/iteration (6 ops, ~9.3/op)** | `alu.csv`: xor1 3816 -> 14568 |
+| 8-way mad throughput | **92 cycles/iteration (11.5/op)** | `alu.csv`: mad8 5904 -> 23568 |
 | loop-control note | — | 8-FMKA loop with rematerialized addends (`mov r9`) costs 92 rather than ~69 ticks/iteration; WAR/read-completion stalls are not modeled |
 
 ## Memory

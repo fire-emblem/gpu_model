@@ -242,6 +242,53 @@ extern "C" __global__ void k_gvm_pattern(long long *tm, int *g, int stride,
   if (threadIdx.x == 0) tm[blockIdx.x] = (long long)(t1 - t0);
 }
 
+// Vector integer ALU chains (simple/light class provenance).
+extern "C" __global__ void k_alu_mad(int *out, long long *tm, int iters) {
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  int x = out[i];
+  unsigned long long t0 = clock64();
+#pragma unroll 1
+  for (int k = 0; k < iters; ++k) x = x * 3 + 1;
+  unsigned long long t1 = clock64();
+  out[i] = x;
+  if (threadIdx.x == 0) tm[blockIdx.x] = (long long)(t1 - t0);
+}
+
+extern "C" __global__ void k_alu_xor(int *out, long long *tm, int iters) {
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  int x = out[i];
+  unsigned long long t0 = clock64();
+#pragma unroll 1
+  for (int k = 0; k < iters; ++k) {
+    x ^= x << 13;
+    x ^= x >> 17;
+    x ^= x << 5;
+  }
+  unsigned long long t1 = clock64();
+  out[i] = x;
+  if (threadIdx.x == 0) tm[blockIdx.x] = (long long)(t1 - t0);
+}
+
+template <int NACC>
+__global__ void k_alu_mad8(int *out, long long *tm, int iters) {
+  int i = blockIdx.x * blockDim.x + threadIdx.x;
+  int a[NACC];
+#pragma unroll
+  for (int j = 0; j < NACC; ++j) a[j] = out[i] + j;
+  unsigned long long t0 = clock64();
+#pragma unroll 1
+  for (int k = 0; k < iters; ++k) {
+#pragma unroll
+    for (int j = 0; j < NACC; ++j) a[j] = a[j] * 3 + 1;
+  }
+  unsigned long long t1 = clock64();
+  int sum = 0;
+#pragma unroll
+  for (int j = 0; j < NACC; ++j) sum += a[j];
+  out[i] = sum;
+  if (threadIdx.x == 0) tm[blockIdx.x] = (long long)(t1 - t0);
+}
+
 // GVM store throughput: 8 independent stores per round.
 extern "C" __global__ void k_gvm_store(long long *tm, int *g, int stride, int rounds) {
   const int lane = threadIdx.x;
@@ -485,6 +532,22 @@ int main(int argc, char **argv) {
       }
     }
     mcFree(g);
+  } else if (!strcmp(mode, "alu")) {
+    for (int iters : {16, 64, 256}) {
+      for (int r = 0; r < 3; ++r) {
+        k_alu_mad<<<grid, 64>>>(dint, d_tm, iters);
+        mcDeviceSynchronize();
+        long long mad1 = Fetch(grid)[grid / 2];
+        k_alu_xor<<<grid, 64>>>(dint, d_tm, iters);
+        mcDeviceSynchronize();
+        long long xor1 = Fetch(grid)[grid / 2];
+        k_alu_mad8<8><<<grid, 64>>>(dint, d_tm, iters);
+        mcDeviceSynchronize();
+        long long mad8 = Fetch(grid)[grid / 2];
+        printf("alu,%d,64,%d,%d,mad1=%lld,xor1=%lld,mad8=%lld\n", iters, grid,
+               r, mad1, xor1, mad8);
+      }
+    }
   } else if (!strcmp(mode, "store")) {
     int *g = nullptr;
     if (mcMalloc((void **)&g, (size_t)(1 << 18) * sizeof(int)) != mcSuccess) return 1;
@@ -565,7 +628,7 @@ int main(int argc, char **argv) {
       }
     }
   } else {
-    fprintf(stderr, "usage: %s dep|ind|waves|scalar|mix|lds|bank|gvm|coalesce|store|barrier|launch\n",
+    fprintf(stderr, "usage: %s dep|ind|waves|scalar|mix|alu|lds|bank|gvm|coalesce|store|barrier|launch\n",
             argv[0]);
     return 2;
   }
