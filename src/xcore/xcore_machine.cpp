@@ -3979,7 +3979,9 @@ MachineResult Machine::Run(std::span<const std::byte> text,
           }
           bool issued_any = false;
           bool limited_only = false;
-          std::array<uint32_t, kIssueClassCount> class_issued{};
+          std::vector<uint32_t> peu_issued(residency_peu_count, 0);
+          std::vector<std::array<uint32_t, kIssueClassCount>> peu_class_issued(
+              residency_peu_count);
           for (uint64_t issue = 0; issue < issue_width; ++issue) {
             bool found = false;
             for (size_t offset = 0; offset < waves.size(); ++offset) {
@@ -4005,6 +4007,7 @@ MachineResult Machine::Run(std::span<const std::byte> text,
               const InstructionTiming issue_timing =
                   control ? InstructionTiming{}
                           : ResolveInstructionTiming(current, timing);
+              const size_t peu = w % residency_peu_count;
               if (!control) {
                 const size_t cls =
                     static_cast<size_t>(issue_timing.issue_class);
@@ -4017,9 +4020,14 @@ MachineResult Machine::Run(std::span<const std::byte> text,
                   block_ready[w] = std::max(block_ready[w], source_ready);
                   continue;
                 }
+                if (peu_issued[peu] >=
+                    std::max<uint32_t>(1u, timing.peu_issue_width)) {
+                  limited_only = true;
+                  continue;
+                }
                 const uint32_t limit = IssueLimitForClass(
                     timing.issue_limits, issue_timing.issue_class);
-                if (class_issued[cls] >= limit) {
+                if (peu_class_issued[peu][cls] >= limit) {
                   limited_only = true;
                   continue;
                 }
@@ -4103,13 +4111,27 @@ MachineResult Machine::Run(std::span<const std::byte> text,
                   MarkDestReady(current, cycle + issue_timing.result_latency,
                                 scoreboards[w]);
                 }
-                ++class_issued[static_cast<size_t>(issue_timing.issue_class)];
+                ++peu_issued[peu];
+                ++peu_class_issued[peu]
+                                   [static_cast<size_t>(
+                                       issue_timing.issue_class)];
                 uint64_t wave_issue_cycles = issue_timing.issue_cycles;
                 const uint32_t peu_count =
                     std::max<uint32_t>(1u, timing.peu_per_ap);
-                if (peu_count > 1 &&
-                    timing.peu_wave_rank_issue_step_percent > 0) {
-                  const size_t peu = w % peu_count;
+                // Scalar/branch/special units are per wave and do not slow
+                // when another wave shares the PEU (C500 scalar512: both waves
+                // ~2790 ticks); vector and memory classes do (LDS 14.3k ->
+                // 21.4k, FMKA 5.9k -> 9.8k).
+                uint32_t rank_step_percent = 0;
+                if (issue_timing.issue_class == IssueClass::VectorAlu) {
+                  rank_step_percent = timing.peu_vector_rank_step_percent;
+                } else if (issue_timing.issue_class ==
+                               IssueClass::VectorMemory ||
+                           issue_timing.issue_class ==
+                               IssueClass::SharedMemory) {
+                  rank_step_percent = timing.peu_memory_rank_step_percent;
+                }
+                if (peu_count > 1 && rank_step_percent > 0) {
                   uint32_t rank = 0;
                   for (size_t other = 0; other < waves.size(); ++other) {
                     if (other == w || waves[other].exited) {
@@ -4122,8 +4144,7 @@ MachineResult Machine::Run(std::span<const std::byte> text,
                   if (rank > 0) {
                     wave_issue_cycles =
                         wave_issue_cycles *
-                        (100u + rank * timing.peu_wave_rank_issue_step_percent) /
-                        100u;
+                        (100u + rank * rank_step_percent) / 100u;
                   }
                 }
                 wave_issue_cycles += bank_stats.conflict_cycles;

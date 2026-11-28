@@ -45,6 +45,30 @@ KernelRun RunChainKernel(ExecEngine& engine, const char* fixture,
   return KernelRun{result.total_cycles, host};
 }
 
+struct ShareRun {
+  uint64_t cycles = 0;
+};
+
+ShareRun RunShareKernel(ExecEngine& engine, uint32_t kernel_index,
+                        uint32_t block, ExecutionMode mode) {
+  MacaRuntime runtime(&engine);
+  const std::vector<MacaKernel>& kernels = runtime.LoadModule(
+      FixturePath("share_kinds.device.elf"));
+  EXPECT_GT(kernels.size(), kernel_index);
+  const uint64_t out = runtime.Malloc(4096 * sizeof(int));
+  std::vector<int> host(4096, 0);
+  runtime.CopyToDevice(out, std::span<const int>(host));
+  KernelArgPack args;
+  args.PushU64(out);
+  args.PushU32(64);  // iterations
+  args.PushU32(1);   // seed / stride
+  const LaunchResult result = runtime.LaunchKernel(
+      kernels.at(kernel_index),
+      LaunchConfig{.grid_dim_x = 1, .block_dim_x = block}, args, mode);
+  EXPECT_TRUE(result.ok) << result.error_message;
+  return ShareRun{result.total_cycles};
+}
+
 KernelRun RunBankKernel(ExecEngine& engine, uint32_t stride,
                         ExecutionMode mode) {
   MacaRuntime runtime(&engine);
@@ -289,6 +313,21 @@ TEST(CycleTimingTest, SimpleVectorLatencyAffectsAddressMath) {
   const KernelRun slow = RunGvmKernel(engine, 1, ExecutionMode::Cycle);
   EXPECT_GT(fast.cycles, 0u);
   EXPECT_GT(slow.cycles, fast.cycles);
+}
+
+TEST(CycleTimingTest, PeuSharingPenalizesMemoryNotScalar) {
+  // C500 share probe (block 256 = 4 waves/1 per PEU, block 512 = 2 per PEU):
+  // scalar chains run ~2790 ticks in both cases; LDS loops go 14.3k -> 21.4k
+  // (~1.5x). The rank penalty is therefore applied to vector/memory classes
+  // only.
+  ExecEngine engine;
+  const ShareRun scalar_one = RunShareKernel(engine, 0, 256, ExecutionMode::Cycle);
+  const ShareRun scalar_two = RunShareKernel(engine, 0, 512, ExecutionMode::Cycle);
+  const ShareRun lds_one = RunShareKernel(engine, 1, 256, ExecutionMode::Cycle);
+  const ShareRun lds_two = RunShareKernel(engine, 1, 512, ExecutionMode::Cycle);
+  EXPECT_GT(scalar_one.cycles, 0u);
+  EXPECT_LT(scalar_two.cycles, scalar_one.cycles * 6 / 5);
+  EXPECT_GT(lds_two.cycles, lds_one.cycles * 6 / 5);
 }
 
 TEST(CycleTimingTest, SharedBankConflictsAddIssueCycles) {

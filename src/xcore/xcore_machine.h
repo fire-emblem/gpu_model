@@ -72,6 +72,8 @@ struct CycleTiming {
   uint64_t block_launch_cycles = 0;
   /// Instructions issued per block per model cycle.
   uint32_t issue_width = 1;
+  /// Instructions a PEU may issue per model cycle.
+  uint32_t peu_issue_width = 1;
   /// APs used for block-level parallelism in cycle mode. Blocks are assigned
   /// round-robin (block_id % ap_count, matching Mapper::Place) and each AP
   /// executes its blocks serially in this stage. 1 keeps the serial block
@@ -83,13 +85,17 @@ struct CycleTiming {
   /// Maximum concurrently started waves per PEU; later waves wait for an
   /// earlier wave on the same PEU to exit. C500 measurement (short-loop wave
   /// probe): 3 active waves per PEU, the 4th starts after the first exits.
-  /// 0 disables (all waves start at block launch).
-  uint32_t max_active_waves_per_peu = 3;
+  /// 0 disables (all waves start at block launch). Disabled by default: C500
+  /// measurements show 3-4 active waves depending on register pressure and
+  /// run-to-run scheduler state, so the cap is opt-in.
+  uint32_t max_active_waves_per_peu = 0;
   /// Extra issue interval (percent of the base cadence) per older active wave
-  /// resident on the same PEU. C500 measurements (single block, 64 iters):
-  /// the 2nd wave on a PEU runs ~1.55-1.67x the base cadence, the 3rd
-  /// ~1.8-2.3x; the oldest wave keeps the base cadence. 0 disables.
-  uint32_t peu_wave_rank_issue_step_percent = 60;
+  /// resident on the same PEU, split by shared class. C500 per-iteration
+  /// decomposition (64 iters, first-wave overhead removed): vector ALU cadence
+  /// x1.96 (2nd wave) / x2.85 (3rd); LDS cadence x1.5 (2nd). Scalar chains do
+  /// not slow (both waves ~2790). 0 disables.
+  uint32_t peu_vector_rank_step_percent = 100;
+  uint32_t peu_memory_rank_step_percent = 50;
   /// Minimum gap between two issues by the same wave, by instruction class.
   /// Measured marginal issue cadence: vector ALU 8, scalar ALU 4,
   /// BSM 28; other classes estimated from the same stream.

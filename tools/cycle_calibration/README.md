@@ -35,6 +35,8 @@ values from those CSVs.
 | `dep` | `k_dep` | one-accumulator FMKA chain, 8..256 iterations |
 | `ind` | `k_ind<1..16>` | 1..16 independent FMKA chains (issue cadence) |
 | `waves` | `k_wavestart<8>` | per-wave start offset + duration for 64..1024-thread blocks |
+| `wavesreg` | `k_wavestart<1,8,32>` | 16-wave block with different register pressure (active-wave limit probe) |
+| `share` | `k_share_scalar`, `k_share_lds` | per-wave duration for 1 vs 2 waves/PEU, scalar vs LDS |
 | `scalar` | `k_scalar` | uniform scalar `s = s*3 + 1` chain |
 | `mix` | `k_mixn<0..8>` | 8 FMKAs + 0/1/2/4/8 scalar chains per iteration |
 | `alu` | `k_alu_mad`, `k_alu_xor`, `k_alu_mad8` | vector integer mad/xorshift chains and 8-way mad throughput |

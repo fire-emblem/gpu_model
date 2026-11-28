@@ -362,6 +362,46 @@ extern "C" __global__ void k_empty(long long *tm) {
   }
 }
 
+// Per-wave sharing probe: uniform scalar chain and LDS loop, block sizes
+// 256 (1 wave/PEU) and 512 (2 waves/PEU).
+extern "C" __global__ void k_share_scalar(long long *tm, int iters, int seed) {
+  int s = seed + (int)threadIdx.x * 0;
+  unsigned long long t0 = clock64();
+#pragma unroll 1
+  for (int k = 0; k < iters; ++k) s = s * 3 + 1;
+  unsigned long long t1 = clock64();
+  if (s == 0x12345 && tm[0] == 12345) tm[1] = 1;
+  if ((threadIdx.x & 63) == 0)
+    tm[blockIdx.x * 32 + threadIdx.x / 64] = (long long)(t1 - t0);
+}
+
+extern "C" __global__ void k_share_lds(long long *tm, int iters, int stride) {
+  __shared__ int sm[4096];
+  for (int j = threadIdx.x; j < 4096; j += blockDim.x) sm[j] = j * 3 + 1;
+  __syncthreads();
+  const int lane = threadIdx.x & 63;
+  const int lane_base = lane * stride;
+  int a0 = 0, a1 = 0, a2 = 0, a3 = 0, a4 = 0, a5 = 0, a6 = 0, a7 = 0;
+  unsigned long long t0 = clock64();
+#pragma unroll 1
+  for (int k = 0; k < iters; ++k) {
+    const int base = lane_base + k * 8;
+    a0 += sm[(base + 0) & 4095];
+    a1 += sm[(base + 1) & 4095];
+    a2 += sm[(base + 2) & 4095];
+    a3 += sm[(base + 3) & 4095];
+    a4 += sm[(base + 4) & 4095];
+    a5 += sm[(base + 5) & 4095];
+    a6 += sm[(base + 6) & 4095];
+    a7 += sm[(base + 7) & 4095];
+  }
+  unsigned long long t1 = clock64();
+  int sum = a0 + a1 + a2 + a3 + a4 + a5 + a6 + a7;
+  if (sum == 0x12345 && tm[0] == 12345) tm[1] = sum;
+  if ((threadIdx.x & 63) == 0)
+    tm[blockIdx.x * 32 + threadIdx.x / 64] = (long long)(t1 - t0);
+}
+
 // -------------------------------------------------------------------- host
 
 static const int kMaxBlocks = 512;
@@ -449,6 +489,29 @@ int main(int argc, char **argv) {
         long long mn = 1LL << 60;
         for (int b = 0; b < grid; ++b) mn = std::min(mn, h_tm[b * 64 + w * 2 + 1]);
         printf(",%lld", mn);
+      }
+      printf("\n");
+    }
+  } else if (!strcmp(mode, "wavesreg")) {
+    // 16-wave block with 1/8/32 accumulator variants: does the active-wave
+    // limit depend on register pressure?
+    const int wv_iters = argc > 2 ? atoi(argv[2]) : 8;
+    for (int variant = 0; variant < 3; ++variant) {
+      if (variant == 0) {
+        k_wavestart<1><<<grid, 1024>>>(dout, d_tm, wv_iters);
+      } else if (variant == 1) {
+        k_wavestart<8><<<grid, 1024>>>(dout, d_tm, wv_iters);
+      } else {
+        k_wavestart<32><<<grid, 1024>>>(dout, d_tm, wv_iters);
+      }
+      mcDeviceSynchronize();
+      mcMemcpy(h_tm, d_tm, (size_t)grid * 64 * sizeof(long long),
+               mcMemcpyDeviceToHost);
+      long long base = h_tm[0];
+      for (int w = 1; w < 16; ++w) base = std::min(base, h_tm[w * 2]);
+      printf("wavesreg,%d", variant == 0 ? 1 : (variant == 1 ? 8 : 32));
+      for (int w = 0; w < 16; ++w) {
+        printf(",%d:%lld/%lld", w, h_tm[w * 2] - base, h_tm[w * 2 + 1]);
       }
       printf("\n");
     }
@@ -548,6 +611,24 @@ int main(int argc, char **argv) {
                r, mad1, xor1, mad8);
       }
     }
+  } else if (!strcmp(mode, "share")) {
+    for (int block : {256, 512}) {
+      const int waves = block / 64;
+      k_share_scalar<<<grid, block>>>(d_tm, 64, 1);
+      mcDeviceSynchronize();
+      mcMemcpy(h_tm, d_tm, (size_t)grid * 32 * sizeof(long long),
+               mcMemcpyDeviceToHost);
+      printf("share,scalar,%d", block);
+      for (int w = 0; w < waves; ++w) printf(",%lld", h_tm[w]);
+      printf("\n");
+      k_share_lds<<<grid, block>>>(d_tm, 64, 1);
+      mcDeviceSynchronize();
+      mcMemcpy(h_tm, d_tm, (size_t)grid * 32 * sizeof(long long),
+               mcMemcpyDeviceToHost);
+      printf("share,lds,%d", block);
+      for (int w = 0; w < waves; ++w) printf(",%lld", h_tm[w]);
+      printf("\n");
+    }
   } else if (!strcmp(mode, "store")) {
     int *g = nullptr;
     if (mcMalloc((void **)&g, (size_t)(1 << 18) * sizeof(int)) != mcSuccess) return 1;
@@ -628,7 +709,7 @@ int main(int argc, char **argv) {
       }
     }
   } else {
-    fprintf(stderr, "usage: %s dep|ind|waves|scalar|mix|alu|lds|bank|gvm|coalesce|store|barrier|launch\n",
+    fprintf(stderr, "usage: %s dep|ind|waves|wavesreg|share|scalar|mix|alu|lds|bank|gvm|coalesce|store|barrier|launch\n",
             argv[0]);
     return 2;
   }

@@ -41,6 +41,10 @@ Values below are derived from the minimum/median of those runs.
 |---|---|---|
 | barrier per rendezvous, 1 wave | **144 cycles** | `barrier` 64 reps: (9248-32)/64 = 144 |
 | barrier cost vs waves | **144 + 4*(waves-1)** | reps=64: 2 waves 148, 4 waves 156, 8 waves 172 |
+| scalar sharing, 1 vs 2 waves/PEU | **2724-2788 vs 2740-2780** | `share.csv`: scalar units are per wave, no slowdown |
+| LDS sharing, 1 vs 2 waves/PEU | **14.3k vs 21.4k (~1.5x)** | `share.csv`: second memory wave is slower |
+| FMKA per-iteration decomposition | 92.25 -> 153.9 -> 210.6 ticks (rank 0/1/2); overhead ~28 | vector cadence x1.96 / x2.85, not the 1.6x wave-duration ratio |
+| wave residency vs register pressure | low regs: 4 waves/PEU; 8 acc: 3 then the 4th waits; 32 acc: erratic | `wavesreg.csv`: limit is resource/run dependent, so the model cap is opt-in |
 | 1-4 waves, one per PEU | **no slowdown** | `waves`: waves 0-3 all 5904 ticks at 64 iters, block 64..1024 |
 | 2nd wave/PEU (5th-8th wave) | **1.55-1.67x** | block 0: 9860-9868 vs 5904; min over blocks 9024-9068 |
 | 3rd wave/PEU (9th-12th wave) | **~2.28x** | block 0: 13460-13500; min over blocks 10460-11212; start offset ~400-800 when the die is quiet |
@@ -74,7 +78,8 @@ Model vs measurement on the committed fixtures:
 | workload | model cycles | measured ticks | delta |
 |---|---|---|---|
 | `dependent_chain` 64 threads, 64 iters | 2882 (slope 36.0/iter) | ~2490 min (loop-only) | +~390 launch/prologue offset; slope exact |
-| `independent_chains` 256 threads, 32 iters | 2980 | 2960 | +0.7% |
+| `independent_chains` 256 threads, 32 iters | 2930 | 2960 | -1.0% |
+| `independent_chains` 512 threads, 32 iters | 4138 | 4512-4930 | -8%..-16% |
 | `gvm_coalesce` 1 block, stride 1 / 32 | 39,239 / 97,831 | 23,256 / 85,192 | +69% / +15% |
 | `gvm_store` 1 block, stride 1 / 32 | 17,104 / 67,216 | 11,568 / 63,684 | +48% / +6% |
 

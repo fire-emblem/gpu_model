@@ -47,7 +47,7 @@ without `MACA_PATH`.
 - **googletest** v1.15.2 and **nlohmann/json** v3.11.3 fetched via CMake FetchContent
 - Library targets compile with `-Wall -Wextra -Wpedantic -Werror`
 - Test target (`gpu_model_tests`) compiles with warnings **without** `-Werror`
-- Current `gpu_model_tests`: **112 cases / 22 suites**
+- Current `gpu_model_tests`: **113 cases / 22 suites**
 
 ## Test Commands
 
@@ -74,7 +74,7 @@ ctest --test-dir build-ninja -R mc_api --output-on-failure
 Test categories (see `docs/test-matrix.md` for the full matrix):
 
 ```bash
-# xcore ISA decode/execution (12 suites / 52 cases)
+# xcore ISA decode/execution (12 suites / 53 cases)
 ./build-ninja/tests/gpu_model_tests \
   --gtest_filter='DecodeCoverageTest.*:ExecutionCoverageTest.*:OperandCoverageTest.*:VecaddTest.*:SharedMemoryTest.*:FmaTest.*:AtomicTest.*:CycleTimingTest.*:ExampleKernelsTest.*:GenericExecutionTest.*:MacaDeviceImageLoaderTest.*:MacaRuntimeTest.*'
 # arch + occupancy (5 + 3 suites / 14 + 30 cases)

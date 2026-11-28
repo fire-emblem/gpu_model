@@ -229,6 +229,7 @@ LaunchResult ExecEngineImpl::LaunchMacaKernel(const MacaLaunchRequest& request) 
       configured.cycle.block_launch_cycles =
           timing.launch_timing.block_launch_cycles;
       configured.cycle.issue_width = timing.issue_width;
+      configured.cycle.peu_issue_width = timing.peu_issue_width;
       configured.cycle.max_active_waves_per_peu =
           timing.max_active_waves_per_peu;
       configured.cycle.ap_count = spec->total_ap_count();
