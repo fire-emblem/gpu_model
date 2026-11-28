@@ -166,3 +166,4 @@ ISA 交叉核对结论：
 
 - [model-architecture-analysis.md](./model-architecture-analysis.md) — 当前 modeled/encoded 两条执行路径、共享状态、xcore1000 缺口矩阵、vecadd 逐指令映射与 cycle 校准接口。
 - [llvm-metaxgpu-backend.md](./llvm-metaxgpu-backend.md) — LLVM MetaXGPU 后端 ISA/微架构完整提取与逐指令列表（生成物）。
+- [mc-migration-code-review.md](./mc-migration-code-review.md) — 全项目 MC runtime/工具链/执行模型/cycle 代码 Review 与分阶段改造建议。
