@@ -9,7 +9,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BUILD_DIR="${GPU_MODEL_GATE_BUILD_DIR:-${GPU_MODEL_BUILD_DIR:-$ROOT/build-ninja}}"
 GATE_LOG_DIR="${GPU_MODEL_GATE_LOG_DIR:-$ROOT/results/push-gate-light}"
 JOBS="${JOBS:-8}"
-SMOKE_FILTER="${GPU_MODEL_GATE_LIGHT_GTEST_FILTER:-DecodeCoverageTest.*:ExecutionCoverageTest.*:OperandCoverageTest.*:VecaddTest.*:ExampleKernelsTest.*:GenericExecutionTest.*:MacaDeviceImageLoaderTest.*:MacaRuntimeTest.*}"
+SMOKE_FILTER="${GPU_MODEL_GATE_LIGHT_GTEST_FILTER:-DecodeCoverageTest.*:ExecutionCoverageTest.*:OperandCoverageTest.*:VecaddTest.*:SharedMemoryTest.*:ExampleKernelsTest.*:GenericExecutionTest.*:MacaDeviceImageLoaderTest.*:MacaRuntimeTest.*}"
 
 MC_API_TARGETS=(
   gpu_model_mc_api_memory_test

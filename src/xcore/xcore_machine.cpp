@@ -2843,6 +2843,26 @@ void ExecuteInstruction(const DecodedInstruction& instruction,
       wave.pc += instruction.size_bytes;
       return;
     }
+    case Opcode::SSHL1_ADD_U32:
+    case Opcode::SSHL2_ADD_U32:
+    case Opcode::SSHL3_ADD_U32:
+    case Opcode::SSHL4_ADD_U32: {
+      // The golden ISA classifies these as ShiftLeft, but each opcode carries
+      // a fixed shift (1..4) and an addend: D0.u = (S0.u << k) + S1.u, with
+      // SMSK holding the 32-bit carry out.
+      const uint32_t dest = operands.at(0).index;
+      const uint64_t lhs = ReadScalar(operands.at(1), wave);
+      const uint64_t rhs = ReadScalar(operands.at(2), wave);
+      const uint32_t shift =
+          static_cast<uint32_t>(instruction.opcode) -
+          static_cast<uint32_t>(Opcode::SSHL1_ADD_U32) + 1u;
+      const uint64_t sum = (lhs << shift) + rhs;
+      wave.s.at(dest) = static_cast<uint32_t>(sum);
+      wave.smsk = sum > 0xffffffffu ? ~0ull : 0ull;
+      ++executed;
+      wave.pc += instruction.size_bytes;
+      return;
+    }
     case Opcode::LDS_B32:
     case Opcode::STS_B32: {
       if (shared_memory.empty()) {

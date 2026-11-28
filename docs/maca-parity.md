@@ -27,7 +27,7 @@
 | TRAP | 终止 wave | wave 退出 | 对齐 | ✅ W0 |
 | runtime ABI | （已删除） | MC API (`mc_*`，按 `GPU_MODEL_EXECUTION_MODE` 选择 functional/cycle) | 仅 MC API | ✅ W7 |
 | arch/config | （已删除） | 仅 xcore1000/c500（gfx JSON 已删除；wave32 覆盖由合成 spec 测试保留） | 仅 xcore | ✅ W7 |
-| 测试/示例/脚本/文档 | （GCN 用例已删除） | 93 个 MACA 单测 + mc_api + CTS + examples 01-16/23 | 迁移并裁剪 | ✅ W6/W7（文档收尾中） |
+| 测试/示例/脚本/文档 | （GCN 用例已删除） | 94 个 MACA 单测 + mc_api + CTS + examples 01-16/23 | 迁移并裁剪 | ✅ W6/W7 |
 
 ## W0 基线验证（2026-11-28）
 
@@ -35,18 +35,30 @@
   注：`CycleValidatorIntegrationTest.ValidatesAcrossMultipleLaunches` 在全量运行下偶发失败，单独运行 3/3 通过，属既有 flaky，与 MACA 改动无关。
 - `ctest -R mc_api`：7/7 通过。
 - xcore/MACA gtest 过滤：29/29 通过。
-- CTS smoke（`/tmp/mc_api_test`，逐用例）：**20/26 通过**。
+- CTS smoke（`/tmp/mc_api_test`，逐用例）：**20/26 通过**（W0；W7 收尾后为 22/26，见下）。
 
-### CTS 剩余失败（已知模型缺口，按工作流跟踪）
+### CTS 剩余失败（W0 基线）
 
-| 用例 | 原因 | 归属 |
+| 用例 | 原因 | 状态 |
 |---|---|---|
-| `force_private_mem` | 私有内存段未建模 | W2/W4 后评估 |
+| `force_private_mem` | 私有内存段未建模 | ✅ 已修复（`1e8b2e7`，ldp/stp 私有内存建模） |
 | `basic_kernel_call_kernel` | 设备端动态并行（kernel 内启动 kernel） | 非目标（记录） |
-| `generic_ptr_to_host_mem` | 通用指针访问主机内存（需完整 UVA/SVM 数据路径） | W2/W6 |
+| `generic_ptr_to_host_mem` | 实测为动态 shared + 全局 work-item 索引；标量移位加语义缺失 | ✅ 已修复（`SSHL1-4_ADD_U32`） |
 | `hostcall_fprint1` | 设备端 hostcall/printf | 非目标（记录） |
 | `math_func` | `remquof` 1 ulp 差异触发测试自身 `remquo(..., nullptr)` 诊断崩溃 | 精度跟进 |
-| `svm_fine_grain_memory_consistency_29` | kernel 写入的指针被主机解引用（需统一地址空间数据路径） | W2/W6 |
+| `svm_fine_grain_memory_consistency_29` | kernel 写入的指针被主机解引用（需统一地址空间数据路径） | 模型缺口 |
+
+### W7 收尾更新（2026-11-28）
+
+- `force_private_mem` 修复：xcore 私有内存（ldp/stp、prvt 基址、每线程切片）已建模（`1e8b2e7`）。
+- `generic_ptr_to_host_mem` 修复：`SSHL1-4_ADD_U32` 按 golden 语义实现
+  `D0 = (S0 << k) + S1`（含 smsk 进位）；此前被当作普通 `ShiftLeft`，
+  导致跨 block 的动态 shared 写落在错误的窗口。新增 `SharedMemoryTest` 回归。
+- 当前 CTS smoke：**22/26**；剩余 4 项：`basic_kernel_call_kernel`、`hostcall_fprint1`
+  （两项非目标）、`math_func`（remquof 精度/测试自身崩溃）、
+  `svm_fine_grain_memory_consistency_29`（统一地址空间主机解引用）。
+- 当前单测：**94/94**；`ctest -R mc_api` 7/7；vendor MC_API_Test
+  **67 PASS / 47 FAIL（13 timeout）/ 12 BUILD_FAIL / 0 regression**。
 
 ## 后续工作流
 
@@ -59,9 +71,9 @@ W7 删除 GCN/AMD 代码与构建/配置。
 - 已删除：GCN ISA 解码/语义/编码表、ProgramObject/Encoded/AMDGPU loader、functional/encoded/cycle 引擎与 internal 调度、GCN runtime state、HipRuntime/compat/module registry、GCN debug 文件、HIP/ROCm 构建与脚本、gfx 架构配置、example 11/14/17-22。
 - 保留：xcore ISA/runtime/execution、MC API shim、通用 arch/occupancy/issue-config、trace/recorder/timeline、MemorySystem、Mapper、Rust?（无）、worker_pool、execution timing 配置。
 - Phase 8 验证：
-  - 无 MACA 工具链干净配置+构建成功（`-DGPU_MODEL_ENABLE_MACA=OFF`），93/93 单测通过。
+  - 无 MACA 工具链干净配置+构建成功（`-DGPU_MODEL_ENABLE_MACA=OFF`），93/93 单测通过（W7 时点；当前 94/94）。
   - `-Werror` 全量构建通过；`ctest -R mc_api` 7/7。
   - 完整 push gate 通过（全量单测 + mc_api + examples 01-04）。
   - examples 01-16、23 全部通过（01-04 st/mt/cycle；05-10/12/13/15/23 MACA runtime）。
   - 残余 `hip/HIP/ROCm/gfx/amdgcn` 引用仅存在于 vendor 兼容脚本说明与 mxcc 的 HIP-compat 示例源码（由 MACA 工具链编译，不依赖 AMD runtime）。
-- 覆盖变化：GCN 驱动且无法在 MACA 上复用的测试（trace/timeline/cycle 语义、HIP CTS 等）随源码删除；MACA 覆盖由 93 个单测、mc_api、CTS/MC_API_Test 外部矩阵与 examples 承担。
+- 覆盖变化：GCN 驱动且无法在 MACA 上复用的测试（trace/timeline/cycle 语义、HIP CTS 等）随源码删除；MACA 覆盖由 94 个单测、mc_api、CTS/MC_API_Test 外部矩阵与 examples 承担。

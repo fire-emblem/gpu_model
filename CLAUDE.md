@@ -47,7 +47,7 @@ without `MACA_PATH`.
 - **googletest** v1.15.2 and **nlohmann/json** v3.11.3 fetched via CMake FetchContent
 - Library targets compile with `-Wall -Wextra -Wpedantic -Werror`
 - Test target (`gpu_model_tests`) compiles with warnings **without** `-Werror`
-- Current `gpu_model_tests`: **93 cases / 18 suites**
+- Current `gpu_model_tests`: **94 cases / 19 suites**
 
 ## Test Commands
 
@@ -57,7 +57,7 @@ without `MACA_PATH`.
 
 # Run the xcore ISA + MACA runtime subset
 ./build-ninja/tests/gpu_model_tests \
-  --gtest_filter='DecodeCoverageTest.*:ExecutionCoverageTest.*:OperandCoverageTest.*:VecaddTest.*:ExampleKernelsTest.*:GenericExecutionTest.*:MacaDeviceImageLoaderTest.*:MacaRuntimeTest.*'
+  --gtest_filter='DecodeCoverageTest.*:ExecutionCoverageTest.*:OperandCoverageTest.*:VecaddTest.*:SharedMemoryTest.*:ExampleKernelsTest.*:GenericExecutionTest.*:MacaDeviceImageLoaderTest.*:MacaRuntimeTest.*'
 
 # Run single suite / test
 ./build-ninja/tests/gpu_model_tests --gtest_filter=MacaRuntimeTest.*
@@ -74,9 +74,9 @@ ctest --test-dir build-ninja -R mc_api --output-on-failure
 Test categories (see `docs/test-matrix.md` for the full matrix):
 
 ```bash
-# xcore ISA decode/execution (8 suites / 33 cases)
+# xcore ISA decode/execution (9 suites / 34 cases)
 ./build-ninja/tests/gpu_model_tests \
-  --gtest_filter='DecodeCoverageTest.*:ExecutionCoverageTest.*:OperandCoverageTest.*:VecaddTest.*:ExampleKernelsTest.*:GenericExecutionTest.*:MacaDeviceImageLoaderTest.*:MacaRuntimeTest.*'
+  --gtest_filter='DecodeCoverageTest.*:ExecutionCoverageTest.*:OperandCoverageTest.*:VecaddTest.*:SharedMemoryTest.*:ExampleKernelsTest.*:GenericExecutionTest.*:MacaDeviceImageLoaderTest.*:MacaRuntimeTest.*'
 # arch + occupancy (5 + 3 suites / 14 + 30 cases)
 ./build-ninja/tests/gpu_model_tests \
   --gtest_filter='ArchRegistryTest.*:ArchProfileTest.*:GenerationTest.*:GpuArchSpecTest.*:TopologyDefaultsTest.*:OccupancyCalculatorTest.*:ArchConfigTest.*:WaveSizeComparison.*'

@@ -8,6 +8,7 @@ add_executable(gpu_model_tests
   isa/isa_table_test.cpp
   functional/mapper_test.cpp
   xcore/vecadd_test.cpp
+  xcore/shared_memory_test.cpp
   xcore/example_kernels_test.cpp
   xcore/decode_coverage_test.cpp
   xcore/generic_execution_test.cpp
