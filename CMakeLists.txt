@@ -75,7 +75,7 @@ target_link_libraries(gpu_model_loguru
     dl
 )
 
-add_library(gpu_model STATIC
+add_library(gpu_model SHARED
   # gpu_arch/chip_config/
   src/gpu_arch/chip_config/arch_registry.cpp
   src/gpu_arch/chip_config/xcore1000_spec.cpp

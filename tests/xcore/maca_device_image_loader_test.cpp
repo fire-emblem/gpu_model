@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <cstdio>
 #include <filesystem>
 #include <string>
 #include <string_view>
@@ -58,6 +59,11 @@ TEST(MacaDeviceImageLoaderTest, LoadsTextAndMacahcaKernelMetadata) {
   EXPECT_FALSE(kernel.descriptor.resource2.streg_block_id_z_on);
   EXPECT_FALSE(kernel.descriptor.resource2.private_segment_on);
   EXPECT_EQ(kernel.descriptor.resource2.bsm_size_bytes(), 0u);
+  EXPECT_EQ(kernel.descriptor.raw_enable_setup_of_stregs, 0x0au);
+  EXPECT_TRUE(kernel.descriptor.enable_setup.dispatch_ptr);
+  EXPECT_TRUE(kernel.descriptor.enable_setup.kernarg_segment_ptr);
+  EXPECT_EQ(kernel.descriptor.resource_limits.waves_per_dpc_limit, 416u);
+  EXPECT_EQ(kernel.descriptor.resource_limits.workgroups_per_ap, 16u);
 }
 
 TEST(MacaDeviceImageLoaderTest, DecodesStaticSharedMemoryFromKernelDescriptor) {
@@ -70,9 +76,35 @@ TEST(MacaDeviceImageLoaderTest, DecodesStaticSharedMemoryFromKernelDescriptor) {
   ASSERT_TRUE(kernel.descriptor.present);
   EXPECT_EQ(kernel.descriptor.entry_offset_bytes, 0x700u);
   EXPECT_EQ(kernel.descriptor.resource2.bsm_size_granules, 1u);
-  EXPECT_EQ(kernel.descriptor.resource2.bsm_size_bytes(), 256u);
+  EXPECT_EQ(kernel.descriptor.resource2.bsm_size_bytes(), 512u);
   EXPECT_EQ(kernel.descriptor.resource2.user_streg_count, 6u);
   EXPECT_TRUE(kernel.descriptor.resource2.streg_block_id_x_on);
+}
+
+TEST(MacaDeviceImageLoaderTest, DecodesHsaStyle2dKernelDescriptor) {
+  MacaDeviceImageLoader loader;
+  const std::vector<MacaKernel> kernels =
+      loader.Load(FixturePath("sm_copy.device.elf"));
+  ASSERT_EQ(kernels.size(), 1u);
+  const MacaKernel& kernel = kernels.front();
+  EXPECT_EQ(kernel.metadata.max_block_size, 512u);
+  EXPECT_EQ(kernel.metadata.kernarg_size_bytes, 104u);
+  EXPECT_EQ(kernel.metadata.shared_memory_bytes, 1088u);
+  ASSERT_TRUE(kernel.descriptor.present);
+  EXPECT_EQ(kernel.descriptor.entry_offset_bytes, 0x700u);
+  // sm_copy uses only the kernarg setup, so it lands in s0:s1 and the
+  // descriptor enables no dispatch-pointer STReg.
+  EXPECT_EQ(kernel.descriptor.raw_enable_setup_of_stregs, 0x08u);
+  EXPECT_FALSE(kernel.descriptor.enable_setup.dispatch_ptr);
+  EXPECT_TRUE(kernel.descriptor.enable_setup.kernarg_segment_ptr);
+  EXPECT_EQ(kernel.descriptor.resource2.user_streg_count, 4u);
+  EXPECT_TRUE(kernel.descriptor.resource2.streg_block_id_x_on);
+  EXPECT_TRUE(kernel.descriptor.resource2.streg_block_id_y_on);
+  EXPECT_FALSE(kernel.descriptor.resource2.streg_block_id_z_on);
+  EXPECT_EQ(kernel.descriptor.resource2.enable_mtreg_id, 1u);
+  // 1088 B static shared rounds up to 3 x 512 B granules.
+  EXPECT_EQ(kernel.descriptor.resource2.bsm_size_granules, 3u);
+  EXPECT_EQ(kernel.descriptor.resource2.bsm_size_bytes(), 1536u);
 }
 
 TEST(MacaRuntimeTest, ReportsMcFuncAttributesFromMetadata) {
@@ -214,17 +246,182 @@ TEST(MacaRuntimeTest, RejectsLaunchAboveMaxBlockSize) {
   EXPECT_NE(result.error_message.find("max_block_size"), std::string::npos);
 }
 
-TEST(MacaRuntimeTest, RejectsUnsupportedMultidimensionalLaunch) {
+std::vector<int32_t> ExpectedMultiBarrier(uint32_t grid_dim) {
+  constexpr uint32_t kBlockDim = 128;
+  std::vector<int32_t> expected(grid_dim * kBlockDim, 0);
+  for (uint32_t block = 0; block < grid_dim; ++block) {
+    const int32_t base = static_cast<int32_t>(block * kBlockDim);
+    std::vector<int32_t> tile(kBlockDim, 0);
+    for (uint32_t tid = 0; tid < kBlockDim; ++tid) {
+      tile[tid] = base + static_cast<int32_t>(tid) + 3;
+    }
+    std::vector<int32_t> stage1(kBlockDim, 0);
+    for (uint32_t tid = 0; tid < kBlockDim; ++tid) {
+      stage1[tid] = tid < kBlockDim / 2
+                        ? tile[tid] + tile[kBlockDim - 1 - tid]
+                        : tile[tid] - tile[kBlockDim - 1 - tid];
+    }
+    for (uint32_t tid = 0; tid < kBlockDim; ++tid) {
+      int32_t mixed = stage1[tid];
+      if (tid < kBlockDim / 4) {
+        mixed += 11;
+      } else if (tid < 3 * kBlockDim / 4) {
+        mixed -= 7;
+      } else {
+        mixed += 5;
+      }
+      if (tid < kBlockDim / 2) {
+        mixed += stage1[(tid + 17) & (kBlockDim - 1)];
+      } else {
+        mixed -= stage1[(tid + 23) & (kBlockDim - 1)];
+      }
+      expected[block * kBlockDim + tid] = mixed;
+    }
+  }
+  return expected;
+}
+
+TEST(MacaRuntimeTest, LaunchesHsaStyle2dKernelWithBarrier) {
+  constexpr uint32_t kWidth = 32;
+  constexpr uint32_t kHeight = 32;
+  constexpr uint32_t kTile = 16;
+  constexpr uint32_t kElementCount = kWidth * kHeight;
+
   MacaRuntime runtime;
-  const std::vector<MacaKernel>& kernels = runtime.LoadModule(DeviceImagePath());
+  const std::vector<MacaKernel>& kernels =
+      runtime.LoadModule(FixturePath("sm_copy.device.elf"));
   ASSERT_EQ(kernels.size(), 1u);
+  const MacaKernel& kernel = kernels.front();
+  ASSERT_EQ(kernel.metadata.shared_memory_bytes, 1088u);
+
+  const uint64_t in = runtime.Malloc(kElementCount * sizeof(float));
+  const uint64_t out = runtime.Malloc(kElementCount * sizeof(float));
+  std::vector<float> host_in(kElementCount);
+  std::vector<float> host_out(kElementCount, -1.0f);
+  for (uint32_t index = 0; index < kElementCount; ++index) {
+    host_in[index] = static_cast<float>(index);
+  }
+  runtime.CopyToDevice(in, std::span<const float>(host_in));
+  runtime.CopyToDevice(out, std::span<const float>(host_out));
 
   KernelArgPack args;
+  args.PushU64(in);
+  args.PushU64(out);
+  args.PushU32(kWidth);
+  args.PushU32(kHeight);
+
+  const LaunchResult result = runtime.LaunchKernel(
+      kernel,
+      LaunchConfig{.grid_dim_x = 2,
+                   .grid_dim_y = 2,
+                   .block_dim_x = kTile,
+                   .block_dim_y = kTile,
+                   .shared_memory_bytes = kTile * (kTile + 1) * sizeof(float)},
+      args);
+  ASSERT_TRUE(result.ok) << result.error_message;
+  runtime.CopyFromDevice(out, std::span<float>(host_out));
+  for (uint32_t index = 0; index < kElementCount; ++index) {
+    ASSERT_EQ(host_out[index], host_in[index]) << "index=" << index;
+  }
+}
+
+TEST(MacaRuntimeTest, LaunchesMultiWaveBarrierKernel) {
+  constexpr uint32_t kGridDim = 8;
+  constexpr uint32_t kBlockDim = 128;
+  constexpr uint32_t kElementCount = kGridDim * kBlockDim;
+
+  MacaRuntime runtime;
+  const std::vector<MacaKernel>& kernels =
+      runtime.LoadModule(FixturePath("conditional_multibarrier.device.elf"));
+  ASSERT_EQ(kernels.size(), 1u);
+
+  const uint64_t out = runtime.Malloc(kElementCount * sizeof(int32_t));
+  std::vector<int32_t> host_out(kElementCount, -1);
+  runtime.CopyToDevice(out, std::span<const int32_t>(host_out));
+
+  KernelArgPack args;
+  args.PushU64(out);
   const LaunchResult result = runtime.LaunchKernel(
       kernels.front(),
-      LaunchConfig{.grid_dim_x = 1, .block_dim_x = 64, .block_dim_y = 2}, args);
-  EXPECT_FALSE(result.ok);
-  EXPECT_NE(result.error_message.find("1-D"), std::string::npos);
+      LaunchConfig{.grid_dim_x = kGridDim, .block_dim_x = kBlockDim}, args);
+  ASSERT_TRUE(result.ok) << result.error_message;
+  runtime.CopyFromDevice(out, std::span<int32_t>(host_out));
+
+  const std::vector<int32_t> expected = ExpectedMultiBarrier(kGridDim);
+  uint32_t mismatches = 0;
+  for (uint32_t index = 0; index < kElementCount; ++index) {
+    if (host_out[index] != expected[index]) {
+      if (mismatches < 24) {
+        std::printf("MISMATCH index=%u got=%d expected=%d\n", index,
+                    host_out[index], expected[index]);
+      }
+      ++mismatches;
+    }
+  }
+  EXPECT_EQ(mismatches, 0u);
+}
+
+TEST(MacaRuntimeTest, LaunchesDynamicSharedKernel) {
+  constexpr uint32_t kBlocks = 4;
+  constexpr uint32_t kBlockDim = 64;
+
+  MacaRuntime runtime;
+  const std::vector<MacaKernel>& kernels =
+      runtime.LoadModule(FixturePath("dynamic_shared_sum.device.elf"));
+  ASSERT_EQ(kernels.size(), 1u);
+
+  const uint64_t out = runtime.Malloc(kBlocks * sizeof(int32_t));
+  std::vector<int32_t> host_out(kBlocks, -1);
+  runtime.CopyToDevice(out, std::span<const int32_t>(host_out));
+
+  KernelArgPack args;
+  args.PushU64(out);
+  const LaunchResult result = runtime.LaunchKernel(
+      kernels.front(),
+      LaunchConfig{.grid_dim_x = kBlocks,
+                   .block_dim_x = kBlockDim,
+                   .shared_memory_bytes = kBlockDim * sizeof(int32_t)},
+      args);
+  ASSERT_TRUE(result.ok) << result.error_message;
+  runtime.CopyFromDevice(out, std::span<int32_t>(host_out));
+  const int32_t expected =
+      static_cast<int32_t>(kBlockDim * (kBlockDim + 1) / 2);
+  for (uint32_t block = 0; block < kBlocks; ++block) {
+    ASSERT_EQ(host_out[block], expected) << "block=" << block;
+  }
+}
+
+TEST(MacaRuntimeTest, LaunchesBarrierLoopReductionKernel) {
+  constexpr uint32_t kElementCount = 1024;
+  constexpr uint32_t kGridDim = 4;
+  constexpr uint32_t kBlockDim = 256;
+
+  MacaRuntime runtime;
+  const std::vector<MacaKernel>& kernels =
+      runtime.LoadModule(FixturePath("block_reduce_sum.device.elf"));
+  ASSERT_EQ(kernels.size(), 1u);
+
+  const uint64_t in = runtime.Malloc(kElementCount * sizeof(float));
+  const uint64_t out = runtime.Malloc(kGridDim * sizeof(float));
+  std::vector<float> host_in(kElementCount, 1.0f);
+  std::vector<float> host_out(kGridDim, -1.0f);
+  runtime.CopyToDevice(in, std::span<const float>(host_in));
+  runtime.CopyToDevice(out, std::span<const float>(host_out));
+
+  KernelArgPack args;
+  args.PushU64(in);
+  args.PushU64(out);
+  args.PushU32(kElementCount);
+  const LaunchResult result = runtime.LaunchKernel(
+      kernels.front(),
+      LaunchConfig{.grid_dim_x = kGridDim, .block_dim_x = kBlockDim}, args);
+  ASSERT_TRUE(result.ok) << result.error_message;
+  runtime.CopyFromDevice(out, std::span<float>(host_out));
+  for (uint32_t block = 0; block < kGridDim; ++block) {
+    EXPECT_FLOAT_EQ(host_out[block],
+                    static_cast<float>(kElementCount / kGridDim))
+        << "block=" << block;
+  }
 }
 
 TEST(MacaRuntimeTest, RejectsExtraVisibleArguments) {

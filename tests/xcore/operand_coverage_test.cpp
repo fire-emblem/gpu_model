@@ -199,8 +199,12 @@ void ProbeExecution(const XcoreInstructionDef& definition,
   const Machine machine;
   const MachineResult result = machine.Run(
       program,
-      LaunchConfig{.grid_dim_x = 1, .block_dim_x = 64,
-                   .shared_memory_bytes = 65536},
+      LaunchConfig{.grid_dim_x = 1,
+                   .block_dim_x = 64,
+                   .shared_memory_bytes = 65536,
+                   .user_streg_count = 6,
+                   .enable_setup_of_stregs = 0x0au,
+                   .wgid_x_en = true},
       KernelAddresses{.dispatch = dispatch, .kernarg = kernarg}, memory);
   if (!result.ok) {
     EXPECT_EQ(result.error.find("unsupported native opcode"),

@@ -15,6 +15,18 @@ LaunchResult XcoreFunctionalExecEngine::Run(const MacaLaunchRequest& request,
     result.error_message = "mc launch has no kernel text";
     return result;
   }
+  if (!request.kernel->descriptor.present) {
+    result.ok = false;
+    result.error_message = "mc kernel has no .kd descriptor";
+    return result;
+  }
+  const MacaKernelDescriptor& descriptor = request.kernel->descriptor;
+  if (!descriptor.enable_setup.kernarg_segment_ptr) {
+    result.ok = false;
+    result.error_message =
+        "kernel descriptor does not set up the kernarg pointer";
+    return result;
+  }
   (void)request.trace;
 
   const xcore::Machine machine;
@@ -22,8 +34,18 @@ LaunchResult XcoreFunctionalExecEngine::Run(const MacaLaunchRequest& request,
       request.kernel->text,
       xcore::LaunchConfig{
           .grid_dim_x = request.config.grid_dim_x,
+          .grid_dim_y = request.config.grid_dim_y,
+          .grid_dim_z = request.config.grid_dim_z,
           .block_dim_x = request.config.block_dim_x,
+          .block_dim_y = request.config.block_dim_y,
+          .block_dim_z = request.config.block_dim_z,
           .shared_memory_bytes = request.config.shared_memory_bytes,
+          .private_segment_bytes = request.kernel->metadata.private_memory_bytes,
+          .user_streg_count = descriptor.resource2.user_streg_count,
+          .enable_setup_of_stregs = descriptor.raw_enable_setup_of_stregs,
+          .wgid_x_en = descriptor.resource2.streg_block_id_x_on,
+          .wgid_y_en = descriptor.resource2.streg_block_id_y_on,
+          .wgid_z_en = descriptor.resource2.streg_block_id_z_on,
       },
       xcore::KernelAddresses{
           .dispatch = request.addresses.dispatch,

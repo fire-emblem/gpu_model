@@ -120,19 +120,28 @@ LaunchResult MacaRuntime::LaunchKernel(const MacaKernel& kernel,
   LaunchResult result;
   const RuntimeDeviceProperties device = model_runtime_.GetDeviceProperties();
 
-  if (config.grid_dim_y != 1 || config.grid_dim_z != 1 ||
-      config.block_dim_y != 1 || config.block_dim_z != 1) {
-    result.error_message =
-        "xcore functional backend supports 1-D grid/block only";
-    return result;
-  }
-
-  const uint64_t block_size = config.block_dim_x;
+  const uint64_t block_size = static_cast<uint64_t>(config.block_dim_x) *
+                              config.block_dim_y * config.block_dim_z;
   const uint64_t max_threads = ComputeMaxThreadsPerBlock(kernel.metadata, device);
   if (max_threads != 0 && block_size > max_threads) {
     result.error_message = "block size " + std::to_string(block_size) +
                            " exceeds kernel max_block_size " +
                            std::to_string(max_threads);
+    return result;
+  }
+  if (device.max_threads_dim[0] > 0 &&
+      config.block_dim_x > static_cast<uint32_t>(device.max_threads_dim[0])) {
+    result.error_message = "blockDim.x exceeds device limit";
+    return result;
+  }
+  if (device.max_threads_dim[1] > 0 &&
+      config.block_dim_y > static_cast<uint32_t>(device.max_threads_dim[1])) {
+    result.error_message = "blockDim.y exceeds device limit";
+    return result;
+  }
+  if (device.max_threads_dim[2] > 0 &&
+      config.block_dim_z > static_cast<uint32_t>(device.max_threads_dim[2])) {
+    result.error_message = "blockDim.z exceeds device limit";
     return result;
   }
 
@@ -200,15 +209,9 @@ LaunchResult MacaRuntime::LaunchKernel(const MacaKernel& kernel,
   }
   config.shared_memory_bytes = static_cast<uint32_t>(total_shared);
 
+  // The functional machine writes the HSA-style dispatch packet itself so
+  // the device-visible layout has a single owner.
   const uint64_t dispatch = memory_system.Allocate(MemoryPoolKind::Constant, 64);
-  const uint32_t dims[6] = {
-      config.block_dim_x, config.block_dim_y, config.block_dim_z,
-      config.grid_dim_x, config.grid_dim_y, config.grid_dim_z,
-  };
-  memory_system.Write(
-      MemoryPoolKind::Constant, dispatch + 4,
-      std::span<const std::byte>(reinterpret_cast<const std::byte*>(dims),
-                                 sizeof(dims)));
 
   MacaLaunchRequest request{
       .kernel = &kernel,

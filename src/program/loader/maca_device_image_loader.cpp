@@ -388,16 +388,40 @@ MacaComputeProgramResource2 DecodeResource2(uint32_t raw) {
   return resource;
 }
 
+MacaEnableSetupOfStregs DecodeEnableSetup(uint32_t raw) {
+  MacaEnableSetupOfStregs setup;
+  setup.private_segment_buffer = (raw & (1u << 0)) != 0;
+  setup.dispatch_ptr = (raw & (1u << 1)) != 0;
+  setup.queue_ptr = (raw & (1u << 2)) != 0;
+  setup.kernarg_segment_ptr = (raw & (1u << 3)) != 0;
+  setup.dispatch_id = (raw & (1u << 4)) != 0;
+  setup.flat_private_init = (raw & (1u << 5)) != 0;
+  setup.private_segment_size = (raw & (1u << 6)) != 0;
+  setup.unordered_dispatch = (raw & (1u << 7)) != 0;
+  setup.grid_dim = (raw & (1u << 8)) != 0;
+  setup.block_dim = (raw & (1u << 9)) != 0;
+  return setup;
+}
+
+MacaCompResourceLimits DecodeResourceLimits(uint32_t raw) {
+  MacaCompResourceLimits limits;
+  limits.waves_per_dpc_limit = raw & 0x3ffu;
+  limits.workgroups_per_ap = (raw >> 10u) & 0x1fu;
+  return limits;
+}
+
 MacaKernelDescriptor DecodeKernelDescriptor(std::span<const std::byte> bytes) {
   MacaKernelDescriptor descriptor;
   descriptor.present = true;
   descriptor.entry_offset_bytes = DescriptorU32(bytes, 0x10);
   descriptor.raw_resource1 = DescriptorU32(bytes, 0x30);
   descriptor.raw_resource2 = DescriptorU32(bytes, 0x34);
-  descriptor.reserved_38 = DescriptorU32(bytes, 0x38);
-  descriptor.reserved_3c = DescriptorU32(bytes, 0x3c);
+  descriptor.raw_enable_setup_of_stregs = DescriptorU32(bytes, 0x38);
+  descriptor.raw_resource_limits = DescriptorU32(bytes, 0x3c);
   descriptor.resource1 = DecodeResource1(descriptor.raw_resource1);
   descriptor.resource2 = DecodeResource2(descriptor.raw_resource2);
+  descriptor.enable_setup = DecodeEnableSetup(descriptor.raw_enable_setup_of_stregs);
+  descriptor.resource_limits = DecodeResourceLimits(descriptor.raw_resource_limits);
   return descriptor;
 }
 

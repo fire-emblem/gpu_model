@@ -97,9 +97,12 @@ python3 tools/xcore_isa/extract_map500_isa.py --check
 来自真实 `mxcc` 输出（`~/test/a.s`、`~/test/a_device.s` 的 vecadd）：
 
 - `.macahca_kernel`（`.note` 中的 MetaX MessagePack）给出 `macahca.version`，以及每个 kernel 的 `streg_count`、`mtreg_count`、`max_block_size`、`kernarg_size/align`、`share_memory_size`、`private_memory_size`、`dcompcapab`、`kd_symbol` 和完整参数表（可见参数 + `hidden_*` 参数）
-- `.kd` descriptor（`.rodata` 中 `<kernel>.kd` 符号，64 字节）：`+0x10` 为相对 descriptor 的 kernel entry 偏移；`+0x30`/`+0x34` 为 `mxc_compute_program_resource1/2`（位域定义见 `include/mxc/mxc.h`）。vecadd 解出 `mtreg_alloc_granules=1`、`streg_alloc_granules=1`、`float_mode=0xf0`、`user_streg_count=6`、`streg_block_id_x_on=1`；resource2 bits[23:15] 是静态 BSM 大小（256 B 粒度，shared_reverse=1 → 256 B）。`+0x38/+0x3c` 仍为未解释常量（`0x0a`、`0x41a0`），`kernarg_segm_ptr_on`/`dispatch_ptr_on` 编码尚未定位
-- kernel 入口通常用 `ldu_b32/ldu_b256` 从 dispatch/kernarg 指针读取维度与参数；dispatch 指针在 `s0`、kernarg 指针在 `s2`，block index 在 `s6`，thread index 在 `r0`（vecadd/fma_loop/shared_reverse/atomic_reduction 四个样例一致）
-- dispatch 块 `+0x4` 起为 6 个 u32：`{blockDim.xyz, gridDim.xyz}`（vecadd 用 `ldu_b32 s0, s0, 0x4` 读 blockDim.x）
+- `.kd` descriptor（`.rodata` 中 `<kernel>.kd` 符号，64 字节）就是 `mql_packet.hpp` 的 `kernel_object_t`：`+0x10` 为相对 descriptor 的 kernel entry 偏移；`+0x30`/`+0x34` 为 `compute_pgm_rsrc1/2`；`+0x38` 为 `enable_setup_of_stregs`（bit1=dispatch_ptr、bit3=kernarg_segment_ptr 等）；`+0x3c` 为 `comp_resource_limits`（bits[9:0]=waves_per_dpc_limit=416，bits[14:10]=workgroups_per_ap=16）。resource2 bits[23:15] 是静态 BSM 分配（512 B 粒度向上取整：256→1、512→1、1024→2、1088→3）
+- 指针 STReg 按 `enable_setup_of_stregs` 的 bit 顺序成对分配：dispatch→`s0:s1`、kernarg→`s2:s3`；只有 kernarg 时它在 `s0:s1`（sm_copy/transpose_shared），两者都有时 dispatch 在 s0、kernarg 在 s2（vecadd 等）。`WGID.x/y/z` 固定在 `s[user_streg_count]` 起的 3 个寄存器
+- thread id 在 `r0` 中按 10-bit 字段打包：`x | y<<10 | z<<20`（kernel 用 `and 0x3ff` / `bfe 10,10` 解包）；wave 内 lane 仍按线性 tid 排列
+- dispatch 块是 HSA 风格的 64 B packet：`+0x4` 起 u16 `workgroup_size_x/y/z` + reserved；`+0x0c` 起 u32 `grid_size_x/y/z`，**单位是 work-item 总数（gridDim × blockDim）**；`+0x18` private segment size、`+0x1c` group segment size、`+0x28` kernarg 地址（kernel 用 `ldu_b32 s0, s0, 0x4` 读 blockDim，`ldu_b32 s0, s0, 0xc` 读总线程数）
+- mask 寄存器别名：`s104/s105 = smsk`、`s106/s107 = cmsk`、`s124/s125 = xmsk`；反汇编只打印基名（如 `s2`），寄存器宽度由指令规则决定（B64 操作数即 `sN:sN+1` 对）
+- 16-bit 指令的反汇编会标 `_lo/_hi` 半寄存器，但当前 decoder 未暴露该选择位；模型里 16-bit 写按低半处理，并把 `add_u16 <dst>, 0, 0` 视为高半清零惯用式（待补完整 half 建模）
 - 条件执行使用 `cmsk/xmsk`，同步使用 `arrive slcnt(...)/gvmcnt(...)`，结束使用 `endk`
 - vecadd 共 ~24 条指令、200 字节，是最小可用的功能验证闭环
 

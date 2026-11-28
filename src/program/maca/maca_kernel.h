@@ -34,19 +34,19 @@ struct MacaComputeProgramResource1 {
   bool fp16_overflow_mode = false;    ///< bit[26]
 };
 
-/// Decoded mxc_compute_program_resource2_t (see mxc.h).
+/// Decoded mxc_compute_program_resource2_t (see mxc.h / mql_packet.hpp).
 struct MacaComputeProgramResource2 {
   bool private_segment_on = false;          ///< bit[0]
   uint32_t user_streg_count = 0;            ///< bits[5:1]
   bool trap_handler_on = false;             ///< bit[6]
-  bool streg_block_id_x_on = false;         ///< bit[7]
-  bool streg_block_id_y_on = false;         ///< bit[8]
-  bool streg_block_id_z_on = false;         ///< bit[9]
-  bool streg_block_info_on = false;         ///< bit[10]
-  uint32_t enable_mtreg_id = 0;             ///< bits[12:11]
+  bool streg_block_id_x_on = false;         ///< bit[7] (wgid_x_en)
+  bool streg_block_id_y_on = false;         ///< bit[8] (wgid_y_en)
+  bool streg_block_id_z_on = false;         ///< bit[9] (wgid_z_en)
+  bool streg_block_info_on = false;         ///< bit[10] (wg_info_en)
+  uint32_t enable_mtreg_id = 0;             ///< bits[12:11] (mtreg_thread_id_en)
   bool exception_address_watch_on = false;  ///< bit[13]
   bool exception_out_of_range_on = false;   ///< bit[14]
-  uint32_t bsm_size_granules = 0;           ///< bits[23:15], 256 B per granule
+  uint32_t bsm_size_granules = 0;           ///< bits[23:15] (wsm_size), 512 B/granule
   bool exception_invalid_on = false;        ///< bit[24]
   bool exception_input_denormal_on = false; ///< bit[25]
   bool exception_float_div0_on = false;     ///< bit[26]
@@ -55,23 +55,52 @@ struct MacaComputeProgramResource2 {
   bool exception_inexact_on = false;        ///< bit[29]
   bool exception_int_div0_on = false;       ///< bit[30]
 
-  uint32_t bsm_size_bytes() const { return bsm_size_granules * 256u; }
+  /// Rounded block-shared allocation from mxcc, in bytes. Six C500 kernels
+  /// (256/512/1024/1088 B static shared) confirm a 512 B granule.
+  uint32_t bsm_size_bytes() const { return bsm_size_granules * 512u; }
+};
+
+/// Decoded EnableSetupOfStregs (kernel_object_t +0x38 in mql_packet.hpp).
+///
+/// Enabled pointer setups are written to STRegs in this bit order, one
+/// register pair per pointer: dispatch_ptr -> s0:s1, kernarg_segment_ptr ->
+/// s2:s3 when both are on; a lone kernarg setup lands in s0:s1.
+struct MacaEnableSetupOfStregs {
+  bool private_segment_buffer = false;  ///< bit[0]
+  bool dispatch_ptr = false;            ///< bit[1]
+  bool queue_ptr = false;               ///< bit[2]
+  bool kernarg_segment_ptr = false;     ///< bit[3]
+  bool dispatch_id = false;             ///< bit[4]
+  bool flat_private_init = false;       ///< bit[5]
+  bool private_segment_size = false;    ///< bit[6]
+  bool unordered_dispatch = false;      ///< bit[7]
+  bool grid_dim = false;                ///< bit[8]
+  bool block_dim = false;               ///< bit[9]
+};
+
+/// Decoded CompResourceLimits (kernel_object_t +0x3c).
+struct MacaCompResourceLimits {
+  uint32_t waves_per_dpc_limit = 0;  ///< bits[9:0]
+  uint32_t workgroups_per_ap = 0;    ///< bits[14:10]
 };
 
 /// The `elf64-metaxgpu` `.kd` kernel descriptor (64 bytes).
 ///
-/// The descriptor lives in `.rodata` next to the kernel text; the linker
-/// symbol carrying it is named by `.kd_symbol` in the MetaX note.
+/// The descriptor is the mql_packet.hpp `kernel_object_t` and lives in
+/// `.rodata` next to the kernel text; the linker symbol carrying it is named
+/// by `.kd_symbol` in the MetaX note.
 struct MacaKernelDescriptor {
   bool present = false;
   /// Entry offset relative to the descriptor address (u32 at offset 0x10).
   uint32_t entry_offset_bytes = 0;
   uint32_t raw_resource1 = 0;
   uint32_t raw_resource2 = 0;
-  uint32_t reserved_38 = 0;
-  uint32_t reserved_3c = 0;
+  uint32_t raw_enable_setup_of_stregs = 0;
+  uint32_t raw_resource_limits = 0;
   MacaComputeProgramResource1 resource1;
   MacaComputeProgramResource2 resource2;
+  MacaEnableSetupOfStregs enable_setup;
+  MacaCompResourceLimits resource_limits;
 };
 
 /// Launch/resource metadata attached to an mc device kernel.

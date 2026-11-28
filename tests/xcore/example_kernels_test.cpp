@@ -74,7 +74,11 @@ TEST(ExampleKernelsTest, FmaLoopProducesExpectedValues) {
   const Machine machine;
   const MachineResult result = machine.Run(
       text,
-      LaunchConfig{.grid_dim_x = kGridSize, .block_dim_x = kBlockSize},
+      LaunchConfig{.grid_dim_x = kGridSize,
+                   .block_dim_x = kBlockSize,
+                   .user_streg_count = 6,
+                   .enable_setup_of_stregs = 0x0au,
+                   .wgid_x_en = true},
       KernelAddresses{.dispatch = buffers.dispatch, .kernarg = buffers.kernarg},
       memory);
   ASSERT_TRUE(result.ok) << result.error;
@@ -117,8 +121,12 @@ TEST(ExampleKernelsTest, SharedReverseProducesReversedValues) {
   const Machine machine;
   const MachineResult result = machine.Run(
       text,
-      LaunchConfig{.grid_dim_x = kGridSize, .block_dim_x = kBlockSize,
-                   .shared_memory_bytes = kBlockSize * sizeof(int32_t)},
+      LaunchConfig{.grid_dim_x = kGridSize,
+                   .block_dim_x = kBlockSize,
+                   .shared_memory_bytes = kBlockSize * sizeof(int32_t),
+                   .user_streg_count = 6,
+                   .enable_setup_of_stregs = 0x0au,
+                   .wgid_x_en = true},
       KernelAddresses{.dispatch = buffers.dispatch, .kernarg = buffers.kernarg},
       memory);
   ASSERT_TRUE(result.ok) << result.error;
@@ -154,7 +162,11 @@ TEST(ExampleKernelsTest, AtomicReductionCountsAllThreads) {
   const Machine machine;
   const MachineResult result = machine.Run(
       text,
-      LaunchConfig{.grid_dim_x = kGridSize, .block_dim_x = kBlockSize},
+      LaunchConfig{.grid_dim_x = kGridSize,
+                   .block_dim_x = kBlockSize,
+                   .user_streg_count = 6,
+                   .enable_setup_of_stregs = 0x0au,
+                   .wgid_x_en = true},
       KernelAddresses{.dispatch = buffers.dispatch, .kernarg = buffers.kernarg},
       memory);
   ASSERT_TRUE(result.ok) << result.error;

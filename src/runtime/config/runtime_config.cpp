@@ -36,10 +36,7 @@ const char* FunctionalModeName(FunctionalExecutionMode mode) {
 
 }  // namespace
 
-uint32_t DefaultMtWorkerThreadCountForEnv() {
-  const uint32_t cpu_count = std::max(1u, std::thread::hardware_concurrency());
-  return std::max(1u, (cpu_count * 9u) / 10u);
-}
+// DefaultMtWorkerThreadCountForEnv() is defined in runtime_env_config.cpp.
 
 RuntimeConfigManager& RuntimeConfigManager::Instance() {
   static RuntimeConfigManager instance;

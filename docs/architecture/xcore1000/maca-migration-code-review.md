@@ -18,7 +18,8 @@
 - `examples/01-04` 已改为通过 `MacaRuntime -> ModelRuntime -> ExecEngine -> XcoreFunctionalExecEngine` 执行，示例不再直接调用 `xcore::Machine`。
 - `MacaDeviceImageLoader` 已解析 `elf64-metaxgpu` 的 `.text`、符号表和 `MetaX` `.note` 中的 `.macahca_kernel` 元数据（kernarg/registers/max block/args）。
 - 第二轮：loader 解析 `macahca.version`、`.dcompcapab`、`.kd_symbol` 及 `.rodata` 中的 64 字节 `.kd` descriptor（entry offset + `mxc_compute_program_resource1/2` 位域）；`MacaRuntime` 增加 `GetFunction`/`GetFuncAttributes`（对齐 `mcFuncGetAttributes`），按 metadata 自动设置静态 shared、校验 `max_block_size` 与参数、填充 hidden global offsets、按 `kernarg_align_bytes` 对齐 kernarg。
-- 仍未完成：dispatch 报文全 ABI（`kernarg_segm_ptr_on`/`dispatch_ptr_on`、`.kd +0x38/+0x3c` 未定位）、多 wave barrier/2D/3D、MACA cycle backend、05-15 的模型路径、trace 原生事件。
+- 第三轮：`xcore::Machine` 支持 1D/2D/3D launch、HSA 风格 dispatch packet（work-item 粒度 grid、private/group segment、kernarg 地址）、按 `.kd` `enable_setup_of_stregs` 分配 dispatch/kernarg 指针 STReg、WGID 从 `s[user_streg_count]` 起、block 内多 wave 锁步调度 + barrier rendezvous；补齐 xmsk/cmsk/smsk 别名（s124/125、s106/107、s104/105）、CSEL/SCMOV/SCSEL、SANDN/ORN 与 16-bit 子寄存器写规则。
+- 仍未完成：`queue_ptr`/`private_segment_buffer` 等 setup 位、ADD_CO/ADDC 的 CMSK carry、16-bit `_hi/_lo` 选择（目前仅覆盖 ADD_U16 清零惯用式）、MACA cycle backend、05-15 的 demo 接线、trace 原生事件。
 
 ## 2. 当前架构事实
 
@@ -106,13 +107,13 @@ mxcc executable
 2. **Loader/ABI 仍不完整**
    - `amdgpu_target_config.h`、`code_object_materializer.cpp` 只处理 AMDGPU/HIP fatbin。
    - 没有解析 `elf64-metaxgpu`、`.macahca_kernel`、`.kd`、dispatch/kernarg 布局。
-   - 第一版已支持 `.note`/`.macahca_kernel` 和 kernel `.text`；第二轮补齐 `macahca.version`、`.kd` descriptor 与 `mcFuncAttributes` 等价接口。dispatch 报文全 ABI（`kernarg_segm_ptr_on`/`dispatch_ptr_on`）仍待补。
-   - `MacaRuntime` 仍只支持 1-D grid/block；2D/3D 与多 wave 调度未接入。
+   - 第一版已支持 `.note`/`.macahca_kernel` 和 kernel `.text`；第二轮补齐 `macahca.version`、`.kd` descriptor 与 `mcFuncAttributes` 等价接口。
+   - `.kd +0x38` 已确认是 `enable_setup_of_stregs`，`+0x3c` 是 `comp_resource_limits`；dispatch/kernarg 指针 STReg 与 WGID 分配已按该字段实现。剩余：`queue_ptr`/`private_segment_buffer` 等 setup 位。
+   - 1D/2D/3D launch 与 block 内多 wave barrier 已可用；05-15 的 demo 接线与 cycle 仍待补。
 
-3. **xcore 执行模型不能覆盖真实 kernel 形状**
-   - 仅 1D launch（`xcore_machine.h:15-16`）；05/08/09/10/13/15 需要 2D block/grid、dynamic shared、multi-wave barrier。
-   - `BARRIER` no-op（`xcore_machine.cpp:2468-2473`）且 block 内 wave 串行（`:2526-2534`），不能表达真实 block 内同步。
-   - 结果：例 05/08/09/10 等只能硬件运行，不能在模型中验证。
+3. **xcore 执行模型已覆盖基础 kernel 形状（第三轮）**
+   - 已支持 1D/2D/3D launch、dynamic shared、block 内多 wave 锁步调度与 barrier rendezvous；cmb/dyn_shared/sm_copy/block_reduce 已进入模型测试。
+   - 仍有差距：16-bit `_hi/_lo` 选择与 ADD_CO/ADDC carry 未完全建模；05-15 的 examples_demo/run.sh 接线未完成。
 
 4. **Cycle 模型不认 MC 指令/等待语义**
    - issue 分类硬编码 GCN mnemonic（`instruction_issue_classification.h`）。
@@ -283,10 +284,10 @@ mxcc / host app
 ## 7. 验证基线（2026-11-28 更新）
 
 ```text
-MacaDeviceImageLoaderTest + MacaRuntimeTest: 10/10 PASS
-xcore focused tests (loader/runtime/decode/execution/operand/examples): 25/25 PASS
+MacaDeviceImageLoaderTest + MacaRuntimeTest: 14/14 PASS
+xcore focused tests (loader/runtime/decode/execution/operand/examples): 29/29 PASS
 examples 01-04 run.sh + mxcc pipeline: PASS
-full gpu_model_tests: 984 tests / 147 suites, 976 PASSED, 8 SKIPPED, 0 FAILED
+full gpu_model_tests: 988 tests / 147 suites, 980 PASSED, 8 SKIPPED, 0 FAILED
 ```
 
 > 注意：examples 05-15 当前只有 C500 runtime 验证；其模型/cycle 验收依赖 Phase 1/2。01-04 的 `cycle` 目前是兼容 runner 的指令计数近似，不是 `XcoreCycleBackend`。

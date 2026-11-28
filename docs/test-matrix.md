@@ -89,7 +89,7 @@
 | `xcore/vecadd_test.cpp` | 真实 mxcc vecadd 文本解码与功能执行 | P0 |
 | `xcore/example_kernels_test.cpp` | fma-loop / shared-reverse / atomic-reduction 示例执行 | P0 |
 | `xcore/generic_execution_test.cpp` | generic 向量 ALU、宽 global store、通用执行路径 | P1 |
-| `xcore/maca_device_image_loader_test.cpp` | elf64-metaxgpu loader（`.macahca_kernel` + `.kd`）、mcFuncAttributes 等价接口、launch 校验 + MacaRuntime -> ModelRuntime -> ExecEngine 执行 | P0 |
+| `xcore/maca_device_image_loader_test.cpp` | elf64-metaxgpu loader（`.macahca_kernel` + `.kd`）、mcFuncAttributes 等价接口、launch 校验，以及 vecadd / shared / 2D sm_copy / multi-wave barrier / dynamic shared / block reduce 的 MacaRuntime -> ModelRuntime -> ExecEngine 执行 | P0 |
 
 ```bash
 ./build-ninja/tests/gpu_model_tests --gtest_filter='DecodeCoverageTest.*:ExecutionCoverageTest.*:OperandCoverageTest.*:VecaddTest.*:ExampleKernelsTest.*:GenericExecutionTest.*:MacaDeviceImageLoaderTest.*:MacaRuntimeTest.*'

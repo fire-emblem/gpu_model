@@ -13,8 +13,19 @@ namespace xcore {
 
 struct LaunchConfig {
   uint32_t grid_dim_x = 1;
+  uint32_t grid_dim_y = 1;
+  uint32_t grid_dim_z = 1;
   uint32_t block_dim_x = 1;
+  uint32_t block_dim_y = 1;
+  uint32_t block_dim_z = 1;
   uint32_t shared_memory_bytes = 0;
+  uint32_t private_segment_bytes = 0;
+  /// STReg setup ABI from the kernel descriptor.
+  uint32_t user_streg_count = 0;
+  uint32_t enable_setup_of_stregs = 0;
+  bool wgid_x_en = false;
+  bool wgid_y_en = false;
+  bool wgid_z_en = false;
 };
 
 struct KernelAddresses {

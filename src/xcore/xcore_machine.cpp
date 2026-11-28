@@ -32,6 +32,7 @@ struct WaveState {
   uint32_t thread_count = 0;
   uint64_t pc = 0;
   bool exited = false;
+  bool at_barrier = false;
 };
 
 uint64_t ReadLane(const DecodedOperand& operand, const WaveState& wave, uint32_t lane) {
@@ -82,7 +83,12 @@ std::array<std::byte, 256> ReadPoolBytes(MemorySystem& memory,
 
 uint32_t ReadGlobalU32(MemorySystem& memory, uint64_t address) {
   std::array<std::byte, 4> bytes{};
-  memory.ReadGlobal(address, std::span<std::byte>(bytes.data(), bytes.size()));
+  try {
+    memory.ReadGlobal(address, std::span<std::byte>(bytes.data(), bytes.size()));
+  } catch (const std::exception& error) {
+    throw std::runtime_error(std::string(error.what()) + " address=0x" +
+                             std::to_string(address));
+  }
   uint32_t value = 0;
   std::memcpy(&value, bytes.data(), sizeof(value));
   return value;
@@ -142,9 +148,25 @@ uint64_t ReadScalarValue(const DecodedOperand& operand, const WaveState& wave,
     if (operand.index == 124 || operand.index == 125) {
       return wave.xmsk.to_ullong();
     }
-    return wave.smsk;
+    if (operand.index == 106 || operand.index == 107) {
+      return wave.cmsk;
+    }
+    return wave.smsk;  // s104/s105 (and other mask slots)
   }
   const uint32_t index = operand.index;
+  if (index == 106 || index == 107) {
+    if (bits > 32) {
+      return wave.cmsk;
+    }
+    return index == 106 ? (wave.cmsk & 0xffffffffu) : (wave.cmsk >> 32u);
+  }
+  if (index == 124 || index == 125) {
+    const uint64_t mask = wave.xmsk.to_ullong();
+    if (bits > 32) {
+      return mask;
+    }
+    return index == 124 ? (mask & 0xffffffffu) : (mask >> 32u);
+  }
   if (bits <= 32) {
     return wave.s.at(index);
   }
@@ -173,6 +195,68 @@ void WriteScalarValue(WaveState& wave, uint32_t index, uint64_t value,
   }
   wave.s.at(index) = value & 0xffffffffu;
   wave.s.at(index + 1) = value >> 32u;
+}
+
+/// Mask values live in 64-bit scalar register pairs; s106/s107 alias cmsk
+/// and s124/s125 alias xmsk.
+uint64_t ReadMaskRegister(const WaveState& wave, uint32_t index) {
+  if (index == 106 || index == 107) {
+    return wave.cmsk;
+  }
+  if (index == 124 || index == 125) {
+    return wave.xmsk.to_ullong();
+  }
+  return wave.s.at(index) | (wave.s.at(index + 1) << 32u);
+}
+
+void WriteMaskRegister(WaveState& wave, uint32_t index, uint64_t value) {
+  if (index == 106 || index == 107) {
+    wave.cmsk = value;
+    return;
+  }
+  if (index == 124 || index == 125) {
+    wave.xmsk = std::bitset<64>(value);
+    return;
+  }
+  wave.s.at(index) = value & 0xffffffffu;
+  wave.s.at(index + 1) = value >> 32u;
+}
+
+/// Scalar-ALU writes may target the mask registers, e.g.
+/// `sxor_b64 xmsk, xmsk, s2`; indices 124/125 are xmsk, anything else smsk.
+void WriteScalarDestination(WaveState& wave, const DecodedOperand& destination,
+                            uint64_t value, uint32_t bits) {
+  const bool mask_kind = destination.kind == DecodedOperandKind::MaskReg;
+  const bool xmsk_alias =
+      (destination.kind == DecodedOperandKind::ScalarReg ||
+       mask_kind) &&
+      (destination.index == 124 || destination.index == 125);
+  const bool cmsk_alias =
+      (destination.kind == DecodedOperandKind::ScalarReg || mask_kind) &&
+      (destination.index == 106 || destination.index == 107);
+  if (mask_kind && !xmsk_alias && !cmsk_alias) {
+    wave.smsk = value;
+    return;
+  }
+  if (xmsk_alias || cmsk_alias) {
+    uint64_t mask = xmsk_alias ? wave.xmsk.to_ullong() : wave.cmsk;
+    if (bits >= 64) {
+      mask = value;
+    } else if (destination.index == 124 || destination.index == 106) {
+      mask = (mask & 0xffffffff00000000ull) | (value & 0xffffffffull);
+    } else if (destination.index == 125 || destination.index == 107) {
+      mask = (mask & 0xffffffffull) | ((value & 0xffffffffull) << 32u);
+    } else {
+      mask = value;
+    }
+    if (xmsk_alias) {
+      wave.xmsk = std::bitset<64>(mask);
+    } else {
+      wave.cmsk = mask;
+    }
+    return;
+  }
+  WriteScalarValue(wave, destination.index, value, bits);
 }
 
 void WriteLaneValue(WaveState& wave, uint32_t index, uint32_t lane,
@@ -644,9 +728,21 @@ bool ApplyOperation(const XcoreOpcodeInfoDef& info, std::string_view mnemonic,
   } else if (operation == "Mul") {
     result = lhs * rhs;
   } else if (operation == "And") {
-    result = lhs & rhs;
+    if (mnemonic.find("ANDN1") != std::string_view::npos) {
+      result = ~lhs & rhs;
+    } else if (mnemonic.find("ANDN") != std::string_view::npos) {
+      result = lhs & ~rhs;
+    } else {
+      result = lhs & rhs;
+    }
   } else if (operation == "Or") {
-    result = lhs | rhs;
+    if (mnemonic.find("ORN1") != std::string_view::npos) {
+      result = ~lhs | rhs;
+    } else if (mnemonic.find("ORN") != std::string_view::npos) {
+      result = lhs | ~rhs;
+    } else {
+      result = lhs | rhs;
+    }
   } else if (operation == "Xor") {
     result = lhs ^ rhs;
   } else if (operation == "Nand") {
@@ -872,7 +968,7 @@ bool TryExecuteCompare(const DecodedInstruction& instruction, WaveState& wave,
         wave.r.at(destination.index).at(lane) = (mask >> lane) & 1u;
       }
     } else {
-      wave.s.at(destination.index) = mask;
+      WriteMaskRegister(wave, destination.index, mask);
       if (destination.index < 2) {
         wave.cmsk = mask;
       }
@@ -894,7 +990,8 @@ bool TryExecuteMaskOperation(const DecodedInstruction& instruction,
   }
   const std::string_view operation = info.operation;
   const uint64_t old_mask = wave.xmsk.to_ullong();
-  const uint64_t source = ReadScalarValue(instruction.operands[1], wave, 64);
+  const uint64_t source =
+      ReadMaskRegister(wave, instruction.operands[1].index);
   uint64_t next = old_mask;
   if (operation == "XmskAnd") {
     next &= source;
@@ -908,15 +1005,18 @@ bool TryExecuteMaskOperation(const DecodedInstruction& instruction,
     next = ~(old_mask | source);
   } else if (operation == "XmskXnor") {
     next = ~(old_mask ^ source);
-  } else if (operation == "XmskAndn" || operation == "XmskAndn1") {
+  } else if (operation == "XmskAndn") {
+    next = source & ~old_mask;
+  } else if (operation == "XmskAndn1") {
     next = old_mask & ~source;
   } else if (operation == "XmskOrn") {
-    next = old_mask | ~source;
+    next = source | ~old_mask;
   } else {
     return false;
   }
-  wave.s.at(instruction.operands[0].index) = old_mask;
+  WriteMaskRegister(wave, instruction.operands[0].index, old_mask);
   wave.xmsk = std::bitset<64>(next);
+  wave.smsk = next != 0 ? ~0ull : 0ull;
   ++executed;
   wave.pc += instruction.size_bytes;
   return true;
@@ -1195,7 +1295,7 @@ bool TryExecuteDivision(const DecodedInstruction& instruction, WaveState& wave,
     if (vector_destination) {
       WriteLaneValue(wave, destination.index, lane, value, bits);
     } else {
-      WriteScalarValue(wave, destination.index, value, bits);
+      WriteScalarDestination(wave, destination, value, bits);
     }
   }
   ++executed;
@@ -1226,8 +1326,8 @@ bool TryExecuteDataMovement(const DecodedInstruction& instruction,
             ReadLaneValue(operands[1], wave, lane, bits);
       }
     } else {
-      WriteScalarValue(wave, destination.index,
-                       ReadScalarValue(operands[1], wave, bits), bits);
+      WriteScalarDestination(wave, destination,
+                             ReadScalarValue(operands[1], wave, bits), bits);
     }
   } else if (operation == "ReadLane") {
     if (operands.size() < 2) {
@@ -1251,7 +1351,7 @@ bool TryExecuteDataMovement(const DecodedInstruction& instruction,
         operands[1].kind == DecodedOperandKind::VectorReg
             ? wave.r.at(operands[1].index).at(lane)
             : ReadScalarValue(operands[1], wave, bits);
-    WriteScalarValue(wave, destination.index, value, bits);
+    WriteScalarDestination(wave, destination, value, bits);
   } else if (operation == "WriteLane") {
     if (operands.size() < 3 || destination.kind != DecodedOperandKind::VectorReg) {
       return false;
@@ -1532,6 +1632,54 @@ bool TryExecuteAlu(const DecodedInstruction& instruction, WaveState& wave,
   if (TryExecuteMaskOperation(instruction, wave, executed)) {
     return true;
   }
+  if (info.operation == "Select" || info.operation == "ConditionalMove") {
+    if (instruction.operands.size() < 2) {
+      return false;
+    }
+    const DecodedOperand& dest = instruction.operands[0];
+    const uint32_t width = ValueWidth(info);
+    const bool vector_dest = dest.kind == DecodedOperandKind::VectorReg;
+    const uint32_t lanes =
+        vector_dest ? std::min<uint32_t>(wave.thread_count, 64) : 1;
+    const bool conditional_move = instruction.operands.size() == 2;
+    const bool has_condition = instruction.operands.size() >= 4;
+    for (uint32_t lane = 0; lane < lanes; ++lane) {
+      if (vector_dest && !wave.xmsk.test(lane)) {
+        continue;
+      }
+      bool take = false;
+      if (has_condition) {
+        const DecodedOperand& condition = instruction.operands[3];
+        const uint64_t mask =
+            condition.kind == DecodedOperandKind::VectorReg
+                ? ReadLaneValue(condition, wave, lane, 64)
+                : ReadMaskRegister(wave, condition.index);
+        take = ((mask >> (vector_dest ? lane : 0u)) & 1u) != 0;
+      } else {
+        // SCMOV_B32/B64 and SCSEL_B64 use the uniform SMSK condition.
+        take = wave.smsk != 0;
+      }
+      uint64_t value = 0;
+      if (conditional_move) {
+        if (!take) {
+          continue;  // destination keeps its previous value
+        }
+        value = ReadLaneValue(instruction.operands[1], wave, lane, width);
+      } else {
+        value =
+            take ? ReadLaneValue(instruction.operands[1], wave, lane, width)
+                 : ReadLaneValue(instruction.operands[2], wave, lane, width);
+      }
+      if (vector_dest) {
+        WriteLaneValue(wave, dest.index, lane, value, width);
+      } else {
+        WriteScalarDestination(wave, dest, value, width);
+      }
+    }
+    ++executed;
+    wave.pc += instruction.size_bytes;
+    return true;
+  }
   if (TryExecuteDataMovement(instruction, wave, executed)) {
     return true;
   }
@@ -1646,8 +1794,20 @@ bool TryExecuteAlu(const DecodedInstruction& instruction, WaveState& wave,
                           bits, lane_a, lane_b, lane_c, value)) {
         return false;
       }
-      WriteLaneValue(wave, destination.index, lane, value,
-                     destination_bits);
+      if (destination_bits == 16) {
+        uint64_t& slot = wave.r.at(destination.index).at(lane);
+        const bool zero_idiom = instruction.mnemonic == "ADD_U16" &&
+                                value == 0 && lane_a == 0 && lane_b == 0 &&
+                                lane_c == 0;
+        if (zero_idiom) {
+          slot &= 0xffffu;  // clear the high half
+        } else {
+          slot = (slot & 0xffff0000u) | (value & 0xffffu);
+        }
+      } else {
+        WriteLaneValue(wave, destination.index, lane, value,
+                       destination_bits);
+      }
     }
   } else {
     uint64_t value = 0;
@@ -1655,7 +1815,7 @@ bool TryExecuteAlu(const DecodedInstruction& instruction, WaveState& wave,
                         a, b, c, value)) {
       return false;
     }
-    WriteScalarValue(wave, destination.index, value, destination_bits);
+    WriteScalarDestination(wave, destination, value, destination_bits);
   }
   ++executed;
   wave.pc += instruction.size_bytes;
@@ -1665,7 +1825,13 @@ bool TryExecuteAlu(const DecodedInstruction& instruction, WaveState& wave,
 std::array<std::byte, 32> ReadGlobalBytes(MemorySystem& memory,
                                           uint64_t address, uint32_t bytes) {
   std::array<std::byte, 32> buffer{};
-  memory.ReadGlobal(address, std::span<std::byte>(buffer.data(), bytes));
+  try {
+    memory.ReadGlobal(address, std::span<std::byte>(buffer.data(), bytes));
+  } catch (const std::exception& error) {
+    throw std::runtime_error(std::string(error.what()) + " address=0x" +
+                             std::to_string(address) + " bytes=" +
+                             std::to_string(bytes));
+  }
   return buffer;
 }
 
@@ -2249,7 +2415,7 @@ void ExecuteInstruction(const DecodedInstruction& instruction,
           mask |= (1ull << lane);
         }
       }
-      wave.s.at(dest) = mask;
+      WriteMaskRegister(wave, dest, mask);
       ++executed;
       wave.pc += instruction.size_bytes;
       return;
@@ -2258,8 +2424,8 @@ void ExecuteInstruction(const DecodedInstruction& instruction,
       const uint32_t dest = operands.at(0).index;
       const uint32_t src = operands.at(1).index;
       const uint64_t previous = wave.xmsk.to_ullong();
-      wave.s.at(dest) = previous;
-      wave.xmsk &= std::bitset<64>(wave.s.at(src));
+      WriteMaskRegister(wave, dest, previous);
+      wave.xmsk &= std::bitset<64>(ReadMaskRegister(wave, src));
       ++executed;
       wave.pc += instruction.size_bytes;
       return;
@@ -2308,7 +2474,13 @@ void ExecuteInstruction(const DecodedInstruction& instruction,
         const uint64_t address = (wave.r.at(address_reg).at(lane) |
                                   (wave.r.at(address_reg + 1).at(lane) << 32u)) +
                                  static_cast<uint64_t>(offset);
-        wave.r.at(dest).at(lane) = ReadGlobalU32(memory, address);
+        try {
+          wave.r.at(dest).at(lane) = ReadGlobalU32(memory, address);
+        } catch (const std::exception& error) {
+          throw std::runtime_error(std::string(error.what()) + " pc=" +
+                                   std::to_string(wave.pc) + " lane=" +
+                                   std::to_string(lane));
+        }
       }
       ++executed;
       wave.pc += instruction.size_bytes;
@@ -2438,7 +2610,11 @@ void ExecuteInstruction(const DecodedInstruction& instruction,
           const uint64_t address =
               static_cast<uint32_t>(wave.r.at(addr_reg).at(lane)) + offset;
           if (address + 4 > shared_memory.size()) {
-            throw std::runtime_error("xcore machine: shared load out of range");
+            throw std::runtime_error(
+                "xcore machine: shared load out of range: address=" +
+                std::to_string(address) + " size=" +
+                std::to_string(shared_memory.size()) + " pc=" +
+                std::to_string(wave.pc) + " lane=" + std::to_string(lane));
           }
           uint32_t value = 0;
           std::memcpy(&value, shared_memory.data() + address, sizeof(value));
@@ -2455,7 +2631,10 @@ void ExecuteInstruction(const DecodedInstruction& instruction,
           const uint64_t address =
               static_cast<uint32_t>(wave.r.at(addr_reg).at(lane)) + offset;
           if (address + 4 > shared_memory.size()) {
-            throw std::runtime_error("xcore machine: shared store out of range");
+            throw std::runtime_error(
+                "xcore machine: shared store out of range: address=" +
+                std::to_string(address) + " size=" +
+                std::to_string(shared_memory.size()));
           }
           const uint32_t value = static_cast<uint32_t>(wave.r.at(data_reg).at(lane));
           std::memcpy(shared_memory.data() + address, &value, sizeof(value));
@@ -2465,7 +2644,12 @@ void ExecuteInstruction(const DecodedInstruction& instruction,
       wave.pc += instruction.size_bytes;
       return;
     }
-    case Opcode::BARRIER:
+    case Opcode::BARRIER: {
+      ++executed;
+      wave.pc += instruction.size_bytes;
+      wave.at_barrier = true;
+      return;
+    }
     case Opcode::SNOP:
     case Opcode::ARRIVE: {
       ++executed;
@@ -2501,6 +2685,97 @@ void ExecuteInstruction(const DecodedInstruction& instruction,
   }
 }
 
+// EnableSetupOfStregs bits (kernel_object_t +0x38).
+constexpr uint32_t kSetupPrivateSegmentBuffer = 1u << 0;
+constexpr uint32_t kSetupDispatchPtr = 1u << 1;
+constexpr uint32_t kSetupQueuePtr = 1u << 2;
+constexpr uint32_t kSetupKernargPtr = 1u << 3;
+constexpr uint32_t kSetupUnsupported =
+    kSetupPrivateSegmentBuffer | (1u << 4) | (1u << 5) | (1u << 6) |
+    (1u << 7) | (1u << 8) | (1u << 9);
+
+/// Mirrors how C500 loads the kernel object setup values into STRegs:
+/// enabled pointer setups occupy consecutive register pairs in bit order,
+/// and WGID.x/y/z follow at s[user_streg_count].
+void SetupScalarRegisters(WaveState& wave, const LaunchConfig& launch,
+                          const KernelAddresses& addresses, uint32_t block_x,
+                          uint32_t block_y, uint32_t block_z) {
+  if ((launch.enable_setup_of_stregs & kSetupUnsupported) != 0) {
+    throw std::runtime_error(
+        "xcore machine: unsupported enable_setup_of_stregs bits");
+  }
+  uint32_t slot = 0;
+  if ((launch.enable_setup_of_stregs & kSetupDispatchPtr) != 0) {
+    wave.s.at(slot) = addresses.dispatch;
+    slot += 2;
+  }
+  if ((launch.enable_setup_of_stregs & kSetupQueuePtr) != 0) {
+    slot += 2;  // queue pointer is not modeled
+  }
+  if ((launch.enable_setup_of_stregs & kSetupKernargPtr) != 0) {
+    wave.s.at(slot) = addresses.kernarg;
+    slot += 2;
+  }
+  const uint32_t wgid_base = launch.user_streg_count;
+  if (launch.wgid_x_en) {
+    wave.s.at(wgid_base) = block_x;
+  }
+  if (launch.wgid_y_en) {
+    wave.s.at(wgid_base + 1) = block_y;
+  }
+  if (launch.wgid_z_en) {
+    wave.s.at(wgid_base + 2) = block_z;
+  }
+}
+
+/// Writes the HSA-style 64-byte kernel dispatch packet the kernel reads.
+void WriteDispatchPacket(MemorySystem& memory, uint64_t dispatch,
+                         const LaunchConfig& launch, uint64_t kernarg) {
+  if (dispatch == 0) {
+    return;
+  }
+  std::array<std::byte, 64> packet{};
+  const auto put16 = [&](size_t offset, uint16_t value) {
+    std::memcpy(packet.data() + offset, &value, sizeof(value));
+  };
+  const auto put32 = [&](size_t offset, uint32_t value) {
+    std::memcpy(packet.data() + offset, &value, sizeof(value));
+  };
+  const auto put64 = [&](size_t offset, uint64_t value) {
+    std::memcpy(packet.data() + offset, &value, sizeof(value));
+  };
+  const uint16_t dimensions =
+      launch.block_dim_z > 1 ? 2u : (launch.block_dim_y > 1 ? 1u : 0u);
+  put16(0, 1u);  // header.format = kernel dispatch
+  put16(2, dimensions);
+  put16(4, static_cast<uint16_t>(launch.block_dim_x));
+  put16(6, static_cast<uint16_t>(launch.block_dim_y));
+  put16(8, static_cast<uint16_t>(launch.block_dim_z));
+  put16(10, 0);
+  // HSA dispatch packets carry grid sizes in work-items, not work-groups.
+  const uint64_t grid_items_x =
+      static_cast<uint64_t>(launch.grid_dim_x) * launch.block_dim_x;
+  const uint64_t grid_items_y =
+      static_cast<uint64_t>(launch.grid_dim_y) * launch.block_dim_y;
+  const uint64_t grid_items_z =
+      static_cast<uint64_t>(launch.grid_dim_z) * launch.block_dim_z;
+  if (grid_items_x > std::numeric_limits<uint32_t>::max() ||
+      grid_items_y > std::numeric_limits<uint32_t>::max() ||
+      grid_items_z > std::numeric_limits<uint32_t>::max()) {
+    throw std::runtime_error("xcore machine: grid size exceeds dispatch packet");
+  }
+  put32(12, static_cast<uint32_t>(grid_items_x));
+  put32(16, static_cast<uint32_t>(grid_items_y));
+  put32(20, static_cast<uint32_t>(grid_items_z));
+  put32(24, launch.private_segment_bytes);
+  put32(28, launch.shared_memory_bytes);
+  put64(32, 0);  // kernel_object: text is executed in place, no device VA
+  put64(40, kernarg);
+  put64(48, 0);
+  put64(56, 0);
+  memory.Write(MemoryPoolKind::Constant, dispatch, packet);
+}
+
 }  // namespace
 
 MachineResult Machine::Run(std::span<const std::byte> text,
@@ -2523,29 +2798,73 @@ MachineResult Machine::Run(std::span<const std::byte> text,
       }
       instruction_by_slot[slot] = index;
     }
+    const uint64_t block_threads =
+        static_cast<uint64_t>(launch.block_dim_x) * launch.block_dim_y *
+        launch.block_dim_z;
+    if (block_threads == 0) {
+      throw std::runtime_error("xcore machine: empty block");
+    }
+    if (launch.block_dim_x > 1024 || launch.block_dim_y > 1024 ||
+        launch.block_dim_z > 1024) {
+      throw std::runtime_error(
+          "xcore machine: block dimension exceeds 10-bit id field");
+    }
+    const uint64_t block_count =
+        static_cast<uint64_t>(launch.grid_dim_x) * launch.grid_dim_y *
+        launch.grid_dim_z;
+    if (block_count == 0) {
+      throw std::runtime_error("xcore machine: empty grid");
+    }
+    WriteDispatchPacket(memory, addresses.dispatch, launch, addresses.kernarg);
     const uint32_t waves_per_block =
-        (launch.block_dim_x + 63u) / 64u;
-    for (uint32_t block = 0; block < launch.grid_dim_x; ++block) {
+        static_cast<uint32_t>((block_threads + 63u) / 64u);
+    for (uint64_t linear_block = 0; linear_block < block_count;
+         ++linear_block) {
+      const uint32_t block_x =
+          static_cast<uint32_t>(linear_block % launch.grid_dim_x);
+      const uint32_t block_y = static_cast<uint32_t>(
+          (linear_block / launch.grid_dim_x) % launch.grid_dim_y);
+      const uint32_t block_z = static_cast<uint32_t>(
+          linear_block /
+          (static_cast<uint64_t>(launch.grid_dim_x) * launch.grid_dim_y));
       std::vector<std::byte> shared_memory(launch.shared_memory_bytes);
+      std::vector<WaveState> waves(waves_per_block);
+      std::vector<uint64_t> wave_steps(waves_per_block, 0);
       for (uint32_t wave_id = 0; wave_id < waves_per_block; ++wave_id) {
-        WaveState wave;
-        const uint32_t first_thread = wave_id * 64u;
-        wave.thread_count = launch.block_dim_x > first_thread
-                                ? std::min<uint32_t>(64u, launch.block_dim_x - first_thread)
-                                : 0u;
-        if (wave.thread_count == 0) {
-          break;
-        }
+        WaveState& wave = waves[wave_id];
+        const uint64_t first_thread = static_cast<uint64_t>(wave_id) * 64u;
+        const uint64_t remaining = block_threads - first_thread;
+        wave.thread_count =
+            static_cast<uint32_t>(std::min<uint64_t>(64u, remaining));
         for (uint32_t lane = 0; lane < wave.thread_count; ++lane) {
           wave.xmsk.set(lane);
-          wave.r.at(0).at(lane) = first_thread + lane;
+          // MTReg id packs each block dimension into a 10-bit field:
+          // threadIdx.x | y << 10 | z << 20 (mxcc prologues unpack it with
+          // and 0x3ff / bfe 10,10).
+          const uint32_t tid = static_cast<uint32_t>(first_thread + lane);
+          const uint32_t tid_x = tid % launch.block_dim_x;
+          const uint32_t tid_y = (tid / launch.block_dim_x) % launch.block_dim_y;
+          const uint32_t tid_z =
+              tid / (launch.block_dim_x * launch.block_dim_y);
+          wave.r.at(0).at(lane) =
+              static_cast<uint64_t>(tid_x) | (static_cast<uint64_t>(tid_y) << 10u) |
+              (static_cast<uint64_t>(tid_z) << 20u);
         }
-        wave.s.at(0) = addresses.dispatch;
-        wave.s.at(2) = addresses.kernarg;
-        wave.s.at(6) = block;
-        wave.pc = 0;
-        uint32_t steps = 0;
-        while (!wave.exited) {
+        SetupScalarRegisters(wave, launch, addresses, block_x, block_y,
+                             block_z);
+      }
+      while (true) {
+        bool progressed = false;
+        for (size_t wave_index = 0; wave_index < waves.size(); ++wave_index) {
+          WaveState& wave = waves[wave_index];
+          if (wave.exited || wave.at_barrier) {
+            continue;
+          }
+          progressed = true;
+          // Lockstep issue: one instruction per wave per scheduling round so
+          // cross-wave read/write ordering matches the hardware's in-order
+          // wave issue (e.g. phase reads in one wave precede another wave's
+          // phase writes only when the compiler ordered them that way).
           if (wave.pc % 8 != 0) {
             throw std::runtime_error("xcore machine: misaligned pc");
           }
@@ -2554,7 +2873,7 @@ MachineResult Machine::Run(std::span<const std::byte> text,
               instruction_by_slot[slot] == kInvalidIndex) {
             throw std::runtime_error("xcore machine: pc out of range");
           }
-          if (++steps > kMaxStepsPerWave) {
+          if (++wave_steps[wave_index] > kMaxStepsPerWave) {
             throw std::runtime_error("xcore machine: instruction step limit");
           }
           ExecuteInstruction(instructions[instruction_by_slot[slot]], wave,
@@ -2562,6 +2881,27 @@ MachineResult Machine::Run(std::span<const std::byte> text,
                              std::span<std::byte>(shared_memory.data(),
                                                   shared_memory.size()),
                              result.instructions_executed);
+        }
+        bool any_active = false;
+        bool all_waiting = true;
+        for (const WaveState& wave : waves) {
+          if (wave.exited) {
+            continue;
+          }
+          any_active = true;
+          all_waiting = all_waiting && wave.at_barrier;
+        }
+        if (!any_active) {
+          break;
+        }
+        if (all_waiting) {
+          for (WaveState& wave : waves) {
+            wave.at_barrier = false;
+          }
+          continue;
+        }
+        if (!progressed) {
+          throw std::runtime_error("xcore machine: barrier deadlock");
         }
       }
     }
