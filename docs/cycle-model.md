@@ -295,6 +295,7 @@ tracer/driver 组合。因此本阶段以 `clock64()` 端到端测量为准；�
 | AP 并行（104 AP） | `ap_count` | `BlocksExecuteInParallelAcrossAps` | 对齐 |
 | PEU wave 共享（2/3 wave 慢化） | 按类 rank 惩罚（vector +100%/rank、memory +50%/rank；scalar 无） | `share`、`PeuSharingPenalizesMemoryNotScalar` | 近似（类间差异已对齐） |
 | 每 PEU 发射预算 | `peu_issue_width=1`，block 默认 4 | 4-wave/4-PEU 拓扑 | 结构合理；双发射未测 |
+| 同 wave 混合发射 | 单条顺序流 + 类间串行 cadence | `mix_stream`、`MixedStreamsAreAdditiveNotOverlapped` | 近似（稀疏标量高估 ~40%，稠密混合 ~12%） |
 | 多 wave 驻留 | `max_active_waves_per_peu`（默认关闭） | `waves`/`wavesreg`、`WaveResidencyDelaysExtraWaves` | 机制可用；上限资源相关（3-4 波动），默认关闭 |
 | 请求队列/分区级服务 | 未建模（仅带宽上限） | `coalesce`/`store` 104-block 散列 | **缺口** |
 | L1/L2/DRAM 延迟分层 | flat 390 拍 | `gvmd`（1MB/4MB/256MB 相同） | 未观测到差异 |
@@ -310,14 +311,16 @@ WAR、统计）均已在第 7.3 节记录并附实测线索。
 
 ### 9.1 模型结构
 
-- 每个 wave 有 **按指令类的独立发射流**（`class_ready[w][cls]`）；`block_ready` 统一
-  承载源依赖、ARRIVE 与 barrier。
+- 每个 wave 有 **一条按程序顺序的发射流**；指令按类别的 issue 间隔串行推进，
+  `ready[w]` 统一承载源依赖、ARRIVE 与 barrier。
 - 每个 **PEU 每周期最多 1 条发射**（`peu_issue_width=1`，per-class 上限同为每 PEU
   每周期 1）；block 默认 4 条/周期（`issue_width=4`，对应 4 PEU/AP）。
 - 类内 issue 间隔：vector FMA 8、simple vector 3、scalar 4、LDS 28、GVM 由
   事务/带宽模型给出、branch/special 4。
 - 同 PEU 多 wave 共享：**仅向量与访存类**按 rank 加大 issue 间隔（vector +100%/rank，
   memory +50%/rank）；scalar/branch/special 不受影响。
+- 同 wave 内**不建模标量/向量重叠发射**：C500 k_mix 实测 ns1 68.75、ns8 124.75 拍/
+  迭代（近似加法）；per-class 独立流会给出 ns8 ~64 拍，严重低估。
 - wave 驻留上限为可选项（默认 0=关闭）；`SetCycleWaveResidencyLimit` 可开启。
 
 ### 9.2 实测验证
@@ -328,19 +331,23 @@ WAR、统计）均已在第 7.3 节记录并附实测线索。
 | LDS 吞吐，block 256 vs 512 | 14.3k vs 21.4k（第二 wave ~1.5x） | 访存类共享，**memory rank step 50%** |
 | FMKA 链逐迭代分解（64 iters） | 92.25 → 153.9 → 210.6 拍/迭代；减去 ~28 拍非向量开销后 cadence ×1.96 / ×2.85 | **vector rank step 100%**（此前 60% 低估了发射间隔，虽 wave 时长比看似 1.6x） |
 | 16-wave block，寄存器压力 1/8/32 累加器 | 低寄存器：4 waves/PEU 可同时启动；8 累加器：第 4 个 wave 等首波退出；32 累加器：启动序列随资源/运行显著变化 | 驻留上限**资源相关**，固定 3/PEU 不稳健 → 默认关闭 |
+| 同 wave 标量/向量混合（k_mix） | ns1 68.75、ns8 124.75 拍/迭代（近似加法） | 同 wave 内**不做 per-class 重叠**；单流模型给 ~96/~140（稀疏标量高估 ~40%，稠密混合 ~12%） |
 | 4 waves 落 4 PEU（block 256） | 每 wave 5904 拍（vector 64 iters），无慢化 | per-PEU 发射/放置拓扑合理 |
 
 ### 9.3 仍存近似与风险
 
 - rank 惩罚是**现象学参数**，不是 PEU 发射 token/管道占用的精确模型；GVM 类共享、
   branch/control 共享尚未单独测量（GVM 暂按 memory step）。
-- `peu_issue_width=1` 是假设：硬件可能允许同一 PEU 同拍双发射（如 scalar+vector），
-  当前 per-class 流只建模跨拍重叠。需要双发射微基准进一步确认。
+- 同 wave 内标量/向量的发射仲裁仍是近似：单流模型对 ns1 高估 ~40%、ns8 +12%；
+  实测介于“完全重叠”和“完全串行”之间，且随标量密度变化。需要 PEU 级发射服务
+  （每类吞吐/优先级/FIFO）而不是简单的 per-class 重叠或纯串行。
+- `peu_issue_width=1` 是假设：硬件可能允许同一 PEU 同拍双发射；当前模型未建模。
 - 活跃 wave 上限应由占用率/资源（VGPR、slot）推导，而不是固定值；当前默认关闭，
   机制保留。`wavesreg` 数据显示低寄存器 kernel 可达 4 waves/PEU。
 - wave dispatch 固定延迟、2 resident blocks/AP 仍未建模（第 7.3 节）。
 
-结论：修正后的发射单元级结构（per-PEU 预算 + 按类发射流 + 按类 rank 惩罚）与实测
-的类间差异一致；剩余不确定性均在参数/仲裁层面，已记录并有对应实验入口。
+结论：修正后的发射单元级结构（per-PEU 预算 + 每 wave 单条顺序流 + 按类 rank 惩罚）
+与实测的类间差异一致；剩余不确定性（同 wave 混合仲裁、GVM 共享、双发射）均在
+参数/仲裁层面，已记录并有对应实验入口。
 
 *最后更新: 2026-11-29*

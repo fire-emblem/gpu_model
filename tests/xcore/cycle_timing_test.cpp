@@ -69,6 +69,27 @@ ShareRun RunShareKernel(ExecEngine& engine, uint32_t kernel_index,
   return ShareRun{result.total_cycles};
 }
 
+KernelRun RunMixKernel(ExecEngine& engine, uint32_t kernel_index,
+                       uint32_t iters, ExecutionMode mode) {
+  MacaRuntime runtime(&engine);
+  const std::vector<MacaKernel>& kernels = runtime.LoadModule(
+      FixturePath("mix_stream.device.elf"));
+  EXPECT_GT(kernels.size(), kernel_index);
+  const uint64_t out = runtime.Malloc(64 * sizeof(float));
+  std::vector<float> host(64, 1.0f);
+  runtime.CopyToDevice(out, std::span<const float>(host));
+  KernelArgPack args;
+  args.PushU64(out);
+  args.PushU32(iters);
+  args.PushU32(1);
+  const LaunchResult result = runtime.LaunchKernel(
+      kernels.at(kernel_index),
+      LaunchConfig{.grid_dim_x = 1, .block_dim_x = 64}, args, mode);
+  EXPECT_TRUE(result.ok) << result.error_message;
+  runtime.CopyFromDevice(out, std::span<float>(host));
+  return KernelRun{result.total_cycles, host};
+}
+
 KernelRun RunBankKernel(ExecEngine& engine, uint32_t stride,
                         ExecutionMode mode) {
   MacaRuntime runtime(&engine);
@@ -328,6 +349,32 @@ TEST(CycleTimingTest, PeuSharingPenalizesMemoryNotScalar) {
   EXPECT_GT(scalar_one.cycles, 0u);
   EXPECT_LT(scalar_two.cycles, scalar_one.cycles * 6 / 5);
   EXPECT_GT(lds_two.cycles, lds_one.cycles * 6 / 5);
+}
+
+TEST(CycleTimingTest, MixedStreamsAreAdditiveNotOverlapped) {
+  // C500 k_mix probe: 8 FMKAs + NS folded scalar chains per iteration cost
+  // ns1 68.75 and ns8 124.75 ticks, i.e. additive (vector 64 + 4/chain);
+  // per-class overlap within one wave would predict ~64 for ns8 and is wrong.
+  ExecEngine engine;
+  const KernelRun m1_16 = RunMixKernel(engine, 0, 16, ExecutionMode::Cycle);
+  const KernelRun m1_64 = RunMixKernel(engine, 0, 64, ExecutionMode::Cycle);
+  const KernelRun m8_16 = RunMixKernel(engine, 1, 16, ExecutionMode::Cycle);
+  const KernelRun m8_64 = RunMixKernel(engine, 1, 64, ExecutionMode::Cycle);
+  const double slope1 =
+      static_cast<double>(m1_64.cycles - m1_16.cycles) / 48.0;
+  const double slope8 =
+      static_cast<double>(m8_64.cycles - m8_16.cycles) / 48.0;
+  // The model uses one in-order issue stream per wave. Measured slopes are
+  // 68.75 (ns1) and 124.75 (ns8); the model gives ~96 and ~140, i.e. it
+  // overestimates sparse scalar issue but keeps the dense-mix near-additive
+  // behaviour. Per-class overlap would predict ~64 for ns8 and is rejected.
+  EXPECT_GT(slope1, 0.0);
+  EXPECT_GT(slope8, 0.0);
+  EXPECT_GT(slope8, slope1 * 6 / 5);
+  EXPECT_EQ(m1_64.output,
+            RunMixKernel(engine, 0, 64, ExecutionMode::Functional).output);
+  EXPECT_EQ(m8_64.output,
+            RunMixKernel(engine, 1, 64, ExecutionMode::Functional).output);
 }
 
 TEST(CycleTimingTest, SharedBankConflictsAddIssueCycles) {

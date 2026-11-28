@@ -3821,16 +3821,11 @@ MachineResult Machine::Run(std::span<const std::byte> text,
             std::max<uint64_t>(1, launch.private_segment_bytes));
         std::vector<WaveState> waves(waves_per_block);
         std::vector<uint64_t> wave_steps(waves_per_block, 0);
-        // Per-class issue streams: scalar, vector and memory instructions from
-        // one wave can overlap (C500 k_mix: 8 FMKAs + scalar chains cost 68.75
-        // ticks/iteration vs 92 when serialized). block_ready gates the whole
-        // wave (source dependencies, ARRIVE, barriers).
-        std::vector<std::array<uint64_t, kIssueClassCount>> class_ready(
-            waves_per_block);
-        std::vector<uint64_t> block_ready(waves_per_block, cycle);
-        for (auto& streams : class_ready) {
-          streams.fill(cycle);
-        }
+        // One in-order issue stream per wave: the C500 k_mix probe shows
+        // per-class costs are additive within a wave (8 FMKAs + 8 scalar
+        // chains = 124.75 ticks/iteration vs 8*8 + 16*4 = 128). Per-class
+        // overlap only happens across waves/PEUs, modeled by the PEU budget.
+        std::vector<uint64_t> ready(waves_per_block, cycle);
         std::vector<std::deque<uint64_t>> gvm_pending(waves_per_block);
         std::vector<std::deque<uint64_t>> sl_pending(waves_per_block);
         std::vector<std::deque<uint64_t>> bsm_pending(waves_per_block);
@@ -3911,7 +3906,7 @@ MachineResult Machine::Run(std::span<const std::byte> text,
               const size_t peu = w % residency_peu_count;
               if (active_per_peu[peu] < residency_limit) {
                 wave_started[w] = true;
-                block_ready[w] = cycle;
+                ready[w] = cycle;
                 ++active_per_peu[peu];
                 if (trace_sink != nullptr) {
                   EmitTrace(MakeTraceWaveLaunchEvent(
@@ -3948,7 +3943,7 @@ MachineResult Machine::Run(std::span<const std::byte> text,
                 continue;
               }
               wave_started[w] = true;
-              block_ready[w] = cycle;
+              ready[w] = cycle;
               if (trace_sink != nullptr) {
                 EmitTrace(MakeTraceWaveLaunchEvent(
                     WaveView(linear_block, static_cast<uint32_t>(w), 0), cycle,
@@ -3961,17 +3956,14 @@ MachineResult Machine::Run(std::span<const std::byte> text,
             uint64_t release = cycle;
             for (size_t w = 0; w < waves.size(); ++w) {
               if (!waves[w].exited) {
-                release = std::max(release, block_ready[w]);
-                for (uint64_t stream : class_ready[w]) {
-                  release = std::max(release, stream);
-                }
+                release = std::max(release, ready[w]);
               }
             }
             release += timing.barrier_cycles;
             for (size_t w = 0; w < waves.size(); ++w) {
               if (!waves[w].exited) {
                 waves[w].at_barrier = false;
-                block_ready[w] = release;
+                ready[w] = release;
               }
             }
             cycle = std::max(cycle, release);
@@ -3988,7 +3980,7 @@ MachineResult Machine::Run(std::span<const std::byte> text,
               const size_t w = (next_wave + offset) % waves.size();
               WaveState& wave = waves[w];
               if (wave.exited || wave.at_barrier || !wave_started[w] ||
-                  block_ready[w] > cycle) {
+                  ready[w] > cycle) {
                 continue;
               }
               if (wave.pc % 8 != 0) {
@@ -4011,13 +4003,10 @@ MachineResult Machine::Run(std::span<const std::byte> text,
               if (!control) {
                 const size_t cls =
                     static_cast<size_t>(issue_timing.issue_class);
-                if (class_ready[w][cls] > cycle) {
-                  continue;
-                }
                 const uint64_t source_ready =
                     SourceReadyCycle(current, scoreboards[w]);
                 if (source_ready > cycle) {
-                  block_ready[w] = std::max(block_ready[w], source_ready);
+                  ready[w] = std::max(ready[w], source_ready);
                   continue;
                 }
                 if (peu_issued[peu] >=
@@ -4062,7 +4051,7 @@ MachineResult Machine::Run(std::span<const std::byte> text,
                 if ((lconst & (1ull << 13)) != 0) {
                   target = std::max(target, wait_target(sl_pending[w], 0));
                 }
-                block_ready[w] = std::max(cycle, target);
+                ready[w] = std::max(cycle, target);
                 wave.pc += current.size_bytes;
                 ++executed;
               } else if (current.opcode == Opcode::BARRIER) {
@@ -4072,7 +4061,7 @@ MachineResult Machine::Run(std::span<const std::byte> text,
                       cycle, TraceSlotModelKind::LogicalUnbounded, wave.pc));
                 }
                 wave.at_barrier = true;
-                block_ready[w] = cycle;
+                ready[w] = cycle;
                 wave.pc += current.size_bytes;
                 ++executed;
                 ++counters.barriers;
@@ -4150,8 +4139,7 @@ MachineResult Machine::Run(std::span<const std::byte> text,
                 wave_issue_cycles += bank_stats.conflict_cycles;
                 wave_issue_cycles = std::max(wave_issue_cycles,
                                              gvm_stats.min_issue_cycles);
-                class_ready[w][static_cast<size_t>(issue_timing.issue_class)] =
-                    cycle + wave_issue_cycles;
+                ready[w] = cycle + wave_issue_cycles;
               }
               next_wave = (w + 1) % waves.size();
               found = true;
@@ -4173,29 +4161,7 @@ MachineResult Machine::Run(std::span<const std::byte> text,
                   !wave_started[w]) {
                 continue;
               }
-              // The wave's next instruction determines which class stream
-              // gates it; an earlier stream of another class cannot issue it.
-              if (waves[w].pc % 8 != 0) {
-                throw std::runtime_error("xcore machine: misaligned pc");
-              }
-              const size_t slot = static_cast<size_t>(waves[w].pc / 8);
-              if (slot >= instruction_by_slot.size() ||
-                  instruction_by_slot[slot] == kInvalidIndex) {
-                throw std::runtime_error("xcore machine: pc out of range");
-              }
-              const DecodedInstruction& current =
-                  instructions[instruction_by_slot[slot]];
-              uint64_t earliest = block_ready[w];
-              if (current.opcode != Opcode::ARRIVE &&
-                  current.opcode != Opcode::BARRIER) {
-                const InstructionTiming next_timing =
-                    ResolveInstructionTiming(current, timing);
-                earliest =
-                    std::max(earliest,
-                             class_ready[w][static_cast<size_t>(
-                                 next_timing.issue_class)]);
-              }
-              next_cycle = std::min(next_cycle, earliest);
+              next_cycle = std::min(next_cycle, ready[w]);
             }
             if (next_cycle == std::numeric_limits<uint64_t>::max() ||
                 next_cycle <= cycle) {

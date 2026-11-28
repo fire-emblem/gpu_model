@@ -45,6 +45,7 @@ Values below are derived from the minimum/median of those runs.
 | LDS sharing, 1 vs 2 waves/PEU | **14.3k vs 21.4k (~1.5x)** | `share.csv`: second memory wave is slower |
 | FMKA per-iteration decomposition | 92.25 -> 153.9 -> 210.6 ticks (rank 0/1/2); overhead ~28 | vector cadence x1.96 / x2.85, not the 1.6x wave-duration ratio |
 | wave residency vs register pressure | low regs: 4 waves/PEU; 8 acc: 3 then the 4th waits; 32 acc: erratic | `wavesreg.csv`: limit is resource/run dependent, so the model cap is opt-in |
+| intra-wave scalar/vector mix | ns1 68.75, ns8 124.75 ticks/iteration (near-additive) | `mix_stream` fixture; per-class overlap rejected, single in-order stream kept |
 | 1-4 waves, one per PEU | **no slowdown** | `waves`: waves 0-3 all 5904 ticks at 64 iters, block 64..1024 |
 | 2nd wave/PEU (5th-8th wave) | **1.55-1.67x** | block 0: 9860-9868 vs 5904; min over blocks 9024-9068 |
 | 3rd wave/PEU (9th-12th wave) | **~2.28x** | block 0: 13460-13500; min over blocks 10460-11212; start offset ~400-800 when the die is quiet |
