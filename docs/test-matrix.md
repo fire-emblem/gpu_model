@@ -135,6 +135,13 @@ remquof 精度与测试自身空指针诊断崩溃）。
 | **总计（`gpu_model_tests`）** | **18** | **93** |
 | MC API ctest | 7 | 7 |
 
+> 旧后端的 runtime 兼容层/ld_preload、instruction/execution/state/cycle/loader/program/
+> validation 套件、trace/timeline 套件与 IssueConfig 已随 W7 删除，不再提供 gtest
+> 过滤命令；当前覆盖由第 1-6 节承担。
+
+当前基线（2026-11-28）：`gpu_model_tests` 93/93 通过；`ctest -R mc_api` 7/7；
+`gpu_model_examples_demo`（01-04 fixtures）4/4 PASS。
+
 ---
 
 *最后更新: 2026-11-28*
