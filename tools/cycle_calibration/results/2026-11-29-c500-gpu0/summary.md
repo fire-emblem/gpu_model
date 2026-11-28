@@ -85,8 +85,8 @@ executes through `TryExecuteMemory`/`LDS_B32`/`STS_B32`.
 Model-side checks:
 `CycleTimingTest.SharedBankConflictsAddIssueCycles` runs
 `shared_bank_conflict.device.elf` with stride 1 (2 words/bank) and stride 32
-(64 words/bank); the model adds exactly 8 x 64 x 58 = 29,696 cycles for the
-conflicting stride. `CycleTimingTest.GvmCoalescingScalesWithLines` runs
+(64 words/bank); the shared-memory stream adds 8 x 64 x 58 = 29,696 cycles,
+and the wall-clock delta is ~26.9k because scalar/vector streams overlap. `CycleTimingTest.GvmCoalescingScalesWithLines` runs
 `gvm_coalesce.device.elf` (512 loads): model delta ~58.6k cycles vs the C500
 single-block delta 61.9k (-5.4%).
 `CycleTimingTest.GvmContentionScalesWithActiveBlocks` checks that a 104-block

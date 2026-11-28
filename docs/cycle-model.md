@@ -44,7 +44,10 @@
   现象学近似；wave 启动流水线（~0.4-0.6k/6k 分组延迟）和精确的 PEU 发射仲裁
   尚未建模。`peu_per_ap` 由 spec 注入（xcore1000 = 4），直接调用时默认 1（关闭）。
 - **发射**：每 cycle 最多 `issue_width` 条指令；支持 **每类每周期发射上限**
-  （branch/scalar/vector ALU/vector memory/shared/special）。
+  （branch/scalar/vector ALU/vector memory/shared/special）。每个 wave 维护
+  **按指令类的独立发射流**（scalar/vector/shared/GVM 可重叠），类内按 issue
+  间隔节流；`block_ready` 统一承载源依赖、ARRIVE 与 barrier 等待。C500 实测
+  k_mix（8 FMKA + 标量链）68.75 拍/迭代 vs 串行模型 92 拍，故采用独立流。
 - **依赖记分牌**：每 wave 维护标量/向量寄存器可读 cycle；源操作数未就绪时该 wave
   阻塞，目的寄存器在 `issue + result_latency` 后可读。默认参数下行为与旧实现一致。
 - **分类时延**：scalar/vector ALU、LDU、BSM、GVM 按类分别设置 **issue 间隔** 与
@@ -214,9 +217,10 @@ MACA 3.0.1465.20261104；mxcc 20261104；64-thread wave；104 blocks（每 AP �
   `shared_load_latency` 与 `cache_model.dram_latency`；旧值（l1_hit=8 等）不再作为
   依赖延迟来源。
 - LDS bank conflict 模型：每条 shared load/store 按活跃 lane 地址统计 bank 内的不同
-  word 数，`max(0, words_per_bank - 6)` 追加到 issue 间隔；`shared_bank_conflict`
-  fixture 的 stride-32 用例在模型侧精确增加 512×58 = 29,696 拍
-  （`CycleTimingTest.SharedBankConflictsAddIssueCycles`）。
+  word 数，`max(0, words_per_bank - 6)` 追加到 shared 类发射流；`shared_bank_conflict`
+  fixture 的 stride-32 用例在 shared 流内增加 512×58 = 29,696 拍，wall-clock 增量
+  约 26.9k（标量/向量流与之重叠），`CycleTimingTest.SharedBankConflictsAddIssueCycles`
+  断言 45-59 拍/load 的区间。
 - GVM coalescing 模型：LDG issue 取
   `max(class, 41 + 2 × lines, useful_bytes × active_blocks / 168)`，STG 取
   `max(class, 20 + 1.65 × lines, useful_bytes × active_blocks / 84)`；单 block
