@@ -3,7 +3,7 @@
 #include <cstdint>
 #include <optional>
 
-#include "execution/cycle/cycle_timing_config.h"
+#include "execution/internal/execution_timing_config.h"
 
 namespace gpu_model {
 

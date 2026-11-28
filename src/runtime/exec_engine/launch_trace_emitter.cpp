@@ -5,7 +5,6 @@
 #include <string>
 
 #include "debug/trace/event_factory.h"
-#include "program/program_object/program_object.h"
 #include "utils/config/invocation.h"
 #include "utils/logging/log_macros.h"
 

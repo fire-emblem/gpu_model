@@ -1,6 +1,5 @@
 #include "runtime/exec_engine/cycle_timing_config_resolver.h"
 
-#include "execution/internal/cost_model/cycle_issue_policy.h"
 
 namespace gpu_model {
 
@@ -13,9 +12,6 @@ CycleTimingConfig ResolveCycleTimingConfigWithOverrides(
   config.launch_timing = spec.launch_timing;
   config.issue_cycle_class_overrides = spec.issue_cycle_class_overrides;
   config.issue_cycle_op_overrides = spec.issue_cycle_op_overrides;
-  config.issue_limits = CycleIssueLimitsForSpec(spec);
-  config.issue_policy = CycleIssuePolicyForSpec(spec);
-  config.eligible_wave_selection_policy = CycleEligibleWaveSelectionPolicyForSpec(spec);
   const bool has_issue_policy_override = overrides.issue_policy.has_value();
 
   if (overrides.flat_global_latency.has_value()) {
@@ -84,9 +80,7 @@ CycleTimingConfig ResolveCycleTimingConfigWithOverrides(
   if (overrides.issue_limits.has_value()) {
     config.issue_limits = *overrides.issue_limits;
   }
-  if (overrides.issue_limits.has_value() && !has_issue_policy_override) {
-    config.issue_policy = CycleIssuePolicyWithLimits(*config.issue_policy, config.issue_limits);
-  } else if (config.issue_policy.has_value()) {
+  if (config.issue_policy.has_value()) {
     config.issue_policy->type_limits = config.issue_limits;
   }
 

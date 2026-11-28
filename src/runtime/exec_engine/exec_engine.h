@@ -7,7 +7,6 @@
 #include "gpu_arch/device/gpu_arch_spec.h"
 #include "state/memory/memory_system.h"
 #include "runtime/exec_engine/launch_result.h"
-#include "utils/config/launch_request.h"
 #include "utils/config/execution_mode.h"
 
 namespace gpu_model {
@@ -54,10 +53,6 @@ class ExecEngine {
   void SetFunctionalExecutionConfig(FunctionalExecutionConfig config);
   void SetFunctionalExecutionMode(FunctionalExecutionMode mode);
   const FunctionalExecutionConfig& functional_execution_config() const;
-  uint64_t device_cycle() const;
-  void ResetDeviceCycle();
-
-  LaunchResult Launch(const LaunchRequest& request);
   LaunchResult LaunchMacaKernel(const MacaLaunchRequest& request);
 
  private:

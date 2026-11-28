@@ -6,13 +6,11 @@
 #include <span>
 #include <vector>
 
-#include "program/loader/device_image_loader.h"
 #include "runtime/model_runtime/core/device_properties.h"
 #include "runtime/model_runtime/core/model_runtime_device_state.h"
 #include "runtime/exec_engine/exec_engine.h"
 #include "runtime/exec_engine/launch_result.h"
-#include "utils/config/launch_request.h"
-#include "runtime/model_runtime/module/module_registry.h"
+#include "utils/config/runtime_submission_context.h"
 
 namespace gpu_model {
 
@@ -47,42 +45,7 @@ class ModelRuntime {
   void MemcpyDtoH(uint64_t src_addr, std::span<T> values) const {
     memory().ReadGlobal(src_addr, std::as_writable_bytes(values));
   }
-  LaunchResult LaunchProgramObject(const ProgramObject& image,
-                                   LaunchConfig config,
-                                   KernelArgPack args,
-                                   ExecutionMode mode = ExecutionMode::Functional,
-                                   std::string arch_name = "",
-                                   TraceSink* trace = nullptr,
-                                   RuntimeSubmissionContext submission_context = {});
-  LaunchResult LaunchKernel(const ExecutableKernel& kernel,
-                            LaunchConfig config,
-                            KernelArgPack args,
-                            ExecutionMode mode = ExecutionMode::Functional,
-                            const std::string& arch_name = "xcore1000",
-                            TraceSink* trace = nullptr,
-                            RuntimeSubmissionContext submission_context = {});
   LaunchResult LaunchMacaKernel(const MacaLaunchRequest& request);
-  void LoadModule(const ModuleLoadRequest& request);
-  void UnloadModule(const std::string& module_name, uint64_t context_id = 0);
-  bool HasModule(const std::string& module_name, uint64_t context_id = 0) const;
-  bool HasKernel(const std::string& module_name,
-                 const std::string& kernel_name,
-                 uint64_t context_id = 0) const;
-  std::vector<std::string> ListModules(uint64_t context_id = 0) const;
-  std::vector<std::string> ListKernels(const std::string& module_name,
-                                       uint64_t context_id = 0) const;
-  LaunchResult LaunchRegisteredKernel(const std::string& module_name,
-                                      const std::string& kernel_name,
-                                      LaunchConfig config,
-                                      KernelArgPack args,
-                                      ExecutionMode mode = ExecutionMode::Functional,
-                                      std::string arch_name = "",
-                                      TraceSink* trace = nullptr,
-                                      RuntimeSubmissionContext submission_context = {});
-  const std::optional<DeviceLoadResult>& last_load_result(uint64_t context_id = 0) const {
-    (void)context_id;
-    return last_load_result_;
-  }
   void Reset();
 
   ExecEngine& runtime();
@@ -93,8 +56,6 @@ class ModelRuntime {
   ExecEngine* runtime_engine_ = &owned_runtime_;
   bool owns_runtime_ = true;
   ModelRuntimeDeviceState device_state_;
-  RuntimeModuleRegistry module_registry_;
-  std::optional<DeviceLoadResult> last_load_result_;
 };
 
 }  // namespace gpu_model
