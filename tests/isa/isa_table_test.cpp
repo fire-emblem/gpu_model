@@ -23,7 +23,7 @@ const XcoreFieldDef* FindField(const XcoreEncodingDef& encoding,
   return nullptr;
 }
 
-TEST(XcoreIsaTableTest, LoadsXcore1000GoldenTable) {
+TEST(IsaTableTest, LoadsXcore1000GoldenTable) {
   const XcoreIsaTable& table = RequireXcore1000Table();
   EXPECT_EQ(table.isa_name, "MAP500");
   EXPECT_EQ(table.version.major, 1u);
@@ -32,7 +32,7 @@ TEST(XcoreIsaTableTest, LoadsXcore1000GoldenTable) {
   EXPECT_EQ(table.instructions.size(), 572u);
 }
 
-TEST(XcoreIsaTableTest, EncodingIdsMatchGoldenLowNibbles) {
+TEST(IsaTableTest, EncodingIdsMatchGoldenLowNibbles) {
   const XcoreIsaTable& table = RequireXcore1000Table();
   const std::pair<std::string_view, uint8_t> expected[] = {
       {"STE1", 0},  {"STE2A", 1}, {"STE2B", 2}, {"LDU", 4}, {"MTE1", 5},
@@ -46,7 +46,7 @@ TEST(XcoreIsaTableTest, EncodingIdsMatchGoldenLowNibbles) {
   }
 }
 
-TEST(XcoreIsaTableTest, KnownInstructionsCarryGoldenOpcodes) {
+TEST(IsaTableTest, KnownInstructionsCarryGoldenOpcodes) {
   const XcoreIsaTable& table = RequireXcore1000Table();
 
   const XcoreInstructionDef* ldu_b32 = FindXcoreInstructionByName(table, "LDU_B32");
@@ -76,7 +76,7 @@ TEST(XcoreIsaTableTest, KnownInstructionsCarryGoldenOpcodes) {
   EXPECT_EQ(stg_b32->opcode, 10u);
 }
 
-TEST(XcoreIsaTableTest, EncodingBitfieldsMatchGoldenWorkbook) {
+TEST(IsaTableTest, EncodingBitfieldsMatchGoldenWorkbook) {
   const XcoreIsaTable& table = RequireXcore1000Table();
   const XcoreEncodingDef* mte2a = FindXcoreEncodingById(table, 6);
   ASSERT_NE(mte2a, nullptr);
@@ -97,13 +97,13 @@ TEST(XcoreIsaTableTest, EncodingBitfieldsMatchGoldenWorkbook) {
   EXPECT_EQ(rdst->hi, 31u);
 }
 
-TEST(XcoreIsaTableTest, ReservedGenerationsHaveNoTable) {
+TEST(IsaTableTest, ReservedGenerationsHaveNoTable) {
   EXPECT_EQ(FindXcoreIsaTable(XcoreGeneration::Xcore1500), nullptr);
   EXPECT_EQ(FindXcoreIsaTable(XcoreGeneration::Xcore1600), nullptr);
   EXPECT_EQ(FindXcoreIsaTable(XcoreGeneration::Xcore2500), nullptr);
 }
 
-TEST(XcoreIsaTableTest, SemanticFamiliesAndMemorySegmentsAreClassified) {
+TEST(IsaTableTest, SemanticFamiliesAndMemorySegmentsAreClassified) {
   const XcoreIsaTable& table = RequireXcore1000Table();
   struct Expectation {
     const char* mnemonic;
@@ -140,7 +140,7 @@ TEST(XcoreIsaTableTest, SemanticFamiliesAndMemorySegmentsAreClassified) {
   }
 }
 
-TEST(XcoreIsaTableTest, FieldValueTablesAndOpcodeRangesAreExposed) {
+TEST(IsaTableTest, FieldValueTablesAndOpcodeRangesAreExposed) {
   const XcoreIsaTable& table = RequireXcore1000Table();
   EXPECT_EQ(table.opcode_ranges.size(), 5u);
 
@@ -197,7 +197,7 @@ TEST(XcoreIsaTableTest, FieldValueTablesAndOpcodeRangesAreExposed) {
   EXPECT_EQ(mte2b_range->base, 768u);
 }
 
-TEST(XcoreIsaTableTest, EveryInstructionIsClassifiedAndInsideOpcodeRanges) {
+TEST(IsaTableTest, EveryInstructionIsClassifiedAndInsideOpcodeRanges) {
   const XcoreIsaTable& table = RequireXcore1000Table();
   for (const XcoreInstructionDef& instruction : table.instructions) {
     EXPECT_FALSE(instruction.mnemonic.empty());
@@ -217,7 +217,7 @@ TEST(XcoreIsaTableTest, EveryInstructionIsClassifiedAndInsideOpcodeRanges) {
   }
 }
 
-TEST(XcoreIsaTableTest, ShflCompatibilityIsMarked) {
+TEST(IsaTableTest, ShflCompatibilityIsMarked) {
   const XcoreIsaTable& table = RequireXcore1000Table();
   const XcoreInstructionDef* add_f32 = FindXcoreInstructionByName(table, "ADD_F32");
   const XcoreInstructionDef* cmp_lt_i32 =
@@ -237,7 +237,7 @@ TEST(XcoreIsaTableTest, ShflCompatibilityIsMarked) {
   EXPECT_FALSE(lds_b32->can_follow_shfl);
 }
 
-TEST(XcoreIsaTableTest, OpcodeInfoExposesDetailedClassification) {
+TEST(IsaTableTest, OpcodeInfoExposesDetailedClassification) {
   const XcoreIsaTable& table = RequireXcore1000Table();
 
   const XcoreOpcodeInfoDef* add_f32 = FindXcoreOpcodeInfo(table, "ADD_F32");
@@ -353,7 +353,7 @@ TEST(XcoreIsaTableTest, OpcodeInfoExposesDetailedClassification) {
   EXPECT_EQ(lds->width_bits, 64u);
 }
 
-TEST(XcoreIsaTableTest, OpcodeInfoCoversEveryInstructionInOrder) {
+TEST(IsaTableTest, OpcodeInfoCoversEveryInstructionInOrder) {
   const XcoreIsaTable& table = RequireXcore1000Table();
   ASSERT_EQ(table.opcode_info.size(), table.instructions.size());
   for (size_t index = 0; index < table.instructions.size(); ++index) {
@@ -368,7 +368,7 @@ TEST(XcoreIsaTableTest, OpcodeInfoCoversEveryInstructionInOrder) {
   }
 }
 
-TEST(XcoreIsaTableTest, UnknownOpcodeInfoIsRejected) {
+TEST(IsaTableTest, UnknownOpcodeInfoIsRejected) {
   const XcoreIsaTable& table = RequireXcore1000Table();
   EXPECT_EQ(FindXcoreOpcodeInfo(table, "NOT_AN_INSTRUCTION"), nullptr);
 }

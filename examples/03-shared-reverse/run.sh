@@ -6,7 +6,7 @@ ROOT="$(cd "$CASE_DIR/../.." && pwd)"
 source "$ROOT/examples/common.sh"
 
 if [[ "${GPU_MODEL_EXAMPLE_BACKEND:-}" == "xcore" ]] || ! command -v hipcc >/dev/null 2>&1; then
-  exec "$ROOT/examples/common/run_xcore_case.sh" shared_reverse "$CASE_DIR"
+  exec "$ROOT/examples/common/run_mxcc_case.sh" shared_reverse "$CASE_DIR"
 fi
 
 BUILD_DIR="$(gpu_model_detect_build_dir "$ROOT")"

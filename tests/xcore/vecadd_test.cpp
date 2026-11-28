@@ -29,7 +29,7 @@ std::vector<std::byte> LoadVecaddText() {
   return bytes;
 }
 
-TEST(XcoreVecaddTest, DecodesRealKernelText) {
+TEST(VecaddTest, DecodesRealKernelText) {
   const auto text = LoadVecaddText();
   ASSERT_EQ(text.size(), 200u);
 
@@ -50,7 +50,7 @@ TEST(XcoreVecaddTest, DecodesRealKernelText) {
   EXPECT_EQ(instructions[24].opcode, Opcode::ENDK);
 }
 
-TEST(XcoreVecaddTest, RunsFunctionalVecadd) {
+TEST(VecaddTest, RunsFunctionalVecadd) {
   const auto text = LoadVecaddText();
   constexpr uint32_t kElementCount = 16;
   constexpr uint32_t kBlockSize = 256;

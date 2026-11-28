@@ -238,7 +238,7 @@ bool MatchesClass(const DecodedInstruction& instruction,
   return false;
 }
 
-TEST(XcoreOperandCoverageTest, CoversAllOperandClassesForEveryOpcode) {
+TEST(OperandCoverageTest, CoversAllOperandClassesForEveryOpcode) {
   const XcoreIsaTable* table = FindXcoreIsaTable(XcoreGeneration::Xcore1000);
   ASSERT_NE(table, nullptr);
   const BinaryDecoder decoder;

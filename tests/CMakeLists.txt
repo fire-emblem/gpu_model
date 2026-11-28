@@ -5,15 +5,15 @@ add_executable(gpu_model_tests
   instruction/internal/generated_encoded_gcn_inst_db_test.cpp
   instruction/internal/encoded_gcn_db_lookup_test.cpp
   arch/arch_registry_test.cpp
-  arch/xcore_arch_profile_test.cpp
+  arch/arch_profile_test.cpp
   occupancy/occupancy_calculator_test.cpp
-  isa/xcore_isa_table_test.cpp
-  xcore/xcore_vecadd_test.cpp
-  xcore/xcore_example_kernels_test.cpp
-  xcore/xcore_decode_coverage_test.cpp
-  xcore/xcore_generic_execution_test.cpp
-  xcore/xcore_execution_coverage_test.cpp
-  xcore/xcore_operand_coverage_test.cpp
+  isa/isa_table_test.cpp
+  xcore/vecadd_test.cpp
+  xcore/example_kernels_test.cpp
+  xcore/decode_coverage_test.cpp
+  xcore/generic_execution_test.cpp
+  xcore/execution_coverage_test.cpp
+  xcore/operand_coverage_test.cpp
   arch/issue_config_test.cpp
   arch/gpu_arch_spec_test.cpp
   arch/topology_defaults_test.cpp

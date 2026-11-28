@@ -6,7 +6,7 @@
 namespace gpu_model {
 namespace {
 
-TEST(XcoreArchProfileTest, Xcore1000IsSupported) {
+TEST(ArchProfileTest, Xcore1000IsSupported) {
   const XcoreArchProfile* profile = FindXcoreArchProfile("xcore1000");
   ASSERT_NE(profile, nullptr);
   EXPECT_TRUE(profile->supported);
@@ -22,7 +22,7 @@ TEST(XcoreArchProfileTest, Xcore1000IsSupported) {
   EXPECT_EQ(*profile->compute.memory_capacity_bytes, 64ull * 1024ull * 1024ull * 1024ull);
 }
 
-TEST(XcoreArchProfileTest, C500MarketAliasesResolve) {
+TEST(ArchProfileTest, C500MarketAliasesResolve) {
   const XcoreArchProfile* c500 = FindXcoreArchProfile("C500");
   const XcoreArchProfile* xcore1000 = FindXcoreArchProfile("xcore1000");
   ASSERT_NE(c500, nullptr);
@@ -31,7 +31,7 @@ TEST(XcoreArchProfileTest, C500MarketAliasesResolve) {
   EXPECT_EQ(c500->generation, XcoreGeneration::Xcore1000);
 }
 
-TEST(XcoreArchProfileTest, C500SpecMatchesVerifiedDeviceTopology) {
+TEST(ArchProfileTest, C500SpecMatchesVerifiedDeviceTopology) {
   const auto spec = LoadXcoreArchSpec("c500");
   ASSERT_NE(spec, nullptr);
   EXPECT_EQ(spec->wave_size, 64u);
@@ -43,7 +43,7 @@ TEST(XcoreArchProfileTest, C500SpecMatchesVerifiedDeviceTopology) {
   EXPECT_EQ(spec, ArchRegistry::Get("xcore1000"));
 }
 
-TEST(XcoreArchProfileTest, ReservedGenerationsAreRegisteredButUnsupported) {
+TEST(ArchProfileTest, ReservedGenerationsAreRegisteredButUnsupported) {
   const std::pair<const char*, XcoreGeneration> reserved[] = {
       {"xcore1500", XcoreGeneration::Xcore1500},
       {"c600", XcoreGeneration::Xcore1500},
@@ -62,12 +62,12 @@ TEST(XcoreArchProfileTest, ReservedGenerationsAreRegisteredButUnsupported) {
   }
 }
 
-TEST(XcoreArchProfileTest, UnknownNamesAreRejected) {
+TEST(ArchProfileTest, UnknownNamesAreRejected) {
   EXPECT_EQ(FindXcoreArchProfile("xcore9999"), nullptr);
   EXPECT_EQ(LoadXcoreArchSpec("xcore9999"), nullptr);
 }
 
-TEST(XcoreGenerationTest, CanonicalNamesRoundTrip) {
+TEST(GenerationTest, CanonicalNamesRoundTrip) {
   const XcoreGeneration generations[] = {
       XcoreGeneration::Xcore1000,
       XcoreGeneration::Xcore1500,

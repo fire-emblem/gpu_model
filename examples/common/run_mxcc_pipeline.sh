@@ -4,7 +4,7 @@ set -euo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$DIR/../.." && pwd)"
 BUILD_DIR="${GPU_MODEL_BUILD_DIR:-$ROOT/build-ninja}"
-OUT_DIR="${GPU_MODEL_XCORE_OUT:-$ROOT/examples/results/xcore-mxcc}"
+OUT_DIR="${GPU_MODEL_EXAMPLES_OUT:-$ROOT/examples/results/mxcc}"
 
 : "${MACA_PATH:?MACA_PATH is required}"
 : "${CUDA_PATH:?CUDA_PATH (cu-bridge) is required}"
@@ -14,7 +14,7 @@ MXOBJDUMP="${MXOBJDUMP:-mxobjdump-open}"
 mkdir -p "$OUT_DIR/runtime" "$OUT_DIR/model" "$OUT_DIR/model-text"
 
 echo "== building model demo =="
-cmake --build "$BUILD_DIR" --target gpu_model_xcore_examples_demo \
+cmake --build "$BUILD_DIR" --target gpu_model_examples_demo \
   -j "${JOBS:-8}" >/dev/null
 
 cases=(
@@ -53,7 +53,7 @@ for entry in "${cases[@]}"; do
 done
 
 echo "== executing mxcc-compiled kernels in the functional model =="
-"$BUILD_DIR/gpu_model_xcore_examples_demo" --text-dir "$OUT_DIR/model-text" \
+"$BUILD_DIR/gpu_model_examples_demo" --text-dir "$OUT_DIR/model-text" \
   | tee "$OUT_DIR/model/stdout.txt"
 grep -q 'case=vecadd status=PASS' "$OUT_DIR/model/stdout.txt"
 grep -q 'case=fma_loop status=PASS' "$OUT_DIR/model/stdout.txt"

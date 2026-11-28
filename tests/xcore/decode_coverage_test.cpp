@@ -61,7 +61,7 @@ std::vector<std::byte> ToBytes(const std::array<std::byte, 8>& first,
   return bytes;
 }
 
-TEST(XcoreDecodeCoverageTest, TableCoversEveryGoldenInstruction) {
+TEST(DecodeCoverageTest, TableCoversEveryGoldenInstruction) {
   const XcoreIsaTable* table = FindXcoreIsaTable(XcoreGeneration::Xcore1000);
   ASSERT_NE(table, nullptr);
   EXPECT_EQ(table->isa_name, "MAP500");
@@ -73,7 +73,7 @@ TEST(XcoreDecodeCoverageTest, TableCoversEveryGoldenInstruction) {
   EXPECT_EQ(table->opcode_ranges.size(), 5u);
 }
 
-TEST(XcoreDecodeCoverageTest, EveryOpcodeDecodesWithMetadata) {
+TEST(DecodeCoverageTest, EveryOpcodeDecodesWithMetadata) {
   const XcoreIsaTable* table = FindXcoreIsaTable(XcoreGeneration::Xcore1000);
   ASSERT_NE(table, nullptr);
   const BinaryDecoder decoder;
@@ -113,7 +113,7 @@ TEST(XcoreDecodeCoverageTest, EveryOpcodeDecodesWithMetadata) {
   EXPECT_EQ(decoded_count, table->instructions.size());
 }
 
-TEST(XcoreDecodeCoverageTest, GvmSegmentSelectsTheCorrectDefinition) {
+TEST(DecodeCoverageTest, GvmSegmentSelectsTheCorrectDefinition) {
   const XcoreIsaTable* table = FindXcoreIsaTable(XcoreGeneration::Xcore1000);
   ASSERT_NE(table, nullptr);
   const XcoreInstructionDef* global =
@@ -133,7 +133,7 @@ TEST(XcoreDecodeCoverageTest, GvmSegmentSelectsTheCorrectDefinition) {
   EXPECT_EQ(generic->mnemonic, "LDX_B32");
 }
 
-TEST(XcoreDecodeCoverageTest, ShflExtensionProducesSixteenByteInstruction) {
+TEST(DecodeCoverageTest, ShflExtensionProducesSixteenByteInstruction) {
   const XcoreIsaTable* table = FindXcoreIsaTable(XcoreGeneration::Xcore1000);
   ASSERT_NE(table, nullptr);
   const XcoreInstructionDef* add =

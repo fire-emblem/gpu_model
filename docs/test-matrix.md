@@ -83,18 +83,18 @@
 
 | 测试文件 | 覆盖范围 | 优先级 |
 |----------|----------|--------|
-| `xcore/xcore_decode_coverage_test.cpp` | 全部 572 个 golden opcode 解码、classification/metadata、GVM segment、SHFL 扩展 | P0 |
-| `xcore/xcore_execution_coverage_test.cpp` | 全部 572 个 golden opcode 均有执行路径（逐条单指令 probe，无 unsupported） | P0 |
-| `xcore/xcore_operand_coverage_test.cpp` | 全部指令的 streg / mtreg / inline / const / shuffle 操作数变体解码 + 单指令执行覆盖 | P0 |
-| `xcore/xcore_vecadd_test.cpp` | 真实 mxcc vecadd 文本解码与功能执行 | P0 |
-| `xcore/xcore_example_kernels_test.cpp` | fma-loop / shared-reverse / atomic-reduction 示例执行 | P0 |
-| `xcore/xcore_generic_execution_test.cpp` | generic 向量 ALU、宽 global store、通用执行路径 | P1 |
+| `xcore/decode_coverage_test.cpp` | 全部 572 个 golden opcode 解码、classification/metadata、GVM segment、SHFL 扩展 | P0 |
+| `xcore/execution_coverage_test.cpp` | 全部 572 个 golden opcode 均有执行路径（逐条单指令 probe，无 unsupported） | P0 |
+| `xcore/operand_coverage_test.cpp` | 全部指令的 streg / mtreg / inline / const / shuffle 操作数变体解码 + 单指令执行覆盖 | P0 |
+| `xcore/vecadd_test.cpp` | 真实 mxcc vecadd 文本解码与功能执行 | P0 |
+| `xcore/example_kernels_test.cpp` | fma-loop / shared-reverse / atomic-reduction 示例执行 | P0 |
+| `xcore/generic_execution_test.cpp` | generic 向量 ALU、宽 global store、通用执行路径 | P1 |
 
 ```bash
-./build-ninja/tests/gpu_model_tests --gtest_filter='XcoreDecodeCoverageTest.*:XcoreExecutionCoverageTest.*:XcoreOperandCoverageTest.*:XcoreVecaddTest.*:XcoreExampleKernelsTest.*:XcoreGenericExecutionTest.*'
+./build-ninja/tests/gpu_model_tests --gtest_filter='DecodeCoverageTest.*:ExecutionCoverageTest.*:OperandCoverageTest.*:VecaddTest.*:ExampleKernelsTest.*:GenericExecutionTest.*'
 
 # mxcc 编译 + C500 runtime + 提取 device .text + 功能模型执行
-./examples/common/run_xcore_pipeline.sh
+./examples/common/run_mxcc_pipeline.sh
 ```
 
 **运行命令：**

@@ -18,7 +18,7 @@ void AppendWord(std::vector<std::byte>& text, uint64_t word) {
   }
 }
 
-TEST(XcoreGenericExecutionTest, ExecutesGenericVectorAluAndWideGlobalStore) {
+TEST(GenericExecutionTest, ExecutesGenericVectorAluAndWideGlobalStore) {
   std::vector<std::byte> text;
   // ldu_b64 s4, s2, 0
   AppendWord(text, 4u | (1u << 4u) | (2u << 14u) | (4u << 21u));
@@ -53,7 +53,7 @@ TEST(XcoreGenericExecutionTest, ExecutesGenericVectorAluAndWideGlobalStore) {
   EXPECT_EQ(memory.LoadGlobalValue<uint64_t>(out), 6u);
 }
 
-TEST(XcoreGenericExecutionTest, ExecutesShflMirrorOperandMode) {
+TEST(GenericExecutionTest, ExecutesShflMirrorOperandMode) {
   std::vector<std::byte> text;
   // ldu_b64 s4, s2, 0
   AppendWord(text, 4u | (1u << 4u) | (2u << 14u) | (4u << 21u));
@@ -104,7 +104,7 @@ TEST(XcoreGenericExecutionTest, ExecutesShflMirrorOperandMode) {
   }
 }
 
-TEST(XcoreGenericExecutionTest, ExecutesConstAndInlineOperandModes) {
+TEST(GenericExecutionTest, ExecutesConstAndInlineOperandModes) {
   std::vector<std::byte> text;
   // ldu_b64 s4, s2, 0
   AppendWord(text, 4u | (1u << 4u) | (2u << 14u) | (4u << 21u));
@@ -148,7 +148,7 @@ TEST(XcoreGenericExecutionTest, ExecutesConstAndInlineOperandModes) {
   }
 }
 
-TEST(XcoreGenericExecutionTest, ExecutesStregAndMtregOperandModes) {
+TEST(GenericExecutionTest, ExecutesStregAndMtregOperandModes) {
   std::vector<std::byte> text;
   // ldu_b64 s4, s2, 0
   AppendWord(text, 4u | (1u << 4u) | (2u << 14u) | (4u << 21u));

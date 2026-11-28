@@ -226,7 +226,7 @@ int main(int argc, char** argv) {
       continue;
     }
     const bool passed = test_case.run();
-    std::cout << "[xcore-example] case=" << test_case.name
+    std::cout << "[example] case=" << test_case.name
               << " status=" << (passed ? "PASS" : "FAIL") << "\n";
     all_passed = all_passed && passed;
   }

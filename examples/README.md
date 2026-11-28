@@ -4,7 +4,7 @@
 
 `01-04` 同时包含 HIP 路径和 xcore1000/mxcc 路径：有 `hipcc` 时默认走原 HIP
 runtime；在 xcore-only 环境或设置 `GPU_MODEL_EXAMPLE_BACKEND=xcore` 时，
-`run.sh` 会自动改用 `examples/common/run_xcore_case.sh`，通过 `mxcc` 编译、
+`run.sh` 会自动改用 `examples/common/run_mxcc_case.sh`，通过 `mxcc` 编译、
 在 C500 上运行校验，再提取 device `.text` 交给功能模型执行。没有 mxcc/C500
 时回退到已提交的 `.text` fixture。
 
@@ -55,15 +55,15 @@ runtime；在 xcore-only 环境或设置 `GPU_MODEL_EXAMPLE_BACKEND=xcore` 时�
 
 ## xcore1000 mxcc runtime pipeline
 
-`examples/common/run_xcore_pipeline.sh` 会编译并运行 01-04 与 23 的 mxcc 程序，
+`examples/common/run_mxcc_pipeline.sh` 会编译并运行 01-04 与 23 的 mxcc 程序，
 再提取 01-04 的 device `.text` 交给功能模型：
 
 ```bash
-./examples/common/run_xcore_pipeline.sh
+./examples/common/run_mxcc_pipeline.sh
 ```
 
 需要 `mxcc`、`mxobjdump-open`、`llvm-objcopy`、`llvm-nm`、`MACA_PATH` 和
-`CUDA_PATH`。产物写入 `examples/results/xcore-mxcc/`（已在 gitignore 中）。
+`CUDA_PATH`。产物写入 `examples/results/mxcc/`（已在 gitignore 中）。
 
 ## 阅读顺序
 

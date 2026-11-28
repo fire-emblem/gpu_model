@@ -331,17 +331,17 @@ target_include_directories(gpu_model_wave32_vs_wave64_demo PRIVATE
 )
 gpu_model_enable_warnings(gpu_model_wave32_vs_wave64_demo)
 
-add_executable(gpu_model_xcore_examples_demo
-  examples/common/xcore_examples_demo.cpp
+add_executable(gpu_model_examples_demo
+  examples/common/examples_demo.cpp
 )
-target_link_libraries(gpu_model_xcore_examples_demo PRIVATE gpu_model)
-target_include_directories(gpu_model_xcore_examples_demo PRIVATE
+target_link_libraries(gpu_model_examples_demo PRIVATE gpu_model)
+target_include_directories(gpu_model_examples_demo PRIVATE
   ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
-target_compile_definitions(gpu_model_xcore_examples_demo PRIVATE
+target_compile_definitions(gpu_model_examples_demo PRIVATE
   GPU_MODEL_EXAMPLES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/examples"
 )
-gpu_model_enable_warnings(gpu_model_xcore_examples_demo)
+gpu_model_enable_warnings(gpu_model_examples_demo)
 
 add_subdirectory(tests)
 

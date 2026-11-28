@@ -52,7 +52,7 @@ void AppendWord(std::vector<std::byte>& text, uint64_t word) {
   }
 }
 
-TEST(XcoreExecutionCoverageTest, EveryGoldenOpcodeHasAnExecutionPath) {
+TEST(ExecutionCoverageTest, EveryGoldenOpcodeHasAnExecutionPath) {
   const XcoreIsaTable* table = FindXcoreIsaTable(XcoreGeneration::Xcore1000);
   ASSERT_NE(table, nullptr);
   ASSERT_EQ(table->instructions.size(), 572u);

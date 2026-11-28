@@ -60,7 +60,7 @@ GPU_MODEL_TEST_PROFILE=full ./build-ninja/tests/gpu_model_tests
 
 ## Examples
 
-Examples 01-13 and 15 compile HIP kernel source with `hipcc` and run the resulting executable under `LD_PRELOAD=libgpu_model_hip_ld_preload.so`. Examples 01-04 also carry xcore1000 `.cu`/`.text` variants; their `run.sh` switches to `examples/common/run_xcore_case.sh` (mxcc compile + C500 run + functional-model execution) when `hipcc` is unavailable or `GPU_MODEL_EXAMPLE_BACKEND=xcore`. Example 23 is an xcore/mxcc runtime-only saxpy case. Examples 14, 16-22 are **pure C++** CMake targets and run without ROCm.
+Examples 01-13 and 15 compile HIP kernel source with `hipcc` and run the resulting executable under `LD_PRELOAD=libgpu_model_hip_ld_preload.so`. Examples 01-04 also carry xcore1000 `.cu`/`.text` variants; their `run.sh` switches to `examples/common/run_mxcc_case.sh` (mxcc compile + C500 run + functional-model execution) when `hipcc` is unavailable or `GPU_MODEL_EXAMPLE_BACKEND=xcore`. Example 23 is an xcore/mxcc runtime-only saxpy case. Examples 14, 16-22 are **pure C++** CMake targets and run without ROCm.
 
 Each `examples/*/run.sh` hard-codes the modes it exercises: most non-comparison examples run `mt`, example 01 currently runs `cycle`, examples 11-13 exercise multiple modes, and examples 15, 17-22 run `cycle` only.
 
@@ -278,9 +278,9 @@ The MAP500 golden ISA lives in `docs/architecture/xcore1000/map500_ISA_golden_v1
 
 The compiler-visible view is cross-checked against the MetaXGPU LLVM backend for xcore1000 only. Regenerate with `python3 tools/xcore_isa/extract_metaxgpu_backend.py` and verify with `--check`; outputs are `configs/isa/xcore1000/metaxgpu_backend.json`, `metaxgpu_backend_isa.csv`, and `docs/architecture/xcore1000/llvm-metaxgpu-backend.md`. The extract reports 598 LLVM mnemonics vs 572 golden instructions (570 common, 0 opcode mismatches for common instructions) plus register/scheduler/async-counter facts. Later generations are intentionally left blank.
 
-The native `gpu_model::xcore` decoder covers all 572 golden opcodes (`XcoreDecodeCoverageTest`), including GVM segment disambiguation and SHFL extension dwords. Operand variants (`streg`/`mtreg`/`inline`/`const`/`shuffle`) are covered by `XcoreOperandCoverageTest`, and every golden opcode has an execution path (`XcoreExecutionCoverageTest`). Functional execution passes the xcore examples; verify with `./build-ninja/tests/gpu_model_tests --gtest_filter='XcoreDecodeCoverageTest.*:XcoreExecutionCoverageTest.*:XcoreOperandCoverageTest.*:XcoreVecaddTest.*:XcoreExampleKernelsTest.*:XcoreGenericExecutionTest.*'` and `./build-ninja/gpu_model_xcore_examples_demo`.
+The native `gpu_model::xcore` decoder covers all 572 golden opcodes (`DecodeCoverageTest`), including GVM segment disambiguation and SHFL extension dwords. Operand variants (`streg`/`mtreg`/`inline`/`const`/`shuffle`) are covered by `OperandCoverageTest`, and every golden opcode has an execution path (`ExecutionCoverageTest`). Functional execution passes the xcore examples; verify with `./build-ninja/tests/gpu_model_tests --gtest_filter='DecodeCoverageTest.*:ExecutionCoverageTest.*:OperandCoverageTest.*:VecaddTest.*:ExampleKernelsTest.*:GenericExecutionTest.*'` and `./build-ninja/gpu_model_examples_demo`.
 
-`examples/common/run_xcore_pipeline.sh` compiles five validated CUDA-style programs with real `mxcc`, runs them on C500, extracts the generated device `.text`, and executes four kernels in the functional model via `gpu_model_xcore_examples_demo --text-dir`. It requires `MACA_PATH`, `CUDA_PATH`, `mxcc`, and `mxobjdump-open`.
+`examples/common/run_mxcc_pipeline.sh` compiles five validated CUDA-style programs with real `mxcc`, runs them on C500, extracts the generated device `.text`, and executes four kernels in the functional model via `gpu_model_examples_demo --text-dir`. It requires `MACA_PATH`, `CUDA_PATH`, `mxcc`, and `mxobjdump-open`.
 
 ## Engineering Constraints (from AGENTS.md)
 

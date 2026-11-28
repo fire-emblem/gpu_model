@@ -43,7 +43,7 @@ LaunchBuffers MakeLaunchBuffers(uint32_t block_size,
   return buffers;
 }
 
-TEST(XcoreExampleKernelsTest, FmaLoopProducesExpectedValues) {
+TEST(ExampleKernelsTest, FmaLoopProducesExpectedValues) {
   const auto text = LoadExampleText("examples/02-fma-loop/fma_loop.text");
   ASSERT_EQ(text.size(), 256u);
   constexpr uint32_t kBlockSize = 64;
@@ -72,7 +72,7 @@ TEST(XcoreExampleKernelsTest, FmaLoopProducesExpectedValues) {
   }
 }
 
-TEST(XcoreExampleKernelsTest, SharedReverseProducesReversedValues) {
+TEST(ExampleKernelsTest, SharedReverseProducesReversedValues) {
   const auto text =
       LoadExampleText("examples/03-shared-reverse/shared_reverse.text");
   ASSERT_EQ(text.size(), 512u);
@@ -109,7 +109,7 @@ TEST(XcoreExampleKernelsTest, SharedReverseProducesReversedValues) {
   }
 }
 
-TEST(XcoreExampleKernelsTest, AtomicReductionSumsAllValues) {
+TEST(ExampleKernelsTest, AtomicReductionSumsAllValues) {
   const auto text =
       LoadExampleText("examples/04-atomic-reduction/atomic_reduction.text");
   ASSERT_EQ(text.size(), 256u);
