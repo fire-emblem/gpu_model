@@ -66,8 +66,8 @@ KernelRun RunBankKernel(ExecEngine& engine, uint32_t stride,
   return KernelRun{result.total_cycles, host};
 }
 
-KernelRun RunGvmKernel(ExecEngine& engine, uint32_t stride,
-                       ExecutionMode mode) {
+KernelRun RunGvmKernel(ExecEngine& engine, uint32_t stride, ExecutionMode mode,
+                       uint32_t grid = 1) {
   MacaRuntime runtime(&engine);
   const std::vector<MacaKernel>& kernels = runtime.LoadModule(
       FixturePath("gvm_coalesce.device.elf"));
@@ -88,8 +88,8 @@ KernelRun RunGvmKernel(ExecEngine& engine, uint32_t stride,
   args.PushU32(64);      // iterations
   args.PushU32(stride);  // lane address stride in words
   const LaunchResult result = runtime.LaunchKernel(
-      kernels.front(), LaunchConfig{.grid_dim_x = 1, .block_dim_x = 64}, args,
-      mode);
+      kernels.front(), LaunchConfig{.grid_dim_x = grid, .block_dim_x = 64},
+      args, mode);
   EXPECT_TRUE(result.ok) << result.error_message;
   runtime.CopyFromDevice(out, std::span<float>(host_out));
   return KernelRun{result.total_cycles, host_out};
@@ -226,6 +226,20 @@ TEST(CycleTimingTest, GvmCoalescingScalesWithLines) {
   EXPECT_EQ(scattered.output, functional.output);
   EXPECT_EQ(coalesced.output,
             RunGvmKernel(engine, 1, ExecutionMode::Functional).output);
+}
+
+TEST(CycleTimingTest, GvmContentionScalesWithActiveBlocks) {
+  // C500: the same coalesced 8-load loop costs 44 cycles/load with 1 block and
+  // 158 with 104 blocks (shared memory-system bandwidth ~168 B/cycle). The
+  // model caps active blocks at the AP count and charges the aggregate
+  // bandwidth, so a 104-block grid is slower than one block but still runs
+  // AP-parallel (not 104x serial).
+  ExecEngine engine;
+  const KernelRun single = RunGvmKernel(engine, 1, ExecutionMode::Cycle, 1);
+  const KernelRun full = RunGvmKernel(engine, 1, ExecutionMode::Cycle, 104);
+  EXPECT_GT(single.cycles, 0u);
+  EXPECT_GT(full.cycles, single.cycles * 3 / 2);
+  EXPECT_LT(full.cycles, single.cycles * 3);
 }
 
 TEST(CycleTimingTest, SharedBankConflictsAddIssueCycles) {

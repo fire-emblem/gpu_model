@@ -72,11 +72,10 @@ Model vs measurement on the committed fixtures:
 | `independent_chains` 256 threads, 32 iters | 3104 | 2960 | +4.9% |
 
 Not modeled yet: the exact wave start/dispatch pipeline (only the duration
-penalty is modeled), WAR/read-completion stalls, L1/L2 separation, full-
-occupancy GVM contention (coalesced loads cost 44 cycles at 1 block but 158 at
-104 blocks on C500; the model is calibrated to the single-block fit and has no
-shared memory-system bandwidth component), LDS store write-masking and atomic
-conflicts, warp switching. The bank-conflict model charges loads and stores the same replay
+penalty is modeled), WAR/read-completion stalls, L1/L2 separation, request
+queues and per-transaction service (the bandwidth cap underestimates the fully
+scattered 104-block case: 169 vs 261 cycles/load), LDS store write-masking and
+atomic conflicts, warp switching. The bank-conflict model charges loads and stores the same replay
 cost and only covers the single/double-element BSM paths that the interpreter
 executes through `TryExecuteMemory`/`LDS_B32`/`STS_B32`.
 
@@ -87,3 +86,5 @@ Model-side checks:
 conflicting stride. `CycleTimingTest.GvmCoalescingScalesWithLines` runs
 `gvm_coalesce.device.elf` (512 loads): model delta ~58.6k cycles vs the C500
 single-block delta 61.9k (-5.4%).
+`CycleTimingTest.GvmContentionScalesWithActiveBlocks` checks that a 104-block
+grid pays the aggregate-bandwidth cost while still running AP-parallel.

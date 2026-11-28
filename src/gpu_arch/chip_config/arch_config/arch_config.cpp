@@ -109,6 +109,8 @@ static ArchConfig ParseJson(const json& root) {
         ValueOr(ga, "load_base_issue_cycles", uint64_t(41));
     cfg.global_load_per_line_issue_cycles =
         ValueOr(ga, "load_per_line_issue_cycles", uint64_t(2));
+    cfg.global_shared_bandwidth_bytes_per_cycle =
+        ValueOr(ga, "shared_bandwidth_bytes_per_cycle", uint64_t(168));
   }
 
   if (root.contains("launch_timing") && root["launch_timing"].is_object()) {
@@ -250,6 +252,8 @@ std::shared_ptr<const GpuArchSpec> BuildGpuArchSpec(const ArchConfig& cfg) {
       cfg.global_load_base_issue_cycles;
   spec->global_access_model.load_per_line_issue_cycles =
       cfg.global_load_per_line_issue_cycles;
+  spec->global_access_model.shared_bandwidth_bytes_per_cycle =
+      cfg.global_shared_bandwidth_bytes_per_cycle;
 
   spec->launch_timing.kernel_launch_gap_cycles = cfg.kernel_launch_gap_cycles;
   spec->launch_timing.kernel_launch_cycles = cfg.kernel_launch_cycles;

@@ -57,11 +57,12 @@
   不同 word 数；`max(0, words_per_bank - 6) × replay_cycles` 加到该指令的 issue
   间隔（C500 实测：broadcast/stride-1/2 free，8/16/32/64 words/bank 分别
   +2.5/+10.5/+26.5/+58.5 拍/指令）。
-- **GVM coalescing（单 block 校准）**：LDG 的 issue 间隔取
-  `max(class cadence, 41 + 2 × distinct 128B lines)`；C500 单 block 拟合
-  45/49/169 拍 vs 实测 44/50/166（stride 1/2/32）。满占用（104 blocks）时共享
-  存储系统会更慢（158/198/261 拍/load），当前模型没有共享带宽/请求队列组件，
-  因此会低估饱和负载下的内存时间。
+- **GVM coalescing + 聚合带宽**：LDG 的 issue 间隔取
+  `max(class cadence, 41 + 2 × distinct 128B lines, useful_bytes × active_blocks /
+  168)`；C500 单 block 拟合 45/49/169 拍 vs 实测 44/50/166（stride 1/2/32），
+  104-block coalesced 拟合 158.5 vs 实测 158。`active_blocks =
+  min(grid_blocks, ap_count)`。带宽上限尚未覆盖完全散列满占用（stride 32：
+  模型 169 vs 实测 261 拍/load），请求队列/事务级服务仍未建模。
 - **功能等价**：functional 与 cycle 走同一 `ExecuteInstruction`，结果逐位一致
   （`CycleTimingTest.FunctionalAndCycleResultsMatch`）。
 
@@ -161,9 +162,9 @@ per-wave issue state、统计/timeline），但其**参数值和若干语义是 
      dispatch ~0.4-0.8k 延后、第 13+ wave 等首波退出；起始偏移噪声大，需更多
      静置/重复测量后再固化）；
   2. 波前/发射流水线（wave generation/dispatch/launch）与 block launch 成本；
-  3. 存储层次：满占用的 GVM 共享带宽/请求队列（单 block 44 拍/load → 104 blocks
-     158 拍/load）、L1/L2/DRAM 分层（当前只有 flat ~390 拍延迟）；LDS bank
-     conflict 与单 block GVM coalescing 已完成；
+  3. 存储层次：请求队列/事务服务（完全散列满占用 261 vs 模型 169 拍/load）、
+     L1/L2/DRAM 分层（当前只有 flat ~390 拍延迟）；LDS bank conflict、单 block
+     GVM coalescing 与聚合带宽上限已完成；
   4. 与 `cycle-trace-ng` 的逐指令对齐（需匹配驱动版本的 tracer；当前 3.7.0 tracer
      与 3.8.23 驱动只能取 wave token，见第 7.4 节）。
 
@@ -187,7 +188,7 @@ MACA 3.0.1465.20261104；mxcc 20261104；64-thread wave；104 blocks（每 AP �
 | GVM 依赖延迟 | **~390 拍/load** | `gvmd` 1MB/4MB/256MB 分别 ~404/395/384 拍/load |
 | GVM 独立 load 吞吐 | ~90-125 拍/load | `gvmtp` 8 outstanding；含地址运算，模式相关 |
 | GVM coalescing（单 block） | lane stride 1/2/32：**44/50/166 拍/load** | `coalesce`，512 loads、8 outstanding；128B-line 拟合 41+2×lines |
-| GVM coalescing（多 block） | 1/8 blocks 同单 block；32 blocks ~+13%；104 blocks **158/198/261** | 满占用时共享存储系统竞争 |
+| GVM coalescing（多 block） | 1/8 blocks 同单 block；32 blocks ~+13%；104 blocks **158/198/261** | 满占用时共享存储系统竞争；模型用 168 B/cycle 聚合带宽上限 |
 | barrier（1 wave） | **144 拍/次** | `barrier` 64 reps：(9248-32)/64 = 144 |
 | barrier 随 wave 数 | **144 + 4×(waves-1)** | 2/4/8 waves：148/156/172 |
 | 1-4 waves（每 PEU 1 个） | **无慢化** | `waves` 64..1024 threads，wave 0-3 均 5904 @64 迭代 |
@@ -212,9 +213,12 @@ MACA 3.0.1465.20261104；mxcc 20261104；64-thread wave；104 blocks（每 AP �
   word 数，`max(0, words_per_bank - 6)` 追加到 issue 间隔；`shared_bank_conflict`
   fixture 的 stride-32 用例在模型侧精确增加 512×58 = 29,696 拍
   （`CycleTimingTest.SharedBankConflictsAddIssueCycles`）。
-- GVM coalescing 模型：LDG issue 取 `max(class, 41 + 2 × distinct 128B lines)`，
-  单 block 校准；`gvm_coalesce` fixture 的 stride1→32 模型差值 ~58.6k 拍 vs
-  C500 单 block 61.9k（-5.4%，`CycleTimingTest.GvmCoalescingScalesWithLines`）。
+- GVM coalescing 模型：LDG issue 取
+  `max(class, 41 + 2 × distinct 128B lines, useful_bytes × active_blocks / 168)`，
+  单 block 校准 + 104-block 聚合带宽；`gvm_coalesce` fixture 的 stride1→32 模型
+  差值 ~58.6k 拍 vs C500 单 block 61.9k（-5.4%，
+  `CycleTimingTest.GvmCoalescingScalesWithLines`）；104-block 并发由
+  `CycleTimingTest.GvmContentionScalesWithActiveBlocks` 覆盖。
 - 模型与实测对比：
   - `dependent_chain` 64 threads / 64 iters：模型 2882 拍，斜率 36.0/迭代（实测
     斜率精确一致；差值为未建模的 launch/prologue 偏移）；
@@ -239,9 +243,8 @@ MACA 3.0.1465.20261104；mxcc 20261104；64-thread wave；104 blocks（每 AP �
   的驻留限制）。起始偏移的 run-to-run 波动大（整组可达 2.5-3.7k），当前只建模
   时长惩罚（rank +60% issue 间隔），不建模起始偏移；
 - WAR/读完成停顿（`mov r9` 复用导致 8-FMKA 循环 92 vs 68 拍/迭代的差异）；
-- 满占用下的 GVM 共享带宽/请求队列：单 block 44 拍/load 的 coalesced 访问在
-  104 blocks 时变为 158 拍；当前模型按单 block 校准，没有共享存储系统组件，
-  会低估饱和负载的内存时间；
+- 满占用下完全散列访问的事务成本：带宽上限模型给 169 拍/load，实测 261
+  （coalesced 已对齐到 158/158.5）；需要请求队列/事务服务级建模；
 - L1/L2/DRAM 分层（当前 GVM 延迟 flat ~390 拍）；
 - LDS 的 store write-masking、atomic 冲突、以及 128-bit/multi-phase BSM 的冲突
   细分（当前 load/store 同价，覆盖解释器实际执行的 BSM 路径）；

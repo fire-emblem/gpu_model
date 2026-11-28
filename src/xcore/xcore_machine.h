@@ -116,6 +116,10 @@ struct CycleTiming {
   uint32_t global_memory_line_bytes = 128;
   uint64_t global_load_base_issue_cycles = 41;
   uint64_t global_load_per_line_issue_cycles = 2;
+  uint64_t global_shared_bandwidth_bytes_per_cycle = 168;
+  /// Concurrently resident blocks used to cap aggregate GVM load throughput
+  /// (min(grid blocks, AP count); injected by ExecEngine).
+  uint32_t global_active_blocks = 1;
   /// Per-class issue slots per model cycle.
   CycleIssueLimits issue_limits{};
 };

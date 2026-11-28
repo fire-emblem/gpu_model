@@ -64,6 +64,7 @@ struct ArchConfig {
   uint32_t global_access_line_bytes = 128;
   uint64_t global_load_base_issue_cycles = 41;
   uint64_t global_load_per_line_issue_cycles = 2;
+  uint64_t global_shared_bandwidth_bytes_per_cycle = 168;
 
   // Launch timing
   uint64_t kernel_launch_gap_cycles = 8;

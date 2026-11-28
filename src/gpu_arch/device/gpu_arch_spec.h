@@ -48,6 +48,11 @@ struct GlobalAccessModelSpec {
   /// C500 single-block fit: 41 + 2 * lines (coalesced 45, fully scattered 166).
   uint64_t load_base_issue_cycles = 41;
   uint64_t load_per_line_issue_cycles = 2;
+  /// Aggregate shared-memory-system bandwidth used to cap per-block load
+  /// throughput at full occupancy. C500 fit: coalesced 64-lane loads go from
+  /// 44 cycles/load (1 block) to 158 (104 blocks) -> 256 B * 104 / 158 ~= 168
+  /// bytes per cycle across the GPU.
+  uint64_t shared_bandwidth_bytes_per_cycle = 168;
 };
 
 struct LaunchTimingSpec {
