@@ -124,6 +124,24 @@ ctest --test-dir build-ninja -R mc_api --output-on-failure
 - UNSUPPORTED：conditional graph、device-global 重定位（`testGetSymbolAddress`、`mcMemcpyToFromSymbolAsync`）、managed memory 主机侧解引用、设备侧 malloc/private memory（`test_device_memory`）、3D 的 host memset（UVA 假设）、双设备 DtoD、`mcMemMapIova`、`testMemsetKernel` 的循环形态、IPC、mcrtc JIT
 - BUILD_FAIL：`testIpcMemHandle`、`testMalloc`、`testManaged`、`rtc/link/link_demo`、`stream_parallel`（上游源码自身编译错误）
 
+#### MC_API_Test 全量（runtimeApi）
+
+`scripts/run_mc_api_test_suite.sh` 用 mxcc 编译 `/data/cjxu/MC_API_Test/runtime_api/src/runtimeApi`
+下 12 个目录的全部源文件（145 个，127 个可执行），并用 model shim 执行：
+
+**57 PASS / 70 FAIL（其中 11 timeout） / 12 BUILD_FAIL（上游源码自身编译错误）**
+
+- PASS 覆盖：device 查询/属性/版本、memory 的 malloc/memcpy/memset/2D/3D/pointer/数组、module 的
+  unload/load-unload stress/func attribute、stream（callback、优先级、多流）、event record、error、
+  p2p 查询等。
+- FAIL 类别（模型限制或测试需要参数）：
+  - 异步/时序语义：依赖 kernel 与 async copy 并发、事件计时或超大循环的用例（同步功能模型下会超时/断言）。
+  - cooperative groups 的 `grid.sync()`/多 grid（跨 block 同步未建模）。
+  - managed memory / `__managed__` 变量的主机侧直接访问。
+  - 多线程并发调用 runtime（shim 状态未加锁）。
+  - IPC、多设备 P2P、数组/纹理的完整语义。
+  - 少数测试需要 CLI 参数，无参数时打印 `Invalid Test Case`。
+
 **运行命令：**
 ```bash
 # Functional

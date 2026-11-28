@@ -371,14 +371,23 @@ size_t OffloadBundleExtent(const std::byte* bytes) {
   size_t offset = 32;
   size_t extent = 32;
   for (uint64_t index = 0; index < count; ++index) {
+    if (offset + 24 > kMaxDeviceImageExtent) {
+      return 0;
+    }
     uint64_t entry_offset = 0;
     uint64_t entry_size = 0;
     uint64_t name_size = 0;
     std::memcpy(&entry_offset, bytes + offset, sizeof(entry_offset));
     std::memcpy(&entry_size, bytes + offset + 8, sizeof(entry_size));
     std::memcpy(&name_size, bytes + offset + 16, sizeof(name_size));
+    if (entry_offset > kMaxDeviceImageExtent ||
+        entry_size > kMaxDeviceImageExtent ||
+        name_size > kMaxDeviceImageExtent) {
+      return 0;
+    }
     offset += 24 + static_cast<size_t>(name_size);
-    extent = std::max<size_t>(extent, static_cast<size_t>(entry_offset + entry_size));
+    extent = std::max<size_t>(
+        extent, static_cast<size_t>(entry_offset + entry_size));
     if (extent > kMaxDeviceImageExtent || offset > kMaxDeviceImageExtent) {
       return 0;
     }
@@ -389,8 +398,19 @@ size_t OffloadBundleExtent(const std::byte* bytes) {
 size_t ElfImageExtent(const std::byte* bytes) {
   Elf64_Ehdr header{};
   std::memcpy(&header, bytes, sizeof(header));
+  if (std::memcmp(header.e_ident, ELFMAG, SELFMAG) != 0 ||
+      header.e_ident[EI_CLASS] != ELFCLASS64 ||
+      header.e_ident[EI_DATA] != ELFDATA2LSB ||
+      header.e_shentsize != sizeof(Elf64_Shdr) ||
+      header.e_shnum > 8192) {
+    return 0;
+  }
   size_t extent = sizeof(Elf64_Ehdr);
   if (header.e_phoff != 0 && header.e_phnum != 0) {
+    if (header.e_phoff > kMaxDeviceImageExtent ||
+        header.e_phnum > 8192 || header.e_phentsize > 4096) {
+      return 0;
+    }
     extent = std::max<size_t>(extent, header.e_phoff +
                                          static_cast<size_t>(header.e_phnum) *
                                              header.e_phentsize);
@@ -399,6 +419,10 @@ size_t ElfImageExtent(const std::byte* bytes) {
     extent = std::max<size_t>(extent, header.e_shoff +
                                          static_cast<size_t>(header.e_shnum) *
                                              header.e_shentsize);
+    if (extent > kMaxDeviceImageExtent ||
+        header.e_shoff > kMaxDeviceImageExtent) {
+      return 0;
+    }
     for (uint16_t index = 0; index < header.e_shnum; ++index) {
       Elf64_Shdr section{};
       const size_t section_offset =
@@ -406,6 +430,10 @@ size_t ElfImageExtent(const std::byte* bytes) {
           static_cast<size_t>(index) * header.e_shentsize;
       std::memcpy(&section, bytes + section_offset, sizeof(section));
       if (section.sh_type != SHT_NOBITS) {
+        if (section.sh_offset > kMaxDeviceImageExtent ||
+            section.sh_size > kMaxDeviceImageExtent) {
+          return 0;
+        }
         extent = std::max<size_t>(extent, static_cast<size_t>(section.sh_offset) +
                                               static_cast<size_t>(section.sh_size));
       }
@@ -2382,4 +2410,457 @@ mcError_t mcGraphDebugDotPrint(mcGraph_t graph, const char* path,
   return mcSuccess;
 }
 
+
+// --- Additional runtime API used by the MC_API_Test suite -----------------
+
+namespace {
+int OccupancyBlocks(const void* func, int block_size, size_t dynamic_smem,
+                    unsigned int flags) {
+  (void)func;
+  (void)flags;
+  if (block_size <= 0) {
+    return 0;
+  }
+  const RuntimeDeviceProperties props =
+      State().runtime.model_runtime().GetDeviceProperties();
+  int blocks = props.max_threads_per_multiprocessor > 0
+                   ? props.max_threads_per_multiprocessor / block_size
+                   : 1;
+  if (dynamic_smem > 0 && props.shared_mem_per_multiprocessor > 0) {
+    const int smem_blocks = static_cast<int>(
+        props.shared_mem_per_multiprocessor / dynamic_smem);
+    blocks = std::min(blocks, std::max(1, smem_blocks));
+  }
+  return std::max(0, std::min(blocks, 32));
+}
+}  // namespace
+
+mcError_t mcInit(unsigned int flags) {
+  (void)flags;
+  return mcSuccess;
+}
+
+mcError_t mcChooseDevice(int* device_id, const mcDeviceProp_t* prop) {
+  (void)prop;
+  if (device_id == nullptr) {
+    return Fail(mcErrorInvalidValue);
+  }
+  *device_id = 0;
+  return mcSuccess;
+}
+
+mcError_t mcDeviceGetStreamPriorityRange(int* least_priority,
+                                         int* greatest_priority) {
+  if (least_priority != nullptr) {
+    *least_priority = 0;
+  }
+  if (greatest_priority != nullptr) {
+    *greatest_priority = 0;
+  }
+  return mcSuccess;
+}
+
+mcError_t mcSetDeviceFlags(unsigned int flag) {
+  (void)flag;
+  return mcSuccess;
+}
+
+mcError_t mcDeviceGet(mcDevice_t* device, int ordinal) {
+  if (device == nullptr) {
+    return Fail(mcErrorInvalidValue);
+  }
+  if (ordinal < 0 || ordinal >= State().runtime.model_runtime().GetDeviceCount()) {
+    return Fail(mcErrorInvalidDevice);
+  }
+  *device = 0;
+  return mcSuccess;
+}
+
+mcError_t mcStreamGetFlags(mcStream_t stream, unsigned int* flags) {
+  (void)stream;
+  if (flags == nullptr) {
+    return Fail(mcErrorInvalidValue);
+  }
+  *flags = 0;
+  return mcSuccess;
+}
+
+mcError_t mcStreamAddCallback(mcStream_t stream, mcStreamCallback_t callback,
+                              void* user_data, unsigned int flags) {
+  (void)flags;
+  if (callback != nullptr) {
+    callback(stream, mcSuccess, user_data);
+  }
+  return mcSuccess;
+}
+
+mcError_t mcLaunchCooperativeKernel(const void* f, dim3 grid_dim,
+                                    dim3 block_dim, void** kernel_params,
+                                    unsigned int shared_mem_bytes,
+                                    mcStream_t stream) {
+  return mcLaunchKernel(f, grid_dim, block_dim, kernel_params,
+                        shared_mem_bytes, stream);
+}
+
+mcError_t mcFuncSetAttribute(const void* func, mcFuncAttribute attr,
+                             int value) {
+  (void)func;
+  (void)attr;
+  (void)value;
+  return mcSuccess;
+}
+
+mcError_t mcFuncSetCacheConfig(const void* func,
+                               enum mcFuncCache_t cache_config) {
+  (void)func;
+  (void)cache_config;
+  return mcSuccess;
+}
+
+mcError_t mcFuncSetSharedMemConfig(const void* func,
+                                   enum mcSharedMemConfig config) {
+  (void)func;
+  (void)config;
+  return mcSuccess;
+}
+
+mcError_t mcEventQuery(mcEvent_t event) {
+  (void)event;
+  return mcSuccess;
+}
+
+mcError_t mcOccupancyMaxActiveBlocksPerMultiprocessor(
+    int* num_blocks, const void* func, int block_size,
+    size_t dynamic_smem_size) {
+  if (num_blocks == nullptr) {
+    return Fail(mcErrorInvalidValue);
+  }
+  *num_blocks = OccupancyBlocks(func, block_size, dynamic_smem_size, 0);
+  return mcSuccess;
+}
+
+mcError_t mcOccupancyMaxActiveBlocksPerMultiprocessorWithFlags(
+    int* num_blocks, const void* func, int block_size,
+    size_t dynamic_smem_size, unsigned int flags) {
+  if (num_blocks == nullptr) {
+    return Fail(mcErrorInvalidValue);
+  }
+  *num_blocks = OccupancyBlocks(func, block_size, dynamic_smem_size, flags);
+  return mcSuccess;
+}
+
+mcError_t mcOccupancyMaxPotentialBlockSize(int* grid_size, int* block_size,
+                                           const void* func,
+                                           size_t dyn_shared_per_block,
+                                           int block_size_limit) {
+  (void)func;
+  (void)dyn_shared_per_block;
+  if (grid_size == nullptr || block_size == nullptr) {
+    return Fail(mcErrorInvalidValue);
+  }
+  const RuntimeDeviceProperties props =
+      State().runtime.model_runtime().GetDeviceProperties();
+  int limit = props.max_threads_per_block > 0 ? props.max_threads_per_block : 1024;
+  if (block_size_limit > 0) {
+    limit = std::min(limit, block_size_limit);
+  }
+  *block_size = limit;
+  const int max_threads = props.max_threads_per_multiprocessor > 0
+                              ? props.max_threads_per_multiprocessor
+                              : limit;
+  *grid_size = std::max(1, max_threads / limit);
+  return mcSuccess;
+}
+
+mcError_t mcOccupancyMaxPotentialBlockSizeWithFlags(
+    int* grid_size, int* block_size, const void* func,
+    size_t dyn_shared_per_block, int block_size_limit, unsigned int flags) {
+  (void)flags;
+  return mcOccupancyMaxPotentialBlockSize(grid_size, block_size, func,
+                                          dyn_shared_per_block,
+                                          block_size_limit);
+}
+
+mcError_t mcRuntimeGetVersion(int* version) {
+  if (version == nullptr) {
+    return Fail(mcErrorInvalidValue);
+  }
+  *version = 10000;
+  return mcSuccess;
+}
+
+mcError_t mcDriverGetVersion(int* version) {
+  if (version == nullptr) {
+    return Fail(mcErrorInvalidValue);
+  }
+  *version = 10000;
+  return mcSuccess;
+}
+
+mcError_t mcPeekAtLastError(void) { return State().last_error; }
+
+mcError_t mcHostGetFlags(unsigned int* flags, void* host_ptr) {
+  (void)host_ptr;
+  if (flags == nullptr) {
+    return Fail(mcErrorInvalidValue);
+  }
+  *flags = 0;
+  return mcSuccess;
+}
+
+mcError_t mcMemcpyWithStream(void* dst, const void* src, size_t size_bytes,
+                             mcMemcpyKind kind, mcStream_t stream) {
+  return mcMemcpyAsync(dst, src, size_bytes, kind, stream);
+}
+
+mcError_t mcMemGetInfo(size_t* free_bytes, size_t* total_bytes) {
+  if (free_bytes == nullptr || total_bytes == nullptr) {
+    return Fail(mcErrorInvalidValue);
+  }
+  const RuntimeDeviceProperties props =
+      State().runtime.model_runtime().GetDeviceProperties();
+  size_t used = 0;
+  for (const AllocationRecord& record : State().allocations) {
+    used += record.size;
+  }
+  *total_bytes = props.total_global_mem;
+  *free_bytes = props.total_global_mem > used ? props.total_global_mem - used : 0;
+  return mcSuccess;
+}
+
+mcError_t mcMemPtrGetInfo(void* ptr, size_t* size) {
+  if (size == nullptr || ptr == nullptr) {
+    return Fail(mcErrorInvalidValue);
+  }
+  const AllocationRecord* allocation = FindAllocation(ptr);
+  if (allocation == nullptr) {
+    return Fail(mcErrorInvalidDevicePointer);
+  }
+  *size = allocation->size;
+  return mcSuccess;
+}
+
+mcError_t mcIpcGetMemHandle(mcIpcMemHandle_t* handle, void* dev_ptr) {
+  (void)handle;
+  (void)dev_ptr;
+  return Fail(mcErrorNotSupported);
+}
+
+mcError_t mcExtLaunchMultiKernelMultiDevice(mcLaunchParams* launch_params_list,
+                                            int num_devices,
+                                            unsigned int flags) {
+  (void)launch_params_list;
+  (void)num_devices;
+  (void)flags;
+  return Fail(mcErrorNotSupported);
+}
+
+mcChannelFormatDesc mcCreateChannelDesc(int x, int y, int z, int w,
+                                        mcChannelFormatKind format) {
+  mcChannelFormatDesc desc{};
+  desc.x = x;
+  desc.y = y;
+  desc.z = z;
+  desc.w = w;
+  desc.f = format;
+  return desc;
+}
+
+mcError_t __mcRegisterManagedVar(void* mc_module, void** pointer,
+                                 void* init_value, const char* name,
+                                 size_t size, unsigned int alignment) {
+  (void)mc_module;
+  (void)name;
+  (void)alignment;
+  if (pointer == nullptr || size == 0) {
+    return mcErrorInvalidValue;
+  }
+  try {
+    void* host = std::malloc(size);
+    if (host == nullptr) {
+      return Fail(mcErrorMemoryAllocation);
+    }
+    if (init_value != nullptr) {
+      std::memcpy(host, init_value, size);
+    } else {
+      std::memset(host, 0, size);
+    }
+    *pointer = host;
+    const uint64_t device_address = State().runtime.Malloc(size);
+    State().runtime.memory().WriteGlobal(
+        device_address,
+        std::span<const std::byte>(static_cast<const std::byte*>(host), size));
+    State().symbols.push_back(SymbolRecord{host, device_address, size});
+  } catch (const std::exception&) {
+    return Fail(mcErrorMemoryAllocation);
+  }
+  return mcSuccess;
+}
+
+mcError_t __mcUnRegisterManagedVar(void* pointer) {
+  auto& symbols = State().symbols;
+  symbols.erase(std::remove_if(symbols.begin(), symbols.end(),
+                               [pointer](const SymbolRecord& record) {
+                                 return record.host_symbol == pointer;
+                               }),
+                symbols.end());
+  std::free(pointer);
+  return mcSuccess;
+}
+
+
+mcError_t mcStreamCreateWithPriority(mcStream_t* stream, unsigned int flags,
+                                     int priority) {
+  (void)flags;
+  (void)priority;
+  return mcStreamCreate(stream);
+}
+
+mcError_t mcStreamGetPriority(mcStream_t stream, int* priority) {
+  (void)stream;
+  if (priority == nullptr) {
+    return Fail(mcErrorInvalidValue);
+  }
+  *priority = 0;
+  return mcSuccess;
+}
+
+mcError_t mcGetDeviceFlags(unsigned int* flags) {
+  if (flags == nullptr) {
+    return Fail(mcErrorInvalidValue);
+  }
+  *flags = 0;
+  return mcSuccess;
+}
+
+mcError_t mcDeviceTotalMem(size_t* bytes, mcDevice_t device) {
+  (void)device;
+  if (bytes == nullptr) {
+    return Fail(mcErrorInvalidValue);
+  }
+  *bytes = State().runtime.model_runtime().GetDeviceProperties().total_global_mem;
+  return mcSuccess;
+}
+
+mcError_t mcDeviceComputeCapability(int* major, int* minor, mcDevice_t device) {
+  (void)device;
+  if (major == nullptr || minor == nullptr) {
+    return Fail(mcErrorInvalidValue);
+  }
+  const RuntimeDeviceProperties props =
+      State().runtime.model_runtime().GetDeviceProperties();
+  *major = props.compute_capability_major;
+  *minor = props.compute_capability_minor;
+  return mcSuccess;
+}
+
+mcError_t mcIpcOpenMemHandle(void** dev_ptr, mcIpcMemHandle_t handle,
+                             unsigned int flags) {
+  (void)dev_ptr;
+  (void)handle;
+  (void)flags;
+  return Fail(mcErrorNotSupported);
+}
+
+namespace {
+size_t ChannelElementBytes(const mcChannelFormatDesc& desc) {
+  const int bits = desc.x + desc.y + desc.z + desc.w;
+  return bits > 0 ? static_cast<size_t>((bits + 7) / 8) : sizeof(int);
+}
+
+int ChannelCount(const mcChannelFormatDesc& desc) {
+  return (desc.x > 0 ? 1 : 0) + (desc.y > 0 ? 1 : 0) +
+         (desc.z > 0 ? 1 : 0) + (desc.w > 0 ? 1 : 0);
+}
+
+mcError_t CreateArray(mcArray** array, const mcChannelFormatDesc* desc,
+                      size_t width, size_t height, size_t depth,
+                      unsigned int flags) {
+  (void)flags;
+  if (array == nullptr || desc == nullptr || width == 0 || height == 0 ||
+      depth == 0) {
+    return Fail(mcErrorInvalidValue);
+  }
+  const size_t element_bytes = ChannelElementBytes(*desc);
+  try {
+    const uint64_t address =
+        State().runtime.Malloc(width * height * depth * element_bytes);
+    auto* created = new mcArray{};
+    created->data = EncodeDevicePointer(address);
+    created->desc = *desc;
+    created->type = 0;
+    created->width = static_cast<unsigned int>(width);
+    created->height = static_cast<unsigned int>(height);
+    created->depth = static_cast<unsigned int>(depth);
+    created->Format = MC_AD_FORMAT_UNSIGNED_INT32;
+    created->NumChannels = static_cast<unsigned int>(ChannelCount(*desc));
+    created->isDrv = false;
+    created->textureType = 0;
+    RegisterAllocation(created->data, width * height * depth * element_bytes,
+                       false);
+    *array = created;
+  } catch (const std::exception&) {
+    return Fail(mcErrorMemoryAllocation);
+  }
+  return mcSuccess;
+}
+}  // namespace
+
+mcError_t mcMallocArray(mcArray** array, const mcChannelFormatDesc* desc,
+                        size_t width, size_t height, unsigned int flags) {
+  return CreateArray(array, desc, width, height, 1, flags);
+}
+
+mcError_t mcMalloc3DArray(mcArray_t* array, const mcChannelFormatDesc* desc,
+                          struct mcExtent extent, unsigned int flags) {
+  return CreateArray(array, desc, extent.width, extent.height, extent.depth,
+                     flags);
+}
+
+mcError_t mcFreeArray(mcArray* array) {
+  if (array == nullptr) {
+    return Fail(mcErrorInvalidValue);
+  }
+  UnregisterAllocation(array->data);
+  State().runtime.Free(DecodeDevicePointer(array->data));
+  delete array;
+  return mcSuccess;
+}
+
+mcError_t mcMemcpyToArray(mcArray* dst, size_t w_offset, size_t h_offset,
+                          const void* src, size_t count, mcMemcpyKind kind) {
+  if (dst == nullptr || src == nullptr) {
+    return Fail(mcErrorInvalidValue);
+  }
+  const size_t element_bytes = ChannelElementBytes(dst->desc);
+  const size_t row_bytes = static_cast<size_t>(dst->width) * element_bytes;
+  const size_t offset = h_offset * row_bytes + w_offset * element_bytes;
+  return mcMemcpy(static_cast<std::byte*>(dst->data) + offset, src, count,
+                  kind);
+}
+
+mcError_t mcMemcpy2DToArray(mcArray* dst, size_t w_offset, size_t h_offset,
+                            const void* src, size_t spitch, size_t width,
+                            size_t height, mcMemcpyKind kind) {
+  if (dst == nullptr || src == nullptr) {
+    return Fail(mcErrorInvalidValue);
+  }
+  const size_t element_bytes = ChannelElementBytes(dst->desc);
+  const size_t row_bytes = static_cast<size_t>(dst->width) * element_bytes;
+  auto* dst_base = static_cast<std::byte*>(dst->data) +
+                   h_offset * row_bytes + w_offset * element_bytes;
+  const bool src_device = kind == mcMemcpyDeviceToDevice ||
+                          kind == mcMemcpyDeviceToHost ||
+                          (kind == mcMemcpyDefault && IsDevicePointer(src));
+  return Copy2D(dst_base, row_bytes, src, spitch, width, height, true,
+                src_device);
+}
+
 }  // extern "C"
+const char* mcGetErrorStringWrapper(mcError_t error) {
+  return mcGetErrorString(error);
+}
+
+const char* mcGetErrorNameWrapper(mcError_t error) {
+  return mcGetErrorString(error);
+}

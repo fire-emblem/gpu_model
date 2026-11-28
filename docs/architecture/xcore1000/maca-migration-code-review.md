@@ -23,6 +23,7 @@
 - 第五轮：支持编译器 `<<<>>>` 隐式启动——`__mcRegisterFatBinary` 解析 `.mc_fatbin` fatbin、`__mcRegisterFunction` 建立 host stub→kernel 映射、`__mcPush/PopCallConfiguration` 传递 launch 配置、`mcLaunchKernel(stub, ...)` 解包参数并走 `MacaRuntime`。mxcc 编译的 vectoradd 测试以 `LD_PRELOAD` 方式接入 CTest。
 - 第六轮：补齐 runtime API 测试面——`mcDeviceGetName/mcDeviceGetAttribute`、`mcMemsetAsync`、`mcModuleLoadData/mcModuleLoadFatBinary`、`mcSetDevice` 校验与 `mcGetLastError` 错误状态；新增 device/attribute 与内存镜像 module 测试，MC API 测试共 6 个。
 - 第七轮：实现 2D/3D pitched 内存（`mcMallocPitch/mcMalloc3D/mcMemcpy2D/3D/mcMemset2D/3D` 及 async 变体）、指针属性/地址范围、host register、symbol 与 event API；实现 graph（手动节点 + 依赖）与 stream capture（`mcStreamBeginCapture/EndCapture`、`mcGraphInstantiate/Launch`）。修正 GVM `saddr` 的偶 STReg 对编码与带 saddr 的 LDG/STG 执行路径。原生 mcruntime `tests/runtime_api` 全量矩阵：28 PASS / 16 UNSUPPORTED / 5 上游编译失败（脚本 `scripts/run_upstream_mc_api_tests.sh`）；新增 CTest graph 用例后 MC API 测试共 7 个。
+- 第八轮：接入厂商 `MC_API_Test` 的 `runtimeApi` 全量套件（145 源文件 / 127 可执行，mxcc 编译 + `LD_PRELOAD` model 执行）。补齐 `mcStreamAddCallback`、`mcOccupancy*`、`mcLaunchCooperativeKernel`、`mcFuncSet*`、`mcEventQuery`、`mcDeviceGetTotalMem/ComputeCapability/DeviceGet`、`mcGetDeviceFlags`、`mcMallocArray/3DArray/mcFreeArray/mcMemcpyToArray/2DToArray`、`mcIpcOpenMemHandle`（返回 NotSupported）、`mcStreamCreateWithPriority/GetPriority/GetFlags`、managed var/error wrapper 等 API，并加固镜像 extent 解析。结果：57 PASS / 70 FAIL（11 timeout）/ 12 上游编译失败；失败集中于异步时序、cooperative grid sync、managed 主机访问、多线程并发、IPC/多设备等模型限制（脚本 `scripts/run_mc_api_test_suite.sh`）。
 - 仍未完成：managed memory 主机侧直接解引用、graph/IPC/host-register/2D-3D memcpy/event 等 API、private segment 基址、`queue_ptr`/`private_segment_buffer` 等 setup 位、ADD_CO/ADDC 的 CMSK carry、16-bit `_hi/_lo` 选择（目前仅覆盖 ADD_U16 清零惯用式）、MACA cycle backend、05-15 的 demo 接线、trace 原生事件。
 
 ## 2. 当前架构事实
@@ -292,6 +293,7 @@ MacaDeviceImageLoaderTest + MacaRuntimeTest: 14/14 PASS
 xcore focused tests (loader/runtime/decode/execution/operand/examples): 29/29 PASS
 model-backed MC API tests (ctest -R mc_api): 7/7 PASS (memory, moduleload, device, fatbin module, implicit vectoradd, streams, graph)
 upstream mcruntime runtime_api matrix: 28 PASS / 16 UNSUPPORTED / 5 upstream build failures / 0 regression
+vendor MC_API_Test runtimeApi: 57 PASS / 70 FAIL (11 timeouts) / 12 upstream build failures
 examples 01-04 run.sh + mxcc pipeline: PASS
 full gpu_model_tests: 988 tests / 147 suites, 980 PASSED, 8 SKIPPED, 0 FAILED
 ```
