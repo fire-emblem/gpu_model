@@ -1,6 +1,12 @@
 # Examples
 
-面向用户的可执行 HIP kernel 例子，按难度编号组织。
+面向用户的可执行 kernel 例子，按难度编号组织。
+
+`01-04` 同时包含 HIP 路径和 xcore1000/mxcc 路径：有 `hipcc` 时默认走原 HIP
+runtime；在 xcore-only 环境或设置 `GPU_MODEL_EXAMPLE_BACKEND=xcore` 时，
+`run.sh` 会自动改用 `examples/common/run_xcore_case.sh`，通过 `mxcc` 编译、
+在 C500 上运行校验，再提取 device `.text` 交给功能模型执行。没有 mxcc/C500
+时回退到已提交的 `.text` fixture。
 
 ## 执行模式
 
@@ -45,6 +51,19 @@
 | 20 | [hardware-arch-exploration](./20-hardware-architecture-exploration) | 硬件架构探索：AP/SMEM/DRAM 扫参 (pure C++) | 只跑 `cycle` |
 | 21 | [compiler-optimization](./21-compiler-optimization) | 编译器优化：waitcnt/FMA/loop-unroll (pure C++) | 只跑 `cycle` |
 | 22 | [wave32-vs-wave64](./22-wave32-vs-wave64) | Wave32 vs Wave64 occupancy 对比 (pure C++) | wave 大小对编译程序的优化效果评估 |
+| 23 | [saxpy](./23-saxpy) | xcore1000 mxcc runtime 追加例子 | 真实 mxcc 编译 + C500 执行校验 |
+
+## xcore1000 mxcc runtime pipeline
+
+`examples/common/run_xcore_pipeline.sh` 会编译并运行 01-04 与 23 的 mxcc 程序，
+再提取 01-04 的 device `.text` 交给功能模型：
+
+```bash
+./examples/common/run_xcore_pipeline.sh
+```
+
+需要 `mxcc`、`mxobjdump-open`、`llvm-objcopy`、`llvm-nm`、`MACA_PATH` 和
+`CUDA_PATH`。产物写入 `examples/results/xcore-mxcc/`（已在 gitignore 中）。
 
 ## 阅读顺序
 
@@ -58,6 +77,7 @@
 8. **17-18**: Cycle 正确性验证 + 性能反模式检测
 9. **19-21**: 算子优化 / 硬件架构探索 / 编译器优化 — GPU model 价值演示
 10. **22**: Wave32 vs Wave64 对比 — 架构设计决策依据
+11. **23**: saxpy — mxcc/C500 追加 runtime 例子
 
 ## 成功标准
 

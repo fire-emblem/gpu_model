@@ -71,7 +71,7 @@ bool RunVecadd() {
 
   const Machine machine;
   const auto result = machine.Run(
-      LoadText("01-vecadd/vecadd.text"),
+      LoadText("01-vecadd-basic/vecadd.text"),
       LaunchConfig{.grid_dim_x = 1, .block_dim_x = kBlockSize},
       KernelAddresses{.dispatch = buffers.dispatch, .kernarg = buffers.kernarg},
       memory);

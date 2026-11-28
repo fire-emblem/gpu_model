@@ -44,7 +44,7 @@ LaunchBuffers MakeLaunchBuffers(uint32_t block_size,
 }
 
 TEST(XcoreExampleKernelsTest, FmaLoopProducesExpectedValues) {
-  const auto text = LoadExampleText("examples/xcore/02-fma-loop/fma_loop.text");
+  const auto text = LoadExampleText("examples/02-fma-loop/fma_loop.text");
   ASSERT_EQ(text.size(), 256u);
   constexpr uint32_t kBlockSize = 64;
   constexpr uint32_t kElementCount = 64;
@@ -74,7 +74,7 @@ TEST(XcoreExampleKernelsTest, FmaLoopProducesExpectedValues) {
 
 TEST(XcoreExampleKernelsTest, SharedReverseProducesReversedValues) {
   const auto text =
-      LoadExampleText("examples/xcore/03-shared-reverse/shared_reverse.text");
+      LoadExampleText("examples/03-shared-reverse/shared_reverse.text");
   ASSERT_EQ(text.size(), 512u);
   constexpr uint32_t kBlockSize = 64;
   constexpr uint32_t kElementCount = 64;
@@ -111,7 +111,7 @@ TEST(XcoreExampleKernelsTest, SharedReverseProducesReversedValues) {
 
 TEST(XcoreExampleKernelsTest, AtomicReductionSumsAllValues) {
   const auto text =
-      LoadExampleText("examples/xcore/04-atomic-reduction/atomic_reduction.text");
+      LoadExampleText("examples/04-atomic-reduction/atomic_reduction.text");
   ASSERT_EQ(text.size(), 256u);
   constexpr uint32_t kBlockSize = 64;
   constexpr uint32_t kElementCount = 64;

@@ -94,7 +94,7 @@
 ./build-ninja/tests/gpu_model_tests --gtest_filter='XcoreDecodeCoverageTest.*:XcoreExecutionCoverageTest.*:XcoreOperandCoverageTest.*:XcoreVecaddTest.*:XcoreExampleKernelsTest.*:XcoreGenericExecutionTest.*'
 
 # mxcc 编译 + C500 runtime + 提取 device .text + 功能模型执行
-./examples/xcore/mxcc/run_pipeline.sh
+./examples/common/run_xcore_pipeline.sh
 ```
 
 **运行命令：**

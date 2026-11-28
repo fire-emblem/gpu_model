@@ -5,6 +5,10 @@ CASE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$CASE_DIR/../.." && pwd)"
 source "$ROOT/examples/common.sh"
 
+if [[ "${GPU_MODEL_EXAMPLE_BACKEND:-}" == "xcore" ]] || ! command -v hipcc >/dev/null 2>&1; then
+  exec "$ROOT/examples/common/run_xcore_case.sh" vecadd "$CASE_DIR"
+fi
+
 BUILD_DIR="$(gpu_model_detect_build_dir "$ROOT")"
 OUT_DIR="$(gpu_model_detect_results_dir "$ROOT" "$CASE_DIR")"
 mkdir -p "$OUT_DIR"
