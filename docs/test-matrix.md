@@ -1,7 +1,9 @@
 # 测试矩阵
 
-本文档按 MACA/xcore 后端整理当前测试覆盖。仓库为 MACA-only（W7 已删除
-GCN/AMD/HIP 源码、测试与示例）；所有命令使用 `dev-fast` preset 的 `build-ninja/`。
+本文档按 MACA/xcore 后端整理当前测试覆盖。仓库为 MACA-only：旧后端的 runtime
+兼容层、ISA 解码/loader、functional/cycle/encoded 引擎、相关测试与示例均已在
+W7 删除，本文不再为它们提供过滤命令。所有命令使用 `dev-fast` preset 的
+`build-ninja/`。
 
 ## 1. xcore1000 ISA 解码与执行（gtest）
 
@@ -59,13 +61,47 @@ GCN/AMD/HIP 源码、测试与示例）；所有命令使用 `dev-fast` preset �
 ctest --test-dir build-ninja -R mc_api --output-on-failure
 ```
 
-## 5. 外部矩阵（需要 MACA 工具链）
+## 5. 外部 CTS / MC_API_Test 矩阵（需要 MACA 工具链）
 
-- `scripts/run_upstream_mc_api_tests.sh`：上游 mcruntime `runtime_api` 矩阵（mxcc + model shim）。
-- `scripts/run_mc_api_test_suite.sh`：vendor `MC_API_Test` `runtimeApi` 树。
-- CTS smoke（`/tmp/mc_api_test`，逐用例）：当前 **20/26** 通过；剩余为已登记模型缺口
-  （private memory、设备端动态并行、hostcall、managed/SVM 指针追踪、`math_func` 的
-  remquof 精度与测试自身空指针诊断崩溃）。
+外部矩阵都用 `mxcc` 编译上游源码，并以 `libgpu_model_mc_runtime.so` model shim
+预载执行；不纳入日常 push gate，按需运行。
+
+### 5.1 上游 mcruntime runtime_api 全量
+
+`scripts/run_upstream_mc_api_tests.sh` 编译并执行默认位于
+`/data/cjxu/mcruntime/tests/runtime_api` 的全部 49 个测试。
+
+**最近基线：28 PASS / 16 UNSUPPORTED / 5 BUILD_FAIL（上游源码问题）/ 0 regression。**
+
+- PASS：device/device_memory、moduleload、vectoradd（普通与 async）、streams、memory 的
+  malloc/memcpy/memset/2D/3D/param2D/host-register/pointer-attributes，以及 graph 的
+  vectorAdd/manual/capture/HtoDAsync
+- UNSUPPORTED：conditional graph、device-global 重定位、managed memory 主机侧解引用、
+  设备侧 malloc/private memory、3D host memset、双设备 DtoD、`mcMemMapIova`、
+  `testMemsetKernel` 循环形态、IPC、mcrtc JIT
+- BUILD_FAIL：上游源码自身编译错误
+
+```bash
+MACA_PATH=... ./scripts/run_upstream_mc_api_tests.sh [/path/to/tests/runtime_api]
+```
+
+### 5.2 厂商 MC_API_Test runtimeApi
+
+`scripts/run_mc_api_test_suite.sh` 编译并执行默认位于
+`/data/cjxu/MC_API_Test/runtime_api/src/runtimeApi` 的 12 个目录（145 个源文件、
+127 个可执行），以 `scripts/mc_api_test_expected_pass.txt` 作为回归门槛。
+
+**最近基线：57 PASS / 70 FAIL（其中 11 timeout）/ 12 BUILD_FAIL（上游源码自身编译错误）/ 0 regression。**
+
+```bash
+MACA_PATH=... ./scripts/run_mc_api_test_suite.sh [/path/to/MC_API_Test]
+```
+
+### 5.3 CTS smoke
+
+CTS smoke（`/tmp/mc_api_test`，逐用例）：当前 **20/26** 通过；剩余为已登记模型缺口
+（private memory、设备端动态并行、hostcall、managed/SVM 指针追踪、`math_func` 的
+remquof 精度与测试自身空指针诊断崩溃）。
 
 ## 6. 示例与门禁
 
