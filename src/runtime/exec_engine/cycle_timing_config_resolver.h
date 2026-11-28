@@ -23,6 +23,7 @@ struct CycleTimingConfigOverrides {
   std::optional<uint64_t> warp_switch_cycles;
   std::optional<uint64_t> arg_load_cycles;
   std::optional<IssueCycleClassOverridesSpec> issue_cycle_class_overrides;
+  std::optional<IssueCycleLatencyOverridesSpec> issue_cycle_latency_overrides;
   std::optional<IssueCycleOpOverridesSpec> issue_cycle_op_overrides;
   std::optional<ArchitecturalIssueLimits> issue_limits;
   std::optional<ArchitecturalIssuePolicy> issue_policy;

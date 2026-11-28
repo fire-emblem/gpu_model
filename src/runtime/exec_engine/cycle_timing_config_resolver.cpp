@@ -67,6 +67,9 @@ CycleTimingConfig ResolveCycleTimingConfigWithOverrides(
   if (overrides.issue_cycle_class_overrides.has_value()) {
     config.issue_cycle_class_overrides = *overrides.issue_cycle_class_overrides;
   }
+  if (overrides.issue_cycle_latency_overrides.has_value()) {
+    config.issue_cycle_latency_overrides = *overrides.issue_cycle_latency_overrides;
+  }
   if (overrides.issue_cycle_op_overrides.has_value()) {
     config.issue_cycle_op_overrides = *overrides.issue_cycle_op_overrides;
   }

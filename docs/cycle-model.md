@@ -39,9 +39,12 @@
   （branch/scalar/vector ALU/vector memory/shared/special）。
 - **依赖记分牌**：每 wave 维护标量/向量寄存器可读 cycle；源操作数未就绪时该 wave
   阻塞，目的寄存器在 `issue + result_latency` 后可读。默认参数下行为与旧实现一致。
-- **分类时延**：scalar/vector ALU、LDU、BSM、GVM 按类设置 issue 间隔与结果延迟；
+- **分类时延**：scalar/vector ALU、LDU、BSM、GVM 按类分别设置 **issue 间隔** 与
+  **结果延迟**（依赖操作数可读时间），默认值取自 2026-11-29 C500 实测（第 7 节）；
   GVM/BSM/LDU 仍按类进入 `gvmcnt/bsmcnt/slcnt` 队列，`ARRIVE` 等待队列。
-- **barrier**：全部未退出 wave 到达后，按 `max(ready)+barrier_cycles` 释放。
+- **barrier**：全部未退出 wave 到达后，按 `max(ready)+barrier_cycles` 释放；
+  `barrier_cycles` 默认 140，与 barrier 指令自身 4 拍 special issue 合计约 144 拍
+  （实测单 wave 单次 barrier 成本）。
 - **功能等价**：functional 与 cycle 走同一 `ExecuteInstruction`，结果逐位一致
   （`CycleTimingTest.FunctionalAndCycleResultsMatch`）。
 
@@ -57,20 +60,20 @@ W7 删除的 GCN 模型包含完整调度器（`cycle_exec_engine`、resident sl
 
 | 参数/机制 | GCN 来源语义 | xcore 适用性 | 动作 |
 |---|---|---|---|
-| `default_issue_cycles = 4`、4-cycle issue quantum | GCN VALU 以 SIMD16 执行 wave64，约 4 拍/条 | **未确认**；xcore 发射/执行单元与 MACA 编译器 macro-op 不同 | 用 `dependent_chain`/`independent_chains` 在 C500 上实测；校准前默认 1 |
+| `default_issue_cycles = 4`、4-cycle issue quantum | GCN VALU 以 SIMD16 执行 wave64，约 4 拍/条 | **部分成立**：C500 实测标量约 4 拍/条、向量 FMKA 约 8 拍/条；4 拍不是统一 quantum | 已按实测改为 scalar 4 / vector 8（第 7 节）；branch/special 暂估 4 |
 | `scalar_alu/vector_alu/memory/branch/sync_wait/mask` 分类覆盖 | GCN semantic families | 类别结构可沿用，但需按 xcore opcode class/encoding 重新映射（已实现 6 类） | 保留机制，重订参数 |
 | `IssueCycleOpOverridesSpec`（`s_waitcnt`、`buffer_load_dword`、`ds_read_b32`…） | GCN mnemonic | **不适用**，xcore ISA mnemonic 不同 | 替换为 xcore mnemonic/opcode 覆盖或删除 |
 | `wave_generation_cycles=128`、`wave_dispatch_cycles=256`、`wave_launch_cycles`、`arg_load_cycles=4` | GCN 前端生成/派发/启动阶段 | xcore 前端阶段与开销未知；当前引擎未消费 | 用空 kernel/多 wave 实测；校准前不引入默认成本 |
 | `warp_switch_cycles = 1` | GCN scheduler 切换代价 | xcore 调度器行为未知 | 实测后启用 |
 | `issue_limits`/`group_limits`/`type_to_group`（7 类，limit=1） | GCN 调度端口/组仲裁 | xcore 的 PEU issue port/吞吐需重新映射 | 保留抽象；按 xcore PEU 能力校准（当前默认 1/类/拍） |
-| `max_resident_waves_per_peu=8`、`max_issuable_waves_per_peu=4` | GCN CU/SIMD 资源 | xcore 文档为 8 resident / 4 issuable 每 PEU，但需实测确认 | 作为 AP/PEU 调度输入，校准后确认 |
+| `max_resident_waves_per_peu=8`、`max_issuable_waves_per_peu=4` | GCN CU/SIMD 资源 | C500 实测：前 4 wave 各占一个 PEU 时无慢化；第 5-8 wave 共享 PEU 后约 1.5-1.7x；第 9-12 wave 延后 ~0.4-0.6k 启动、约 1.8-2.3x；第 13+ wave 等首波退出（~6k）后才启动 | 拓扑调度需按“4 PEU × 多 wave 共享 + 启动流水线”重建；数值见第 7 节 |
 | `resident_block_limit_per_ap=2`、`barrier_slots_per_ap=16`、shared 64KB/AP | GCN CU 资源 | xcore C500 拓扑（104 AP、4 PEU/AP）与资源需按硬件手册/实测核对 | 纳入 AP 调度与 occupancy 模型 |
-| Cache：`l1_hit=8`、`l2_hit=20`、`dram=40`、64B line、64/256 line 容量 | GCN 存储层次 | C500 为 HBM2e + 独立 L2/L1；具体延迟/带宽/line 行为不同 | 实测 L1/L2/HBM 延迟、带宽、coalescing；替换参数并实现分层 |
-| `SharedBankModelSpec` 32 bank × 4B、dual-pump TODO | GCN LDS | xcore BSM bank 数、位宽、双泵行为未知；当前模型未启用 | 实测 bank conflict/吞吐后再启用 |
+| Cache：`l1_hit=8`、`l2_hit=20`、`dram=40`、64B line、64/256 line 容量 | GCN 存储层次 | C500 实测**依赖 GVM load 延迟在 1MB/4MB/256MB working set 上均为 ~390 拍**，当前测量无法区分 L1/L2/HBM | 已将 GVM 结果延迟设为 390（flat load-to-use）；分层/带宽/coalescing 待后续微基准 |
+| `SharedBankModelSpec` 32 bank × 4B、dual-pump TODO | GCN LDS | C500 实测 BSM 依赖延迟 ~72 拍、8 独立 load 的边际 issue ~27.5 拍/条；bank 几何仍未测 | 已设 BSM latency 72 / issue 28；bank conflict 模型仍关闭，待测后启用 |
 | AP/PEU resident slot、issue bundle、per-wave `next_issue_cycle`/`switch_ready_cycle` | GCN 调度器通用机制（非 GCN 独有） | 结构上适用于 xcore，但需按 104 AP × 4 PEU × 8 wave slot 重写 | **复用设计（历史实现可参考 `9054d5d^`），重建到 xcore 引擎** |
 | 块串行、无 AP 并行 | W7 后的简化 | 与 xcore 拓扑不符，丢失 AP 级并行 | 重做为 AP/PEU 感知调度 |
 | `gvmcnt/bsmcnt/slcnt` + ARRIVE | xcore 自有异步计数 | xcore 专有，必须保留 | 已适配；延迟参数待校准 |
-| barrier 释放成本 `barrier_cycles=1` | GCN 估计 | xcore barrier 延迟未知 | 实测 |
+| barrier 释放成本 `barrier_cycles=1` | GCN 估计 | C500 实测单 wave 单次 ~144 拍（含 barrier 指令 issue），并随 wave 数增长 ~4 拍/wave | 已设 140（+ special issue 4） |
 | ProgramCycleStats issue-slot 统计/timeline | GCN 统计层 | 机制通用 | 重建 issue slot 容量/利用率与 stall 归因 |
 
 **结论**：历史模型提供了可复用的**结构蓝图**（AP/PEU resident 调度、issue bundle、
@@ -130,13 +133,78 @@ per-wave issue state、统计/timeline），但其**参数值和若干语义是 
 
 ## 6. 当前状态与下一步
 
-- 已完成：分类 issue/结果延迟、寄存器依赖记分牌、每类发射上限、issue width
-  配置化、cycle 回归测试（`CycleTimingTest`）。
+- 已完成：分类 issue/结果延迟（分离 issue 间隔与结果延迟）、寄存器依赖记分牌、
+  每类发射上限、issue width 配置化、cycle 回归测试（`CycleTimingTest`）；
+  C500 clock64 校准（第 7 节）与可复现基准（`tools/cycle_calibration/`）。
 - 下一步（按优先级）：
-  1. AP/PEU 拓扑调度（历史设计复用）；
-  2. C500 上跑 5.1 的 FMKA/independent/空 kernel 基准，确认 4-cycle quantum、
-     issue width、wave/block 启动成本；
-  3. 存储层次（LDS bank / GVM coalescing / L1-L2-HBM）；
-  4. 与 `cycle-trace-ng` 的逐指令对齐与参数固化。
+  1. AP/PEU 拓扑调度：按实测的 4 波并行、2+ wave/PEU 共享、~0.4-0.6k/6k 启动
+     分组重建 resident/issuable 调度；
+  2. 波前/发射流水线（wave generation/dispatch/launch）与 block launch 成本；
+  3. 存储层次：LDS bank conflict、GVM coalescing/带宽、区分 L1/L2/DRAM（当前只有
+     flat ~390 拍）；
+  4. 与 `cycle-trace-ng` 的逐指令对齐（需匹配驱动版本的 tracer；当前 3.7.0 tracer
+     与 3.8.23 驱动只能取 wave token，见第 7.4 节）。
+
+## 7. C500 实测校准（2026-11-29）
+
+环境：MetaX C500（xcore1000）、物理 GPU 0；driver 3.8.23；
+MACA 3.0.1465.20261104；mxcc 20261104；64-thread wave；104 blocks（每 AP 一块）；
+`clock64()` 粒度 4 拍。原始 CSV 与复现脚本：
+`tools/cycle_calibration/`（`run_calibration.sh` + `results/2026-11-29-c500-gpu0/`）。
+
+### 7.1 实测值
+
+| 项目 | 实测 | 说明/推导 |
+|---|---|---|
+| 向量 ALU 依赖延迟 | **36 拍/指令** | `dep` 8..256 迭代斜率 36.0/36.25/35.88/36.0/36.03 |
+| 向量 ALU issue 间隔 | **8 拍/指令** | `ind` 1/2/4/8/16 链 @64 迭代 = 2304/2832/3856/5904/10000；每增一链每迭代 +8.0 |
+| 标量 ALU 依赖延迟 | **~20 拍/指令（估计）** | `scalar` 每迭代 `smul`+`sadd` 依赖对 = 40 拍 |
+| 标量 issue 成本 | **~4 拍/指令** | `mix`：8 FMKA + NS 标量链；每增 2 条标量链每迭代 +~640/64≈4/op |
+| BSM/LDS 依赖延迟 | **72.6 拍/load** | `ldsb` 64 rounds、len 16..4096 均为 4648 拍 |
+| BSM/LDS issue 间隔 | **27.5 拍/load** | `ldstp` 每 8 条独立 load 边际 220 拍 |
+| GVM 依赖延迟 | **~390 拍/load** | `gvmd` 1MB/4MB/256MB 分别 ~404/395/384 拍/load |
+| GVM 独立 load 吞吐 | ~90-125 拍/load | `gvmtp` 8 outstanding；含地址运算，模式相关 |
+| barrier（1 wave） | **144 拍/次** | `barrier` 64 reps：(9248-32)/64 = 144 |
+| barrier 随 wave 数 | **144 + 4×(waves-1)** | 2/4/8 waves：148/156/172 |
+| 1-4 waves（每 PEU 1 个） | **无慢化** | `waves` 64..1024 threads，wave 0-3 均 5904 @64 迭代 |
+| 2 waves/PEU | **1.5-1.7x** | 第 5-8 wave：block 0 9860-9868，跨块最小 9024-9068 |
+| 3 waves/PEU | **~1.8-2.3x** | 第 9-12 wave：block 0 13460-13500，跨块最小 10460-11212；启动延后 ~577 |
+| 4th wave/PEU | 等首波退出 | 第 13-16 wave 启动偏移 ~5800-6134，dur ~9300-12532 |
+| launch | 空 kernel dur=4 拍 | 但跨 AP 的 entry clock 相差 ~1.8M 拍 → **各 AP 时钟域不同，绝对时间戳不可跨 AP 比较** |
+
+> `clock64` 读对本身 = 4 拍，所有数值为 4 的倍数；表中取跨 block 的最小/中位数。
+
+### 7.2 模型映射（本次变更）
+
+- `CycleTiming` 默认值 / `configs/gpu_arch/xcore1000.json`：
+  vector issue 8 + latency 36；scalar issue 4 + latency 20（估计）；BSM issue 28 +
+  latency 72；GVM latency 390（flat load-to-use）；LDU latency 30（估计）；barrier 140
+  （+ special issue 4 = 144）；branch/special issue 4。
+- `ExecEngine` 的 cycle 配置改为使用 `GpuArchSpec::scalar_load_latency` /
+  `shared_load_latency` 与 `cache_model.dram_latency`；旧值（l1_hit=8 等）不再作为
+  依赖延迟来源。
+- 模型与实测对比：
+  - `dependent_chain` 64 threads / 64 iters：模型 2882 拍，斜率 36.0/迭代（实测
+    斜率精确一致；差值为未建模的 launch/prologue 偏移）；
+  - `independent_chains` 256 threads / 32 iters：模型 3104 拍 vs 实测 2960 拍
+    （+4.9%）。
+
+### 7.3 仍未建模（对应第 4 节）
+
+- 多 wave/PEU 的 issue 带宽共享与 oldest-wave 优先（实测老 wave 不慢化、新 wave
+  1.5-2.3x；当前引擎按 wave 独立推进）；
+- wave 启动流水线（第 9-12 wave ~0.4-0.6k 延后、第 13+ wave ~6k 等待）；
+- WAR/读完成停顿（`mov r9` 复用导致 8-FMKA 循环 92 vs 68 拍/迭代的差异）；
+- L1/L2/DRAM 分层（当前 GVM 延迟 flat ~390 拍）、coalescing、bank conflict；
+- warp switch、block launch gap。
+
+### 7.4 采集限制：cycle-trace-ng 指令 token
+
+本轮无法取得指令级 trace：机器上安装的 tracer 为 **3.7.0**（`/opt/maca-3.7.0`，
+2026-04），运行驱动为 **3.8.23 / MACA 20261104**。默认采集只有
+`MISC_WAVE_START/END`；即使显式传 `--token-msk inst_type`，JSON 中也没有任何
+instruction 事件（wave token 正常）。已知成功采集（2026-09）使用匹配的
+tracer/driver 组合。因此本阶段以 `clock64()` 端到端测量为准；待有匹配版本的
+`cycle-trace-ng` 后，再按 5.2 流程做逐指令对齐。
 
 *最后更新: 2026-11-29*

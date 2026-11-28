@@ -46,6 +46,9 @@ class ExecEngine {
                               uint64_t warp_switch_cycles,
                               uint64_t arg_load_cycles);
   void SetIssueCycleClassOverrides(const IssueCycleClassOverridesSpec& overrides);
+  /// Per-class result latencies (cycles from issue to operand-readable).
+  void SetIssueCycleLatencyOverrides(
+      const IssueCycleLatencyOverridesSpec& overrides);
   void SetIssueCycleOpOverrides(const IssueCycleOpOverridesSpec& overrides);
   void SetCycleIssueLimits(const ArchitecturalIssueLimits& limits);
   void SetCycleIssuePolicy(const ArchitecturalIssuePolicy& policy);

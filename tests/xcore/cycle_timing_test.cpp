@@ -44,16 +44,35 @@ KernelRun RunChainKernel(ExecEngine& engine, const char* fixture,
   return KernelRun{result.total_cycles, host};
 }
 
-TEST(CycleTimingTest, DependentChainScalesWithIssueInterval) {
+TEST(CycleTimingTest, DependentChainScalesWithResultLatency) {
   ExecEngine engine;
   engine.SetIssueCycleClassOverrides(
       IssueCycleClassOverridesSpec{.vector_alu = 1});
+  engine.SetIssueCycleLatencyOverrides(
+      IssueCycleLatencyOverridesSpec{.vector_alu = 1});
   const KernelRun fast = RunChainKernel(engine, "dependent_chain.device.elf",
                                         64, 64, ExecutionMode::Cycle);
-  engine.SetIssueCycleClassOverrides(
-      IssueCycleClassOverridesSpec{.vector_alu = 8});
+  engine.SetIssueCycleLatencyOverrides(
+      IssueCycleLatencyOverridesSpec{.vector_alu = 8});
   const KernelRun slow = RunChainKernel(engine, "dependent_chain.device.elf",
                                         64, 64, ExecutionMode::Cycle);
+  EXPECT_GT(fast.cycles, 0u);
+  EXPECT_GT(slow.cycles, fast.cycles);
+  EXPECT_EQ(fast.output, slow.output);
+}
+
+TEST(CycleTimingTest, IssueCadenceScalesIndependentWaves) {
+  ExecEngine engine;
+  engine.SetIssueCycleLatencyOverrides(
+      IssueCycleLatencyOverridesSpec{.vector_alu = 1});
+  engine.SetIssueCycleClassOverrides(
+      IssueCycleClassOverridesSpec{.vector_alu = 1});
+  const KernelRun fast = RunChainKernel(
+      engine, "independent_chains.device.elf", 256, 32, ExecutionMode::Cycle);
+  engine.SetIssueCycleClassOverrides(
+      IssueCycleClassOverridesSpec{.vector_alu = 8});
+  const KernelRun slow = RunChainKernel(
+      engine, "independent_chains.device.elf", 256, 32, ExecutionMode::Cycle);
   EXPECT_GT(fast.cycles, 0u);
   EXPECT_GT(slow.cycles, fast.cycles);
   EXPECT_EQ(fast.output, slow.output);
@@ -63,6 +82,8 @@ TEST(CycleTimingTest, IssueWidthExploitsIndependentWaves) {
   ExecEngine engine;
   engine.SetIssueCycleClassOverrides(
       IssueCycleClassOverridesSpec{.vector_alu = 1});
+  engine.SetIssueCycleLatencyOverrides(
+      IssueCycleLatencyOverridesSpec{.vector_alu = 1});
   // One issue slot per class would serialize the four independent waves; the
   // per-class limit represents the PEU's VALU issue capacity.
   engine.SetCycleIssueLimits(ArchitecturalIssueLimits{.vector_alu = 4});

@@ -40,6 +40,10 @@ class ExecEngineImpl {
                               uint64_t warp_switch_cycles,
                               uint64_t arg_load_cycles);
   void SetIssueCycleClassOverrides(const IssueCycleClassOverridesSpec& overrides);
+  void SetIssueCycleLatencyOverrides(
+      const IssueCycleLatencyOverridesSpec& overrides) {
+    cycle_timing_overrides_.issue_cycle_latency_overrides = overrides;
+  }
   void SetIssueCycleOpOverrides(const IssueCycleOpOverridesSpec& overrides);
   void SetCycleIssueLimits(const ArchitecturalIssueLimits& limits) {
     cycle_timing_overrides_.issue_limits = limits;
@@ -210,22 +214,32 @@ LaunchResult ExecEngineImpl::LaunchMacaKernel(const MacaLaunchRequest& request) 
       const CycleTimingConfig timing = ResolveCycleTimingConfig(*spec);
       const IssueCycleClassOverridesSpec& classes =
           timing.issue_cycle_class_overrides;
+      const IssueCycleLatencyOverridesSpec& latencies =
+          timing.issue_cycle_latency_overrides;
       configured.cycle.global_memory_latency = timing.cache_model.dram_latency;
-      configured.cycle.scalar_load_latency = timing.cache_model.l1_hit_latency;
-      configured.cycle.shared_memory_latency = timing.cache_model.l1_hit_latency;
-      configured.cycle.barrier_cycles = 1;
+      configured.cycle.scalar_load_latency = spec->scalar_load_latency;
+      configured.cycle.shared_memory_latency = spec->shared_load_latency;
       configured.cycle.block_launch_cycles =
           timing.launch_timing.block_launch_cycles;
       configured.cycle.issue_width = timing.issue_width;
       configured.cycle.scalar_alu_issue_cycles =
-          classes.scalar_alu.value_or(1);
+          classes.scalar_alu.value_or(4);
       configured.cycle.vector_alu_issue_cycles =
-          classes.vector_alu.value_or(1);
+          classes.vector_alu.value_or(8);
       configured.cycle.scalar_memory_issue_cycles =
-          classes.scalar_memory.value_or(1);
+          classes.scalar_memory.value_or(8);
       configured.cycle.vector_memory_issue_cycles =
-          classes.vector_memory.value_or(1);
-      configured.cycle.branch_issue_cycles = classes.branch.value_or(1);
+          classes.vector_memory.value_or(8);
+      configured.cycle.local_data_share_issue_cycles =
+          classes.local_data_share.value_or(28);
+      configured.cycle.branch_issue_cycles = classes.branch.value_or(4);
+      configured.cycle.special_issue_cycles = classes.special.value_or(4);
+      configured.cycle.scalar_alu_result_latency =
+          latencies.scalar_alu.value_or(20);
+      configured.cycle.vector_alu_result_latency =
+          latencies.vector_alu.value_or(36);
+      configured.cycle.branch_result_latency = latencies.branch.value_or(0);
+      configured.cycle.special_result_latency = latencies.special.value_or(1);
       configured.cycle.issue_limits = xcore::CycleIssueLimits{
           .branch = timing.issue_limits.branch,
           .scalar = timing.issue_limits.scalar_alu_or_memory,
@@ -321,6 +335,11 @@ void ExecEngine::SetLaunchTimingProfile(uint64_t kernel_launch_gap_cycles,
 
 void ExecEngine::SetIssueCycleClassOverrides(const IssueCycleClassOverridesSpec& overrides) {
   impl_->SetIssueCycleClassOverrides(overrides);
+}
+
+void ExecEngine::SetIssueCycleLatencyOverrides(
+    const IssueCycleLatencyOverridesSpec& overrides) {
+  impl_->SetIssueCycleLatencyOverrides(overrides);
 }
 
 void ExecEngine::SetIssueCycleOpOverrides(const IssueCycleOpOverridesSpec& overrides) {

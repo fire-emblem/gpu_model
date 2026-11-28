@@ -53,9 +53,19 @@ struct IssueCycleClassOverridesSpec {
   std::optional<uint64_t> vector_alu;
   std::optional<uint64_t> scalar_memory;
   std::optional<uint64_t> vector_memory;
+  std::optional<uint64_t> local_data_share;
   std::optional<uint64_t> branch;
+  std::optional<uint64_t> special;
   std::optional<uint64_t> sync_wait;
   std::optional<uint64_t> mask;
+};
+
+/// Optional per-class result-latency overrides for cycle mode.
+struct IssueCycleLatencyOverridesSpec {
+  std::optional<uint64_t> scalar_alu;
+  std::optional<uint64_t> vector_alu;
+  std::optional<uint64_t> branch;
+  std::optional<uint64_t> special;
 };
 
 struct IssueCycleOpOverridesSpec {

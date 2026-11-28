@@ -1,0 +1,73 @@
+# C500 cycle-model calibration harness
+
+`clock64()` microbenchmarks used to calibrate the xcore cycle model
+(`docs/cycle-model.md`). The harness answers, for one wave on one PEU:
+
+- dependent vector/scalar ALU latency,
+- per-wave issue cadence (vector/scalar/BSM),
+- shared-memory and global-memory dependent load latency,
+- barrier rendezvous cost and multi-wave behaviour.
+
+## Requirements
+
+- MetaX C500 (xcore1000) and the MACA toolchain (`mxcc`, `MACA_PATH`,
+  `CUDA_PATH`), same environment as the examples.
+- An **idle** GPU. `MACA_VISIBLE_DEVICES` selects the card; the script passes it
+  through.
+
+## Run
+
+```bash
+source scripts/setup_env.sh            # optional ccache/mold, reports MACA_PATH
+export PATH="$MACA_PATH/mxgpu_llvm/bin:$PATH"
+MACA_VISIBLE_DEVICES=0 ./tools/cycle_calibration/run_calibration.sh 2026-11-29-c500-gpu0
+```
+
+Output: `results/<label>/{dep,ind,waves,scalar,mix,lds,gvm,barrier,launch}.csv`.
+The checked-in `results/2026-11-29-c500-gpu0/` run was collected on GPU 0 with
+driver 3.8.23 / MACA 3.0.1465.20261104; `summary.md` derives the calibrated
+values from those CSVs.
+
+## Modes
+
+| mode | kernels | measures |
+|---|---|---|
+| `dep` | `k_dep` | one-accumulator FMKA chain, 8..256 iterations |
+| `ind` | `k_ind<1..16>` | 1..16 independent FMKA chains (issue cadence) |
+| `waves` | `k_wavestart<8>` | per-wave start offset + duration for 64..1024-thread blocks |
+| `scalar` | `k_scalar` | uniform scalar `s = s*3 + 1` chain |
+| `mix` | `k_mixn<0..8>` | 8 FMKAs + 0/1/2/4/8 scalar chains per iteration |
+| `lds` | `k_lds_bcast`, `k_lds_tp` | broadcast dependent chase; 8 independent loads |
+| `gvm` | `k_gvm_bcast`, `k_gvm_tp` | dependent global chase (1MB/4MB/256MB); 8 independent loads |
+| `barrier` | `k_barrier` | `__syncthreads()` loop, 1..8 waves |
+| `launch` | `k_empty` | per-block entry clock + duration (see clock-domain caveat) |
+
+## Method and caveats
+
+- Every timed region is bracketed by `clock64()`. The read pair itself measures
+  4 ticks, which is the timer granularity; all values are multiples of 4.
+- Kernels launch 104 blocks (one per AP on C500) with 64-thread waves unless
+  stated otherwise. CSV `min/median/max` are over blocks for one launch; each
+  mode repeats the launch and `summary.md` uses the minimum of the medians.
+- **Clock domains are per AP.** Entries in `launch.csv` are only comparable
+  within one AP; cross-block absolute entry clocks differ by ~1.8M ticks on
+  C500. Wave start/duration comparisons in `waves.csv` use block 0 only, whose
+  waves share one AP clock.
+- The dependent-chain slopes include the loop's scalar control where it is on
+  the critical path. `summary.md` separates marginal cadence (slope between
+  accumulator counts) from dependent latency (one-accumulator slope).
+- `mix` codegen matters: the compiler folds the four `s = s*3+1` steps into
+  `s*81 + 40`, and rematerializes vector addends inside the loop for some
+  variants. Check `mxcc -aop -S --device-obj` output before interpreting a
+  single data point.
+- Global-memory dependent latency is flat across 1MB/4MB/256MB (≈390 ticks);
+  the current benchmark cannot distinguish L1/L2/DRAM hits. Treat the value as
+  a flat C500 load-to-use latency, not as a cache hierarchy calibration.
+
+## Trace note
+
+`cycle-trace-ng` instruction tokens could not be collected in this environment:
+the installed tracer is 3.7.0 (`/opt/maca-3.7.0`, Apr 2026) while the driver is
+3.8.23 / MACA 20261104. Wave tokens still arrive, but `--token-msk inst_type`
+produces zero instruction events. `clock64()` end-to-end timing is the
+calibration source until a matching tracer is available.

@@ -213,6 +213,7 @@ InstructionTiming ResolveInstructionTiming(const DecodedInstruction& instruction
       info.opcode_class == XcoreOpcodeClass::Call) {
     result.issue_class = IssueClass::Branch;
     result.issue_cycles = clamp_issue(timing.branch_issue_cycles);
+    result.result_latency = timing.branch_result_latency;
     return result;
   }
   if (info.opcode_class == XcoreOpcodeClass::Special ||
@@ -223,7 +224,7 @@ InstructionTiming ResolveInstructionTiming(const DecodedInstruction& instruction
       info.opcode_class == XcoreOpcodeClass::CacheControl) {
     result.issue_class = IssueClass::Special;
     result.issue_cycles = clamp_issue(timing.special_issue_cycles);
-    result.result_latency = result.issue_cycles;
+    result.result_latency = timing.special_result_latency;
     return result;
   }
   const bool scalar_destination =
@@ -234,7 +235,9 @@ InstructionTiming ResolveInstructionTiming(const DecodedInstruction& instruction
   result.issue_cycles =
       clamp_issue(scalar_destination ? timing.scalar_alu_issue_cycles
                                      : timing.vector_alu_issue_cycles);
-  result.result_latency = result.issue_cycles;
+  result.result_latency = scalar_destination
+                              ? timing.scalar_alu_result_latency
+                              : timing.vector_alu_result_latency;
   return result;
 }
 

@@ -30,7 +30,7 @@
     "enabled": true,
     "l1_hit_latency": 8,
     "l2_hit_latency": 20,
-    "dram_latency": 40,
+    "dram_latency": 390,
     "line_bytes": 64,
     "l1_line_capacity": 64,
     "l2_line_capacity": 256
@@ -79,9 +79,9 @@
     "special": 0
   },
   "latency": {
-    "shared_load_latency": 4,
+    "shared_load_latency": 72,
     "shared_store_latency": 4,
-    "scalar_load_latency": 8,
+    "scalar_load_latency": 30,
     "private_load_latency": 4,
     "private_store_latency": 4
   },

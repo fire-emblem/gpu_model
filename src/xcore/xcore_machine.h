@@ -53,27 +53,42 @@ struct CycleIssueLimits {
 };
 
 /// Cycle-mode timing knobs (model cycles: relative ordering, not wall time).
+///
+/// Defaults marked "measured" come from the C500 (xcore1000) clock64
+/// microbenchmarks documented in docs/cycle-model.md (2026-11-29). They are
+/// single-wave, single-PEU figures; AP/PEU topology effects are not modeled
+/// here yet. Every value is model time, not physical time.
 struct CycleTiming {
-  /// Latency of GVM loads/stores/atomics (LDG/STG/GVM) in model cycles.
-  uint64_t global_memory_latency = 40;
-  /// Latency of scalar/uniform loads (LDU).
-  uint64_t scalar_load_latency = 8;
-  /// Latency of shared-memory operations (BSM).
-  uint64_t shared_memory_latency = 8;
-  /// Extra cycles spent releasing a block-wide barrier.
-  uint64_t barrier_cycles = 1;
+  /// Result latency of dependent GVM loads (LDG/GVM); measured ~390 cycles.
+  uint64_t global_memory_latency = 390;
+  /// Latency of scalar/uniform loads (LDU); estimated, not yet measured.
+  uint64_t scalar_load_latency = 30;
+  /// Result latency of shared-memory loads (BSM); measured ~72 cycles.
+  uint64_t shared_memory_latency = 72;
+  /// Extra cycles spent releasing a block-wide barrier; measured ~140 for one
+  /// resident wave (~+4 per extra wave).
+  uint64_t barrier_cycles = 140;
   /// Gap inserted between consecutively scheduled blocks.
   uint64_t block_launch_cycles = 0;
   /// Instructions issued per block per model cycle.
   uint32_t issue_width = 1;
   /// Minimum gap between two issues by the same wave, by instruction class.
-  uint64_t scalar_alu_issue_cycles = 1;
-  uint64_t vector_alu_issue_cycles = 1;
-  uint64_t scalar_memory_issue_cycles = 1;
-  uint64_t vector_memory_issue_cycles = 1;
-  uint64_t local_data_share_issue_cycles = 1;
-  uint64_t branch_issue_cycles = 1;
-  uint64_t special_issue_cycles = 1;
+  /// Measured marginal issue cadence: vector ALU 8, scalar ALU 4,
+  /// BSM 28; other classes estimated from the same stream.
+  uint64_t scalar_alu_issue_cycles = 4;
+  uint64_t vector_alu_issue_cycles = 8;
+  uint64_t scalar_memory_issue_cycles = 8;
+  uint64_t vector_memory_issue_cycles = 8;
+  uint64_t local_data_share_issue_cycles = 28;
+  uint64_t branch_issue_cycles = 4;
+  uint64_t special_issue_cycles = 4;
+  /// Cycles from issue until an ALU result is readable by a dependent
+  /// instruction. Measured: vector FMKA chain ~36 per dependent step.
+  /// Scalar latency is estimated from the two-op scalar chain (~40 total).
+  uint64_t scalar_alu_result_latency = 20;
+  uint64_t vector_alu_result_latency = 36;
+  uint64_t branch_result_latency = 0;
+  uint64_t special_result_latency = 1;
   /// Per-class issue slots per model cycle.
   CycleIssueLimits issue_limits{};
 };

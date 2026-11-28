@@ -1,0 +1,69 @@
+# C500 clock64 calibration - 2026-11-29
+
+Environment: MetaX C500 (xcore1000), physical GPU 0; driver 3.8.23;
+MACA 3.0.1465.20261104; mxcc 20261104; 64-thread waves; 104 blocks
+(one per AP) unless noted. `clock64()` granularity is 4 ticks.
+
+Raw data: `dep.csv`, `ind.csv`, `waves.csv`, `scalar.csv`, `mix.csv`,
+`lds.csv`, `gvm.csv`, `barrier.csv`, `launch.csv` in this directory.
+Values below are derived from the minimum/median of those runs.
+
+## Issue and ALU latency
+
+| quantity | measured | derivation |
+|---|---|---|
+| vector ALU dependent latency | **36 cycles/instruction** | `dep` 8..256 iters: slopes 36.0, 36.25, 35.88, 36.0, 36.03 |
+| vector ALU issue cadence | **8 cycles/instruction** | `ind`: 2304/2832/3856/5904/10000 for 1/2/4/8/16 chains at 64 iters; marginal 8.0 per accumulator per iteration |
+| scalar ALU dependent latency | **~20 cycles/instruction (estimated)** | `scalar`: 40 cycles/iteration for `smul`+`sadd` dependent pair |
+| scalar issue cost in a vector-bound loop | **~4 cycles/instruction** | `mix`: ns1 4400, ns2 5040, ns4 5936, ns8 7984 at 64 iters; +2 scalar chains ≈ +640 ticks (≈4/op) |
+| loop-control note | — | 8-FMKA loop with rematerialized addends (`mov r9`) costs 92 rather than ~69 ticks/iteration; WAR/read-completion stalls are not modeled |
+
+## Memory
+
+| quantity | measured | derivation |
+|---|---|---|
+| BSM/LDS dependent load latency | **72.6 cycles/load** | `ldsb`: 4648 for 64 rounds, len 16..4096 |
+| BSM/LDS issue cadence | **27.5 cycles/load** | `ldstp`: marginal 220 ticks per 8 independent loads |
+| GVM dependent load latency | **~390 cycles/load** | `gvmd`: 404/395/384 ticks per load at 1MB/4MB/256MB working sets |
+| GVM independent-load throughput | ~90-125 cycles/load | `gvmtp` with 8 outstanding loads; address math included, pattern-dependent |
+
+## Barriers and multi-wave
+
+| quantity | measured | derivation |
+|---|---|---|
+| barrier per rendezvous, 1 wave | **144 cycles** | `barrier` 64 reps: (9248-32)/64 = 144 |
+| barrier cost vs waves | **144 + 4*(waves-1)** | reps=64: 2 waves 148, 4 waves 156, 8 waves 172 |
+| 1-4 waves, one per PEU | **no slowdown** | `waves`: waves 0-3 all 5904 ticks at 64 iters, block 64..1024 |
+| 2 waves/PEU (5th-8th wave) | **1.5-1.7x** | block 0: 9860-9868 vs 5904; min over blocks 9024-9068 |
+| 3 waves/PEU (9th-12th wave) | **~1.8-2.3x** | block 0: 13460-13500; min over blocks 10460-11212; start offset ~580 |
+| 4th wave/PEU (13th-16th) | starts after first waves exit | start offset ~5800-6100, dur ~9300-12500 |
+| 4th wave/PEU start delay | **~400-600 cycles for wave 9+; ~6000 for wave 13+** | `waves.csv` `wavecfg` |
+
+The launch mode confirms per-AP clock domains: empty-kernel durations are 4
+ticks, but block entry clocks differ by ~1.8M ticks across APs, so absolute
+entry times are not comparable across APs.
+
+## Model mapping (this commit)
+
+`xcore::CycleTiming` defaults / `configs/gpu_arch/xcore1000.json`:
+
+| parameter | value | source |
+|---|---|---|
+| vector ALU issue / result latency | 8 / 36 | measured |
+| scalar ALU issue / result latency | 4 / 20 | issue measured; latency estimated |
+| BSM issue / latency | 28 / 72 | measured |
+| GVM result latency | 390 | measured (flat load-to-use) |
+| LDU latency | 30 | estimated |
+| barrier release | 140 (+ special issue 4 = 144) | measured |
+| branch / special issue | 4 / 4 | estimated from the same issue stream |
+
+Model vs measurement on the committed fixtures:
+
+| workload | model cycles | measured ticks | delta |
+|---|---|---|---|
+| `dependent_chain` 64 threads, 64 iters | 2882 (slope 36.0/iter) | ~2490 min (loop-only) | +~390 launch/prologue offset; slope exact |
+| `independent_chains` 256 threads, 32 iters | 3104 | 2960 | +4.9% |
+
+Not modeled yet: multiple waves per PEU sharing issue bandwidth, wave
+start/dispatch pipeline (~400-600 and ~6000 tick groups), WAR/read-completion
+stalls, L1/L2 separation, bank conflicts, warp switching.

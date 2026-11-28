@@ -30,9 +30,9 @@ std::shared_ptr<const GpuArchSpec> MakeXcore1000Spec() {
   s.private_memory_per_wave_bytes = 4096;
   s.shared_memory_per_ap_bytes = 65536;
   s.store_latency_multiplier = 2.0f;
-  s.shared_load_latency = 4;
+  s.shared_load_latency = 72;
   s.shared_store_latency = 4;
-  s.scalar_load_latency = 8;
+  s.scalar_load_latency = 30;
   s.private_load_latency = 4;
   s.private_store_latency = 4;
   s.default_issue_cycles = 4;
@@ -44,7 +44,7 @@ std::shared_ptr<const GpuArchSpec> MakeXcore1000Spec() {
   s.cache_model.enabled = true;
   s.cache_model.l1_hit_latency = 8;
   s.cache_model.l2_hit_latency = 20;
-  s.cache_model.dram_latency = 40;
+  s.cache_model.dram_latency = 390;
   s.cache_model.line_bytes = 64;
   s.cache_model.l1_line_capacity = 64;
   s.cache_model.l2_line_capacity = 256;

@@ -18,6 +18,9 @@ Testing/
 # Pre-built toolchain (conda, mold, MACA)
 tools/*
 !tools/xcore_isa/
+!tools/cycle_calibration/
+!tools/cycle_calibration/results/
+!tools/cycle_calibration/results/**
 .omc/
 anti_pattern_report.txt
 
