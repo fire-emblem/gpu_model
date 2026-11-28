@@ -100,6 +100,17 @@ static ArchConfig ParseJson(const json& root) {
         ValueOr(b, "replay_cycles", uint32_t(1));
   }
 
+  if (root.contains("global_access") && root["global_access"].is_object()) {
+    const auto& ga = root["global_access"];
+    cfg.global_access_enabled = ValueOr(ga, "enabled", false);
+    cfg.global_access_line_bytes =
+        ValueOr(ga, "line_bytes", uint32_t(128));
+    cfg.global_load_base_issue_cycles =
+        ValueOr(ga, "load_base_issue_cycles", uint64_t(41));
+    cfg.global_load_per_line_issue_cycles =
+        ValueOr(ga, "load_per_line_issue_cycles", uint64_t(2));
+  }
+
   if (root.contains("launch_timing") && root["launch_timing"].is_object()) {
     const auto& lt = root["launch_timing"];
     cfg.kernel_launch_gap_cycles =
@@ -233,6 +244,12 @@ std::shared_ptr<const GpuArchSpec> BuildGpuArchSpec(const ArchConfig& cfg) {
   spec->shared_bank_model.bank_width_bytes = cfg.shared_bank_width_bytes;
   spec->shared_bank_model.free_lanes_per_bank = cfg.shared_bank_free_lanes;
   spec->shared_bank_model.replay_cycles = cfg.shared_bank_replay_cycles;
+  spec->global_access_model.enabled = cfg.global_access_enabled;
+  spec->global_access_model.line_bytes = cfg.global_access_line_bytes;
+  spec->global_access_model.load_base_issue_cycles =
+      cfg.global_load_base_issue_cycles;
+  spec->global_access_model.load_per_line_issue_cycles =
+      cfg.global_load_per_line_issue_cycles;
 
   spec->launch_timing.kernel_launch_gap_cycles = cfg.kernel_launch_gap_cycles;
   spec->launch_timing.kernel_launch_cycles = cfg.kernel_launch_cycles;

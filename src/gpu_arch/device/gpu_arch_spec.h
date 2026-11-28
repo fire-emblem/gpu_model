@@ -39,6 +39,17 @@ struct SharedBankModelSpec {
   uint32_t replay_cycles = 1;
 };
 
+/// Global-memory transaction/throughput model for cycle mode.
+struct GlobalAccessModelSpec {
+  bool enabled = false;
+  /// Transaction granularity used for coalescing (C500 clock64 fit: 128 B).
+  uint32_t line_bytes = 128;
+  /// Per-instruction load issue floor: base + per_line * distinct lines.
+  /// C500 single-block fit: 41 + 2 * lines (coalesced 45, fully scattered 166).
+  uint64_t load_base_issue_cycles = 41;
+  uint64_t load_per_line_issue_cycles = 2;
+};
+
 struct LaunchTimingSpec {
   uint64_t kernel_launch_gap_cycles = 8;
   uint64_t kernel_launch_cycles = 0;
@@ -123,6 +134,7 @@ struct GpuArchSpec {
   FeatureFlags features;
   CacheModelSpec cache_model;
   SharedBankModelSpec shared_bank_model;
+  GlobalAccessModelSpec global_access_model;
 
   // ---- Cycle-execution-only fields (not part of static architecture) ----
   // N.B. These model execution timing and scheduling policy, not physical

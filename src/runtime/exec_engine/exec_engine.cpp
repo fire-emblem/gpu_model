@@ -252,6 +252,14 @@ LaunchResult ExecEngineImpl::LaunchMacaKernel(const MacaLaunchRequest& request) 
           timing.shared_bank_model.free_lanes_per_bank;
       configured.cycle.shared_bank_replay_cycles =
           timing.shared_bank_model.replay_cycles;
+      configured.cycle.global_coalescing_model_enabled =
+          timing.global_access_model.enabled;
+      configured.cycle.global_memory_line_bytes =
+          timing.global_access_model.line_bytes;
+      configured.cycle.global_load_base_issue_cycles =
+          timing.global_access_model.load_base_issue_cycles;
+      configured.cycle.global_load_per_line_issue_cycles =
+          timing.global_access_model.load_per_line_issue_cycles;
       configured.cycle.issue_limits = xcore::CycleIssueLimits{
           .branch = timing.issue_limits.branch,
           .scalar = timing.issue_limits.scalar_alu_or_memory,

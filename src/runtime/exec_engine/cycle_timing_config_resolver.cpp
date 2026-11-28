@@ -9,6 +9,7 @@ CycleTimingConfig ResolveCycleTimingConfigWithOverrides(
   CycleTimingConfig config;
   config.cache_model = spec.cache_model;
   config.shared_bank_model = spec.shared_bank_model;
+  config.global_access_model = spec.global_access_model;
   config.launch_timing = spec.launch_timing;
   config.issue_cycle_class_overrides = spec.issue_cycle_class_overrides;
   config.issue_cycle_op_overrides = spec.issue_cycle_op_overrides;

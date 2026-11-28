@@ -448,14 +448,18 @@ int main(int argc, char **argv) {
     if (mcMalloc((void **)&g, 4u * 1024 * 1024) != mcSuccess) return 1;
     k_fill<<<grid, 256>>>(g, 1 << 20, 7);
     mcDeviceSynchronize();
-    for (int stride : {1, 2, 4, 8, 16, 32}) {
-      for (int r = 0; r < 3; ++r) {
-        k_gvm_pattern<<<grid, 64>>>(d_tm, g, stride, 64, (1 << 20) - 1);
-        mcDeviceSynchronize();
-        std::vector<long long> v = Fetch(grid);
-        printf("coalesce,%d,64,%d,%d,%lld,%lld,%lld\n", stride, grid, r,
-               (long long)v.front(), (long long)v[v.size() / 2],
-               (long long)v.back());
+    // Concurrency sweep: 1 block shows the per-wave cost, 104 saturates the
+    // C500 memory system. Output: blocks,stride,64,blocks,rep,min,med,max.
+    for (int nb : {1, 8, 32, 104}) {
+      for (int stride : {1, 2, 32}) {
+        for (int r = 0; r < 3; ++r) {
+          k_gvm_pattern<<<nb, 64>>>(d_tm, g, stride, 64, (1 << 20) - 1);
+          mcDeviceSynchronize();
+          std::vector<long long> v = Fetch(nb);
+          printf("coalesce,%d,%d,64,%d,%d,%lld,%lld,%lld\n", nb, stride, nb, r,
+                 (long long)v.front(), (long long)v[v.size() / 2],
+                 (long long)v.back());
+        }
       }
     }
     mcFree(g);

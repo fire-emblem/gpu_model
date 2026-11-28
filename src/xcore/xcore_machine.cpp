@@ -2342,12 +2342,50 @@ void AddSharedBankConflict(const uint32_t* addresses, uint32_t count,
   }
 }
 
+/// GVM transaction/coalescing model (C500 single-block fit).
+struct GvmTiming {
+  bool enabled = false;
+  uint32_t line_bytes = 128;
+  uint64_t base_issue_cycles = 41;
+  uint64_t per_line_issue_cycles = 2;
+};
+
+struct GvmStats {
+  /// Minimum issue interval for the executed GVM load (0 = no adjustment).
+  uint64_t min_issue_cycles = 0;
+};
+
+uint64_t GvmLoadIssueCycles(const uint64_t* addresses, uint32_t count,
+                            const GvmTiming& timing) {
+  if (!timing.enabled || count == 0 || timing.line_bytes == 0) {
+    return 0;
+  }
+  std::array<uint64_t, 64> lines;
+  uint32_t line_count = 0;
+  for (uint32_t i = 0; i < count; ++i) {
+    const uint64_t line = addresses[i] / timing.line_bytes;
+    bool seen = false;
+    for (uint32_t k = 0; k < line_count; ++k) {
+      if (lines[k] == line) {
+        seen = true;
+        break;
+      }
+    }
+    if (!seen && line_count < lines.size()) {
+      lines[line_count++] = line;
+    }
+  }
+  return timing.base_issue_cycles + line_count * timing.per_line_issue_cycles;
+}
+
 bool TryExecuteMemory(const DecodedInstruction& instruction, WaveState& wave,
                       MemorySystem& memory,
                       std::span<std::byte> shared_memory,
                       std::span<std::byte> private_memory, uint64_t& executed,
                       const SharedBankTiming* bank_timing = nullptr,
-                      SharedBankStats* bank_stats = nullptr) {
+                      SharedBankStats* bank_stats = nullptr,
+                      const GvmTiming* gvm_timing = nullptr,
+                      GvmStats* gvm_stats = nullptr) {
   const XcoreOpcodeInfoDef& info = *instruction.info;
   if (!info.is_memory || info.is_atomic || instruction.operands.size() < 3) {
     return false;
@@ -2505,6 +2543,8 @@ bool TryExecuteMemory(const DecodedInstruction& instruction, WaveState& wave,
                               : instruction.operands[has_saddr ? 2 : 1].value;
   const uint32_t data_reg = is_load ? instruction.operands[0].index
                                     : instruction.operands.back().index;
+  std::array<uint64_t, 64> gvm_addresses;
+  uint32_t gvm_address_count = 0;
   for (uint32_t lane = 0; lane < wave.thread_count && lane < 64; ++lane) {
     if (!wave.xmsk.test(lane)) {
       continue;
@@ -2513,6 +2553,10 @@ bool TryExecuteMemory(const DecodedInstruction& instruction, WaveState& wave,
         wave.r.at(address_reg).at(lane) |
         (has_saddr ? 0 : (wave.r.at(address_reg + 1).at(lane) << 32u));
     const uint64_t address = scalar_base + vector_address + offset;
+    if (is_load && !private_segment && gvm_stats != nullptr &&
+        gvm_address_count < gvm_addresses.size()) {
+      gvm_addresses[gvm_address_count++] = address;
+    }
     if (private_segment) {
       const uint64_t thread_slice =
           wave.private_stride == 0
@@ -2546,6 +2590,13 @@ bool TryExecuteMemory(const DecodedInstruction& instruction, WaveState& wave,
       WriteGlobalBytes(memory, address,
                        std::span<const std::byte>(value.data(), bytes));
     }
+  }
+  if (is_load && !private_segment && gvm_stats != nullptr &&
+      gvm_timing != nullptr) {
+    gvm_stats->min_issue_cycles =
+        std::max(gvm_stats->min_issue_cycles,
+                 GvmLoadIssueCycles(gvm_addresses.data(), gvm_address_count,
+                                    *gvm_timing));
   }
   ++executed;
   wave.pc += instruction.size_bytes;
@@ -2852,7 +2903,9 @@ void ExecuteInstruction(const DecodedInstruction& instruction,
                         std::span<std::byte> private_memory,
                         uint64_t& executed,
                         const SharedBankTiming* bank_timing = nullptr,
-                        SharedBankStats* bank_stats = nullptr) {
+                        SharedBankStats* bank_stats = nullptr,
+                        const GvmTiming* gvm_timing = nullptr,
+                        GvmStats* gvm_stats = nullptr) {
   if (instruction.has_shfl_extension &&
       TryExecuteAlu(instruction, wave, executed)) {
     return;
@@ -3046,8 +3099,8 @@ void ExecuteInstruction(const DecodedInstruction& instruction,
       if (operands.size() > 1 &&
           operands.at(1).kind == DecodedOperandKind::ScalarReg) {
         if (TryExecuteMemory(instruction, wave, memory, shared_memory,
-                             private_memory, executed, bank_timing,
-                             bank_stats)) {
+                             private_memory, executed, bank_timing, bank_stats,
+                             gvm_timing, gvm_stats)) {
           return;
         }
         throw std::runtime_error("xcore machine: unsupported LDG saddr form");
@@ -3055,6 +3108,8 @@ void ExecuteInstruction(const DecodedInstruction& instruction,
       const uint32_t dest = operands.at(0).index;
       const uint32_t address_reg = operands.at(1).index;
       const int64_t offset = static_cast<int64_t>(operands.at(2).value);
+      std::array<uint64_t, 64> gvm_addresses;
+      uint32_t gvm_address_count = 0;
       for (uint32_t lane = 0; lane < wave.thread_count && lane < 64; ++lane) {
         if (!wave.xmsk.test(lane)) {
           continue;
@@ -3062,6 +3117,9 @@ void ExecuteInstruction(const DecodedInstruction& instruction,
         const uint64_t address = (wave.r.at(address_reg).at(lane) |
                                   (wave.r.at(address_reg + 1).at(lane) << 32u)) +
                                  static_cast<uint64_t>(offset);
+        if (gvm_stats != nullptr && gvm_address_count < gvm_addresses.size()) {
+          gvm_addresses[gvm_address_count++] = address;
+        }
         try {
           wave.r.at(dest).at(lane) = ReadGlobalU32(memory, address);
         } catch (const std::exception& error) {
@@ -3069,6 +3127,12 @@ void ExecuteInstruction(const DecodedInstruction& instruction,
                                    std::to_string(wave.pc) + " lane=" +
                                    std::to_string(lane));
         }
+      }
+      if (gvm_stats != nullptr && gvm_timing != nullptr) {
+        gvm_stats->min_issue_cycles =
+            std::max(gvm_stats->min_issue_cycles,
+                     GvmLoadIssueCycles(gvm_addresses.data(), gvm_address_count,
+                                        *gvm_timing));
       }
       ++executed;
       wave.pc += instruction.size_bytes;
@@ -3079,8 +3143,8 @@ void ExecuteInstruction(const DecodedInstruction& instruction,
       if (!operands.empty() &&
           operands.at(0).kind == DecodedOperandKind::ScalarReg) {
         if (TryExecuteMemory(instruction, wave, memory, shared_memory,
-                             private_memory, executed, bank_timing,
-                             bank_stats)) {
+                             private_memory, executed, bank_timing, bank_stats,
+                             gvm_timing, gvm_stats)) {
           return;
         }
         throw std::runtime_error("xcore machine: unsupported STG saddr form");
@@ -3352,8 +3416,8 @@ void ExecuteInstruction(const DecodedInstruction& instruction,
         return;
       }
       if (TryExecuteMemory(instruction, wave, memory, shared_memory,
-                           private_memory, executed, bank_timing,
-                           bank_stats)) {
+                           private_memory, executed, bank_timing, bank_stats,
+                           gvm_timing, gvm_stats)) {
         return;
       }
       if (TryExecuteControl(instruction, wave, executed)) {
@@ -3655,6 +3719,11 @@ MachineResult Machine::Run(std::span<const std::byte> text,
       const SharedBankTiming bank_timing{
           timing.shared_bank_count, timing.shared_bank_width_bytes,
           timing.shared_bank_free_lanes, timing.shared_bank_replay_cycles};
+      const GvmTiming gvm_timing{
+          timing.global_coalescing_model_enabled,
+          timing.global_memory_line_bytes,
+          timing.global_load_base_issue_cycles,
+          timing.global_load_per_line_issue_cycles};
       uint64_t cycle = 0;
       uint64_t executed = 0;
       MachineCounters counters;
@@ -3851,6 +3920,7 @@ MachineResult Machine::Run(std::span<const std::byte> text,
                 ++counters.barriers;
               } else {
                 SharedBankStats bank_stats{};
+                GvmStats gvm_stats{};
                 ExecuteInstruction(
                     current, wave, memory,
                     std::span<std::byte>(shared_memory.data(),
@@ -3858,7 +3928,10 @@ MachineResult Machine::Run(std::span<const std::byte> text,
                     std::span<std::byte>(private_memory.data(),
                                          private_memory.size()),
                     executed, &bank_timing,
-                    timing.shared_bank_model_enabled ? &bank_stats : nullptr);
+                    timing.shared_bank_model_enabled ? &bank_stats : nullptr,
+                    &gvm_timing,
+                    timing.global_coalescing_model_enabled ? &gvm_stats
+                                                           : nullptr);
                 CountExecutedInstruction(current, counters);
                 if (trace_sink != nullptr &&
                     (current.opcode == Opcode::ENDK ||
@@ -3904,6 +3977,8 @@ MachineResult Machine::Run(std::span<const std::byte> text,
                   }
                 }
                 wave_issue_cycles += bank_stats.conflict_cycles;
+                wave_issue_cycles = std::max(wave_issue_cycles,
+                                             gvm_stats.min_issue_cycles);
                 ready[w] = cycle + wave_issue_cycles;
               }
               next_wave = (w + 1) % waves.size();

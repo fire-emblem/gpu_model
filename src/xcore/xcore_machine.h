@@ -109,6 +109,13 @@ struct CycleTiming {
   uint32_t shared_bank_width_bytes = 4;
   uint32_t shared_bank_free_lanes = 6;
   uint32_t shared_bank_replay_cycles = 1;
+  /// GVM coalescing/transaction model (C500 single-block fit): a load's issue
+  /// interval is max(class cadence, base + per_line * distinct lines). At full
+  /// occupancy the shared memory system is slower than this per-AP model.
+  bool global_coalescing_model_enabled = false;
+  uint32_t global_memory_line_bytes = 128;
+  uint64_t global_load_base_issue_cycles = 41;
+  uint64_t global_load_per_line_issue_cycles = 2;
   /// Per-class issue slots per model cycle.
   CycleIssueLimits issue_limits{};
 };

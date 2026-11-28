@@ -9,6 +9,7 @@ namespace gpu_model {
 struct CycleTimingConfig {
   CacheModelSpec cache_model;
   SharedBankModelSpec shared_bank_model;
+  GlobalAccessModelSpec global_access_model;
   LaunchTimingSpec launch_timing;
   IssueCycleClassOverridesSpec issue_cycle_class_overrides;
   IssueCycleLatencyOverridesSpec issue_cycle_latency_overrides;

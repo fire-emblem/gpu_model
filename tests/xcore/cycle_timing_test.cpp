@@ -66,6 +66,35 @@ KernelRun RunBankKernel(ExecEngine& engine, uint32_t stride,
   return KernelRun{result.total_cycles, host};
 }
 
+KernelRun RunGvmKernel(ExecEngine& engine, uint32_t stride,
+                       ExecutionMode mode) {
+  MacaRuntime runtime(&engine);
+  const std::vector<MacaKernel>& kernels = runtime.LoadModule(
+      FixturePath("gvm_coalesce.device.elf"));
+  EXPECT_EQ(kernels.size(), 1u);
+  const uint64_t out = runtime.Malloc(64 * sizeof(float));
+  std::vector<float> host_out(64, 1.0f);
+  runtime.CopyToDevice(out, std::span<const float>(host_out));
+  constexpr size_t kBufferElements = 1u << 18;
+  std::vector<int> buffer(kBufferElements);
+  for (size_t i = 0; i < buffer.size(); ++i) {
+    buffer[i] = static_cast<int>(i * 3 + 1);
+  }
+  const uint64_t dev_buffer = runtime.Malloc(buffer.size() * sizeof(int));
+  runtime.CopyToDevice(dev_buffer, std::span<const int>(buffer));
+  KernelArgPack args;
+  args.PushU64(out);
+  args.PushU64(dev_buffer);
+  args.PushU32(64);      // iterations
+  args.PushU32(stride);  // lane address stride in words
+  const LaunchResult result = runtime.LaunchKernel(
+      kernels.front(), LaunchConfig{.grid_dim_x = 1, .block_dim_x = 64}, args,
+      mode);
+  EXPECT_TRUE(result.ok) << result.error_message;
+  runtime.CopyFromDevice(out, std::span<float>(host_out));
+  return KernelRun{result.total_cycles, host_out};
+}
+
 TEST(CycleTimingTest, DependentChainScalesWithResultLatency) {
   ExecEngine engine;
   engine.SetIssueCycleClassOverrides(
@@ -177,6 +206,26 @@ TEST(CycleTimingTest, MatchesC500Calibration) {
       engine, "independent_chains.device.elf", 512, 32, ExecutionMode::Cycle);
   EXPECT_NEAR(static_cast<double>(shared_peu.cycles), 4750.0,
               0.15 * 4750.0);
+}
+
+TEST(CycleTimingTest, GvmCoalescingScalesWithLines) {
+  ExecEngine engine;
+  const KernelRun coalesced = RunGvmKernel(engine, 1, ExecutionMode::Cycle);
+  const KernelRun scattered = RunGvmKernel(engine, 32, ExecutionMode::Cycle);
+  const KernelRun functional = RunGvmKernel(engine, 32,
+                                            ExecutionMode::Functional);
+  EXPECT_GT(coalesced.cycles, 0u);
+  EXPECT_GT(scattered.cycles, coalesced.cycles);
+  // C500 single block (tools/cycle_calibration coalesce, 512 loads):
+  // stride 1 = 23,256 ticks, stride 32 = 85,192 ticks -> delta 61,936.
+  // The 128B-line model charges 41 + 2*lines: 64-line stride 32 vs 2-3-line
+  // stride 1, i.e. ~124 extra cycles per load (model delta ~58.6k).
+  const double delta =
+      static_cast<double>(scattered.cycles - coalesced.cycles);
+  EXPECT_NEAR(delta, 512.0 * 124.0, 0.15 * 512.0 * 124.0);
+  EXPECT_EQ(scattered.output, functional.output);
+  EXPECT_EQ(coalesced.output,
+            RunGvmKernel(engine, 1, ExecutionMode::Functional).output);
 }
 
 TEST(CycleTimingTest, SharedBankConflictsAddIssueCycles) {

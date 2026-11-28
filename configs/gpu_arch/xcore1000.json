@@ -93,5 +93,11 @@
     "mma": true,
     "l1_cache": true,
     "l2_cache": true
+  },
+  "global_access": {
+    "enabled": true,
+    "line_bytes": 128,
+    "load_base_issue_cycles": 41,
+    "load_per_line_issue_cycles": 2
   }
 }
