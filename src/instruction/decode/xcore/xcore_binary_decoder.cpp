@@ -427,6 +427,8 @@ std::vector<DecodedOperand> DecodeGvm(uint64_t word,
                                       const XcoreOpcodeInfoDef& info) {
   const uint32_t rdst = Field(word, 62, 55);
   const uint32_t saddr = Field(word, 54, 48);
+  // The GVM saddr field encodes an even STReg pair index (1 -> s2).
+  const uint32_t saddr_reg = saddr * 2u;
   const uint32_t data = Field(word, 47, 40);
   const uint32_t addr = Field(word, 39, 32);
   const int64_t offset = SignExtend(Field(word, 25, 13), 13);
@@ -466,7 +468,7 @@ std::vector<DecodedOperand> DecodeGvm(uint64_t word,
   if (kind == "Load") {
     operands.push_back(DecodedOperand::VectorReg(data, dest_count));
     if (saddr_enabled) {
-      operands.push_back(DecodedOperand::ScalarReg(saddr, saddr_count));
+      operands.push_back(DecodedOperand::ScalarReg(saddr_reg, saddr_count));
     }
     operands.push_back(DecodedOperand::VectorReg(addr, addr_count));
     operands.push_back(DecodedOperand::Immediate(
@@ -475,7 +477,7 @@ std::vector<DecodedOperand> DecodeGvm(uint64_t word,
   }
   if (kind == "Store") {
     if (saddr_enabled) {
-      operands.push_back(DecodedOperand::ScalarReg(saddr, saddr_count));
+      operands.push_back(DecodedOperand::ScalarReg(saddr_reg, saddr_count));
     }
     operands.push_back(DecodedOperand::VectorReg(addr, addr_count));
     operands.push_back(DecodedOperand::Immediate(
@@ -489,7 +491,7 @@ std::vector<DecodedOperand> DecodeGvm(uint64_t word,
       operands.push_back(DecodedOperand::VectorReg(rdst, dest_count));
     }
     if (saddr_enabled) {
-      operands.push_back(DecodedOperand::ScalarReg(saddr, saddr_count));
+      operands.push_back(DecodedOperand::ScalarReg(saddr_reg, saddr_count));
     }
     operands.push_back(DecodedOperand::VectorReg(
         addr, saddr_enabled ? 1 : addr_count));
@@ -507,7 +509,7 @@ std::vector<DecodedOperand> DecodeGvm(uint64_t word,
                              : Vector(rdst, operand));
     } else if (operand.kind == XcoreOperandKind::ScalarReg) {
       if (saddr_enabled) {
-        operands.push_back(DecodedOperand::ScalarReg(saddr, saddr_count));
+        operands.push_back(DecodedOperand::ScalarReg(saddr_reg, saddr_count));
       }
     } else if (operand.kind == XcoreOperandKind::VectorReg) {
       operands.push_back(Vector(data, operand));

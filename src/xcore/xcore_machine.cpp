@@ -2464,6 +2464,16 @@ void ExecuteInstruction(const DecodedInstruction& instruction,
       return;
     }
     case Opcode::LDG_B32: {
+      // saddr form: operands are (dest, saddr, addr, offset); the generic
+      // GVM path implements the scalar base pair.
+      if (operands.size() > 1 &&
+          operands.at(1).kind == DecodedOperandKind::ScalarReg) {
+        if (TryExecuteMemory(instruction, wave, memory, shared_memory,
+                             executed)) {
+          return;
+        }
+        throw std::runtime_error("xcore machine: unsupported LDG saddr form");
+      }
       const uint32_t dest = operands.at(0).index;
       const uint32_t address_reg = operands.at(1).index;
       const int64_t offset = static_cast<int64_t>(operands.at(2).value);
@@ -2487,6 +2497,15 @@ void ExecuteInstruction(const DecodedInstruction& instruction,
       return;
     }
     case Opcode::STG_B32: {
+      // saddr form: operands are (saddr, addr, offset, data).
+      if (!operands.empty() &&
+          operands.at(0).kind == DecodedOperandKind::ScalarReg) {
+        if (TryExecuteMemory(instruction, wave, memory, shared_memory,
+                             executed)) {
+          return;
+        }
+        throw std::runtime_error("xcore machine: unsupported STG saddr form");
+      }
       const uint32_t address_reg = operands.at(0).index;
       const int64_t offset = static_cast<int64_t>(operands.at(1).value);
       const uint32_t data = operands.at(2).index;
