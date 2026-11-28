@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # MACA/xcore push gate (full): full gpu_model_tests suite, the model-backed
 # mc_* API ctest suite, and the MACA examples 01-04 when the mxcc/C500
-# toolchain is available. Runs on the dev-fast preset (Ninja). ROCm/HIP
-# toolchains are not required; the model tests run without MACA_PATH as well.
+# toolchain is available. Runs on the dev-fast preset (Ninja). A MACA
+# toolchain is not required; the model tests run without MACA_PATH as well.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

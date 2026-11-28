@@ -25,9 +25,9 @@
 | FMKS | `S0*K - S1` | 修正为减加数 | 对齐 | ✅ W0 |
 | kindof/classify 掩码 | — | 标量掩码按 sN/sN+1 对写回 | 对齐 | ✅ W0 |
 | TRAP | 终止 wave | wave 退出 | 对齐 | ✅ W0 |
-| runtime ABI | HIP C ABI/ld_preload | MC API (`mc_*`，已按 `GPU_MODEL_EXECUTION_MODE` 选择 functional/cycle) | 仅 MC API | ⏳ W6/W7 |
-| arch/config | gfx90a/1100/1201 + wave32 | xcore1000/c500 | 仅 xcore | ⏳ W7 |
-| 测试/示例/脚本/文档 | GCN 813 用例 | xcore + mc_api + CTS | 迁移并裁剪 | ⏳ W6 |
+| runtime ABI | （已删除） | MC API (`mc_*`，按 `GPU_MODEL_EXECUTION_MODE` 选择 functional/cycle) | 仅 MC API | ✅ W7 |
+| arch/config | （已删除） | 仅 xcore1000/c500（gfx JSON 已删除；wave32 覆盖由合成 spec 测试保留） | 仅 xcore | ✅ W7 |
+| 测试/示例/脚本/文档 | （GCN 用例已删除） | 93 个 MACA 单测 + mc_api + CTS + examples 01-16/23 | 迁移并裁剪 | ✅ W6/W7（文档收尾中） |
 
 ## W0 基线验证（2026-11-28）
 
@@ -53,3 +53,15 @@
 按计划 W1–W7 推进：W1 抽取 ISA 无关执行设施；W2 functional st/mt；W3 cycle；
 W4 trace/occupancy/stats；W5 launch 编排；W6 测试/示例/脚本/文档迁移；
 W7 删除 GCN/AMD 代码与构建/配置。
+
+## W7 完成记录（2026-11-28）
+
+- 已删除：GCN ISA 解码/语义/编码表、ProgramObject/Encoded/AMDGPU loader、functional/encoded/cycle 引擎与 internal 调度、GCN runtime state、HipRuntime/compat/module registry、GCN debug 文件、HIP/ROCm 构建与脚本、gfx 架构配置、example 11/14/17-22。
+- 保留：xcore ISA/runtime/execution、MC API shim、通用 arch/occupancy/issue-config、trace/recorder/timeline、MemorySystem、Mapper、Rust?（无）、worker_pool、execution timing 配置。
+- Phase 8 验证：
+  - 无 MACA 工具链干净配置+构建成功（`-DGPU_MODEL_ENABLE_MACA=OFF`），93/93 单测通过。
+  - `-Werror` 全量构建通过；`ctest -R mc_api` 7/7。
+  - 完整 push gate 通过（全量单测 + mc_api + examples 01-04）。
+  - examples 01-16、23 全部通过（01-04 st/mt/cycle；05-10/12/13/15/23 MACA runtime）。
+  - 残余 `hip/HIP/ROCm/gfx/amdgcn` 引用仅存在于 vendor 兼容脚本说明与 mxcc 的 HIP-compat 示例源码（由 MACA 工具链编译，不依赖 AMD runtime）。
+- 覆盖变化：GCN 驱动且无法在 MACA 上复用的测试（trace/timeline/cycle 语义、HIP CTS 等）随源码删除；MACA 覆盖由 93 个单测、mc_api、CTS/MC_API_Test 外部矩阵与 examples 承担。

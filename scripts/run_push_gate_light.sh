@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # MACA/xcore push gate (light): xcore ISA + MACA runtime smoke tests and the
-# model-backed mc_* API ctest suite on the dev-fast preset (Ninja). ROCm/HIP
-# toolchains are not required; the model tests run without MACA_PATH as well.
+# model-backed mc_* API ctest suite on the dev-fast preset (Ninja). A MACA
+# toolchain is not required; the model tests run without MACA_PATH as well.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

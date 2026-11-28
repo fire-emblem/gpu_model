@@ -86,8 +86,6 @@ run_lizard() {
     -L "$LIZARD_LENGTH_LIMIT" \
     -a "$LIZARD_PARAM_LIMIT" \
     -i -1 \
-    -x "$ROOT/src/instruction/encoded/internal/generated_encoded_gcn_full_opcode_table.cpp" \
-    -x "$ROOT/src/instruction/encoded/internal/generated_encoded_gcn_inst_db.cpp" \
     "$ROOT/src" \
     2>&1 | tee "$RESULTS_DIR/lizard.console.log"
 }
@@ -147,12 +145,8 @@ run_cppcheck() {
     --suppress=missingInclude
     --suppress=unmatchedSuppression
     --suppress="*:$ROOT/third_party/*"
-    --suppress="*:/opt/rocm/*"
     --suppress="*:/usr/include/*"
     -i"$ROOT/third_party"
-    -i"$ROOT/src/spec"
-    -i"$ROOT/src/instruction/encoded/internal/generated_encoded_gcn_full_opcode_table.cpp"
-    -i"$ROOT/src/instruction/encoded/internal/generated_encoded_gcn_inst_db.cpp"
   )
 
   if [ "$QUALITY_STRICT" = "1" ]; then

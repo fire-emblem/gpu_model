@@ -6,7 +6,7 @@ BUILD_DIR="${GPU_MODEL_DISABLE_TRACE_BUILD_DIR:-$ROOT/build-ninja}"
 JOBS="${JOBS:-8}"
 
 # MACA/xcore-only smoke set: functional results must be identical with trace
-# forced off. These suites use checked-in fixtures, so no MACA/ROCm toolchain
+# forced off. These suites use checked-in fixtures, so no MACA toolchain
 # is required.
 FILTER="${GPU_MODEL_DISABLE_TRACE_GTEST_FILTER:-VecaddTest.*:GenericExecutionTest.*:MacaRuntimeTest.*:MacaDeviceImageLoaderTest.*}"
 
