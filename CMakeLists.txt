@@ -122,6 +122,7 @@ add_library(gpu_model STATIC
   src/instruction/semantics/vector/vector_handlers.cpp
   # program/loader/
   src/program/loader/asm_parser.cpp
+  src/program/loader/maca_device_image_loader.cpp
   src/program/loader/device_image_loader.cpp
   src/program/loader/device_segment_image.cpp
   src/program/loader/executable_image_io.cpp
@@ -142,6 +143,8 @@ add_library(gpu_model STATIC
   src/program/program_object/object_reader.cpp
   # execution/functional/
   src/execution/functional/functional_exec_engine.cpp
+  # execution/xcore/
+  src/execution/xcore/xcore_functional_exec_engine.cpp
   # execution/cycle/
   src/execution/cycle/cycle_exec_engine.cpp
   # execution/encoded/
@@ -163,6 +166,8 @@ add_library(gpu_model STATIC
   src/execution/internal/cost_model/compute_functor_registry.cpp
   # runtime/hip_runtime/
   src/runtime/hip_runtime/hip_runtime.cpp
+  # runtime/maca_runtime/
+  src/runtime/maca_runtime/maca_runtime.cpp
   # runtime/model_runtime/
   src/runtime/model_runtime/core/model_runtime.cpp
   src/runtime/model_runtime/module/module_registry.cpp
@@ -344,6 +349,24 @@ target_compile_definitions(gpu_model_examples_demo PRIVATE
 gpu_model_enable_warnings(gpu_model_examples_demo)
 
 add_subdirectory(tests)
+
+# MACA/MetaX toolchain discovery (used for mxcc device images and C500 examples).
+option(GPU_MODEL_ENABLE_MACA "Enable MACA/MetaX toolchain discovery" ON)
+set(GPU_MODEL_MACA_PATH "$ENV{MACA_PATH}" CACHE PATH "MACA installation path")
+set(GPU_MODEL_CUDA_BRIDGE_PATH "$ENV{CUDA_PATH}" CACHE PATH "MACA cu-bridge path")
+if(GPU_MODEL_ENABLE_MACA)
+  find_program(GPU_MODEL_MXCC_EXECUTABLE mxcc
+    HINTS "${GPU_MODEL_MACA_PATH}/mxgpu_llvm/bin" "${GPU_MODEL_MACA_PATH}/bin")
+  find_program(GPU_MODEL_MXOBJDUMP_OPEN_EXECUTABLE mxobjdump-open
+    HINTS "${GPU_MODEL_MACA_PATH}/mxgpu_llvm/bin" "${GPU_MODEL_MACA_PATH}/bin")
+  find_program(GPU_MODEL_LLVM_OBJCOPY_EXECUTABLE llvm-objcopy
+    HINTS "${GPU_MODEL_MACA_PATH}/mxgpu_llvm/bin")
+  if(GPU_MODEL_MXCC_EXECUTABLE AND GPU_MODEL_MXOBJDUMP_OPEN_EXECUTABLE)
+    message(STATUS "Using MACA toolchain: ${GPU_MODEL_MXCC_EXECUTABLE}")
+  else()
+    message(STATUS "MACA toolchain not found; MC device-image examples are disabled")
+  endif()
+endif()
 
 # 支持自定义 ROCm 路径 (优先使用环境变量 ROCM_PATH)
 set(GPU_MODEL_ROCM_PATH "${ROCM_PATH}" CACHE PATH "ROCm installation path")

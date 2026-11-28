@@ -1,6 +1,6 @@
-# MC 化代码 Review 与改造建议
+# MACA 化代码 Review 与改造建议
 
-本文对当前仓库实现做一次面向 **MC（MACA / MetaX C500）runtime、工具链、执行模型、功能执行和 cycle 发射/执行逻辑** 的代码审查，并给出分阶段改造建议。
+本文对当前仓库实现做一次面向 **MACA 软件栈（xcore 架构 / C500 产品）runtime、工具链、执行模型、功能执行和 cycle 发射/执行逻辑** 的代码审查，并给出分阶段改造建议。
 
 ## 1. 审查范围与方法
 
@@ -10,7 +10,15 @@
   - xcore 定向测试 33/33 通过（`DecodeCoverageTest`、`ExecutionCoverageTest`、`OperandCoverageTest`、`VecaddTest`、`ExampleKernelsTest`、`GenericExecutionTest`、`IsaTableTest`、`ArchProfileTest`、`GenerationTest`）。
   - `examples/01-15` 已全部通过 `mxcc` 在 C500 上编译并完成 host 校验。
   - `examples/01-04` 额外通过功能模型执行并生成 `st/mt/cycle` trace 产物。
-- 结论优先级：P0 阻断 MC 化主线；P1 影响正确性/可维护性；P2 为清理项。
+- 结论优先级：P0 阻断 MACA 化主线；P1 影响正确性/可维护性；P2 为清理项。
+
+## 1.1 实施状态（2026-11-28）
+
+- 已新增 `MacaRuntime`、`MacaDeviceImageLoader`、`XcoreFunctionalExecEngine`，并在 `ExecEngine`/`ModelRuntime` 增加 MACA launch 入口。
+- `examples/01-04` 已改为通过 `MacaRuntime -> ModelRuntime -> ExecEngine -> XcoreFunctionalExecEngine` 执行，示例不再直接调用 `xcore::Machine`。
+- `MacaDeviceImageLoader` 已解析 `elf64-metaxgpu` 的 `.text`、符号表和 `MetaX` `.note` 中的 `.macahca_kernel` 元数据（kernarg/registers/max block/args）。
+- 第二轮：loader 解析 `macahca.version`、`.dcompcapab`、`.kd_symbol` 及 `.rodata` 中的 64 字节 `.kd` descriptor（entry offset + `mxc_compute_program_resource1/2` 位域）；`MacaRuntime` 增加 `GetFunction`/`GetFuncAttributes`（对齐 `mcFuncGetAttributes`），按 metadata 自动设置静态 shared、校验 `max_block_size` 与参数、填充 hidden global offsets、按 `kernarg_align_bytes` 对齐 kernarg。
+- 仍未完成：dispatch 报文全 ABI（`kernarg_segm_ptr_on`/`dispatch_ptr_on`、`.kd +0x38/+0x3c` 未定位）、多 wave barrier/2D/3D、MACA cycle backend、05-15 的模型路径、trace 原生事件。
 
 ## 2. 当前架构事实
 
@@ -28,7 +36,7 @@ host HIP program
 路径 B（xcore/MACA 路径）
 mxcc executable
   -> 真实 C500 执行（examples shell）
-  或 examples_demo 直接调用 xcore::Machine
+  或 MacaRuntime -> ModelRuntime -> ExecEngine -> XcoreFunctionalExecEngine
   -> xcore::BinaryDecoder + xcore::Machine
   -> 独立 wave 状态 / 手写 instructions
 ```
@@ -90,15 +98,16 @@ mxcc executable
 
 ### P0：阻断 MC 主线
 
-1. **没有 MC runtime 入口**
+1. **没有 MACA runtime 入口**
    - `HipRuntime` 仍是唯一 C ABI 兼容层（`src/runtime/hip_runtime/hip_ld_preload.cpp`）。
    - `docs/runtime-layering.md` 仍以 `HipRuntime` 为 Layer 1。
-   - 结果：mxcc 程序只能“真实 C500 + 旁路 demo”，不能走 `McRuntime -> ModelRuntime -> ExecEngine`。
+   - 第一版已补 `MacaRuntime -> ModelRuntime -> ExecEngine -> XcoreFunctionalExecEngine`；仍需补 MACA C ABI/preload 与 05-15 的模型路径。
 
-2. **Loader/ABI 不支持 mxcc 产物**
+2. **Loader/ABI 仍不完整**
    - `amdgpu_target_config.h`、`code_object_materializer.cpp` 只处理 AMDGPU/HIP fatbin。
    - 没有解析 `elf64-metaxgpu`、`.macahca_kernel`、`.kd`、dispatch/kernarg 布局。
-   - 结果：无法对真实 mxcc executable 做 model load/launch。
+   - 第一版已支持 `.note`/`.macahca_kernel` 和 kernel `.text`；第二轮补齐 `macahca.version`、`.kd` descriptor 与 `mcFuncAttributes` 等价接口。dispatch 报文全 ABI（`kernarg_segm_ptr_on`/`dispatch_ptr_on`）仍待补。
+   - `MacaRuntime` 仍只支持 1-D grid/block；2D/3D 与多 wave 调度未接入。
 
 3. **xcore 执行模型不能覆盖真实 kernel 形状**
    - 仅 1D launch（`xcore_machine.h:15-16`）；05/08/09/10/13/15 需要 2D block/grid、dynamic shared、multi-wave barrier。
@@ -117,7 +126,7 @@ mxcc executable
 ### P1：正确性/维护性
 
 6. **`GpuArchSpec` 混合静态架构与 cycle 策略**
-   - `gpu_arch_spec.h` 注释已标注 future refactor；建议拆成 `McArchSpec` + `CycleExecutionConfig`/`FunctionalExecutionConfig`。
+   - `gpu_arch_spec.h` 注释已标注 future refactor；建议拆成 `XcoreArchSpec` + `CycleExecutionConfig`/`FunctionalExecutionConfig`。
 
 7. **寄存器/资源命名与 MC 语义不一致**
    - `vgpr/sgpr/agpr` 与 MTReg/STReg 命名混用；xcore1000 配置的 VGPR/SGPR granule 与 LLVM MTReg/STReg 相反，需建立唯一映射表并修正配置。
@@ -130,7 +139,7 @@ mxcc executable
    - 应给 `Machine` 增加 `TraceSink`/回调，与 generic trace 格式统一。
 
 10. **Occupancy 未接 MC 元数据**
-    - ExecEngine 读取 `vgpr_count/sgpr_count`；xcore 的 MTReg/STReg/BSM/barrier 资源没有从 mxcc metadata 解析。
+    - xcore 的 MTReg/STReg/BSM 资源已由 `MacaFuncAttributes` 暴露，但尚未接入 `OccupancyCalculator`；barrier 资源仍未从 metadata 解析。
     - 01-04 的 demo 使用固定配置，不能对通用 mxcc kernel 自动计算 occupancy。
 
 11. **示例/文档漂移**
@@ -139,8 +148,8 @@ mxcc executable
     - `docs/runtime-layering.md` 仍以 HIP 为主线。
 
 12. **测试覆盖缺口**
-    - 33 个 xcore 定向测试覆盖解码/操作数/执行路径，但没有 MC runtime、mxcc ELF loader、cycle ARRIVE/计数器、2D/多 wave barrier、occupancy-from-MX-metadata 测试。
-    - 全量测试仍大量依赖 AMD loader/hipcc 工具链，MC 化后需要拆分 test profiles。
+    - `MacaDeviceImageLoaderTest`/`MacaRuntimeTest` 已覆盖 mxcc ELF loader、`.kd`/metadata 与 launch 校验；仍缺 cycle ARRIVE/计数器、2D/多 wave barrier、occupancy-from-MX-metadata 测试。
+    - 全量测试仍大量依赖 AMD loader/hipcc 工具链，MACA 化后需要拆分 test profiles。
 
 ### P2：结构与清理
 
@@ -153,29 +162,29 @@ mxcc executable
 
 ```text
 mxcc / host app
-  -> McRuntime (C ABI: mcMalloc/mcMemcpy/mcLaunchKernel/mcModuleLoad...)
+  -> MacaRuntime (C ABI: mcMalloc/mcMemcpy/mcLaunchKernel/mcModuleLoad...)
       -> McModelRuntime (memory/module/stream/error)
           -> ExecEngine
-              -> McFunctionalBackend
+              -> XcoreFunctionalBackend
                    -> McWaveScheduler
                    -> McConstant/Global/BSM/Private memory
                    -> McTraceSink
-              -> McCycleBackend
+              -> XcoreCycleBackend
                    -> MC issue groups + ARRIVE counters + calibration
-          -> McModuleLoader
+          -> MacaModuleLoader
                -> elf64-metaxgpu
                -> .macahca_kernel / .kd
                -> kernarg / dispatch / resource metadata
-          -> McArchSpec / McCycleConfig
+          -> XcoreArchSpec / McCycleConfig
 ```
 
-### 4.1 MC runtime
+### 4.1 MACA runtime
 
-- 新增 `src/runtime/mc_runtime/`，提供：
-  - `McRuntime` facade（C ABI 适配 + `ModelRuntime` 复用）
+- 新增 `src/runtime/maca_runtime/`，提供：
+  - `MacaRuntime` facade（C ABI 适配 + `ModelRuntime` 复用）
   - `mc_ld_preload.cpp`（按需，若需要拦截 cu-bridge API）
-  - `McRuntimeConfig`（MACA_PATH、CUDA_PATH、device index）
-- 保持 `ModelRuntime -> ExecEngine` 不变；`McRuntime` 只做 ABI/参数/错误码适配，不重复执行逻辑。
+  - `MacaRuntimeConfig`（MACA_PATH、CUDA_PATH、device index）
+- 保持 `ModelRuntime -> ExecEngine` 不变；`MacaRuntime` 只做 ABI/参数/错误码适配，不重复执行逻辑。
 - 目标 API 以 cu-bridge 暴露的 `cuda*` 为最小集合，同时保留 `mc*` 命名的内部接口，避免继续使用 `hip*` 命名。
 
 ### 4.2 MC 工具链 / CMake
@@ -194,16 +203,17 @@ mxcc / host app
 
 ### 4.3 MC loader / ABI
 
-- 定义 `McDeviceImageLoader`，解析：
+- 定义 `MacaDeviceImageLoader`，解析：
   - `elf64-metaxgpu`、`.text`/`.rodata`
-  - `.macahca_kernel` 元数据：`max_block_size`、`kernarg_size`、`streg_count`、`mtreg_count`、`block_id_x_on`、`dispatch_ptr_on`
+  - `.macahca_kernel` 元数据：`max_block_size`、`kernarg_size`、`streg_count`、`mtreg_count`、`dcompcapab`、`kd_symbol`、完整参数表
   - `.kd` kernel descriptor、kernarg 偏移、hidden args
+  - 状态：`.text`、`.macahca_kernel`、`.kd`（entry offset + resource1/2）与 hidden args 已实现；dispatch 报文全 ABI 未实现。
 - 统一 `DeviceLoadResult`/`KernelMetadata` 的字段来源；不再通过 shell 的 `extract_kernel_text.py` 手工切片。
 - 目标：`ModelRuntime.LoadModule` 直接接收 mxcc 产出的 host executable/device ELF，不依赖 example 脚本。
 
 ### 4.4 MC microarchitecture
 
-- 新增/重命名 `McArchSpec`（或 `XcoreArchSpec`）字段：
+- 新增/重命名 `XcoreArchSpec`（或 `XcoreArchSpec`）字段：
   - `dpc_count=8`、`ap_per_dpc=13`、`peu_per_ap=4`、`wave_size=64`
   - `max_warps_per_peu=8`、`barrier_slots_per_ap=16`
   - `shared_memory_bytes=65536`、`private_memory_per_thread=512KiB`
@@ -215,8 +225,8 @@ mxcc / host app
 
 ### 4.5 MC functional 执行
 
-- 把 `xcore::Machine` 提升为 `McFunctionalBackend`：
-  - 输入 `ExecutableKernel`/`McKernel` + `LaunchConfig`（支持 2D/3D）。
+- 把 `xcore::Machine` 提升为 `XcoreFunctionalBackend`：
+  - 输入 `ExecutableKernel`/`MacaKernel` + `LaunchConfig`（支持 2D/3D）。
   - 引入 `WaveScheduler`：block 内多 wave、共享内存 barrier、ARRIVE 计数器、xmsk/cmsk。
   - 从 MX metadata 读取 `blockIdx.x/y/z`、`threadIdx.x/y/z` 寄存器映射；当前 Machine 只设置 `s6=block x`、`r0=thread x`。
   - `BARRIER` 实现为 block 内 wave 集合屏障，而不是 no-op。
@@ -225,7 +235,7 @@ mxcc / host app
 
 ### 4.6 MC cycle 发射与执行
 
-- 新增 `McCycleBackend` 或 `CyclePolicy`：
+- 新增 `XcoreCycleBackend` 或 `CyclePolicy`：
   - issue groups：Branch、SALU、VALU、MTE、GVM、BSM、Special；不再使用 AMD `LocalDataShare/GlobalDataShareOrExport` 命名。
   - 队列/异步：SLCNT/GVMCNT/BSMCNT/EXPCNT/ASYNC 的 ARRIVE 阈值；barrier 与 wave 释放。
   - 每类 instruction 的 issue latency 从 `metaxgpu_backend.json` 的 `resources/latencies` 初始化。
@@ -237,23 +247,23 @@ mxcc / host app
 
 ### Phase 0：接口与构建收口（P0）
 
-1. 新增 `McRuntime`/`McModuleLoader` 接口骨架和 `GPU_MODEL_ENABLE_MACA` CMake 探测。
+1. 新增 `MacaRuntime`/`MacaModuleLoader` 接口骨架和 `GPU_MODEL_ENABLE_MACA` CMake 探测。
 2. 将 examples 中的 mxcc/objdump 逻辑收口到 CMake target/CTest。
-3. 明确 `GpuArchSpec`/`McArchSpec`/`CycleExecutionConfig` 的边界。
+3. 明确 `GpuArchSpec`/`XcoreArchSpec`/`CycleExecutionConfig` 的边界。
 4. 验收：`mc_smoke` 能在无 HIP 环境构建；`ModelRuntime` 可加载一个 mxcc device ELF 并完成一次 launch（可先用 1D kernel）。
 
 ### Phase 1：MC functional backend（P0）
 
 1. 把 `xcore::Machine` 接入 `ExecEngine`，支持 1D/2D/3D launch、多 wave、barrier、ARRIVE、occupancy、trace。
 2. 用 loader 解析 `.macahca_kernel`/`.kd`，自动设置 kernarg/dispatch/block 资源。
-3. 让 01-15 全部走 `McRuntime -> ModelRuntime -> McFunctionalBackend`，不再使用 examples 的旁路执行。
+3. 让 01-15 全部走 `MacaRuntime -> ModelRuntime -> XcoreFunctionalBackend`，不再使用 examples 的旁路执行。
 4. 验收：01-15 的模型结果与 C500 host 校验一致；05/08/09/10 的 barrier/shared 行为可回归。
 
 ### Phase 2：MC cycle backend（P1）
 
 1. 完成 MC issue group/counter/wait 语义。
 2. 用 C500 校准 latency/limit/buffer，建立 cycle 基线。
-3. 让 examples 的 cycle 产物来自真实 `McCycleBackend`，删除 demo 合成 trace。
+3. 让 examples 的 cycle 产物来自真实 `XcoreCycleBackend`，删除 demo 合成 trace。
 4. 验收：01-15 的 cycle 结果可重复，关键 kernel 与 C500 趋势一致。
 
 ### Phase 3：清理与命名（P2）
@@ -270,13 +280,13 @@ mxcc / host app
 - 在 `ModelRuntime` 中把默认 `arch_name="xcore1000"` 改为显式 backend 选择，避免 HIP/AMD loader 与 xcore 语义混淆。
 - 增加 `McLoaderTest`：解析 mxcc 生成的 `.text`/metadata，断言 kernarg offset 和资源字段。
 
-## 7. 验证基线（本次审查时）
+## 7. 验证基线（2026-11-28 更新）
 
 ```text
-xcore focused tests: 33/33 PASS
-examples 01-15: mxcc + C500 host validation PASS
-examples 01-04: st/mt/cycle model artifacts PASS
-full gpu_model_tests: 974 tests / 145 suites, 966 PASSED, 8 SKIPPED, 0 FAILED
+MacaDeviceImageLoaderTest + MacaRuntimeTest: 10/10 PASS
+xcore focused tests (loader/runtime/decode/execution/operand/examples): 25/25 PASS
+examples 01-04 run.sh + mxcc pipeline: PASS
+full gpu_model_tests: 984 tests / 147 suites, 976 PASSED, 8 SKIPPED, 0 FAILED
 ```
 
-> 注意：examples 05-15 当前只有 C500 runtime 验证；其模型/cycle 验收依赖 Phase 1/2。01-04 的 `cycle` 目前是兼容 runner 的指令计数近似，不是 `McCycleBackend`。
+> 注意：examples 05-15 当前只有 C500 runtime 验证；其模型/cycle 验收依赖 Phase 1/2。01-04 的 `cycle` 目前是兼容 runner 的指令计数近似，不是 `XcoreCycleBackend`。

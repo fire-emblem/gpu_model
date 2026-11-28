@@ -26,7 +26,7 @@ cmake --build "$BUILD_DIR" --target gpu_model_examples_demo \
   -j "${JOBS:-8}" >/dev/null
 
 RESULT_DIR="$CASE_DIR/results"
-MODEL_ROOT="$RESULT_DIR/model-text"
+MODEL_ROOT="$RESULT_DIR/model-device"
 mkdir -p "$RESULT_DIR" "$MODEL_ROOT/$CASE_NAME"
 
 if [[ "${GPU_MODEL_DISABLE_RUNTIME:-0}" == "1" ]] ||
@@ -51,17 +51,17 @@ echo "[mxcc-runtime] running $CASE on C500"
 timeout 120 "$RESULT_DIR/$CASE.out" | tee "$RESULT_DIR/stdout.txt"
 grep -q "$validation" "$RESULT_DIR/stdout.txt"
 
-echo "[mxcc-runtime] extracting device .text"
+echo "[mxcc-runtime] extracting device ELF"
 mxobjdump-open --extract-elf "$RESULT_DIR/$CASE.out" \
   >"$RESULT_DIR/extract.log"
-python3 "$ROOT/examples/common/extract_kernel_text.py" \
-  "$RESULT_DIR/$CASE.out.0.out" "$MODEL_ROOT/$CASE_NAME/$CASE.text"
+cp "$RESULT_DIR/$CASE.out.0.out" \
+  "$MODEL_ROOT/$CASE_NAME/$CASE.device.elf"
 
 echo "[mxcc-runtime] executing $CASE in st/mt/cycle modes"
 for mode in st mt cycle; do
   rm -rf "$RESULT_DIR/$mode"
   "$BUILD_DIR/gpu_model_examples_demo" --case "$CASE" \
-    --text-dir "$MODEL_ROOT" --mode "$mode" \
+    --device-root "$MODEL_ROOT" --mode "$mode" \
     --trace-dir "$RESULT_DIR/$mode" >/dev/null
   grep -q "$validation" "$RESULT_DIR/$mode/stdout.txt"
   grep -q 'kernel_status=PASS' "$RESULT_DIR/$mode/trace.txt"

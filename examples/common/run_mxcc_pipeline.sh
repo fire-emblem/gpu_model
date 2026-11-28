@@ -11,7 +11,7 @@ OUT_DIR="${GPU_MODEL_EXAMPLES_OUT:-$ROOT/examples/results/mxcc}"
 MXCC="${MXCC:-mxcc}"
 MXOBJDUMP="${MXOBJDUMP:-mxobjdump-open}"
 
-mkdir -p "$OUT_DIR/runtime" "$OUT_DIR/model" "$OUT_DIR/model-text"
+mkdir -p "$OUT_DIR/runtime" "$OUT_DIR/model" "$OUT_DIR/model-device"
 
 echo "== building model demo =="
 cmake --build "$BUILD_DIR" --target gpu_model_examples_demo \
@@ -39,22 +39,21 @@ for entry in "${runtime_cases[@]}"; do
     "$OUT_DIR/runtime/$case_name.stdout"
 done
 
-echo "== extracting device .text for functional-model cases =="
+echo "== extracting device ELF for functional-model cases =="
 for entry in "${cases[@]}"; do
   set -- $entry
   case_dir="$1"
   case_name="$2"
-  mkdir -p "$OUT_DIR/model-text/$case_dir"
+  mkdir -p "$OUT_DIR/model-device/$case_dir"
   cp "$OUT_DIR/runtime/$case_name.out" "$OUT_DIR/model/$case_name.out"
   "$MXOBJDUMP" --extract-elf "$OUT_DIR/model/$case_name.out" \
     >"$OUT_DIR/model/$case_name.extract.log"
-  python3 "$DIR/extract_kernel_text.py" \
-    "$OUT_DIR/model/$case_name.out.0.out" \
-    "$OUT_DIR/model-text/$case_dir/$case_name.text"
+  cp "$OUT_DIR/model/$case_name.out.0.out" \
+    "$OUT_DIR/model-device/$case_dir/$case_name.device.elf"
 done
 
 echo "== executing mxcc-compiled kernels in the functional model =="
-"$BUILD_DIR/gpu_model_examples_demo" --text-dir "$OUT_DIR/model-text" \
+"$BUILD_DIR/gpu_model_examples_demo" --device-root "$OUT_DIR/model-device" \
   | tee "$OUT_DIR/model/stdout.txt"
 grep -q 'case=vecadd status=PASS' "$OUT_DIR/model/stdout.txt"
 grep -q 'case=fma_loop status=PASS' "$OUT_DIR/model/stdout.txt"

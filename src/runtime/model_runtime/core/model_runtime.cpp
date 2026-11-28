@@ -4,6 +4,7 @@
 #include <stdexcept>
 #include <utility>
 
+#include "execution/xcore/xcore_functional_exec_engine.h"
 #include "gpu_arch/chip_config/arch_registry.h"
 #include "runtime/exec_engine/exec_engine.h"
 #include "runtime/model_runtime/core/model_runtime_device_info.h"
@@ -139,6 +140,10 @@ LaunchResult ModelRuntime::LaunchKernel(const ExecutableKernel& kernel,
   auto request = BuildKernelLaunchRequest(
       kernel, config, std::move(args), mode, arch_name, trace, submission_context);
   return runtime().Launch(request);
+}
+
+LaunchResult ModelRuntime::LaunchMacaKernel(const MacaLaunchRequest& request) {
+  return runtime().LaunchMacaKernel(request);
 }
 
 void ModelRuntime::LoadModule(const ModuleLoadRequest& request) {

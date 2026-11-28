@@ -9,6 +9,7 @@
 #include <string_view>
 #include <thread>
 
+#include "execution/xcore/xcore_functional_exec_engine.h"
 #include "gpu_arch/chip_config/arch_registry.h"
 #include "gpu_arch/occupancy/occupancy_calculator.h"
 #include "execution/cycle/cycle_exec_engine.h"
@@ -163,6 +164,7 @@ class ExecEngineImpl {
   void ResetDeviceCycle() { ResetCycleLaunchState(cycle_launch_state_); }
 
   LaunchResult Launch(const LaunchRequest& request);
+  LaunchResult LaunchMacaKernel(const MacaLaunchRequest& request);
 
  private:
   CycleTimingConfig ResolveCycleTimingConfig(const GpuArchSpec& spec) const;
@@ -249,6 +251,20 @@ void ExecEngine::SetCycleIssuePolicy(const ArchitecturalIssuePolicy& policy) {
 
 void ExecEngine::SetCycleEligibleWaveSelectionPolicy(EligibleWaveSelectionPolicy policy) {
   impl_->SetCycleEligibleWaveSelectionPolicy(policy);
+}
+
+LaunchResult ExecEngineImpl::LaunchMacaKernel(const MacaLaunchRequest& request) {
+  LaunchResult result;
+  if (request.kernel == nullptr) {
+    result.error_message = "mc launch request has no kernel";
+    return result;
+  }
+  if (request.mode != ExecutionMode::Functional &&
+      request.mode != ExecutionMode::Cycle) {
+    result.error_message = "unsupported mc execution mode";
+    return result;
+  }
+  return XcoreFunctionalExecEngine{}.Run(request, memory_);
 }
 
 LaunchResult ExecEngineImpl::Launch(const LaunchRequest& request) {
@@ -419,6 +435,10 @@ void ExecEngine::ResetDeviceCycle() {
 
 LaunchResult ExecEngine::Launch(const LaunchRequest& request) {
   return impl_->Launch(request);
+}
+
+LaunchResult ExecEngine::LaunchMacaKernel(const MacaLaunchRequest& request) {
+  return impl_->LaunchMacaKernel(request);
 }
 
 }  // namespace gpu_model

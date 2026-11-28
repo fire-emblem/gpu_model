@@ -14,6 +14,7 @@ add_executable(gpu_model_tests
   xcore/generic_execution_test.cpp
   xcore/execution_coverage_test.cpp
   xcore/operand_coverage_test.cpp
+  xcore/maca_device_image_loader_test.cpp
   arch/issue_config_test.cpp
   arch/gpu_arch_spec_test.cpp
   arch/topology_defaults_test.cpp

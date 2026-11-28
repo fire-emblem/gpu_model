@@ -16,6 +16,8 @@
 
 namespace gpu_model {
 
+struct MacaLaunchRequest;
+
 class ModelRuntime {
  public:
   explicit ModelRuntime(ExecEngine* runtime = nullptr);
@@ -59,6 +61,7 @@ class ModelRuntime {
                             const std::string& arch_name = "xcore1000",
                             TraceSink* trace = nullptr,
                             RuntimeSubmissionContext submission_context = {});
+  LaunchResult LaunchMacaKernel(const MacaLaunchRequest& request);
   void LoadModule(const ModuleLoadRequest& request);
   void UnloadModule(const std::string& module_name, uint64_t context_id = 0);
   bool HasModule(const std::string& module_name, uint64_t context_id = 0) const;

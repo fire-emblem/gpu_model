@@ -81,7 +81,7 @@ Golden 来源：本目录下的 `map500_ISA_golden_v1.5.xlsx`。
 - 原生 Machine 执行：全部 572 个 golden opcode 均有执行路径（`ExecutionCoverageTest` 逐条探测，无 unsupported）；覆盖 scalar/vector ALU、compare/mask、conversion/rounding/unary math、bitfield、fused ops、division、MMA、8/16/32/64/96/128/256-bit LDU/BSM/GVM load/store、16/32/64-bit atomics、branch/control。MMA layout、division 边界与少数硬件特殊语义按功能模型近似实现，后续需按硬件文档/实测继续校准；当前全部 xcore examples 通过
 - 操作数覆盖：`OperandCoverageTest` 对全部 572 条指令生成 `streg` / `mtreg` / `inline` / `const` / `shuffle` 变体，逐条校验解码并经 Machine 单指令执行；`GenericExecutionTest` 对 MTREG、STREG、INLINE、CONST、SHFL mirror 模式做带结果断言的实际执行校验
 - mxcc 端到端：`examples/common/run_mxcc_pipeline.sh` 用真实 `mxcc` 编译 5 个基础程序并在 C500 上运行验证，再提取 device `.text` 交给功能模型执行 4 个 kernel（全部 PASS）
-- 示例兼容：`examples/01-15` 已全部转换为 MACA `.cu` 并用 `mxcc` 在 C500 执行；`examples/01-04` 还会在功能模型中生成 `st`/`mt`/`cycle` 三套 `stdout.txt`/`trace.txt`/`trace.jsonl`/`timeline.perfetto.json`/`launch_summary.txt`
+- 示例兼容：`examples/01-15` 已全部转换为 MACA `.cu` 并用 `mxcc` 在 C500 执行；`examples/01-04` 已通过 `MacaRuntime -> ModelRuntime -> ExecEngine -> XcoreFunctionalExecEngine` 在功能模型中生成 `st`/`mt`/`cycle` 三套 `stdout.txt`/`trace.txt`/`trace.jsonl`/`timeline.perfetto.json`/`launch_summary.txt`，不再直接调用 `xcore::Machine`
 
 生成与校验：
 
@@ -96,9 +96,10 @@ python3 tools/xcore_isa/extract_map500_isa.py --check
 
 来自真实 `mxcc` 输出（`~/test/a.s`、`~/test/a_device.s` 的 vecadd）：
 
-- `.macahca_kernel` 元数据给出 `user_streg_count`、`streg_count`、`mtreg_count`、`max_block_size`、`kernarg_size`、`block_id_x_on`、`kernarg_segm_ptr_on`、`dispatch_ptr_on` 等启动参数
-- kernel 入口通常用 `ldu_b32/ldu_b256` 从 dispatch/kernarg 指针读取维度与参数
-- block index 在 `s6`，thread index 在 `r0`（vecadd 样例）
+- `.macahca_kernel`（`.note` 中的 MetaX MessagePack）给出 `macahca.version`，以及每个 kernel 的 `streg_count`、`mtreg_count`、`max_block_size`、`kernarg_size/align`、`share_memory_size`、`private_memory_size`、`dcompcapab`、`kd_symbol` 和完整参数表（可见参数 + `hidden_*` 参数）
+- `.kd` descriptor（`.rodata` 中 `<kernel>.kd` 符号，64 字节）：`+0x10` 为相对 descriptor 的 kernel entry 偏移；`+0x30`/`+0x34` 为 `mxc_compute_program_resource1/2`（位域定义见 `include/mxc/mxc.h`）。vecadd 解出 `mtreg_alloc_granules=1`、`streg_alloc_granules=1`、`float_mode=0xf0`、`user_streg_count=6`、`streg_block_id_x_on=1`；resource2 bits[23:15] 是静态 BSM 大小（256 B 粒度，shared_reverse=1 → 256 B）。`+0x38/+0x3c` 仍为未解释常量（`0x0a`、`0x41a0`），`kernarg_segm_ptr_on`/`dispatch_ptr_on` 编码尚未定位
+- kernel 入口通常用 `ldu_b32/ldu_b256` 从 dispatch/kernarg 指针读取维度与参数；dispatch 指针在 `s0`、kernarg 指针在 `s2`，block index 在 `s6`，thread index 在 `r0`（vecadd/fma_loop/shared_reverse/atomic_reduction 四个样例一致）
+- dispatch 块 `+0x4` 起为 6 个 u32：`{blockDim.xyz, gridDim.xyz}`（vecadd 用 `ldu_b32 s0, s0, 0x4` 读 blockDim.x）
 - 条件执行使用 `cmsk/xmsk`，同步使用 `arrive slcnt(...)/gvmcnt(...)`，结束使用 `endk`
 - vecadd 共 ~24 条指令、200 字节，是最小可用的功能验证闭环
 
@@ -166,4 +167,4 @@ ISA 交叉核对结论：
 
 - [model-architecture-analysis.md](./model-architecture-analysis.md) — 当前 modeled/encoded 两条执行路径、共享状态、xcore1000 缺口矩阵、vecadd 逐指令映射与 cycle 校准接口。
 - [llvm-metaxgpu-backend.md](./llvm-metaxgpu-backend.md) — LLVM MetaXGPU 后端 ISA/微架构完整提取与逐指令列表（生成物）。
-- [mc-migration-code-review.md](./mc-migration-code-review.md) — 全项目 MC runtime/工具链/执行模型/cycle 代码 Review 与分阶段改造建议。
+- [maca-migration-code-review.md](./maca-migration-code-review.md) — 全项目 MACA runtime/工具链/执行模型/cycle 代码 Review 与分阶段改造建议。

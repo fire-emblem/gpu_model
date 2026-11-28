@@ -18,7 +18,7 @@
 - [architecture/xcore1000/README.md](./architecture/xcore1000/README.md) — MetaX C500 / xcore1000 Golden ISA 与代际接口
 - [architecture/xcore1000/isa/README.md](./architecture/xcore1000/isa/README.md) — MAP500 完整 ISA 参考（572 指令 / 11 encoding / opcode 分类，生成物）
 - [architecture/xcore1000/llvm-metaxgpu-backend.md](./architecture/xcore1000/llvm-metaxgpu-backend.md) — xcore1000 LLVM MetaXGPU 后端 ISA/微架构提取与 golden ISA 交叉核对
-- [architecture/xcore1000/mc-migration-code-review.md](./architecture/xcore1000/mc-migration-code-review.md) — MC runtime/工具链/执行/cycle 代码 Review 与改造建议
+- [architecture/xcore1000/maca-migration-code-review.md](./architecture/xcore1000/maca-migration-code-review.md) — MACA runtime/工具链/执行/cycle 代码 Review 与改造建议
 
 补充说明：
 

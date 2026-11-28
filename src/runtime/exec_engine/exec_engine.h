@@ -14,6 +14,7 @@ namespace gpu_model {
 
 class ExecEngineImpl;
 class HipRuntime;
+struct MacaLaunchRequest;
 
 class ExecEngine {
  public:
@@ -57,6 +58,7 @@ class ExecEngine {
   void ResetDeviceCycle();
 
   LaunchResult Launch(const LaunchRequest& request);
+  LaunchResult LaunchMacaKernel(const MacaLaunchRequest& request);
 
  private:
   std::unique_ptr<ExecEngineImpl> impl_;
