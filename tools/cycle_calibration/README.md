@@ -40,6 +40,7 @@ values from those CSVs.
 | `lds` | `k_lds_bcast`, `k_lds_tp` | broadcast dependent chase; 8 independent loads |
 | `bank` | `k_lds_bank` | 8 independent LDS loads per round for stride 0/1/2/4/8/16/32 (bank-conflict curve) |
 | `gvm` | `k_gvm_bcast`, `k_gvm_tp` | dependent global chase (1MB/4MB/256MB); 8 independent loads |
+| `coalesce` | `k_gvm_pattern` | 8 independent GVM loads per round with lane stride 1/2/4/8/16/32 |
 | `barrier` | `k_barrier` | `__syncthreads()` loop, 1..8 waves |
 | `launch` | `k_empty` | per-block entry clock + duration (see clock-domain caveat) |
 

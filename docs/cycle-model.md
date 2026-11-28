@@ -156,8 +156,8 @@ per-wave issue state、统计/timeline），但其**参数值和若干语义是 
      dispatch ~0.4-0.8k 延后、第 13+ wave 等首波退出；起始偏移噪声大，需更多
      静置/重复测量后再固化）；
   2. 波前/发射流水线（wave generation/dispatch/launch）与 block launch 成本；
-  3. 存储层次：LDS bank conflict、GVM coalescing/带宽、区分 L1/L2/DRAM（当前只有
-     flat ~390 拍）；
+  3. 存储层次：GVM 事务/带宽模型（实测 coalesced 172 拍/load、散列 259 拍/load）、
+     L1/L2/DRAM 分层（当前只有 flat ~390 拍延迟）；LDS bank conflict 已完成；
   4. 与 `cycle-trace-ng` 的逐指令对齐（需匹配驱动版本的 tracer；当前 3.7.0 tracer
      与 3.8.23 驱动只能取 wave token，见第 7.4 节）。
 
@@ -180,6 +180,7 @@ MACA 3.0.1465.20261104；mxcc 20261104；64-thread wave；104 blocks（每 AP �
 | BSM/LDS issue 间隔 | **27.5 拍/load** | `ldstp` 每 8 条独立 load 边际 220 拍 |
 | GVM 依赖延迟 | **~390 拍/load** | `gvmd` 1MB/4MB/256MB 分别 ~404/395/384 拍/load |
 | GVM 独立 load 吞吐 | ~90-125 拍/load | `gvmtp` 8 outstanding；含地址运算，模式相关 |
+| GVM coalescing 吞吐 | lane stride 1/2/4/8/16/32：**172/197/196/203/204/259 拍/load** | `coalesce` mode，64 lanes、8 outstanding；除完全散列（stride 32）外 sector 数影响弱 |
 | barrier（1 wave） | **144 拍/次** | `barrier` 64 reps：(9248-32)/64 = 144 |
 | barrier 随 wave 数 | **144 + 4×(waves-1)** | 2/4/8 waves：148/156/172 |
 | 1-4 waves（每 PEU 1 个） | **无慢化** | `waves` 64..1024 threads，wave 0-3 均 5904 @64 迭代 |
@@ -228,7 +229,9 @@ MACA 3.0.1465.20261104；mxcc 20261104；64-thread wave；104 blocks（每 AP �
   的驻留限制）。起始偏移的 run-to-run 波动大（整组可达 2.5-3.7k），当前只建模
   时长惩罚（rank +60% issue 间隔），不建模起始偏移；
 - WAR/读完成停顿（`mov r9` 复用导致 8-FMKA 循环 92 vs 68 拍/迭代的差异）；
-- L1/L2/DRAM 分层（当前 GVM 延迟 flat ~390 拍）、coalescing、DRAM 带宽；
+- L1/L2/DRAM 分层（当前 GVM 延迟 flat ~390 拍）、DRAM 带宽与 GVM 事务建模：
+  实测 streaming 吞吐 ~172-259 拍/64-lane load（8 outstanding），而模型目前只按
+  issue 8 + 结果延迟 390 计，缺少事务/带宽成本；
 - LDS 的 store write-masking、atomic 冲突、以及 128-bit/multi-phase BSM 的冲突
   细分（当前 load/store 同价，覆盖解释器实际执行的 BSM 路径）；
 - warp switch、block launch gap。

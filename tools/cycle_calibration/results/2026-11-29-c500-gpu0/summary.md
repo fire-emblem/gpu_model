@@ -27,6 +27,7 @@ Values below are derived from the minimum/median of those runs.
 | LDS bank conflicts | base 27.7/load; **+2.5 / +10.5 / +26.5 / +58.5** for 8 / 16 / 32 / 64 distinct words per bank | `bank.csv`: strides 4/8/16/32; broadcast and stride-1/2 patterns free |
 | GVM dependent load latency | **~390 cycles/load** | `gvmd`: 404/395/384 ticks per load at 1MB/4MB/256MB working sets |
 | GVM independent-load throughput | ~90-125 cycles/load | `gvmtp` with 8 outstanding loads; address math included, pattern-dependent |
+| GVM coalescing throughput | **172 / 197 / 196 / 203 / 204 / 259** cycles/load for lane stride 1/2/4/8/16/32 | `coalesce.csv`: 8 outstanding loads, 64 lanes, 512 loads; weak sector dependence until fully scattered |
 
 ## Barriers and multi-wave
 
@@ -70,9 +71,11 @@ Model vs measurement on the committed fixtures:
 | `independent_chains` 256 threads, 32 iters | 3104 | 2960 | +4.9% |
 
 Not modeled yet: the exact wave start/dispatch pipeline (only the duration
-penalty is modeled), WAR/read-completion stalls, L1/L2 separation and DRAM
-bandwidth/coalescing, LDS store write-masking and atomic conflicts, warp
-switching. The bank-conflict model charges loads and stores the same replay
+penalty is modeled), WAR/read-completion stalls, L1/L2 separation, DRAM
+bandwidth and the GVM transaction/coalescing cost (the current model charges an
+8-cycle issue cadence + 390-cycle result latency, while the measured streaming
+throughput is ~172-259 cycles per 64-lane load with 8 outstanding), LDS store
+write-masking and atomic conflicts, warp switching. The bank-conflict model charges loads and stores the same replay
 cost and only covers the single/double-element BSM paths that the interpreter
 executes through `TryExecuteMemory`/`LDS_B32`/`STS_B32`.
 

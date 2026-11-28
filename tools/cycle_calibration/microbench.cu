@@ -215,6 +215,33 @@ extern "C" __global__ void k_lds_bank(long long *tm, int *out, int stride, int r
   if (threadIdx.x == 0) tm[blockIdx.x] = (long long)(t1 - t0);
 }
 
+// GVM coalescing: 8 independent loads per round, lane l accesses
+// g[(l*stride + r*8 + k) & mask]. stride 1 = coalesced 256B per load;
+// larger strides scatter the lanes over more 64B lines.
+extern "C" __global__ void k_gvm_pattern(long long *tm, int *g, int stride,
+                                         int rounds, int mask) {
+  const int lane = threadIdx.x;
+  int a0 = 0, a1 = 0, a2 = 0, a3 = 0, a4 = 0, a5 = 0, a6 = 0, a7 = 0;
+  const int lane_base = lane * stride;
+  unsigned long long t0 = clock64();
+#pragma unroll 1
+  for (int r = 0; r < rounds; ++r) {
+    const int base = lane_base + r * 8;
+    a0 += g[(base + 0) & mask];
+    a1 += g[(base + 1) & mask];
+    a2 += g[(base + 2) & mask];
+    a3 += g[(base + 3) & mask];
+    a4 += g[(base + 4) & mask];
+    a5 += g[(base + 5) & mask];
+    a6 += g[(base + 6) & mask];
+    a7 += g[(base + 7) & mask];
+  }
+  unsigned long long t1 = clock64();
+  int s = a0 + a1 + a2 + a3 + a4 + a5 + a6 + a7;
+  if (s == 0x12345) g[0] = s;
+  if (threadIdx.x == 0) tm[blockIdx.x] = (long long)(t1 - t0);
+}
+
 // GVM throughput: 8 independent loads per iteration from a small array.
 extern "C" __global__ void k_gvm_tp(long long *tm, int *g, int rounds, int mask) {
   int lane = threadIdx.x;
@@ -416,6 +443,22 @@ int main(int argc, char **argv) {
         }
       }
     }
+  } else if (!strcmp(mode, "coalesce")) {
+    int *g = nullptr;
+    if (mcMalloc((void **)&g, 4u * 1024 * 1024) != mcSuccess) return 1;
+    k_fill<<<grid, 256>>>(g, 1 << 20, 7);
+    mcDeviceSynchronize();
+    for (int stride : {1, 2, 4, 8, 16, 32}) {
+      for (int r = 0; r < 3; ++r) {
+        k_gvm_pattern<<<grid, 64>>>(d_tm, g, stride, 64, (1 << 20) - 1);
+        mcDeviceSynchronize();
+        std::vector<long long> v = Fetch(grid);
+        printf("coalesce,%d,64,%d,%d,%lld,%lld,%lld\n", stride, grid, r,
+               (long long)v.front(), (long long)v[v.size() / 2],
+               (long long)v.back());
+      }
+    }
+    mcFree(g);
   } else if (!strcmp(mode, "gvm")) {
     int *g = nullptr;
     if (mcMalloc((void **)&g, 256u * 1024 * 1024) != mcSuccess) return 1;
