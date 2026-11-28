@@ -268,6 +268,98 @@ TEST(MacaRuntimeTest, EmitsOccupancyAndTraceSummary) {
   EXPECT_GT(result.stats.global_loads, 0u);
 }
 
+TEST(MacaRuntimeTest, FunctionalMtMatchesSt) {
+  constexpr uint32_t kElementCount = 4096;
+  ExecEngine engine;
+  MacaRuntime runtime(&engine);
+  const std::vector<MacaKernel>& kernels = runtime.LoadModule(DeviceImagePath());
+  ASSERT_EQ(kernels.size(), 1u);
+
+  const uint64_t a = runtime.Malloc(kElementCount * sizeof(float));
+  const uint64_t b = runtime.Malloc(kElementCount * sizeof(float));
+  const uint64_t c = runtime.Malloc(kElementCount * sizeof(float));
+  std::vector<float> host_a(kElementCount);
+  std::vector<float> host_b(kElementCount);
+  for (uint32_t index = 0; index < kElementCount; ++index) {
+    host_a[index] = static_cast<float>(index);
+    host_b[index] = static_cast<float>(2 * index);
+  }
+  runtime.CopyToDevice(a, std::span<const float>(host_a));
+  runtime.CopyToDevice(b, std::span<const float>(host_b));
+
+  KernelArgPack args;
+  args.PushU64(a);
+  args.PushU64(b);
+  args.PushU64(c);
+  args.PushU32(kElementCount);
+
+  const auto run = [&](FunctionalExecutionConfig config) {
+    engine.SetFunctionalExecutionConfig(config);
+    const LaunchResult result = runtime.LaunchKernel(
+        kernels.front(),
+        LaunchConfig{.grid_dim_x = 16, .block_dim_x = 256}, args,
+        ExecutionMode::Functional);
+    EXPECT_TRUE(result.ok) << result.error_message;
+    std::vector<float> out(kElementCount);
+    runtime.CopyFromDevice(c, std::span<float>(out));
+    return out;
+  };
+  const std::vector<float> st = run(FunctionalExecutionConfig{
+      .mode = FunctionalExecutionMode::SingleThreaded});
+  const std::vector<float> mt = run(FunctionalExecutionConfig{
+      .mode = FunctionalExecutionMode::MultiThreaded, .worker_threads = 4});
+  ASSERT_EQ(st, mt);
+  for (uint32_t index = 0; index < kElementCount; ++index) {
+    ASSERT_EQ(st[index], static_cast<float>(3 * index)) << "index=" << index;
+  }
+}
+
+TEST(MacaRuntimeTest, CycleSharedBarrierMatchesFunctional) {
+  constexpr uint32_t kBlockSize = 64;
+  constexpr uint32_t kElementCount = 128;
+  constexpr uint32_t kGridSize = 2;
+
+  MacaRuntime runtime;
+  const std::vector<MacaKernel>& kernels =
+      runtime.LoadModule(FixturePath("shared_reverse.device.elf"));
+  ASSERT_EQ(kernels.size(), 1u);
+  const MacaKernel& kernel = kernels.front();
+
+  const uint64_t in = runtime.Malloc(kElementCount * sizeof(int32_t));
+  const uint64_t out = runtime.Malloc(kElementCount * sizeof(int32_t));
+  std::vector<int32_t> host_in(kElementCount);
+  for (uint32_t index = 0; index < kElementCount; ++index) {
+    host_in[index] = static_cast<int32_t>(index + 1);
+  }
+  runtime.CopyToDevice(in, std::span<const int32_t>(host_in));
+
+  KernelArgPack args;
+  args.PushU64(in);
+  args.PushU64(out);
+  args.PushU32(kElementCount);
+
+  const auto run = [&](ExecutionMode mode) {
+    const LaunchResult result = runtime.LaunchKernel(
+        kernel,
+        LaunchConfig{.grid_dim_x = kGridSize, .block_dim_x = kBlockSize}, args,
+        mode);
+    EXPECT_TRUE(result.ok) << result.error_message;
+    std::vector<int32_t> host_out(kElementCount, -1);
+    runtime.CopyFromDevice(out, std::span<int32_t>(host_out));
+    return host_out;
+  };
+  const std::vector<int32_t> functional = run(ExecutionMode::Functional);
+  const std::vector<int32_t> cycle = run(ExecutionMode::Cycle);
+  ASSERT_EQ(functional, cycle);
+  for (uint32_t block = 0; block < kGridSize; ++block) {
+    const uint32_t base = block * kBlockSize;
+    for (uint32_t lane = 0; lane < kBlockSize; ++lane) {
+      ASSERT_EQ(cycle[base + lane],
+                static_cast<int32_t>(base + (63 - lane) + 1));
+    }
+  }
+}
+
 TEST(MacaRuntimeTest, CycleModeHonorsMemoryLatencyModel) {
   constexpr uint32_t kElementCount = 1024;
   ExecEngine engine;
