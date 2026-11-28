@@ -11,6 +11,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include <deque>
 #include <limits>
 #include <stdexcept>
 #include <string>
@@ -3096,52 +3097,241 @@ MachineResult Machine::Run(std::span<const std::byte> text,
       }
       return executed;
     };
-    const uint32_t workers = std::max<uint32_t>(1u, options.worker_threads);
-    if (workers <= 1 || block_count <= 1) {
+    if (options.cycle_mode) {
+      const CycleTiming& timing = options.cycle;
+      const uint64_t issue_width = std::max<uint64_t>(1u, timing.issue_width);
+      uint64_t cycle = 0;
+      uint64_t executed = 0;
       for (uint64_t linear_block = 0; linear_block < block_count;
            ++linear_block) {
-        result.instructions_executed += run_block(linear_block);
-      }
-    } else {
-      auto& pool = GlobalFunctionalWorkerPool::Instance();
-      const uint32_t actual_workers = static_cast<uint32_t>(
-          std::min<uint64_t>(workers, block_count));
-      pool.EnsureWorkerCount(actual_workers);
-      std::atomic<uint64_t> next_block{0};
-      std::atomic<bool> failed{false};
-      std::mutex result_mutex;
-      std::exception_ptr failure;
-      uint64_t total_executed = 0;
-      std::vector<std::future<void>> futures;
-      futures.reserve(actual_workers);
-      for (uint32_t worker = 0; worker < actual_workers; ++worker) {
-        futures.push_back(pool.Submit([&] {
-          while (!failed.load(std::memory_order_relaxed)) {
-            const uint64_t index =
-                next_block.fetch_add(1, std::memory_order_relaxed);
-            if (index >= block_count) {
-              break;
+        if (linear_block != 0) {
+          cycle += timing.block_launch_cycles;
+        }
+        const uint32_t block_x =
+            static_cast<uint32_t>(linear_block % launch.grid_dim_x);
+        const uint32_t block_y = static_cast<uint32_t>(
+            (linear_block / launch.grid_dim_x) % launch.grid_dim_y);
+        const uint32_t block_z = static_cast<uint32_t>(
+            linear_block /
+            (static_cast<uint64_t>(launch.grid_dim_x) * launch.grid_dim_y));
+        std::vector<std::byte> shared_memory(launch.shared_memory_bytes);
+        std::vector<WaveState> waves(waves_per_block);
+        std::vector<uint64_t> wave_steps(waves_per_block, 0);
+        std::vector<uint64_t> ready(waves_per_block, cycle);
+        std::vector<std::deque<uint64_t>> gvm_pending(waves_per_block);
+        std::vector<std::deque<uint64_t>> sl_pending(waves_per_block);
+        std::vector<std::deque<uint64_t>> bsm_pending(waves_per_block);
+        for (uint32_t wave_id = 0; wave_id < waves_per_block; ++wave_id) {
+          WaveState& wave = waves[wave_id];
+          const uint64_t first_thread = static_cast<uint64_t>(wave_id) * 64u;
+          const uint64_t remaining = block_threads - first_thread;
+          wave.thread_count =
+              static_cast<uint32_t>(std::min<uint64_t>(64u, remaining));
+          for (uint32_t lane = 0; lane < wave.thread_count; ++lane) {
+            wave.xmsk.set(lane);
+            const uint32_t tid = static_cast<uint32_t>(first_thread + lane);
+            const uint32_t tid_x = tid % launch.block_dim_x;
+            const uint32_t tid_y =
+                (tid / launch.block_dim_x) % launch.block_dim_y;
+            const uint32_t tid_z =
+                tid / (launch.block_dim_x * launch.block_dim_y);
+            wave.r.at(0).at(lane) =
+                static_cast<uint64_t>(tid_x) |
+                (static_cast<uint64_t>(tid_y) << 10u) |
+                (static_cast<uint64_t>(tid_z) << 20u);
+          }
+          wave.code_address = addresses.code_address;
+          SetupScalarRegisters(wave, launch, addresses, block_x, block_y,
+                               block_z);
+        }
+        auto wait_target = [&cycle](std::deque<uint64_t>& queue,
+                                    uint64_t level) -> uint64_t {
+          while (!queue.empty() && queue.front() <= cycle) {
+            queue.pop_front();
+          }
+          if (queue.size() <= level) {
+            return cycle;
+          }
+          return queue[queue.size() - 1 - static_cast<size_t>(level)];
+        };
+        size_t next_wave = 0;
+        while (true) {
+          bool any_active = false;
+          bool all_waiting = true;
+          for (size_t w = 0; w < waves.size(); ++w) {
+            if (waves[w].exited) {
+              continue;
             }
-            try {
-              const uint64_t executed = run_block(index);
-              std::lock_guard<std::mutex> lock(result_mutex);
-              total_executed += executed;
-            } catch (...) {
-              failed.store(true, std::memory_order_relaxed);
-              std::lock_guard<std::mutex> lock(result_mutex);
-              if (failure == nullptr) {
-                failure = std::current_exception();
-              }
+            any_active = true;
+            if (!waves[w].at_barrier) {
+              all_waiting = false;
             }
           }
-        }));
+          if (!any_active) {
+            break;
+          }
+          if (all_waiting) {
+            uint64_t release = cycle;
+            for (size_t w = 0; w < waves.size(); ++w) {
+              if (!waves[w].exited) {
+                release = std::max(release, ready[w]);
+              }
+            }
+            release += timing.barrier_cycles;
+            for (size_t w = 0; w < waves.size(); ++w) {
+              if (!waves[w].exited) {
+                waves[w].at_barrier = false;
+                ready[w] = release;
+              }
+            }
+            cycle = std::max(cycle, release);
+            continue;
+          }
+          bool issued_any = false;
+          for (uint64_t issue = 0; issue < issue_width; ++issue) {
+            bool found = false;
+            for (size_t offset = 0; offset < waves.size(); ++offset) {
+              const size_t w = (next_wave + offset) % waves.size();
+              WaveState& wave = waves[w];
+              if (wave.exited || wave.at_barrier || ready[w] > cycle) {
+                continue;
+              }
+              if (wave.pc % 8 != 0) {
+                throw std::runtime_error("xcore machine: misaligned pc");
+              }
+              const size_t slot = static_cast<size_t>(wave.pc / 8);
+              if (slot >= instruction_by_slot.size() ||
+                  instruction_by_slot[slot] == kInvalidIndex) {
+                throw std::runtime_error("xcore machine: pc out of range");
+              }
+              if (++wave_steps[w] > kMaxStepsPerWave) {
+                throw std::runtime_error(
+                    "xcore machine: instruction step limit");
+              }
+              const DecodedInstruction& current =
+                  instructions[instruction_by_slot[slot]];
+              if (current.opcode == Opcode::ARRIVE) {
+                uint64_t lconst = 0;
+                for (const DecodedOperand& operand : current.operands) {
+                  if (operand.kind == DecodedOperandKind::Immediate) {
+                    lconst = operand.value;
+                  }
+                }
+                uint64_t target = cycle;
+                if ((lconst & (1ull << 6)) != 0) {
+                  target = std::max(
+                      target, wait_target(gvm_pending[w], lconst & 0x3fu));
+                }
+                if ((lconst & (1ull << 12)) != 0) {
+                  target = std::max(
+                      target,
+                      wait_target(bsm_pending[w], (lconst >> 7u) & 0xfu));
+                }
+                if ((lconst & (1ull << 13)) != 0) {
+                  target = std::max(target, wait_target(sl_pending[w], 0));
+                }
+                ready[w] = std::max(cycle, target);
+                wave.pc += current.size_bytes;
+                ++executed;
+              } else if (current.opcode == Opcode::BARRIER) {
+                wave.at_barrier = true;
+                ready[w] = cycle;
+                wave.pc += current.size_bytes;
+                ++executed;
+              } else {
+                ExecuteInstruction(
+                    current, wave, memory,
+                    std::span<std::byte>(shared_memory.data(),
+                                         shared_memory.size()),
+                    executed);
+                if (current.encoding_id == 4) {
+                  sl_pending[w].push_back(cycle + timing.scalar_load_latency);
+                } else if (current.encoding_id == 11) {
+                  bsm_pending[w].push_back(cycle +
+                                           timing.shared_memory_latency);
+                } else if (current.encoding_id == 12) {
+                  gvm_pending[w].push_back(cycle +
+                                           timing.global_memory_latency);
+                }
+                ready[w] = cycle + 1;
+              }
+              next_wave = (w + 1) % waves.size();
+              found = true;
+              break;
+            }
+            if (!found) {
+              break;
+            }
+            issued_any = true;
+          }
+          if (issued_any) {
+            ++cycle;
+          } else {
+            uint64_t next_cycle = std::numeric_limits<uint64_t>::max();
+            for (size_t w = 0; w < waves.size(); ++w) {
+              if (waves[w].exited || waves[w].at_barrier) {
+                continue;
+              }
+              next_cycle = std::min(next_cycle, ready[w]);
+            }
+            if (next_cycle == std::numeric_limits<uint64_t>::max() ||
+                next_cycle <= cycle) {
+              throw std::runtime_error("xcore machine: cycle deadlock");
+            }
+            cycle = next_cycle;
+          }
+        }
       }
-      for (auto& future : futures) {
-        future.get();
-      }
-      result.instructions_executed = total_executed;
-      if (failure != nullptr) {
-        std::rethrow_exception(failure);
+      result.instructions_executed = executed;
+      result.cycles_executed = cycle;
+    } else {
+      const uint32_t workers = std::max<uint32_t>(1u, options.worker_threads);
+      if (workers <= 1 || block_count <= 1) {
+        for (uint64_t linear_block = 0; linear_block < block_count;
+             ++linear_block) {
+          result.instructions_executed += run_block(linear_block);
+        }
+      } else {
+        auto& pool = GlobalFunctionalWorkerPool::Instance();
+        const uint32_t actual_workers = static_cast<uint32_t>(
+            std::min<uint64_t>(workers, block_count));
+        pool.EnsureWorkerCount(actual_workers);
+        std::atomic<uint64_t> next_block{0};
+        std::atomic<bool> failed{false};
+        std::mutex result_mutex;
+        std::exception_ptr failure;
+        uint64_t total_executed = 0;
+        std::vector<std::future<void>> futures;
+        futures.reserve(actual_workers);
+        for (uint32_t worker = 0; worker < actual_workers; ++worker) {
+          futures.push_back(pool.Submit([&] {
+            while (!failed.load(std::memory_order_relaxed)) {
+              const uint64_t index =
+                  next_block.fetch_add(1, std::memory_order_relaxed);
+              if (index >= block_count) {
+                break;
+              }
+              try {
+                const uint64_t executed = run_block(index);
+                std::lock_guard<std::mutex> lock(result_mutex);
+                total_executed += executed;
+              } catch (...) {
+                failed.store(true, std::memory_order_relaxed);
+                std::lock_guard<std::mutex> lock(result_mutex);
+                if (failure == nullptr) {
+                  failure = std::current_exception();
+                }
+              }
+            }
+          }));
+        }
+        for (auto& future : futures) {
+          future.get();
+        }
+        result.instructions_executed = total_executed;
+        if (failure != nullptr) {
+          std::rethrow_exception(failure);
+        }
       }
     }
   } catch (const std::exception& error) {

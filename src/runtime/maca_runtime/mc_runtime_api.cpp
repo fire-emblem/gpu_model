@@ -27,6 +27,7 @@
 
 #include "program/loader/maca_device_image_loader.h"
 #include "runtime/maca_runtime/maca_runtime.h"
+#include "utils/config/runtime_config.h"
 
 namespace gpu_model::maca_api {
 namespace {
@@ -192,6 +193,11 @@ ApiState& State() {
 mcError_t Fail(mcError_t error) {
   State().last_error = error;
   return error;
+}
+
+/// Execution mode selected by GPU_MODEL_EXECUTION_MODE (functional default).
+ExecutionMode ConfiguredExecutionMode() {
+  return RuntimeConfigManager::Instance().config().execution_mode;
 }
 
 // Device pointers are model pool addresses with a tag bit flipped so the
@@ -673,7 +679,7 @@ mcError_t LaunchFunction(const McFunctionHandle& function, unsigned int grid_x,
       .shared_memory_bytes = shared_bytes,
   };
   const LaunchResult result = State().runtime.LaunchKernel(
-      *function.kernel, config, args, ExecutionMode::Functional);
+      *function.kernel, config, args, ConfiguredExecutionMode());
   if (!result.ok) {
     std::fprintf(stderr, "mcLaunchKernel(%s) failed: %s\n",
                  function.kernel->name.c_str(), result.error_message.c_str());
@@ -730,7 +736,7 @@ bool ExecuteGraphNode(McGraphNode& node) {
           .shared_memory_bytes = node.shared,
       };
       const LaunchResult result = State().runtime.LaunchKernel(
-          *node.kernel, config, node.kernel_args, ExecutionMode::Functional);
+          *node.kernel, config, node.kernel_args, ConfiguredExecutionMode());
       if (!result.ok) {
         std::fprintf(stderr, "graph kernel %s failed: %s\n",
                      node.kernel->name.c_str(), result.error_message.c_str());
@@ -1664,7 +1670,7 @@ mcError_t mcLaunchKernel(const void* function_address, dim3 numBlocks,
                  dimBlocks.z, visible);
   }
   const LaunchResult result = State().runtime.LaunchKernel(
-      *kernel, config, packed, ExecutionMode::Functional);
+      *kernel, config, packed, ConfiguredExecutionMode());
   if (!result.ok) {
     std::fprintf(stderr, "mcLaunchKernel(%s) failed: %s\n", kernel->name.c_str(),
                  result.error_message.c_str());

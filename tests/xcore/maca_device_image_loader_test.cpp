@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "program/loader/maca_device_image_loader.h"
+#include "runtime/exec_engine/exec_engine.h"
 #include "runtime/maca_runtime/maca_runtime.h"
 #include "utils/config/kernel_arg_pack.h"
 
@@ -189,6 +190,42 @@ TEST(MacaRuntimeTest, LaunchesDeviceImageThroughModelRuntime) {
           << "mode=" << static_cast<int>(mode) << " index=" << index;
     }
   }
+}
+
+TEST(MacaRuntimeTest, CycleModeHonorsMemoryLatencyModel) {
+  constexpr uint32_t kElementCount = 1024;
+  ExecEngine engine;
+  MacaRuntime runtime(&engine);
+  const std::vector<MacaKernel>& kernels = runtime.LoadModule(DeviceImagePath());
+  ASSERT_EQ(kernels.size(), 1u);
+
+  const uint64_t a = runtime.Malloc(kElementCount * sizeof(float));
+  const uint64_t b = runtime.Malloc(kElementCount * sizeof(float));
+  const uint64_t c = runtime.Malloc(kElementCount * sizeof(float));
+  std::vector<float> host(kElementCount, 1.0f);
+  runtime.CopyToDevice(a, std::span<const float>(host));
+  runtime.CopyToDevice(b, std::span<const float>(host));
+
+  KernelArgPack args;
+  args.PushU64(a);
+  args.PushU64(b);
+  args.PushU64(c);
+  args.PushU32(kElementCount);
+
+  const auto launch = [&](uint64_t dram_latency) {
+    engine.SetGlobalMemoryLatencyProfile(dram_latency, 20, 8);
+    const LaunchResult result = runtime.LaunchKernel(
+        kernels.front(),
+        LaunchConfig{.grid_dim_x = 4, .block_dim_x = 256}, args,
+        ExecutionMode::Cycle);
+    EXPECT_TRUE(result.ok) << result.error_message;
+    return result.total_cycles;
+  };
+
+  const uint64_t fast_cycles = launch(40);
+  const uint64_t slow_cycles = launch(400);
+  EXPECT_GT(fast_cycles, 0u);
+  EXPECT_GT(slow_cycles, fast_cycles);
 }
 
 TEST(MacaRuntimeTest, LaunchesKernelWithStaticSharedMemoryFromMetadata) {

@@ -266,6 +266,18 @@ LaunchResult ExecEngineImpl::LaunchMacaKernel(const MacaLaunchRequest& request) 
   }
   MacaLaunchRequest configured = request;
   configured.functional = functional_execution_config_;
+  if (request.mode == ExecutionMode::Cycle) {
+    if (const auto spec = ArchRegistry::Get("xcore1000")) {
+      const CycleTimingConfig timing = ResolveCycleTimingConfig(*spec);
+      configured.cycle.global_memory_latency = timing.cache_model.dram_latency;
+      configured.cycle.scalar_load_latency = timing.cache_model.l1_hit_latency;
+      configured.cycle.shared_memory_latency = timing.cache_model.l1_hit_latency;
+      configured.cycle.barrier_cycles = 1;
+      configured.cycle.block_launch_cycles =
+          timing.launch_timing.block_launch_cycles;
+      configured.cycle.issue_width = 1;
+    }
+  }
   return XcoreFunctionalExecEngine{}.Run(configured, memory_);
 }
 

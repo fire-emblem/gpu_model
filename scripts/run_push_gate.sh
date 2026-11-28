@@ -1,27 +1,70 @@
 #!/usr/bin/env bash
+# MACA/xcore push gate (full): full gpu_model_tests suite, the model-backed
+# mc_* API ctest suite, and the MACA examples 01-04 when the mxcc/C500
+# toolchain is available. Runs on the dev-fast preset (Ninja). ROCm/HIP
+# toolchains are not required; the model tests run without MACA_PATH as well.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-DEBUG_BUILD_DIR="${GPU_MODEL_GATE_DEBUG_BUILD_DIR:-$ROOT/build-asan}"
-RELEASE_BUILD_DIR="${GPU_MODEL_GATE_RELEASE_BUILD_DIR:-$ROOT/build-gate-release}"
-EXAMPLES_BUILD_DIR="${GPU_MODEL_GATE_EXAMPLES_BUILD_DIR:-$ROOT/build-gate-examples}"
+BUILD_DIR="${GPU_MODEL_GATE_BUILD_DIR:-${GPU_MODEL_BUILD_DIR:-$ROOT/build-ninja}}"
 GATE_LOG_DIR="${GPU_MODEL_GATE_LOG_DIR:-$ROOT/results/push-gate}"
 JOBS="${JOBS:-8}"
-DEBUG_ASAN_GTEST_FILTER="${GPU_MODEL_GATE_DEBUG_ASAN_GTEST_FILTER:-*-RequestedShapes/*:RequestedThreadScales/*}"
+FULL_GTEST_FILTER="${GPU_MODEL_GATE_FULL_GTEST_FILTER:-}"
+RUN_EXAMPLES="${GPU_MODEL_GATE_RUN_EXAMPLES:-1}"
+
+MC_API_TARGETS=(
+  gpu_model_mc_api_memory_test
+  gpu_model_mc_api_moduleload_test
+  gpu_model_mc_api_device_test
+  gpu_model_mc_api_fatbin_module_test
+  gpu_model_mc_api_implicit_vectoradd_test
+  gpu_model_mc_api_streams_test
+  gpu_model_mc_api_graph_test
+)
+
+# MACA-safe examples: real mxcc compile + C500 run when the toolchain is
+# present, otherwise skipped (they are not required for a green gate).
+MACA_EXAMPLES=(
+  01-vecadd-basic
+  02-fma-loop
+  03-shared-reverse
+  04-atomic-reduction
+)
 
 mkdir -p "$GATE_LOG_DIR"
 
-if command -v ninja >/dev/null 2>&1; then
-  GENERATOR=(-G Ninja)
-else
-  GENERATOR=()
-fi
+trap 'echo "[push-gate] FAILED (logs under $GATE_LOG_DIR)" >&2' ERR
 
 configure_build() {
-  local build_dir="$1"
-  shift
-  cmake -S "$ROOT" -B "$build_dir" "${GENERATOR[@]}" "$@"
+  if [[ "$BUILD_DIR" == "$ROOT/build-ninja" ]]; then
+    echo "[push-gate] configure dev-fast preset (Ninja)"
+    (cd "$ROOT" && cmake --preset dev-fast) 2>&1 | tee "$GATE_LOG_DIR/configure.log"
+  else
+    echo "[push-gate] configure $BUILD_DIR (Ninja)"
+    cmake -S "$ROOT" -B "$BUILD_DIR" -G Ninja -DCMAKE_BUILD_TYPE=Debug \
+      2>&1 | tee "$GATE_LOG_DIR/configure.log"
+  fi
+}
+
+target_exists() {
+  cmake --build "$BUILD_DIR" --target help 2>/dev/null | grep -qE "(^|/)${1}: "
+}
+
+# Build gpu_model_tests plus the MC API ctest targets present in this build.
+# MC API targets only exist when the MACA mc_runtime_api.h headers were found
+# at configure time.
+build_targets() {
+  local targets=(gpu_model_tests)
+  local mc_target
+  for mc_target in "${MC_API_TARGETS[@]}"; do
+    if target_exists "$mc_target"; then
+      targets+=("$mc_target")
+    fi
+  done
+  echo "[push-gate] build targets: ${targets[*]}"
+  cmake --build "$BUILD_DIR" --target "${targets[@]}" -j "$JOBS" \
+    2>&1 | tee "$GATE_LOG_DIR/build.log"
 }
 
 summarize_slowest_gtests() {
@@ -50,93 +93,69 @@ with summary_path.open('w') as f:
 PY
 }
 
-# Build targets, skipping gpu_model_hip_ld_preload if ROCm headers are absent.
-build_targets() {
-  local build_dir="$1"
-  shift
-  local targets=(gpu_model_tests gpu_model_perfetto_waitcnt_slots_demo)
-  if cmake --build "$build_dir" --target help 2>/dev/null | grep -q "gpu_model_hip_ld_preload"; then
-    targets+=(gpu_model_hip_ld_preload)
+run_unit_tests() {
+  local gtest_args=()
+  if [[ -n "$FULL_GTEST_FILTER" ]]; then
+    gtest_args+=("--gtest_filter=$FULL_GTEST_FILTER")
   fi
-  cmake --build "$build_dir" --target "${targets[@]}" -j "$JOBS" "$@"
+  echo "[push-gate] run gpu_model_tests${FULL_GTEST_FILTER:+ filter=$FULL_GTEST_FILTER}"
+  "$BUILD_DIR/tests/gpu_model_tests" "${gtest_args[@]}" \
+    --gtest_output="xml:$GATE_LOG_DIR/gpu_model_tests.xml" \
+    2>&1 | tee "$GATE_LOG_DIR/gpu_model_tests.log"
+  summarize_slowest_gtests "$GATE_LOG_DIR/gpu_model_tests.log" \
+    "$GATE_LOG_DIR/gpu_model_tests.slowest.txt"
 }
 
-run_release_tests() {
-  echo "[push-gate] configure release build"
-  configure_build "$RELEASE_BUILD_DIR" -DCMAKE_BUILD_TYPE=Release -DGPU_MODEL_ENABLE_ASAN=OFF \
-    2>&1 | tee "$GATE_LOG_DIR/release.configure.log"
-  echo "[push-gate] build release targets"
-  build_targets "$RELEASE_BUILD_DIR" \
-    2>&1 | tee "$GATE_LOG_DIR/release.build.log"
-  echo "[push-gate] run release gpu_model_tests"
-  "$RELEASE_BUILD_DIR/tests/gpu_model_tests" \
-    --gtest_output="xml:$GATE_LOG_DIR/release.gpu_model_tests.xml" \
-    2>&1 | tee "$GATE_LOG_DIR/release.gpu_model_tests.log"
-  summarize_slowest_gtests "$GATE_LOG_DIR/release.gpu_model_tests.log" \
-    "$GATE_LOG_DIR/release.gpu_model_tests.slowest.txt"
+mc_api_tests_registered() {
+  ctest --test-dir "$BUILD_DIR" -N -R mc_api 2>/dev/null | grep -qE '^ *Test +#[0-9]+'
 }
 
-run_debug_asan_tests() {
-  echo "[push-gate] configure debug+asan build"
-  configure_build "$DEBUG_BUILD_DIR" -DCMAKE_BUILD_TYPE=Debug -DGPU_MODEL_ENABLE_ASAN=ON \
-    2>&1 | tee "$GATE_LOG_DIR/debug_asan.configure.log"
-  echo "[push-gate] build debug+asan targets"
-  build_targets "$DEBUG_BUILD_DIR" \
-    2>&1 | tee "$GATE_LOG_DIR/debug_asan.build.log"
-  echo "[push-gate] run debug+asan gpu_model_tests filter=$DEBUG_ASAN_GTEST_FILTER"
-  "$DEBUG_BUILD_DIR/tests/gpu_model_tests" \
-    --gtest_filter="$DEBUG_ASAN_GTEST_FILTER" \
-    --gtest_output="xml:$GATE_LOG_DIR/debug_asan.gpu_model_tests.xml" \
-    2>&1 | tee "$GATE_LOG_DIR/debug_asan.gpu_model_tests.log"
-  summarize_slowest_gtests "$GATE_LOG_DIR/debug_asan.gpu_model_tests.log" \
-    "$GATE_LOG_DIR/debug_asan.gpu_model_tests.slowest.txt"
+run_mc_api_tests() {
+  if ! mc_api_tests_registered; then
+    echo "[push-gate] skip mc_api ctest: no model-backed MC API tests registered"
+    echo "[push-gate] (gpu_model_mc_runtime is only built when mcr/mc_runtime_api.h is available)"
+    return 0
+  fi
+  echo "[push-gate] run mc_api ctest"
+  ctest --test-dir "$BUILD_DIR" -R mc_api --output-on-failure \
+    2>&1 | tee "$GATE_LOG_DIR/mc_api.ctest.log"
 }
 
-run_all_examples() {
-  echo "[push-gate] configure examples release build"
-  configure_build "$EXAMPLES_BUILD_DIR" -DCMAKE_BUILD_TYPE=Release -DGPU_MODEL_ENABLE_ASAN=OFF \
-    2>&1 | tee "$GATE_LOG_DIR/examples.configure.log"
-  echo "[push-gate] build examples release targets"
-  build_targets "$EXAMPLES_BUILD_DIR" \
-    2>&1 | tee "$GATE_LOG_DIR/examples.build.log"
-  echo "[push-gate] run all examples on examples release build"
-  echo "[push-gate] note: non-comparison examples default to mt; comparison examples keep explicit multi-mode coverage"
-  local examples=(
-    "01-vecadd-basic"
-    "02-fma-loop"
-    "03-shared-reverse"
-    "04-atomic-reduction"
-    "05-softmax-reduction"
-    "06-mma-gemm"
-    "07-vecadd-cycle-splitting"
-    "08-conditional-multibarrier"
-    "09-dynamic-shared-sum"
-    "10-block-reduce-sum"
-    "11-perfetto-waitcnt-slots"
-  )
-  for name in "${examples[@]}"; do
+run_maca_examples() {
+  if [[ "$RUN_EXAMPLES" != "1" ]]; then
+    echo "[push-gate] skip examples: GPU_MODEL_GATE_RUN_EXAMPLES=$RUN_EXAMPLES"
+    return 0
+  fi
+  if [[ -n "${MACA_PATH:-}" && -d "${MACA_PATH}/mxgpu_llvm/bin" ]]; then
+    export PATH="${MACA_PATH}/mxgpu_llvm/bin:${PATH}"
+  fi
+  local missing=()
+  [[ -n "${MACA_PATH:-}" ]] || missing+=("MACA_PATH")
+  [[ -n "${CUDA_PATH:-}" ]] || missing+=("CUDA_PATH")
+  command -v mxcc >/dev/null 2>&1 || missing+=("mxcc")
+  command -v mxobjdump-open >/dev/null 2>&1 || missing+=("mxobjdump-open")
+  if (( ${#missing[@]} > 0 )); then
+    echo "[push-gate] skip MACA examples 01-04: missing ${missing[*]}"
+    echo "[push-gate] (model unit tests do not need the C500 toolchain)"
+    return 0
+  fi
+  local name
+  for name in "${MACA_EXAMPLES[@]}"; do
     echo "[push-gate] example $name"
-    GPU_MODEL_BUILD_DIR="$EXAMPLES_BUILD_DIR" GPU_MODEL_USE_HIPCC_CACHE=0 \
-      "$ROOT/examples/$name/run.sh" 2>&1 | tee "$GATE_LOG_DIR/example_${name}.log"
+    GPU_MODEL_BUILD_DIR="$BUILD_DIR" "$ROOT/examples/$name/run.sh" \
+      2>&1 | tee "$GATE_LOG_DIR/example_${name}.log"
   done
 }
 
-run_debug_asan_tests &
-debug_pid=$!
-
-run_release_tests &
-release_pid=$!
-
-run_all_examples &
-examples_pid=$!
-
-wait "$debug_pid"
-wait "$release_pid"
-wait "$examples_pid"
+configure_build
+build_targets
+run_unit_tests
+run_mc_api_tests
+run_maca_examples
 
 cat <<EOF
 [push-gate] ok
-- debug+asan tests passed
-- release tests passed
-- all examples passed
+- full gpu_model_tests suite passed
+- mc_api ctest passed (skipped when no MC API tests are registered)
+- MACA examples 01-04 passed (skipped when the mxcc/C500 toolchain is unavailable)
 EOF

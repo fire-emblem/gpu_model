@@ -28,7 +28,16 @@ LaunchResult XcoreFunctionalExecEngine::Run(const MacaLaunchRequest& request,
   (void)request.trace;
 
   xcore::RunOptions run_options;
-  if (request.functional.mode == FunctionalExecutionMode::MultiThreaded) {
+  if (request.mode == ExecutionMode::Cycle) {
+    run_options.cycle_mode = true;
+    run_options.cycle.global_memory_latency = request.cycle.global_memory_latency;
+    run_options.cycle.scalar_load_latency = request.cycle.scalar_load_latency;
+    run_options.cycle.shared_memory_latency = request.cycle.shared_memory_latency;
+    run_options.cycle.barrier_cycles = request.cycle.barrier_cycles;
+    run_options.cycle.block_launch_cycles = request.cycle.block_launch_cycles;
+    run_options.cycle.issue_width = request.cycle.issue_width;
+  } else if (request.functional.mode ==
+             FunctionalExecutionMode::MultiThreaded) {
     run_options.worker_threads =
         request.functional.worker_threads == 0
             ? DefaultFunctionalParallelWorkerCount()
@@ -61,7 +70,9 @@ LaunchResult XcoreFunctionalExecEngine::Run(const MacaLaunchRequest& request,
 
   result.ok = machine_result.ok;
   result.error_message = machine_result.error;
-  result.total_cycles = machine_result.instructions_executed;
+  result.total_cycles = request.mode == ExecutionMode::Cycle
+                            ? machine_result.cycles_executed
+                            : machine_result.instructions_executed;
   result.end_cycle = result.begin_cycle + result.total_cycles;
   result.stats.instructions_issued = machine_result.instructions_executed;
   result.stats.wave_steps = machine_result.instructions_executed;

@@ -9,7 +9,7 @@
 |---|---|---|---|---|
 | functional st | `FunctionalExecEngine::RunSequential` | `xcore::Machine` 串行 | 显式 st 路径 | ✅ W2 |
 | functional mt | worker 池 + AP/PEU 调度 | 无（`RuntimeConfig` 不生效） | block 级 worker 池（AP/PEU 放置留待 W4 trace） | ✅ W2 |
-| cycle | `CycleExecEngine` tick 驱动 | `ExecutionMode::Cycle` 被静默降级 | xcore tick 引擎 | ⏳ W3（下一步） |
+| cycle | `CycleExecEngine` tick 驱动 | `ExecutionMode::Cycle` 被静默降级 | xcore tick 引擎（issue/latency/arrive/barrier） | ✅ W3 |
 | trace | TraceSink/Recorder/timeline | `request.trace` 被丢弃 | 事件/快照/artifacts | ⏳ W4 |
 | occupancy | launch 时计算 | 仅 metadata | `OccupancyCalculator` + `[OCCUPANCY]` | ⏳ W4 |
 | stats | ProgramCycleStats/ExecutionStats | 伪值（指令数） | 真实统计 | ⏳ W4 |
@@ -25,7 +25,7 @@
 | FMKS | `S0*K - S1` | 修正为减加数 | 对齐 | ✅ W0 |
 | kindof/classify 掩码 | — | 标量掩码按 sN/sN+1 对写回 | 对齐 | ✅ W0 |
 | TRAP | 终止 wave | wave 退出 | 对齐 | ✅ W0 |
-| runtime ABI | HIP C ABI/ld_preload | MC API (`mc_*`) | 仅 MC API | ⏳ W6/W7 |
+| runtime ABI | HIP C ABI/ld_preload | MC API (`mc_*`，已按 `GPU_MODEL_EXECUTION_MODE` 选择 functional/cycle) | 仅 MC API | ⏳ W6/W7 |
 | arch/config | gfx90a/1100/1201 + wave32 | xcore1000/c500 | 仅 xcore | ⏳ W7 |
 | 测试/示例/脚本/文档 | GCN 813 用例 | xcore + mc_api + CTS | 迁移并裁剪 | ⏳ W6 |
 

@@ -36,17 +36,39 @@ struct KernelAddresses {
   uint64_t code_address = 0;
 };
 
+/// Cycle-mode timing knobs (model cycles: relative ordering, not wall time).
+struct CycleTiming {
+  /// Latency of GVM loads/stores/atomics (LDG/STG/GVM) in model cycles.
+  uint64_t global_memory_latency = 40;
+  /// Latency of scalar/uniform loads (LDU).
+  uint64_t scalar_load_latency = 8;
+  /// Latency of shared-memory operations (BSM).
+  uint64_t shared_memory_latency = 8;
+  /// Extra cycles spent releasing a block-wide barrier.
+  uint64_t barrier_cycles = 1;
+  /// Gap inserted between consecutively scheduled blocks.
+  uint64_t block_launch_cycles = 0;
+  /// Instructions issued per block per model cycle.
+  uint32_t issue_width = 1;
+};
+
 /// Execution strategy for the machine.
 struct RunOptions {
   /// > 1 runs independent blocks on the shared worker pool (functional mt);
   /// 1 keeps the serial block loop (functional st).
   uint32_t worker_threads = 1;
+  /// Tick-driven cycle execution. When set, worker_threads is ignored: the
+  /// machine runs one global model cycle counter and per-wave issue timing.
+  bool cycle_mode = false;
+  CycleTiming cycle{};
 };
 
 struct MachineResult {
   bool ok = true;
   std::string error;
   uint64_t instructions_executed = 0;
+  /// Model cycles consumed by the last run (cycle_mode only).
+  uint64_t cycles_executed = 0;
 };
 
 /// Functional MAP500 kernel executor for the xcore1000 subset.

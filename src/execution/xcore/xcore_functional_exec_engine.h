@@ -17,12 +17,23 @@ struct MacaKernelAddresses {
   uint64_t kernarg = 0;
 };
 
+/// Model-cycle timing knobs for the xcore cycle engine.
+struct MacaCycleTiming {
+  uint64_t global_memory_latency = 40;
+  uint64_t scalar_load_latency = 8;
+  uint64_t shared_memory_latency = 8;
+  uint64_t barrier_cycles = 1;
+  uint64_t block_launch_cycles = 0;
+  uint32_t issue_width = 1;
+};
+
 struct MacaLaunchRequest {
   const MacaKernel* kernel = nullptr;
   LaunchConfig config;
   MacaKernelAddresses addresses;
   ExecutionMode mode = ExecutionMode::Functional;
   FunctionalExecutionConfig functional;
+  MacaCycleTiming cycle;
   TraceSink* trace = nullptr;
 };
 
