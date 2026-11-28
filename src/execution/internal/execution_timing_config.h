@@ -20,6 +20,8 @@ struct CycleTimingConfig {
       EligibleWaveSelectionPolicy::RoundRobin;
   /// Instructions a block may issue per model cycle.
   uint32_t issue_width = 1;
+  /// Concurrently started waves per PEU (0 = unlimited).
+  uint32_t max_active_waves_per_peu = 3;
 };
 
 }  // namespace gpu_model

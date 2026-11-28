@@ -80,6 +80,11 @@ struct CycleTiming {
   /// PEUs per AP used for wave placement (wave_id % peu_per_ap). 1 disables
   /// the shared-PEU issue penalty below.
   uint32_t peu_per_ap = 1;
+  /// Maximum concurrently started waves per PEU; later waves wait for an
+  /// earlier wave on the same PEU to exit. C500 measurement (short-loop wave
+  /// probe): 3 active waves per PEU, the 4th starts after the first exits.
+  /// 0 disables (all waves start at block launch).
+  uint32_t max_active_waves_per_peu = 3;
   /// Extra issue interval (percent of the base cadence) per older active wave
   /// resident on the same PEU. C500 measurements (single block, 64 iters):
   /// the 2nd wave on a PEU runs ~1.55-1.67x the base cadence, the 3rd

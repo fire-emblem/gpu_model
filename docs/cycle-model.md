@@ -51,6 +51,10 @@
   向量 ALU 再分两类：FMA/Mul/Mad/MulHigh、浮点算术、转换/特殊数学保持
   8 拍 issue / 36 拍延迟；Move/Bitwise/Shift/Compare/Select/MinMax 与整数
   Add/Sub 用简单类 3 拍 / 8 拍（由整数链实测估计，见 7.1）。
+- **Wave 驻留**：每个 PEU 同时最多 `max_active_waves_per_peu`（默认 3，C500 实测）
+  个已启动 wave；后续 wave 等同 PEU 更早 wave 退出后启动。块级 barrier 要求全部
+  wave 到达时，待启动 wave 会自动放行（避免死锁）；wave dispatch 的固定延迟
+  尚未建模。
 - **依赖记分牌**：每 wave 维护标量/向量寄存器可读 cycle；源操作数未就绪时该 wave
   阻塞，目的寄存器在 `issue + result_latency` 后可读。默认参数下行为与旧实现一致。
 - **分类时延**：scalar/vector ALU、LDU、BSM、GVM 按类分别设置 **issue 间隔** 与
@@ -74,9 +78,9 @@
 - **功能等价**：functional 与 cycle 走同一 `ExecuteInstruction`，结果逐位一致
   （`CycleTimingTest.FunctionalAndCycleResultsMatch`）。
 
-尚未建模（第 5 节给出设计）：AP/PEU 拓扑并行、resident block/slot、L1/L2/DRAM
-分层、coalescing/bank conflict、warp switch、wave 前端阶段、issue bundle 策略、
-多 kernel/stream 并发。
+尚未建模：同一 AP 上 2 个 resident block 的并发、wave dispatch 延迟（实测分组
+~0.4-0.8k，run-to-run 噪声大）、L1/L2/DRAM 延迟分层（实测 flat）、warp switch、
+issue bundle 策略、多 kernel/stream 并发。
 
 ## 3. GCN/AMD 遗留假设审计
 
@@ -166,9 +170,8 @@ per-wave issue state、统计/timeline），但其**参数值和若干语义是 
 - 已完成：AP 级 block 并行（round-robin 放置，每 AP 串行执行其块）；PEU 级
   wave 归属与 rank 惩罚（最老 wave 100%，每多一个更老活跃 wave +60% issue 间隔）。
 - 下一步（按优先级）：
-  1. 同一 AP 的 2 个 resident block 并发与 wave 启动流水线（实测第 9-12 wave
-     dispatch ~0.4-0.8k 延后、第 13+ wave 等首波退出；起始偏移噪声大，需更多
-     静置/重复测量后再固化）；
+  1. 同一 AP 的 2 个 resident block 并发；wave dispatch 固定延迟（~0.4-0.8k）
+     需更多静置/重复测量后再固化；
   2. 波前/发射流水线（wave generation/dispatch/launch）与 block launch 成本；
   3. 存储层次：请求队列/事务服务（完全散列满占用 261 vs 模型 169 拍/load）、
      L1/L2/DRAM 分层（当前只有 flat ~390 拍延迟）；LDS bank conflict、单 block
@@ -258,9 +261,9 @@ MACA 3.0.1465.20261104；mxcc 20261104；64-thread wave；104 blocks（每 AP �
   与硬件一致，> 104 时偏保守）；
 - PEU 发射仲裁的精确建模（当前是 rank 百分比惩罚，未模拟 token/管道占用和
   wave 退出后 rank 重排的完整动态；第 2/3 wave 的绝对慢化因子取 1.6/2.2x）；
-- wave 启动/dispatch 流水线：第 3 组 ~0.4-0.8k 延后、第 4 组等首波退出（~3 waves/PEU
-  的驻留限制）。起始偏移的 run-to-run 波动大（整组可达 2.5-3.7k），当前只建模
-  时长惩罚（rank +60% issue 间隔），不建模起始偏移；
+- wave dispatch 延迟：第 3 组 ~0.4-0.8k 延后；起始偏移的 run-to-run 波动大
+  （整组可达 2.5-3.7k）。驻留限制（3 waves/PEU）已建模，dispatch 固定延迟
+  仍未建模；
 - WAR/读完成停顿（`mov r9` 复用导致 8-FMKA 循环 92 vs 68 拍/迭代的差异）；
 - 满占用下完全散列 load 的事务成本：带宽上限模型给 169 拍/load，实测 261；
   store 在 104 blocks 下出现分区效应（散列 291 vs coalesced 331），需要
@@ -291,7 +294,7 @@ tracer/driver 组合。因此本阶段以 `clock64()` 端到端测量为准；�
 | barrier 144 拍 + 4/wave | `barrier_cycles` | `barrier`、examples | 对齐 |
 | AP 并行（104 AP） | `ap_count` | `BlocksExecuteInParallelAcrossAps` | 对齐 |
 | PEU wave 共享（2/3 wave 慢化） | rank 惩罚（+60%/rank） | `PeuWaveSharingSlowsLaterWaves` | 近似（模型 1.38x vs 实测 1.5-1.7x） |
-| 多 wave 启动/驻留分组 | 未建模 | `waves`（3rd group ~0.4-0.8k，4th 等首波退出） | **缺口** |
+| 多 wave 驻留（3/PEU） | `max_active_waves_per_peu` | `waves`、`WaveResidencyDelaysExtraWaves` | 已建模；dispatch 延迟未建模 |
 | 请求队列/分区级服务 | 未建模（仅带宽上限） | `coalesce`/`store` 104-block 散列 | **缺口** |
 | L1/L2/DRAM 延迟分层 | flat 390 拍 | `gvmd`（1MB/4MB/256MB 相同） | 未观测到差异 |
 | 指令级 WAR/读完成停顿 | 未建模 | `ind` 的 mov 复用（92 vs 68 拍/迭代） | **缺口** |

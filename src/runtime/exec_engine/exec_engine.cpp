@@ -55,6 +55,9 @@ class ExecEngineImpl {
     cycle_timing_overrides_.eligible_wave_selection_policy = policy;
   }
   void SetCycleIssueWidth(uint32_t issue_width);
+  void SetCycleWaveResidencyLimit(uint32_t limit) {
+    cycle_timing_overrides_.max_active_waves_per_peu = limit;
+  }
   void SetFunctionalExecutionConfig(FunctionalExecutionConfig config) {
     functional_execution_config_ = config;
   }
@@ -158,6 +161,10 @@ void ExecEngine::SetCycleIssueWidth(uint32_t issue_width) {
   impl_->SetCycleIssueWidth(issue_width);
 }
 
+void ExecEngine::SetCycleWaveResidencyLimit(uint32_t max_active_waves_per_peu) {
+  impl_->SetCycleWaveResidencyLimit(max_active_waves_per_peu);
+}
+
 LaunchResult ExecEngineImpl::LaunchMacaKernel(const MacaLaunchRequest& request) {
   LaunchResult result;
   if (request.kernel == nullptr) {
@@ -222,6 +229,8 @@ LaunchResult ExecEngineImpl::LaunchMacaKernel(const MacaLaunchRequest& request) 
       configured.cycle.block_launch_cycles =
           timing.launch_timing.block_launch_cycles;
       configured.cycle.issue_width = timing.issue_width;
+      configured.cycle.max_active_waves_per_peu =
+          timing.max_active_waves_per_peu;
       configured.cycle.ap_count = spec->total_ap_count();
       configured.cycle.peu_per_ap =
           std::max<uint32_t>(1, spec->peu_per_ap);

@@ -3862,8 +3862,23 @@ MachineResult Machine::Run(std::span<const std::byte> text,
           SetupScalarRegisters(wave, launch, addresses, block_x, block_y,
                                block_z);
         }
+        const uint32_t residency_peu_count =
+            std::max<uint32_t>(1u, timing.peu_per_ap);
+        const uint32_t residency_limit =
+            residency_peu_count > 1 ? timing.max_active_waves_per_peu : 0;
+        std::vector<bool> wave_started(waves_per_block, true);
+        if (residency_limit > 0) {
+          for (uint32_t wave_id = 0; wave_id < waves_per_block; ++wave_id) {
+            if (wave_id / residency_peu_count >= residency_limit) {
+              wave_started[wave_id] = false;
+            }
+          }
+        }
         if (trace_sink != nullptr) {
           for (uint32_t wave_id = 0; wave_id < waves_per_block; ++wave_id) {
+            if (!wave_started[wave_id]) {
+              continue;
+            }
             EmitTrace(MakeTraceWaveLaunchEvent(
                 WaveView(linear_block, wave_id, 0), cycle, "",
                 TraceSlotModelKind::LogicalUnbounded));
@@ -3880,20 +3895,67 @@ MachineResult Machine::Run(std::span<const std::byte> text,
           return queue[queue.size() - 1 - static_cast<size_t>(level)];
         };
         size_t next_wave = 0;
+        std::vector<uint32_t> active_per_peu(residency_peu_count, 0);
         while (true) {
+          if (residency_limit > 0) {
+            std::fill(active_per_peu.begin(), active_per_peu.end(), 0);
+            for (size_t w = 0; w < waves.size(); ++w) {
+              if (wave_started[w] && !waves[w].exited) {
+                ++active_per_peu[w % residency_peu_count];
+              }
+            }
+            for (size_t w = 0; w < waves.size(); ++w) {
+              if (wave_started[w] || waves[w].exited) {
+                continue;
+              }
+              const size_t peu = w % residency_peu_count;
+              if (active_per_peu[peu] < residency_limit) {
+                wave_started[w] = true;
+                block_ready[w] = cycle;
+                ++active_per_peu[peu];
+                if (trace_sink != nullptr) {
+                  EmitTrace(MakeTraceWaveLaunchEvent(
+                      WaveView(linear_block, static_cast<uint32_t>(w), 0),
+                      cycle, "", TraceSlotModelKind::LogicalUnbounded));
+                }
+              }
+            }
+          }
           bool any_active = false;
           bool all_waiting = true;
+          bool has_pending = false;
           for (size_t w = 0; w < waves.size(); ++w) {
             if (waves[w].exited) {
               continue;
             }
             any_active = true;
+            if (!wave_started[w]) {
+              has_pending = true;
+              continue;
+            }
             if (!waves[w].at_barrier) {
               all_waiting = false;
             }
           }
           if (!any_active) {
             break;
+          }
+          if (has_pending && all_waiting) {
+            // A block-wide barrier needs every wave resident; start the rest
+            // so they can execute up to the barrier.
+            for (size_t w = 0; w < waves.size(); ++w) {
+              if (waves[w].exited || wave_started[w]) {
+                continue;
+              }
+              wave_started[w] = true;
+              block_ready[w] = cycle;
+              if (trace_sink != nullptr) {
+                EmitTrace(MakeTraceWaveLaunchEvent(
+                    WaveView(linear_block, static_cast<uint32_t>(w), 0), cycle,
+                    "", TraceSlotModelKind::LogicalUnbounded));
+              }
+            }
+            continue;
           }
           if (all_waiting) {
             uint64_t release = cycle;
@@ -3923,7 +3985,8 @@ MachineResult Machine::Run(std::span<const std::byte> text,
             for (size_t offset = 0; offset < waves.size(); ++offset) {
               const size_t w = (next_wave + offset) % waves.size();
               WaveState& wave = waves[w];
-              if (wave.exited || wave.at_barrier || block_ready[w] > cycle) {
+              if (wave.exited || wave.at_barrier || !wave_started[w] ||
+                  block_ready[w] > cycle) {
                 continue;
               }
               if (wave.pc % 8 != 0) {
@@ -4085,7 +4148,8 @@ MachineResult Machine::Run(std::span<const std::byte> text,
           } else {
             uint64_t next_cycle = std::numeric_limits<uint64_t>::max();
             for (size_t w = 0; w < waves.size(); ++w) {
-              if (waves[w].exited || waves[w].at_barrier) {
+              if (waves[w].exited || waves[w].at_barrier ||
+                  !wave_started[w]) {
                 continue;
               }
               // The wave's next instruction determines which class stream

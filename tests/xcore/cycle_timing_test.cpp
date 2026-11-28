@@ -315,6 +315,29 @@ TEST(CycleTimingTest, SharedBankConflictsAddIssueCycles) {
                                             ExecutionMode::Functional).output);
 }
 
+TEST(CycleTimingTest, WaveResidencyDelaysExtraWaves) {
+  // C500 short-loop probe: 3 waves per PEU stay active; the 4th wave starts
+  // only after an earlier wave on the same PEU exits.
+  ExecEngine engine;
+  engine.SetCycleWaveResidencyLimit(0);
+  const KernelRun unlimited = RunChainKernel(
+      engine, "independent_chains.device.elf", 1024, 8, ExecutionMode::Cycle);
+  engine.SetCycleWaveResidencyLimit(3);
+  const KernelRun limited = RunChainKernel(
+      engine, "independent_chains.device.elf", 1024, 8, ExecutionMode::Cycle);
+  EXPECT_GT(limited.cycles, unlimited.cycles);
+  EXPECT_EQ(limited.output, unlimited.output);
+
+  // 12 waves = 3 per PEU: the limit does not delay any wave.
+  engine.SetCycleWaveResidencyLimit(0);
+  const KernelRun twelve_unlimited = RunChainKernel(
+      engine, "independent_chains.device.elf", 768, 8, ExecutionMode::Cycle);
+  engine.SetCycleWaveResidencyLimit(3);
+  const KernelRun twelve_limited = RunChainKernel(
+      engine, "independent_chains.device.elf", 768, 8, ExecutionMode::Cycle);
+  EXPECT_EQ(twelve_limited.cycles, twelve_unlimited.cycles);
+}
+
 TEST(CycleTimingTest, FunctionalAndCycleResultsMatch) {
   ExecEngine engine;
   const KernelRun functional = RunChainKernel(

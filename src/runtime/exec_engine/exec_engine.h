@@ -55,6 +55,8 @@ class ExecEngine {
   void SetCycleEligibleWaveSelectionPolicy(EligibleWaveSelectionPolicy policy);
   /// Instructions a block may issue per model cycle (cycle mode).
   void SetCycleIssueWidth(uint32_t issue_width);
+  /// Concurrently started waves per PEU (0 = unlimited).
+  void SetCycleWaveResidencyLimit(uint32_t max_active_waves_per_peu);
   void SetFunctionalExecutionConfig(FunctionalExecutionConfig config);
   void SetFunctionalExecutionMode(FunctionalExecutionMode mode);
   const FunctionalExecutionConfig& functional_execution_config() const;

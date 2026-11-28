@@ -78,12 +78,14 @@ Model vs measurement on the committed fixtures:
 | `gvm_coalesce` 1 block, stride 1 / 32 | 39,239 / 97,831 | 23,256 / 85,192 | +69% / +15% |
 | `gvm_store` 1 block, stride 1 / 32 | 17,104 / 67,216 | 11,568 / 63,684 | +48% / +6% |
 
-Not modeled yet: the exact wave start/dispatch pipeline (only the duration
-penalty is modeled), WAR/read-completion stalls, L1/L2 separation, request
-queues and per-transaction service (the bandwidth cap underestimates the fully
-scattered 104-block load case: 169 vs 261 cycles/load; stores also show
-partition-level effects where scattered is faster than coalesced at 104
-blocks), LDS store write-masking and atomic conflicts, warp switching. The bank-conflict model charges loads and stores the same replay
+Wave residency is modeled (3 active waves per PEU; the 4th starts when an
+earlier wave exits, with barrier promotion). Not modeled yet: the fixed wave
+dispatch delay (group 2 ~0.4-0.8k with noisy run-to-run offsets), 2 resident
+blocks per AP, WAR/read-completion stalls, L1/L2 separation, request queues and
+per-transaction service (the bandwidth cap underestimates the fully scattered
+104-block load case: 169 vs 261 cycles/load; stores also show partition-level
+effects where scattered is faster than coalesced at 104 blocks), LDS store
+write-masking and atomic conflicts, warp switching. The bank-conflict model charges loads and stores the same replay
 cost and only covers the single/double-element BSM paths that the interpreter
 executes through `TryExecuteMemory`/`LDS_B32`/`STS_B32`.
 

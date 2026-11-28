@@ -80,6 +80,9 @@ CycleTimingConfig ResolveCycleTimingConfigWithOverrides(
   if (overrides.issue_width.has_value()) {
     config.issue_width = *overrides.issue_width;
   }
+  if (overrides.max_active_waves_per_peu.has_value()) {
+    config.max_active_waves_per_peu = *overrides.max_active_waves_per_peu;
+  }
   if (has_issue_policy_override) {
     config.issue_policy = *overrides.issue_policy;
     config.issue_limits = overrides.issue_policy->type_limits;

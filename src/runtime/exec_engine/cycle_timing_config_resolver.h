@@ -29,6 +29,7 @@ struct CycleTimingConfigOverrides {
   std::optional<ArchitecturalIssuePolicy> issue_policy;
   std::optional<EligibleWaveSelectionPolicy> eligible_wave_selection_policy;
   std::optional<uint32_t> issue_width;
+  std::optional<uint32_t> max_active_waves_per_peu;
 };
 
 CycleTimingConfig ResolveCycleTimingConfigWithOverrides(
