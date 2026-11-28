@@ -1,6 +1,7 @@
 #include "state/memory/memory_system.h"
 
 #include <algorithm>
+#include <cstring>
 #include <stdexcept>
 
 namespace gpu_model {
@@ -90,6 +91,54 @@ size_t MemorySystem::pool_memory_size(MemoryPoolKind pool) const {
   return pool_memory_[PoolIndex(pool)].size();
 }
 
+void MemorySystem::MapHostRange(uint64_t address, void* host, size_t size) {
+  if (size == 0) {
+    return;
+  }
+  UnmapHostRange(address);
+  mapped_ranges_.push_back(MappedRange{address,
+                                       static_cast<std::byte*>(host), size});
+}
+
+void MemorySystem::UnmapHostRange(uint64_t address) {
+  mapped_ranges_.erase(
+      std::remove_if(mapped_ranges_.begin(), mapped_ranges_.end(),
+                     [address](const MappedRange& range) {
+                       return range.address == address;
+                     }),
+      mapped_ranges_.end());
+}
+
+bool MemorySystem::HasMappedRange(uint64_t addr, size_t bytes) const {
+  for (const MappedRange& range : mapped_ranges_) {
+    if (addr >= range.address && addr + bytes <= range.address + range.size) {
+      return true;
+    }
+  }
+  return false;
+}
+
+bool MemorySystem::ReadMapped(uint64_t addr, std::span<std::byte> data) const {
+  for (const MappedRange& range : mapped_ranges_) {
+    if (addr >= range.address && addr + data.size() <= range.address + range.size) {
+      std::memcpy(data.data(), range.host + (addr - range.address), data.size());
+      return true;
+    }
+  }
+  return false;
+}
+
+bool MemorySystem::WriteMapped(uint64_t addr,
+                               std::span<const std::byte> data) {
+  for (const MappedRange& range : mapped_ranges_) {
+    if (addr >= range.address && addr + data.size() <= range.address + range.size) {
+      std::memcpy(range.host + (addr - range.address), data.data(), data.size());
+      return true;
+    }
+  }
+  return false;
+}
+
 bool MemorySystem::HasRange(MemoryPoolKind pool, uint64_t addr, size_t bytes) const {
   const auto& storage = pool_memory_[PoolIndex(pool)];
   if (!IsPoolAddress(pool, addr)) {
@@ -109,6 +158,9 @@ void MemorySystem::EnsureGlobalSize(size_t bytes) {
 }
 
 void MemorySystem::WriteGlobal(uint64_t addr, std::span<const std::byte> data) {
+  if (WriteMapped(addr, data)) {
+    return;
+  }
   for (const auto pool : {MemoryPoolKind::Constant, MemoryPoolKind::Shared, MemoryPoolKind::Private,
                           MemoryPoolKind::Managed, MemoryPoolKind::Kernarg, MemoryPoolKind::Code,
                           MemoryPoolKind::RawData}) {
@@ -121,6 +173,9 @@ void MemorySystem::WriteGlobal(uint64_t addr, std::span<const std::byte> data) {
 }
 
 void MemorySystem::ReadGlobal(uint64_t addr, std::span<std::byte> data) const {
+  if (ReadMapped(addr, data)) {
+    return;
+  }
   for (const auto pool : {MemoryPoolKind::Constant, MemoryPoolKind::Shared, MemoryPoolKind::Private,
                           MemoryPoolKind::Managed, MemoryPoolKind::Kernarg, MemoryPoolKind::Code,
                           MemoryPoolKind::RawData}) {
@@ -133,6 +188,9 @@ void MemorySystem::ReadGlobal(uint64_t addr, std::span<std::byte> data) const {
 }
 
 bool MemorySystem::HasGlobalRange(uint64_t addr, size_t bytes) const {
+  if (HasMappedRange(addr, bytes)) {
+    return true;
+  }
   for (const auto pool : {MemoryPoolKind::Constant, MemoryPoolKind::Shared, MemoryPoolKind::Private,
                           MemoryPoolKind::Managed, MemoryPoolKind::Kernarg, MemoryPoolKind::Code,
                           MemoryPoolKind::RawData}) {

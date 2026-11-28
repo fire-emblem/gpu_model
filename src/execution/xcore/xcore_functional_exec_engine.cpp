@@ -21,12 +21,9 @@ LaunchResult XcoreFunctionalExecEngine::Run(const MacaLaunchRequest& request,
     return result;
   }
   const MacaKernelDescriptor& descriptor = request.kernel->descriptor;
-  if (!descriptor.enable_setup.kernarg_segment_ptr) {
-    result.ok = false;
-    result.error_message =
-        "kernel descriptor does not set up the kernarg pointer";
-    return result;
-  }
+  // Kernels that read kernargs always set the kernarg_segment_ptr setup bit;
+  // argumentless kernels (e.g. the __managed__ CTS smoke kernels) leave it
+  // clear and never read the segment, so its absence is not an error.
   (void)request.trace;
 
   const xcore::Machine machine;
@@ -50,6 +47,7 @@ LaunchResult XcoreFunctionalExecEngine::Run(const MacaLaunchRequest& request,
       xcore::KernelAddresses{
           .dispatch = request.addresses.dispatch,
           .kernarg = request.addresses.kernarg,
+          .code_address = request.kernel->code_address,
       },
       memory);
 

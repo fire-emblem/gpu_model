@@ -21,6 +21,10 @@ struct DecodedOperand {
   uint32_t index = 0;
   uint64_t value = 0;
   uint8_t register_count = 1;
+  /// Floating-point input modifiers (S0_MODIFIER ABS/NEG bits; MTE3 has its
+  /// own bit positions). Applied as: first ABS, then NEG.
+  bool abs_modifier = false;
+  bool neg_modifier = false;
 
   static DecodedOperand ScalarReg(uint32_t index, uint8_t count = 1) {
     return DecodedOperand{

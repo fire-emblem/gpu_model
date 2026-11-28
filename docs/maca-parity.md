@@ -1,0 +1,55 @@
+# MACA 后端能力对齐清单（GCN/AMD → MACA）
+
+本清单跟踪“GCN/AMD 功能全量对齐到 MACA 后端、随后删除 GCN”的落地状态。
+计划与分阶段说明见 `docs/maca-parity.md` 的配套执行计划（W0–W7）。
+
+## 状态矩阵
+
+| 能力 | GCN 参考实现 | MACA 现状 | 目标 | 状态 |
+|---|---|---|---|---|
+| functional st | `FunctionalExecEngine::RunSequential` | `xcore::Machine` 串行 | 显式 st 路径 | ⏳ W2 |
+| functional mt | worker 池 + AP/PEU 调度 | 无（`RuntimeConfig` 不生效） | block 级 worker 池 + `Mapper::Place` | ⏳ W2 |
+| cycle | `CycleExecEngine` tick 驱动 | `ExecutionMode::Cycle` 被静默降级 | xcore tick 引擎 | ⏳ W3 |
+| trace | TraceSink/Recorder/timeline | `request.trace` 被丢弃 | 事件/快照/artifacts | ⏳ W4 |
+| occupancy | launch 时计算 | 仅 metadata | `OccupancyCalculator` + `[OCCUPANCY]` | ⏳ W4 |
+| stats | ProgramCycleStats/ExecutionStats | 伪值（指令数） | 真实统计 | ⏳ W4 |
+| launch 校验 | `ExecEngine` 统一路径 | `LaunchMacaKernel` 旁路 | 统一校验/arch override | ⏳ W5 |
+| program/module | ProgramObject/Encoded | `MacaKernel` + segments/symbols | 元数据/符号/段对齐 | ✅ 基础 |
+| 设备镜像数据 | — | `.rodata/.data/.bss` 映射 + 符号 | 对齐 | ✅ W0 |
+| `__managed__` 变量 | 主机槽位 + 设备槽位 | 主机 mmap 映射 + 设备槽位绑定 | SVM 语义 | ✅ W0 |
+| `__constant__` 变量 | 符号绑定 | 镜像符号绑定 | 对齐 | ✅ W0 |
+| 主机可见内存 | 管理/固定内存 | mmap 映射（SVM/pinned） | 对齐 | ✅ W0 |
+| 64 位标量地址 | — | LDU 标量对、GET_PC、setup 寄存器对 | 对齐 | ✅ W0 |
+| 标量/向量进位 | — | `SADD[CD]_CO_*`/`SSUB[B]_CO_*`（smsk/cmsk） | 对齐 | ✅ W0 |
+| FP 输入修饰符 | — | ABS/NEG（S0_MODIFIER + MTE3） | 对齐 | ✅ W0 |
+| FMKS | `S0*K - S1` | 修正为减加数 | 对齐 | ✅ W0 |
+| kindof/classify 掩码 | — | 标量掩码按 sN/sN+1 对写回 | 对齐 | ✅ W0 |
+| TRAP | 终止 wave | wave 退出 | 对齐 | ✅ W0 |
+| runtime ABI | HIP C ABI/ld_preload | MC API (`mc_*`) | 仅 MC API | ⏳ W6/W7 |
+| arch/config | gfx90a/1100/1201 + wave32 | xcore1000/c500 | 仅 xcore | ⏳ W7 |
+| 测试/示例/脚本/文档 | GCN 813 用例 | xcore + mc_api + CTS | 迁移并裁剪 | ⏳ W6 |
+
+## W0 基线验证（2026-11-28）
+
+- `./build-ninja/tests/gpu_model_tests`：988 用例，980 通过，0 失败（8 skip）；
+  注：`CycleValidatorIntegrationTest.ValidatesAcrossMultipleLaunches` 在全量运行下偶发失败，单独运行 3/3 通过，属既有 flaky，与 MACA 改动无关。
+- `ctest -R mc_api`：7/7 通过。
+- xcore/MACA gtest 过滤：29/29 通过。
+- CTS smoke（`/tmp/mc_api_test`，逐用例）：**20/26 通过**。
+
+### CTS 剩余失败（已知模型缺口，按工作流跟踪）
+
+| 用例 | 原因 | 归属 |
+|---|---|---|
+| `force_private_mem` | 私有内存段未建模 | W2/W4 后评估 |
+| `basic_kernel_call_kernel` | 设备端动态并行（kernel 内启动 kernel） | 非目标（记录） |
+| `generic_ptr_to_host_mem` | 通用指针访问主机内存（需完整 UVA/SVM 数据路径） | W2/W6 |
+| `hostcall_fprint1` | 设备端 hostcall/printf | 非目标（记录） |
+| `math_func` | `remquof` 1 ulp 差异触发测试自身 `remquo(..., nullptr)` 诊断崩溃 | 精度跟进 |
+| `svm_fine_grain_memory_consistency_29` | kernel 写入的指针被主机解引用（需统一地址空间数据路径） | W2/W6 |
+
+## 后续工作流
+
+按计划 W1–W7 推进：W1 抽取 ISA 无关执行设施；W2 functional st/mt；W3 cycle；
+W4 trace/occupancy/stats；W5 launch 编排；W6 测试/示例/脚本/文档迁移；
+W7 删除 GCN/AMD 代码与构建/配置。

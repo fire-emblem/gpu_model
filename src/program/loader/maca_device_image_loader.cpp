@@ -210,6 +210,7 @@ struct ParsedElf {
   const Elf64_Shdr* text = nullptr;
   const Elf64_Shdr* note = nullptr;
   std::vector<Elf64_Shdr> sections;
+  std::vector<std::string> section_names;
   std::vector<Elf64_Sym> symbols;
   std::string symtab_strings;
   std::span<const std::byte> bytes;
@@ -240,12 +241,16 @@ ParsedElf ParseElf(std::span<const std::byte> bytes) {
     throw std::runtime_error("device image has no section-name table");
   }
   const Elf64_Shdr& shstr = parsed.sections[header.e_shstrndx];
+  parsed.section_names.reserve(parsed.sections.size());
   for (const Elf64_Shdr& section : parsed.sections) {
-    const std::string name = SectionName(bytes, section, shstr);
+    parsed.section_names.push_back(SectionName(bytes, section, shstr));
+  }
+  for (size_t index = 0; index < parsed.sections.size(); ++index) {
+    const std::string& name = parsed.section_names[index];
     if (name == ".text") {
-      parsed.text = &section;
+      parsed.text = &parsed.sections[index];
     } else if (name == ".note") {
-      parsed.note = &section;
+      parsed.note = &parsed.sections[index];
     }
   }
   if (parsed.text == nullptr) {
@@ -502,7 +507,7 @@ std::span<const std::byte> ExtractOffloadBundleEntry(
 }
 }  // namespace
 
-std::vector<MacaKernel> MacaDeviceImageLoader::LoadFromBytes(
+MacaDeviceImage MacaDeviceImageLoader::LoadImageFromBytes(
     std::span<const std::byte> input, std::string_view source_name) const {
   std::span<const std::byte> file_bytes = input;
   if (const std::span<const std::byte> bundled =
@@ -557,7 +562,7 @@ std::vector<MacaKernel> MacaDeviceImageLoader::LoadFromBytes(
     entry.second.version_minor = version_minor;
   }
 
-  std::vector<MacaKernel> result;
+  MacaDeviceImage image;
   for (const Elf64_Sym& symbol : elf.symbols) {
     if (ELF64_ST_TYPE(symbol.st_info) != STT_FUNC || symbol.st_size == 0 ||
         symbol.st_name >= elf.symtab_strings.size() ||
@@ -584,6 +589,7 @@ std::vector<MacaKernel> MacaDeviceImageLoader::LoadFromBytes(
                        file_bytes.begin() +
                            static_cast<std::ptrdiff_t>(text_offset + symbol.st_size));
     kernel.metadata = metadata_it->second;
+    kernel.text_address = symbol.st_value;
     const std::string kd_name = kernel.metadata.kd_symbol.empty()
                                     ? kernel.name + ".kd"
                                     : kernel.metadata.kd_symbol;
@@ -593,18 +599,69 @@ std::vector<MacaKernel> MacaDeviceImageLoader::LoadFromBytes(
         kernel.descriptor = DecodeKernelDescriptor(*kd_bytes);
       }
     }
-    result.push_back(std::move(kernel));
+    image.kernels.push_back(std::move(kernel));
   }
-  if (result.empty()) {
+  if (image.kernels.empty()) {
     throw std::runtime_error("no macahca kernel found in device image: " +
                              source);
   }
-  return result;
+
+  // Loadable data sections keep their ELF virtual addresses: device code
+  // reaches globals (including __managed__/__constant__ slots) with
+  // get_pc-relative addresses, so the model must map .rodata/.data/.bss at
+  // the same relative layout.
+  for (size_t index = 0; index < elf.sections.size(); ++index) {
+    const Elf64_Shdr& section = elf.sections[index];
+    const std::string& name = elf.section_names[index];
+    if ((section.sh_flags & SHF_ALLOC) == 0 || section.sh_size == 0 ||
+        name == ".text" || name == ".note") {
+      continue;
+    }
+    MacaImageSegment segment;
+    segment.address = section.sh_addr;
+    segment.size = section.sh_size;
+    if (section.sh_type == SHT_PROGBITS) {
+      if (section.sh_offset + section.sh_size > file_bytes.size()) {
+        throw std::runtime_error("device image section out of range: " + name);
+      }
+      segment.bytes.assign(
+          file_bytes.begin() + static_cast<std::ptrdiff_t>(section.sh_offset),
+          file_bytes.begin() +
+              static_cast<std::ptrdiff_t>(section.sh_offset + section.sh_size));
+    } else if (section.sh_type != SHT_NOBITS) {
+      continue;
+    }
+    image.segments.push_back(std::move(segment));
+  }
+  for (const Elf64_Sym& symbol : elf.symbols) {
+    if (ELF64_ST_TYPE(symbol.st_info) != STT_OBJECT ||
+        symbol.st_shndx == SHN_UNDEF ||
+        symbol.st_name >= elf.symtab_strings.size()) {
+      continue;
+    }
+    const char* symbol_name = elf.symtab_strings.data() + symbol.st_name;
+    if (symbol_name[0] == '\0') {
+      continue;
+    }
+    image.symbols.push_back(
+        MacaImageSymbol{symbol_name, symbol.st_value, symbol.st_size});
+  }
+  return image;
+}
+
+std::vector<MacaKernel> MacaDeviceImageLoader::LoadFromBytes(
+    std::span<const std::byte> input, std::string_view source_name) const {
+  return LoadImageFromBytes(input, source_name).kernels;
 }
 
 std::vector<MacaKernel> MacaDeviceImageLoader::Load(
     const std::filesystem::path& path) const {
-  return LoadFromBytes(ReadFile(path), path.string());
+  return LoadImage(path).kernels;
+}
+
+MacaDeviceImage MacaDeviceImageLoader::LoadImage(
+    const std::filesystem::path& path) const {
+  return LoadImageFromBytes(ReadFile(path), path.string());
 }
 
 

@@ -57,6 +57,13 @@ class MacaRuntime {
   /// Loads all kernels from an mxcc device image (`.out.0.out`).
   const std::vector<MacaKernel>& LoadModule(const std::filesystem::path& path);
 
+  /// Parses a device image, maps its loadable data segments (.rodata/.data/
+  /// .bss) into model memory at a fresh base, and returns the kernels with
+  /// their `code_address` resolved plus the image symbols.
+  MacaDeviceImage LoadImage(const std::filesystem::path& path);
+  MacaDeviceImage LoadImageFromBytes(std::span<const std::byte> bytes,
+                                     std::string_view source_name = {});
+
   /// Equivalent of `mcModuleGetFunction` for the currently loaded module.
   const MacaKernel* GetFunction(std::string_view name) const;
 

@@ -31,6 +31,9 @@ struct LaunchConfig {
 struct KernelAddresses {
   uint64_t dispatch = 0;
   uint64_t kernarg = 0;
+  /// Model address of the kernel's first instruction; get_pc returns
+  /// addresses in this coordinate space (used for PC-relative data).
+  uint64_t code_address = 0;
 };
 
 struct MachineResult {

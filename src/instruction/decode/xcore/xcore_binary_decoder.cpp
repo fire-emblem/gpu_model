@@ -521,6 +521,52 @@ std::vector<DecodedOperand> DecodeGvm(uint64_t word,
   return operands;
 }
 
+/// Applies the golden ISA input modifiers (ABS/NEG) to source operands.
+///
+/// STE1/STE2A/STE2B/MTE1/MTE2A/MTE2B carry both sources' modifiers in the
+/// 32-bit SRC0 word (S0_MODIFIER layout) when S0SEL selects a register; MTE3
+/// has explicit ABS/NEG fields. Modifiers are IEEE sign-bit operations and
+/// are only emitted by the compiler for floating-point instructions.
+void ApplySourceModifiers(uint8_t encoding_id, uint64_t word,
+                          const XcoreOpcodeInfoDef& info,
+                          std::vector<DecodedOperand>& operands) {
+  const uint32_t low = static_cast<uint32_t>(word);
+  const uint32_t high = static_cast<uint32_t>(word >> 32u);
+  bool abs_bits[3] = {false, false, false};
+  bool neg_bits[3] = {false, false, false};
+  const uint32_t s0sel = (low >> 13u) & 0x3u;
+  const bool uses_s0_modifier = encoding_id == 0 || encoding_id == 1 ||
+                                encoding_id == 2 || encoding_id == 5 ||
+                                encoding_id == 6 || encoding_id == 7;
+  if (uses_s0_modifier && s0sel == 0) {
+    abs_bits[0] = ((high >> 30u) & 1u) != 0;
+    abs_bits[1] = ((high >> 31u) & 1u) != 0;
+    neg_bits[0] = ((high >> 28u) & 1u) != 0;
+    neg_bits[1] = ((high >> 29u) & 1u) != 0;
+  } else if (encoding_id == 9) {
+    abs_bits[0] = ((low >> 24u) & 1u) != 0;
+    abs_bits[1] = ((low >> 25u) & 1u) != 0;
+    abs_bits[2] = ((low >> 26u) & 1u) != 0;
+    neg_bits[0] = ((word >> 61u) & 1u) != 0;
+    neg_bits[1] = ((word >> 62u) & 1u) != 0;
+    neg_bits[2] = ((word >> 63u) & 1u) != 0;
+  } else {
+    return;
+  }
+  size_t source_ordinal = 0;
+  for (size_t index = 0;
+       index < operands.size() && index < info.operands.size(); ++index) {
+    if (info.operands[index].role == XcoreOperandRole::Dest) {
+      continue;
+    }
+    if (source_ordinal < 3) {
+      operands[index].abs_modifier = abs_bits[source_ordinal];
+      operands[index].neg_modifier = neg_bits[source_ordinal];
+    }
+    ++source_ordinal;
+  }
+}
+
 std::vector<DecodedOperand> DecodeOperands(uint8_t encoding_id, uint64_t word,
                                            const XcoreOpcodeInfoDef& info,
                                            std::string_view mnemonic) {
@@ -624,6 +670,7 @@ std::vector<DecodedInstruction> BinaryDecoder::Decode(
                                    definition->mnemonic),
         .branch_target_pc = -1,
     };
+    ApplySourceModifiers(encoding_id, word, *info, instruction.operands);
 
     if (encoding_id == 12 && info->is_atomic) {
       instruction.atomic_returns = ((low >> 29u) & 1u) != 0;

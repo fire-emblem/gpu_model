@@ -233,17 +233,21 @@ TEST(MacaRuntimeTest, LaunchesKernelWithStaticSharedMemoryFromMetadata) {
   }
 }
 
-TEST(MacaRuntimeTest, RejectsLaunchAboveMaxBlockSize) {
+TEST(MacaRuntimeTest, RejectsLaunchAboveDeviceBlockLimit) {
   MacaRuntime runtime;
   const std::vector<MacaKernel>& kernels = runtime.LoadModule(DeviceImagePath());
   ASSERT_EQ(kernels.size(), 1u);
 
+  // The real runtime recompiles kernels whose compiled max_block_size is
+  // below the requested block size; the model accepts up to the device limit
+  // and rejects anything larger.
   KernelArgPack args;
   const LaunchResult result = runtime.LaunchKernel(
       kernels.front(),
-      LaunchConfig{.grid_dim_x = 1, .block_dim_x = 1024}, args);
+      LaunchConfig{.grid_dim_x = 1, .block_dim_x = 2048}, args);
   EXPECT_FALSE(result.ok);
-  EXPECT_NE(result.error_message.find("max_block_size"), std::string::npos);
+  EXPECT_NE(result.error_message.find("device max block size"),
+            std::string::npos);
 }
 
 std::vector<int32_t> ExpectedMultiBarrier(uint32_t grid_dim) {

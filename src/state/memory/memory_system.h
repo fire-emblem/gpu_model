@@ -26,6 +26,15 @@ class MemorySystem {
   void ReadGlobal(uint64_t addr, std::span<std::byte> data) const;
   bool HasGlobalRange(uint64_t addr, size_t bytes) const;
 
+  /// Maps a host buffer into the device address space. Kernel accesses at
+  /// [address, address + size) read/write the host buffer directly (SVM /
+  /// pinned-host semantics). Mapped ranges take precedence over pool memory.
+  void MapHostRange(uint64_t address, void* host, size_t size);
+  void UnmapHostRange(uint64_t address);
+  bool HasMappedRange(uint64_t addr, size_t bytes) const;
+  bool ReadMapped(uint64_t addr, std::span<std::byte> data) const;
+  bool WriteMapped(uint64_t addr, std::span<const std::byte> data);
+
   size_t global_memory_size() const { return pool_memory_size(MemoryPoolKind::Global); }
 
   template <typename T>
@@ -62,7 +71,13 @@ class MemorySystem {
 
  private:
   static constexpr size_t kPoolCount = 8;
+  struct MappedRange {
+    uint64_t address = 0;
+    std::byte* host = nullptr;
+    size_t size = 0;
+  };
   std::array<std::vector<std::byte>, kPoolCount> pool_memory_{};
+  std::vector<MappedRange> mapped_ranges_;
 };
 
 }  // namespace gpu_model

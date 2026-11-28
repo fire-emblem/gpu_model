@@ -26,6 +26,9 @@ uint64_t AlignUp(uint64_t value, uint64_t alignment) {
   return (value + alignment - 1u) & ~(alignment - 1u);
 }
 
+// C500 supports 1..1024 threads per block.
+constexpr uint32_t kMaxDeviceThreadsPerBlock = 1024;
+
 uint64_t ComputeMaxThreadsPerBlock(const MacaKernelMetadata& metadata,
                                    const RuntimeDeviceProperties& device) {
   const uint64_t device_limit = device.max_threads_per_block > 0
@@ -73,9 +76,56 @@ void MacaRuntime::MemsetD8(uint64_t address, uint8_t value, size_t bytes) {
 
 const std::vector<MacaKernel>& MacaRuntime::LoadModule(
     const std::filesystem::path& path) {
-  MacaDeviceImageLoader loader;
-  kernels_ = loader.Load(path);
+  kernels_ = LoadImage(path).kernels;
   return kernels_;
+}
+
+namespace {
+
+constexpr uint64_t kDeviceImageAlignment = 65536;
+
+/// Maps a parsed device image above everything already present in global
+/// memory, preserving the ELF's relative layout. Kernel entry addresses and
+/// data symbols are rebased so get_pc-relative code finds its data.
+void MapDeviceImage(MemorySystem& memory, MacaDeviceImage& image) {
+  uint64_t image_extent = 0;
+  for (const MacaImageSegment& segment : image.segments) {
+    image_extent = std::max(image_extent, segment.address + segment.size);
+  }
+  const uint64_t base =
+      AlignUp(memory.global_memory_size(), kDeviceImageAlignment);
+  if (image_extent != 0) {
+    memory.EnsureGlobalSize(base + image_extent);
+  }
+  for (const MacaImageSegment& segment : image.segments) {
+    if (!segment.bytes.empty()) {
+      memory.WriteGlobal(base + segment.address, segment.bytes);
+    }
+  }
+  image.base = base;
+  for (MacaKernel& kernel : image.kernels) {
+    kernel.code_address = base + kernel.text_address;
+  }
+  for (MacaImageSymbol& symbol : image.symbols) {
+    symbol.address += base;
+  }
+}
+
+}  // namespace
+
+MacaDeviceImage MacaRuntime::LoadImage(const std::filesystem::path& path) {
+  MacaDeviceImageLoader loader;
+  MacaDeviceImage image = loader.LoadImage(path);
+  MapDeviceImage(memory(), image);
+  return image;
+}
+
+MacaDeviceImage MacaRuntime::LoadImageFromBytes(std::span<const std::byte> bytes,
+                                                std::string_view source_name) {
+  MacaDeviceImageLoader loader;
+  MacaDeviceImage image = loader.LoadImageFromBytes(bytes, source_name);
+  MapDeviceImage(memory(), image);
+  return image;
 }
 
 const MacaKernel* MacaRuntime::GetFunction(std::string_view name) const {
@@ -122,11 +172,18 @@ LaunchResult MacaRuntime::LaunchKernel(const MacaKernel& kernel,
 
   const uint64_t block_size = static_cast<uint64_t>(config.block_dim_x) *
                               config.block_dim_y * config.block_dim_z;
-  const uint64_t max_threads = ComputeMaxThreadsPerBlock(kernel.metadata, device);
-  if (max_threads != 0 && block_size > max_threads) {
+  // The real MACA runtime recompiles kernels whose compiled max_block_size is
+  // below the requested block size; the model executes the same text, so the
+  // launch only has to fit the device limit. mcFuncGetAttributes still reports
+  // min(kernel max_block_size, device limit), matching mcruntime.
+  const uint64_t device_max_threads =
+      device.max_threads_per_block > 0
+          ? static_cast<uint64_t>(device.max_threads_per_block)
+          : static_cast<uint64_t>(kMaxDeviceThreadsPerBlock);
+  if (device_max_threads != 0 && block_size > device_max_threads) {
     result.error_message = "block size " + std::to_string(block_size) +
-                           " exceeds kernel max_block_size " +
-                           std::to_string(max_threads);
+                           " exceeds device max block size " +
+                           std::to_string(device_max_threads);
     return result;
   }
   if (device.max_threads_dim[0] > 0 &&

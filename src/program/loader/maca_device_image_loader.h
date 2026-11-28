@@ -24,6 +24,12 @@ class MacaDeviceImageLoader {
   /// Loads from an in-memory image (raw ELF or offload bundle).
   std::vector<MacaKernel> LoadFromBytes(std::span<const std::byte> bytes,
                                         std::string_view source_name = {}) const;
+
+  /// Loads the kernels plus the loadable data segments and data symbols
+  /// (.rodata/.data/.bss, __device__/__constant__/__managed__ objects).
+  MacaDeviceImage LoadImage(const std::filesystem::path& path) const;
+  MacaDeviceImage LoadImageFromBytes(std::span<const std::byte> bytes,
+                                     std::string_view source_name = {}) const;
 };
 
 }  // namespace gpu_model

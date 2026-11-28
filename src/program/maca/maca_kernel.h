@@ -134,6 +134,34 @@ struct MacaKernel {
   std::vector<std::byte> text;
   MacaKernelMetadata metadata;
   MacaKernelDescriptor descriptor;
+  /// ELF virtual address of the kernel entry (symbol st_value).
+  uint64_t text_address = 0;
+  /// Model global address the text is mapped at (text_address + image base);
+  /// get_pc returns addresses in this coordinate space.
+  uint64_t code_address = 0;
+};
+
+/// One loadable section of a device image. Empty bytes mean zero-fill (.bss).
+struct MacaImageSegment {
+  uint64_t address = 0;
+  uint64_t size = 0;
+  std::vector<std::byte> bytes;
+};
+
+/// A defined data symbol of a device image (device globals, managed slots).
+struct MacaImageSymbol {
+  std::string name;
+  uint64_t address = 0;
+  uint64_t size = 0;
+};
+
+/// A parsed device image plus its layout after mapping into model memory.
+struct MacaDeviceImage {
+  /// Model global address of ELF virtual address 0.
+  uint64_t base = 0;
+  std::vector<MacaKernel> kernels;
+  std::vector<MacaImageSegment> segments;
+  std::vector<MacaImageSymbol> symbols;
 };
 
 }  // namespace gpu_model

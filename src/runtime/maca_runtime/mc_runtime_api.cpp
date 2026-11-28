@@ -11,6 +11,8 @@
 
 #include <elf.h>
 
+#include <sys/mman.h>
+
 #include <algorithm>
 #include <fstream>
 #include <set>
@@ -52,7 +54,23 @@ struct McFatbinHandle {
   };
   std::vector<MacaKernel> kernels;
   std::vector<Function> functions;
+  /// Model address of the mapped device image and its rebased data symbols.
+  uint64_t image_base = 0;
+  std::vector<MacaImageSymbol> symbols;
 };
+
+const MacaImageSymbol* FindImageSymbol(const McFatbinHandle* fatbin,
+                                       std::string_view name) {
+  if (fatbin == nullptr || name.empty()) {
+    return nullptr;
+  }
+  for (const MacaImageSymbol& symbol : fatbin->symbols) {
+    if (symbol.name == name) {
+      return &symbol;
+    }
+  }
+  return nullptr;
+}
 
 struct CallConfiguration {
   dim3 grid{1, 1, 1};
@@ -81,6 +99,16 @@ struct HostRegistration {
 struct SymbolRecord {
   const void* host_symbol = nullptr;
   uint64_t address = 0;
+  size_t size = 0;
+};
+
+struct ManagedRegion {
+  /// Host address of the compiler-emitted `.managed` pointer slot. Host code
+  /// dereferences the slot, and mcruntime writes the allocation into it.
+  void* slot = nullptr;
+  /// Host allocation mapped into the device address space (`*slot`); kernels
+  /// access it through the same address, so no copy-back is required.
+  void* host = nullptr;
   size_t size = 0;
 };
 
@@ -148,6 +176,7 @@ struct ApiState {
   std::vector<AllocationRecord> allocations;
   std::vector<HostRegistration> host_registrations;
   std::vector<SymbolRecord> symbols;
+  std::vector<ManagedRegion> managed_regions;
   std::vector<HostAllocation> host_allocations;
   uint64_t event_clock = 0;
   std::vector<std::unique_ptr<McGraph>> graphs;
@@ -169,6 +198,27 @@ mcError_t Fail(mcError_t error) {
 // first global allocation (address 0) is not confused with a null pointer.
 constexpr uint64_t kDevicePointerTag = 0x0000400000000000ull;
 
+// Host-visible buffers (pinned/managed memory) are mmap'ed so they live in the
+// high canonical address range. That keeps them disjoint from the model's low
+// global-memory addresses, which device pointers from mcMalloc use; a brk-heap
+// address could otherwise numerically collide with a model address and make
+// the mapped-memory lookup ambiguous.
+void* AllocateHostMapped(size_t size) {
+  const size_t bytes = size == 0 ? 1 : size;
+  void* memory = mmap(nullptr, bytes, PROT_READ | PROT_WRITE,
+                      MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+  if (memory == MAP_FAILED) {
+    return nullptr;
+  }
+  return memory;
+}
+
+void FreeHostMapped(void* pointer, size_t size) {
+  if (pointer != nullptr) {
+    munmap(pointer, size == 0 ? 1 : size);
+  }
+}
+
 void* EncodeDevicePointer(uint64_t address) {
   return reinterpret_cast<void*>(address ^ kDevicePointerTag);
 }
@@ -183,6 +233,9 @@ bool IsDevicePointer(const void* pointer) {
   }
   const uint64_t address = DecodeDevicePointer(pointer);
   MemorySystem& memory = State().runtime.memory();
+  if (memory.HasMappedRange(address, 1)) {
+    return true;
+  }
   for (const MemoryPoolKind pool :
        {MemoryPoolKind::Global, MemoryPoolKind::Constant,
         MemoryPoolKind::Shared, MemoryPoolKind::Private,
@@ -303,24 +356,57 @@ MacaFuncAttributes AttributesOf(const McFunctionHandle& function) {
   return State().runtime.GetFuncAttributes(*function.kernel);
 }
 
+/// Model address behind a pointer argument: tagged pointers decode, plain
+/// host pointers (host-mapped/SVM memory) are used as-is.
+uint64_t ResolveDeviceAddress(const void* pointer) {
+  return IsDevicePointer(pointer) ? DecodeDevicePointer(pointer)
+                                  : reinterpret_cast<uint64_t>(pointer);
+}
+
 mcError_t CopyHostToDevice(void* dst, const void* src, size_t count) {
+  const uint64_t address = ResolveDeviceAddress(dst);
+  if (State().runtime.memory().HasMappedRange(address, count)) {
+    std::memcpy(reinterpret_cast<void*>(static_cast<uintptr_t>(address)), src,
+                count);
+    return mcSuccess;
+  }
   State().runtime.memory().WriteGlobal(
-      DecodeDevicePointer(dst),
+      address,
       std::span<const std::byte>(static_cast<const std::byte*>(src), count));
   return mcSuccess;
 }
 
 mcError_t CopyDeviceToHost(void* dst, const void* src, size_t count) {
+  const uint64_t address = ResolveDeviceAddress(src);
+  if (State().runtime.memory().HasMappedRange(address, count)) {
+    std::memcpy(dst,
+                reinterpret_cast<const void*>(static_cast<uintptr_t>(address)),
+                count);
+    return mcSuccess;
+  }
   State().runtime.memory().ReadGlobal(
-      DecodeDevicePointer(src),
-      std::span<std::byte>(static_cast<std::byte*>(dst), count));
+      address, std::span<std::byte>(static_cast<std::byte*>(dst), count));
   return mcSuccess;
 }
 
 mcError_t CopyDeviceToDevice(void* dst, const void* src, size_t count) {
+  const uint64_t src_address = ResolveDeviceAddress(src);
+  const uint64_t dst_address = ResolveDeviceAddress(dst);
   std::vector<std::byte> buffer(count);
-  State().runtime.memory().ReadGlobal(DecodeDevicePointer(src), buffer);
-  State().runtime.memory().WriteGlobal(DecodeDevicePointer(dst), buffer);
+  if (State().runtime.memory().HasMappedRange(src_address, count)) {
+    std::memcpy(buffer.data(),
+                reinterpret_cast<const void*>(static_cast<uintptr_t>(src_address)),
+                count);
+  } else {
+    State().runtime.memory().ReadGlobal(src_address, buffer);
+  }
+  if (State().runtime.memory().HasMappedRange(dst_address, count)) {
+    std::memcpy(
+        reinterpret_cast<void*>(static_cast<uintptr_t>(dst_address)),
+        buffer.data(), count);
+  } else {
+    State().runtime.memory().WriteGlobal(dst_address, buffer);
+  }
   return mcSuccess;
 }
 
@@ -332,22 +418,31 @@ void PushArgument(KernelArgPack* args, const MacaKernelArg& arg,
   }
   // Device pointers arrive tagged. Decode global_buffer arguments, and also
   // by-value 64-bit arguments whose tagged form resolves to model memory
-  // (e.g. kernels taking a device address as uint64_t).
+  // (e.g. kernels taking a device address as uint64_t). Host-mapped memory
+  // (SVM / pinned host allocations) is addressed directly on the device, so
+  // those pointer values pass through unchanged.
   if (arg.size_bytes == sizeof(uint64_t)) {
     uint64_t value = 0;
     std::memcpy(&value, copy.data(), sizeof(value));
+    MemorySystem& memory = State().runtime.memory();
     bool decode = arg.param_pass == "global_buffer";
+    if (decode && memory.HasMappedRange(value, 1)) {
+      decode = false;
+    }
     if (!decode && (value & kDevicePointerTag) != 0) {
       const uint64_t candidate = value ^ kDevicePointerTag;
-      MemorySystem& memory = State().runtime.memory();
-      for (const MemoryPoolKind pool :
-           {MemoryPoolKind::Global, MemoryPoolKind::Constant,
-            MemoryPoolKind::Shared, MemoryPoolKind::Private,
-            MemoryPoolKind::Managed, MemoryPoolKind::Kernarg,
-            MemoryPoolKind::Code, MemoryPoolKind::RawData}) {
-        if (memory.HasRange(pool, candidate, 1)) {
-          decode = true;
-          break;
+      if (memory.HasMappedRange(candidate, 1)) {
+        decode = true;
+      } else {
+        for (const MemoryPoolKind pool :
+             {MemoryPoolKind::Global, MemoryPoolKind::Constant,
+              MemoryPoolKind::Shared, MemoryPoolKind::Private,
+              MemoryPoolKind::Managed, MemoryPoolKind::Kernarg,
+              MemoryPoolKind::Code, MemoryPoolKind::RawData}) {
+          if (memory.HasRange(pool, candidate, 1)) {
+            decode = true;
+            break;
+          }
         }
       }
     }
@@ -482,11 +577,12 @@ mcError_t LoadModuleFromImage(mcModule_t* module, const void* image) {
   }
   try {
     auto handle = std::make_unique<McModuleHandle>();
-    MacaDeviceImageLoader loader;
-    handle->kernels = loader.LoadFromBytes(
-        std::span<const std::byte>(static_cast<const std::byte*>(image),
-                                   extent),
-        "<module-image>");
+    handle->kernels = State()
+                          .runtime.LoadImageFromBytes(
+                              std::span<const std::byte>(
+                                  static_cast<const std::byte*>(image), extent),
+                              "<module-image>")
+                          .kernels;
     *module = reinterpret_cast<mcModule_t>(handle.get());
     State().modules.push_back(std::move(handle));
   } catch (const std::exception&) {
@@ -932,6 +1028,10 @@ mcError_t mcDeviceGetAttribute(int* value, enum mcDeviceAttribute_t attr,
     case mcDeviceAttributeCanMapHostMemory:
       *value = props.can_map_host_memory;
       break;
+    case mcDeviceAttributeKernelExecTimeout:
+      // C500 compute kernels have no execution time limit.
+      *value = 0;
+      break;
     case mcDeviceAttributeComputeMode:
       *value = 0;
       break;
@@ -982,9 +1082,32 @@ mcError_t mcMalloc(void** ptr, size_t bytesize) {
   return mcSuccess;
 }
 
+mcError_t ReleaseHostAllocation(void* ptr) {
+  auto& allocations = State().host_allocations;
+  const auto it = std::find_if(allocations.begin(), allocations.end(),
+                               [ptr](const HostAllocation& record) {
+                                 return record.pointer == ptr;
+                               });
+  if (it == allocations.end()) {
+    return Fail(mcErrorInvalidDevicePointer);
+  }
+  State().runtime.memory().UnmapHostRange(
+      reinterpret_cast<uintptr_t>(it->pointer));
+  UnregisterAllocation(ptr);
+  FreeHostMapped(it->pointer, it->size);
+  allocations.erase(it);
+  return mcSuccess;
+}
+
 mcError_t mcFree(void* ptr) {
   if (ptr == nullptr) {
     return mcSuccess;
+  }
+  // Managed and pinned host allocations are handed out as host pointers.
+  for (const HostAllocation& record : State().host_allocations) {
+    if (record.pointer == ptr) {
+      return ReleaseHostAllocation(ptr);
+    }
   }
   if (!IsDevicePointer(ptr)) {
     return Fail(mcErrorInvalidDevicePointer);
@@ -999,13 +1122,19 @@ mcError_t mcMallocManaged(void** dev_ptr, size_t size, unsigned int flags) {
   if (dev_ptr == nullptr) {
     return Fail(mcErrorInvalidValue);
   }
-  try {
-    const uint64_t address = State().runtime.MallocManaged(size);
-    *dev_ptr = EncodeDevicePointer(address);
-    RegisterAllocation(*dev_ptr, size, true);
-  } catch (const std::exception&) {
+  // Managed memory is directly dereferenceable from both the host and the
+  // device: map the (host) allocation into the model address space so device
+  // code and host code share one address range (SVM semantics).
+  const size_t bytes = size == 0 ? 1 : size;
+  void* host = AllocateHostMapped(bytes);
+  if (host == nullptr) {
     return Fail(mcErrorMemoryAllocation);
   }
+  State().runtime.memory().MapHostRange(reinterpret_cast<uintptr_t>(host), host,
+                                        bytes);
+  *dev_ptr = host;
+  State().host_allocations.push_back(HostAllocation{host, bytes});
+  RegisterAllocation(host, bytes, true);
   return mcSuccess;
 }
 
@@ -1014,23 +1143,35 @@ mcError_t mcMallocHost(void** ptr, size_t size, unsigned int flags) {
   if (ptr == nullptr) {
     return Fail(mcErrorInvalidValue);
   }
-  *ptr = std::malloc(size);
-  if (*ptr == nullptr && size != 0) {
+  *ptr = AllocateHostMapped(size);
+  if (*ptr == nullptr) {
     return Fail(mcErrorMemoryAllocation);
+  }
+  if (size != 0) {
+    State().runtime.memory().MapHostRange(reinterpret_cast<uintptr_t>(*ptr),
+                                          *ptr, size);
   }
   State().host_allocations.push_back(HostAllocation{*ptr, size});
   return mcSuccess;
 }
 
 mcError_t mcFreeHost(void* ptr) {
+  if (ptr == nullptr) {
+    return mcSuccess;
+  }
+  State().runtime.memory().UnmapHostRange(reinterpret_cast<uintptr_t>(ptr));
   auto& allocations = State().host_allocations;
-  allocations.erase(
-      std::remove_if(allocations.begin(), allocations.end(),
-                     [ptr](const HostAllocation& record) {
-                       return record.pointer == ptr;
-                     }),
-      allocations.end());
-  std::free(ptr);
+  const auto it = std::find_if(allocations.begin(), allocations.end(),
+                               [ptr](const HostAllocation& record) {
+                                 return record.pointer == ptr;
+                               });
+  if (it == allocations.end()) {
+    return Fail(mcErrorInvalidValue);
+  }
+  const size_t size = it->size;
+  allocations.erase(it);
+  UnregisterAllocation(ptr);
+  FreeHostMapped(ptr, size);
   return mcSuccess;
 }
 
@@ -1040,29 +1181,14 @@ mcError_t mcHostGetDevicePointer(void** device_ptr, void* host_ptr,
   if (device_ptr == nullptr || host_ptr == nullptr) {
     return Fail(mcErrorInvalidValue);
   }
-  size_t size = 0;
-  for (const HostAllocation& record : State().host_allocations) {
-    const uintptr_t value = reinterpret_cast<uintptr_t>(host_ptr);
-    const uintptr_t base = reinterpret_cast<uintptr_t>(record.pointer);
-    if (value >= base && value < base + record.size) {
-      size = record.size - (value - base);
-      break;
-    }
+  // Host allocations are mapped into the device address space, so the same
+  // memory is addressable by the device; expose it as a device pointer.
+  if (State().runtime.memory().HasMappedRange(
+          reinterpret_cast<uintptr_t>(host_ptr), 1)) {
+    *device_ptr = EncodeDevicePointer(reinterpret_cast<uintptr_t>(host_ptr));
+    return mcSuccess;
   }
-  try {
-    const uint64_t address =
-        State().runtime.Malloc(size == 0 ? 4096 : size);
-    if (size != 0) {
-      std::vector<std::byte> data(size);
-      std::memcpy(data.data(), host_ptr, size);
-      State().runtime.memory().WriteGlobal(address, data);
-    }
-    *device_ptr = EncodeDevicePointer(address);
-    RegisterAllocation(*device_ptr, size == 0 ? 4096 : size, false);
-  } catch (const std::exception&) {
-    return Fail(mcErrorMemoryAllocation);
-  }
-  return mcSuccess;
+  return Fail(mcErrorInvalidValue);
 }
 
 mcError_t mcMemcpy(void* dst, const void* src, size_t count,
@@ -1093,6 +1219,8 @@ mcError_t mcMemcpy(void* dst, const void* src, size_t count,
         std::memcpy(dst, src, count);
         return mcSuccess;
       case mcMemcpyDefault: {
+        // Host-mapped memory (SVM/pinned host) is visible from both sides;
+        // treat it as host memory so plain host copies happen directly.
         const bool dst_device = IsDevicePointer(dst);
         const bool src_device = IsDevicePointer(src);
         if (dst_device && src_device) {
@@ -1180,10 +1308,9 @@ mcError_t mcModuleLoad(mcModule_t* module, const char* fname) {
     return Fail(mcErrorInvalidValue);
   }
   try {
-    MacaDeviceImageLoader loader;
     auto handle = std::make_unique<McModuleHandle>();
     handle->path = fname;
-    handle->kernels = loader.Load(fname);
+    handle->kernels = State().runtime.LoadImage(fname).kernels;
     *module = reinterpret_cast<mcModule_t>(handle.get());
     State().modules.push_back(std::move(handle));
   } catch (const std::exception&) {
@@ -1384,11 +1511,14 @@ void** __mcRegisterFatBinary(void* wrapper) {
   const size_t extent = DeviceImageExtent(image);
   if (extent != 0) {
     try {
-      MacaDeviceImageLoader loader;
-      handle->kernels = loader.LoadFromBytes(
-          std::span<const std::byte>(static_cast<const std::byte*>(image),
-                                     extent),
-          "<fatbin>");
+      MacaDeviceImage mapped =
+          State().runtime.LoadImageFromBytes(
+              std::span<const std::byte>(static_cast<const std::byte*>(image),
+                                         extent),
+              "<fatbin>");
+      handle->kernels = std::move(mapped.kernels);
+      handle->image_base = mapped.base;
+      handle->symbols = std::move(mapped.symbols);
     } catch (const std::exception&) {
       // Keep the handle empty; launches report symbol-not-found.
     }
@@ -1417,11 +1547,22 @@ void __mcRegisterFunction(void** handle, const void* stub,
 void __mcRegisterVar(void** handle, const void* address, const char* name,
                      const char* device_name, unsigned int flags,
                      size_t size) {
-  (void)handle;
-  (void)name;
-  (void)device_name;
   (void)flags;
   if (address == nullptr || size == 0) {
+    return;
+  }
+  // mcruntime binds __device__/__constant__ shadows to the code object's
+  // symbol; the mapped image already holds the initial contents at that
+  // address, so no separate allocation is needed.
+  auto* fatbin = reinterpret_cast<McFatbinHandle*>(handle);
+  const char* symbol_name =
+      device_name != nullptr && device_name[0] != '\0' ? device_name : name;
+  if (const MacaImageSymbol* symbol = FindImageSymbol(fatbin, symbol_name);
+      symbol != nullptr) {
+    const size_t bound_size =
+        symbol->size != 0 ? std::min<size_t>(size, symbol->size) : size;
+    State().symbols.push_back(
+        SymbolRecord{address, symbol->address, bound_size});
     return;
   }
   try {
@@ -2669,42 +2810,79 @@ mcChannelFormatDesc mcCreateChannelDesc(int x, int y, int z, int w,
 mcError_t __mcRegisterManagedVar(void* mc_module, void** pointer,
                                  void* init_value, const char* name,
                                  size_t size, unsigned int alignment) {
-  (void)mc_module;
-  (void)name;
-  (void)alignment;
   if (pointer == nullptr || size == 0) {
     return mcErrorInvalidValue;
   }
-  try {
-    void* host = std::malloc(size);
-    if (host == nullptr) {
-      return Fail(mcErrorMemoryAllocation);
-    }
-    if (init_value != nullptr) {
-      std::memcpy(host, init_value, size);
-    } else {
-      std::memset(host, 0, size);
-    }
-    *pointer = host;
-    const uint64_t device_address = State().runtime.Malloc(size);
-    State().runtime.memory().WriteGlobal(
-        device_address,
-        std::span<const std::byte>(static_cast<const std::byte*>(host), size));
-    State().symbols.push_back(SymbolRecord{host, device_address, size});
-  } catch (const std::exception&) {
+  // Mirrors mcRegisterManagedVarImpl/mcMallocManagedImpl in mcruntime:
+  // `pointer` is the out-slot the compiler emits next to the __managed__
+  // variable (`<var>.managed`), and the runtime allocates host-accessible
+  // managed memory, initializes it from `init_value`, and writes the
+  // allocation address into the slot. The allocation is mapped into the
+  // device address space, so host and device share it (SVM semantics).
+  // mmap gives page alignment, which covers the compiler's alignment request.
+  (void)alignment;
+  void* host = AllocateHostMapped(size);
+  if (host == nullptr) {
     return Fail(mcErrorMemoryAllocation);
   }
+  if (init_value != nullptr) {
+    std::memcpy(host, init_value, size);
+  } else {
+    std::memset(host, 0, size);
+  }
+  const uintptr_t host_address = reinterpret_cast<uintptr_t>(host);
+  State().runtime.memory().MapHostRange(host_address, host, size);
+  *pointer = host;
+  // Device code reads the variable through the code object's counterpart
+  // slot in the image .bss. The host allocation is mapped into the device
+  // address space, so the slot holds the same address the host sees. mxcc
+  // passes the slot name itself ("<var>.managed"); accept the bare variable
+  // name as a fallback.
+  auto* fatbin = reinterpret_cast<McFatbinHandle*>(mc_module);
+  const std::string var_name = name != nullptr ? name : "";
+  const MacaImageSymbol* slot = FindImageSymbol(fatbin, var_name);
+  if (slot == nullptr) {
+    slot = FindImageSymbol(fatbin, var_name + ".managed");
+  }
+  if (slot != nullptr) {
+    State().runtime.memory().StoreGlobalValue(slot->address, host_address);
+  }
+  // mcGetSymbolAddress/mcMemcpyToSymbol on a __managed__ variable use the
+  // original symbol address the compiler passed as init_value.
+  State().symbols.push_back(
+      SymbolRecord{init_value != nullptr ? init_value : pointer, host_address,
+                   size});
+  State().managed_regions.push_back(ManagedRegion{pointer, host, size});
   return mcSuccess;
 }
 
 mcError_t __mcUnRegisterManagedVar(void* pointer) {
-  auto& symbols = State().symbols;
-  symbols.erase(std::remove_if(symbols.begin(), symbols.end(),
-                               [pointer](const SymbolRecord& record) {
-                                 return record.host_symbol == pointer;
-                               }),
-                symbols.end());
-  std::free(pointer);
+  // `pointer` is the address of the `.managed` slot (see
+  // mcUnRegisterManagedVarImpl in mcruntime); the allocation to release is its
+  // current value, never the slot itself.
+  auto& regions = State().managed_regions;
+  const auto region_it =
+      std::find_if(regions.begin(), regions.end(),
+                   [pointer](const ManagedRegion& region) {
+                     return region.slot == pointer;
+                   });
+  if (region_it != regions.end()) {
+    const uint64_t host_address =
+        reinterpret_cast<uintptr_t>(region_it->host);
+    auto& symbols = State().symbols;
+    symbols.erase(std::remove_if(symbols.begin(), symbols.end(),
+                                 [host_address](const SymbolRecord& record) {
+                                   return record.address == host_address;
+                                 }),
+                  symbols.end());
+    State().runtime.memory().UnmapHostRange(host_address);
+    FreeHostMapped(region_it->host, region_it->size);
+    regions.erase(region_it);
+  }
+  if (pointer != nullptr) {
+    void** slot = static_cast<void**>(pointer);
+    *slot = nullptr;
+  }
   return mcSuccess;
 }
 

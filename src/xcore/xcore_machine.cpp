@@ -31,35 +31,62 @@ struct WaveState {
   uint64_t cmsk = 0;
   uint32_t thread_count = 0;
   uint64_t pc = 0;
+  /// Model address corresponding to pc 0 in the kernel text (get_pc base).
+  uint64_t code_address = 0;
   bool exited = false;
   bool at_barrier = false;
 };
 
+/// Applies the ISA input modifiers: IEEE sign-bit ABS/NEG, ABS first.
+uint64_t ApplyInputModifiers(uint64_t value, uint32_t bits,
+                             const DecodedOperand& operand) {
+  if (!operand.abs_modifier && !operand.neg_modifier) {
+    return value;
+  }
+  const uint32_t width = bits == 0 ? 32 : bits;
+  const uint64_t sign_bit =
+      width >= 64 ? (1ull << 63u) : (1ull << (width - 1u));
+  if (operand.abs_modifier) {
+    value &= ~sign_bit;
+  }
+  if (operand.neg_modifier) {
+    value ^= sign_bit;
+  }
+  return value;
+}
+
 uint64_t ReadLane(const DecodedOperand& operand, const WaveState& wave, uint32_t lane) {
+  uint64_t value = 0;
   switch (operand.kind) {
     case DecodedOperandKind::ScalarReg:
-      return wave.s.at(operand.index);
-    case DecodedOperandKind::VectorReg:
-      return wave.r.at(operand.index).at(lane);
-    case DecodedOperandKind::Immediate:
-      return operand.value;
-    case DecodedOperandKind::MaskReg:
+      value = wave.s.at(operand.index);
       break;
+    case DecodedOperandKind::VectorReg:
+      value = wave.r.at(operand.index).at(lane);
+      break;
+    case DecodedOperandKind::Immediate:
+      value = operand.value;
+      break;
+    case DecodedOperandKind::MaskReg:
+      throw std::runtime_error("xcore machine: unsupported vector operand kind");
   }
-  throw std::runtime_error("xcore machine: unsupported vector operand kind");
+  return ApplyInputModifiers(value, 32, operand);
 }
 
 uint64_t ReadScalar(const DecodedOperand& operand, const WaveState& wave) {
+  uint64_t value = 0;
   switch (operand.kind) {
     case DecodedOperandKind::ScalarReg:
-      return wave.s.at(operand.index);
+      value = wave.s.at(operand.index);
+      break;
     case DecodedOperandKind::Immediate:
-      return operand.value;
+      value = operand.value;
+      break;
     case DecodedOperandKind::VectorReg:
     case DecodedOperandKind::MaskReg:
-      break;
+      throw std::runtime_error("xcore machine: unsupported scalar operand kind");
   }
-  throw std::runtime_error("xcore machine: unsupported scalar operand kind");
+  return ApplyInputModifiers(value, 32, operand);
 }
 
 std::array<std::byte, 256> ReadPoolBytes(MemorySystem& memory,
@@ -69,6 +96,10 @@ std::array<std::byte, 256> ReadPoolBytes(MemorySystem& memory,
     throw std::runtime_error("xcore machine: unsupported LDU width");
   }
   std::array<std::byte, 256> buffer{};
+  if (memory.HasMappedRange(address, bytes)) {
+    memory.ReadMapped(address, std::span<std::byte>(buffer.data(), bytes));
+    return buffer;
+  }
   for (const auto pool : {MemoryPoolKind::Kernarg, MemoryPoolKind::Constant,
                           MemoryPoolKind::RawData, MemoryPoolKind::Managed,
                           MemoryPoolKind::Global, MemoryPoolKind::Code}) {
@@ -78,7 +109,9 @@ std::array<std::byte, 256> ReadPoolBytes(MemorySystem& memory,
     memory.Read(pool, address, std::span<std::byte>(buffer.data(), bytes));
     return buffer;
   }
-  throw std::runtime_error("xcore machine: LDU address is not mapped");
+  throw std::runtime_error("xcore machine: LDU address 0x" +
+                           std::to_string(address) + " (" +
+                           std::to_string(bytes) + " bytes) is not mapped");
 }
 
 uint32_t ReadGlobalU32(MemorySystem& memory, uint64_t address) {
@@ -139,8 +172,8 @@ uint64_t WidthMask(uint32_t bits) {
   return (1ull << bits) - 1ull;
 }
 
-uint64_t ReadScalarValue(const DecodedOperand& operand, const WaveState& wave,
-                         uint32_t bits) {
+uint64_t ReadScalarValueRaw(const DecodedOperand& operand,
+                            const WaveState& wave, uint32_t bits) {
   if (operand.kind == DecodedOperandKind::Immediate) {
     return operand.value;
   }
@@ -173,6 +206,12 @@ uint64_t ReadScalarValue(const DecodedOperand& operand, const WaveState& wave,
   return wave.s.at(index) | (wave.s.at(index + 1) << 32u);
 }
 
+uint64_t ReadScalarValue(const DecodedOperand& operand, const WaveState& wave,
+                         uint32_t bits) {
+  return ApplyInputModifiers(ReadScalarValueRaw(operand, wave, bits), bits,
+                             operand);
+}
+
 uint64_t ReadLaneValue(const DecodedOperand& operand, const WaveState& wave,
                        uint32_t lane, uint32_t bits) {
   if (operand.kind == DecodedOperandKind::ScalarReg ||
@@ -181,10 +220,12 @@ uint64_t ReadLaneValue(const DecodedOperand& operand, const WaveState& wave,
     return ReadScalarValue(operand, wave, bits);
   }
   const uint32_t index = operand.index;
-  if (bits <= 32) {
-    return wave.r.at(index).at(lane);
-  }
-  return wave.r.at(index).at(lane) | (wave.r.at(index + 1).at(lane) << 32u);
+  const uint64_t value =
+      bits <= 32
+          ? wave.r.at(index).at(lane)
+          : (wave.r.at(index).at(lane) |
+             (wave.r.at(index + 1).at(lane) << 32u));
+  return ApplyInputModifiers(value, bits, operand);
 }
 
 void WriteScalarValue(WaveState& wave, uint32_t index, uint64_t value,
@@ -569,7 +610,10 @@ bool ApplyOperation(const XcoreOpcodeInfoDef& info, std::string_view mnemonic,
     } else if (operation == "Mul") {
       value = lhs * rhs;
     } else if (operation == "Fma" || operation == "Mad") {
-      value = lhs * rhs + third;
+      // FMKS_F32/FMKS_F16 subtract the addend: D0 = S0 * K - S1.
+      value = mnemonic.find("FMKS") != std::string_view::npos
+                  ? lhs * rhs - third
+                  : lhs * rhs + third;
     } else if (operation == "Min") {
       value = std::min(lhs, rhs);
     } else if (operation == "Max") {
@@ -599,7 +643,7 @@ bool ApplyOperation(const XcoreOpcodeInfoDef& info, std::string_view mnemonic,
     } else if (operation == "Fract") {
       value = lhs - std::floor(lhs);
     } else if (operation == "ExpAdd") {
-      value = std::ldexp(lhs, static_cast<int>(b));
+      value = std::ldexp(lhs, static_cast<int32_t>(static_cast<uint32_t>(b)));
     } else {
       return false;
     }
@@ -625,7 +669,11 @@ bool ApplyOperation(const XcoreOpcodeInfoDef& info, std::string_view mnemonic,
       } else if (operation == "Mul") {
         value = lhs * rhs;
       } else if (operation == "Fma" || operation == "Mad") {
-        value = lhs * rhs + third;
+        // FMKS_F32/FMKS_F16/FMKS_F64 subtract the addend: D0 = S0 * K - S1.
+      // Use a fused multiply-add (single rounding) to match the hardware.
+      value = mnemonic.find("FMKS") != std::string_view::npos
+                  ? std::fma(lhs, rhs, -third)
+                  : std::fma(lhs, rhs, third);
       } else if (operation == "Min") {
         value = std::min(lhs, rhs);
       } else if (operation == "Max") {
@@ -655,7 +703,7 @@ bool ApplyOperation(const XcoreOpcodeInfoDef& info, std::string_view mnemonic,
       } else if (operation == "Fract") {
         value = lhs - std::floor(lhs);
       } else if (operation == "ExpAdd") {
-        value = std::ldexp(lhs, static_cast<int>(b));
+        value = std::ldexp(lhs, static_cast<int32_t>(static_cast<uint32_t>(b)));
       } else {
         return false;
       }
@@ -676,7 +724,11 @@ bool ApplyOperation(const XcoreOpcodeInfoDef& info, std::string_view mnemonic,
       } else if (operation == "Mul") {
         value = lhs * rhs;
       } else if (operation == "Fma" || operation == "Mad") {
-        value = lhs * rhs + third;
+        // FMKS_F32/FMKS_F16/FMKS_F64 subtract the addend: D0 = S0 * K - S1.
+      // Use a fused multiply-add (single rounding) to match the hardware.
+      value = mnemonic.find("FMKS") != std::string_view::npos
+                  ? std::fma(lhs, rhs, -third)
+                  : std::fma(lhs, rhs, third);
       } else if (operation == "Min") {
         value = std::min(lhs, rhs);
       } else if (operation == "Max") {
@@ -706,7 +758,7 @@ bool ApplyOperation(const XcoreOpcodeInfoDef& info, std::string_view mnemonic,
       } else if (operation == "Fract") {
         value = lhs - std::floor(lhs);
       } else if (operation == "ExpAdd") {
-        value = std::ldexp(lhs, static_cast<int>(b));
+        value = std::ldexp(lhs, static_cast<int32_t>(static_cast<uint32_t>(b)));
       } else {
         return false;
       }
@@ -922,8 +974,7 @@ bool TryExecuteCompare(const DecodedInstruction& instruction, WaveState& wave,
         wave.r.at(destination.index).at(lane) = (mask >> lane) & 1u;
       }
     } else {
-      wave.s.at(destination.index) = mask;
-      wave.cmsk = mask;
+      WriteMaskRegister(wave, destination.index, mask);
     }
     ++executed;
     wave.pc += instruction.size_bytes;
@@ -969,9 +1020,6 @@ bool TryExecuteCompare(const DecodedInstruction& instruction, WaveState& wave,
       }
     } else {
       WriteMaskRegister(wave, destination.index, mask);
-      if (destination.index < 2) {
-        wave.cmsk = mask;
-      }
     }
   } else {
     wave.smsk = mask;
@@ -1771,6 +1819,79 @@ bool TryExecuteAlu(const DecodedInstruction& instruction, WaveState& wave,
                          ? ReadLaneValue(*sources[2], wave, 0,
                                          source_bits(2, bits))
                          : 0;
+  // 32-bit vector add/subtract forms carry per-lane carry/borrow in cmsk
+  // (the vector condition code). Compilers feed a vector compare mask into
+  // subb_co_u32/addc_co_u32 to adjust exponents and pointers per lane.
+  if ((info.operation == "AddCarry" || info.operation == "SubBorrow") &&
+      destination.kind == DecodedOperandKind::VectorReg &&
+      sources.size() >= 2) {
+    const bool with_flag =
+        instruction.mnemonic.find("ADDC") != std::string_view::npos ||
+        instruction.mnemonic.find("SUBB") != std::string_view::npos;
+    uint64_t mask_out = 0;
+    for (uint32_t lane = 0; lane < wave.thread_count && lane < 64; ++lane) {
+      if (!wave.xmsk.test(lane)) {
+        continue;
+      }
+      const uint64_t lhs =
+          ReadLaneValue(*sources[0], wave, lane, 32) & 0xffffffffu;
+      const uint64_t rhs =
+          ReadLaneValue(*sources[1], wave, lane, 32) & 0xffffffffu;
+      const uint64_t flag_in =
+          with_flag && ((wave.cmsk >> lane) & 1u) != 0 ? 1ull : 0ull;
+      uint64_t value = 0;
+      bool flag_out = false;
+      if (info.operation == "AddCarry") {
+        const uint64_t sum = lhs + rhs + flag_in;
+        value = sum & 0xffffffffu;
+        flag_out = sum > 0xffffffffu;
+      } else {
+        const uint64_t subtrahend = rhs + flag_in;
+        value = (lhs - subtrahend) & 0xffffffffu;
+        flag_out = lhs < subtrahend;
+      }
+      wave.r.at(destination.index).at(lane) = value;
+      if (flag_out) {
+        mask_out |= (1ull << lane);
+      }
+    }
+    wave.cmsk = mask_out;
+    ++executed;
+    wave.pc += instruction.size_bytes;
+    return true;
+  }
+  // 32-bit scalar add/subtract forms that produce the scalar carry/borrow
+  // flag (kept in smsk, the uniform condition code). Compilers build 64-bit
+  // arithmetic from pairs: sadd_co_u32 + saddc_co_u32, ssub_co_u32 +
+  // ssubb_co_u32, so the flag must flow between consecutive instructions.
+  if ((info.operation == "AddCarry" || info.operation == "SubBorrow") &&
+      destination.kind == DecodedOperandKind::ScalarReg &&
+      sources.size() >= 2) {
+    // The operands are 32-bit; mask them so the carry computation does not
+    // wrap in 64-bit arithmetic (e.g. 3 + sign-extended -1 must carry).
+    const uint64_t lhs = ReadScalarValue(*sources[0], wave, 32) & 0xffffffffu;
+    const uint64_t rhs = ReadScalarValue(*sources[1], wave, 32) & 0xffffffffu;
+    const bool with_flag =
+        instruction.mnemonic.find("ADDC") != std::string_view::npos ||
+        instruction.mnemonic.find("SUBB") != std::string_view::npos;
+    const uint64_t flag_in = with_flag && wave.smsk != 0 ? 1ull : 0ull;
+    uint64_t value = 0;
+    bool flag_out = false;
+    if (info.operation == "AddCarry") {
+      const uint64_t sum = lhs + rhs + flag_in;
+      value = sum & 0xffffffffu;
+      flag_out = sum > 0xffffffffu;
+    } else {
+      const uint64_t subtrahend = rhs + flag_in;
+      value = (lhs - subtrahend) & 0xffffffffu;
+      flag_out = lhs < subtrahend;
+    }
+    WriteScalarDestination(wave, destination, value, 32);
+    wave.smsk = flag_out ? ~0ull : 0ull;
+    ++executed;
+    wave.pc += instruction.size_bytes;
+    return true;
+  }
   if (destination.kind == DecodedOperandKind::VectorReg) {
     for (uint32_t lane = 0; lane < wave.thread_count && lane < 64; ++lane) {
       if (!wave.xmsk.test(lane)) {
@@ -2328,8 +2449,19 @@ void ExecuteInstruction(const DecodedInstruction& instruction,
                             : instruction.opcode == Opcode::LDU_B128 ? 16u
                             : instruction.opcode == Opcode::LDU_B64 ? 8u
                                                                     : 4u;
-      const uint64_t address = wave.s.at(base) + static_cast<uint64_t>(offset);
-      const auto buffer = ReadPoolBytes(memory, address, bytes);
+      const uint64_t base_address =
+          wave.s.at(base) | (wave.s.at(base + 1) << 32u);
+      const uint64_t address = base_address + static_cast<uint64_t>(offset);
+      std::array<std::byte, 256> buffer{};
+      try {
+        buffer = ReadPoolBytes(memory, address, bytes);
+      } catch (const std::exception& error) {
+        throw std::runtime_error(std::string(error.what()) + " at " +
+                                 std::string(instruction.mnemonic) + " pc=0x" +
+                                 std::to_string(instruction.pc) + " s" +
+                                 std::to_string(base) + "=0x" +
+                                 std::to_string(base_address));
+      }
       for (uint32_t index = 0; index < bytes / 4; ++index) {
         uint32_t value = 0;
         std::memcpy(&value, buffer.data() + index * 4, sizeof(value));
@@ -2669,6 +2801,26 @@ void ExecuteInstruction(const DecodedInstruction& instruction,
       wave.at_barrier = true;
       return;
     }
+    case Opcode::GET_PC: {
+      // get_pc writes the address of the following instruction; device code
+      // adds link-time offsets to it to reach globals such as .managed slots.
+      if (operands.empty() ||
+          operands[0].kind != DecodedOperandKind::ScalarReg) {
+        throw std::runtime_error("xcore machine: malformed GET_PC");
+      }
+      WriteScalarValue(wave, operands[0].index,
+                       wave.code_address + wave.pc + instruction.size_bytes, 64);
+      ++executed;
+      wave.pc += instruction.size_bytes;
+      return;
+    }
+    case Opcode::TRAP: {
+      // A trap aborts the wave before any following instruction executes.
+      // Trap handlers are not modeled, so the wave simply exits.
+      ++executed;
+      wave.exited = true;
+      return;
+    }
     case Opcode::SNOP:
     case Opcode::ARRIVE: {
       ++executed;
@@ -2726,14 +2878,14 @@ void SetupScalarRegisters(WaveState& wave, const LaunchConfig& launch,
   }
   uint32_t slot = 0;
   if ((launch.enable_setup_of_stregs & kSetupDispatchPtr) != 0) {
-    wave.s.at(slot) = addresses.dispatch;
+    WriteScalarValue(wave, slot, addresses.dispatch, 64);
     slot += 2;
   }
   if ((launch.enable_setup_of_stregs & kSetupQueuePtr) != 0) {
     slot += 2;  // queue pointer is not modeled
   }
   if ((launch.enable_setup_of_stregs & kSetupKernargPtr) != 0) {
-    wave.s.at(slot) = addresses.kernarg;
+    WriteScalarValue(wave, slot, addresses.kernarg, 64);
     slot += 2;
   }
   if ((launch.enable_setup_of_stregs & kSetupFlatPrivateInit) != 0) {
@@ -2875,6 +3027,7 @@ MachineResult Machine::Run(std::span<const std::byte> text,
               static_cast<uint64_t>(tid_x) | (static_cast<uint64_t>(tid_y) << 10u) |
               (static_cast<uint64_t>(tid_z) << 20u);
         }
+        wave.code_address = addresses.code_address;
         SetupScalarRegisters(wave, launch, addresses, block_x, block_y,
                              block_z);
       }
