@@ -167,7 +167,7 @@ ISA 交叉核对结论：
 与 `configs/gpu_arch/xcore1000.json` 的交叉核对：
 
 - 一致：warp size、shared memory、resident waves/PEU、barrier slots、STReg/MTReg 物理总数
-- 需核对：模型配置的 VGPR/SGPR 分配粒度（16/8）与 LLVM MTReg/STReg 粒度（8/16）相反，疑似命名映射互换
+- 一致：模型 MTREG 分配粒度 8、STREG 分配粒度 16，与 LLVM MTReg/STReg 粒度一致（2026-11-29 对齐）
 - `max_resident_blocks_per_ap=32` 是 AP 的硬件 block 槽上限；LLVM 公式随 block size
   变化（64/512/1024 threads → 32/4/2）。occupancy 计算再用每 AP 的 16 个 barrier
   buffer 封顶 block 数，并用 `max_waves_per_peu*peu_per_ap` 作为 AP 的 32 个 wave 槽：

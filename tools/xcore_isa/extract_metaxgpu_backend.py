@@ -697,6 +697,11 @@ def duplicate_opcode_groups(merged: list[dict]) -> list[dict]:
 def device_config_cross_check(repo_root: Path, microarchitecture: dict) -> list[dict]:
     config_path = repo_root / "configs/gpu_arch/xcore1000.json"
     config = json.loads(read_text(config_path))
+    def _match(llvm_value, model_value, label):
+        if llvm_value == model_value:
+            return "match"
+        return f"mismatch: LLVM {label} {llvm_value}, model {model_value}"
+
     scalar = microarchitecture["register_files"]["scalar"]
     vector = microarchitecture["register_files"]["vector"]
     checks = [
@@ -722,28 +727,30 @@ def device_config_cross_check(repo_root: Path, microarchitecture: dict) -> list[
         (
             "total_scalar_registers",
             scalar["total_physical_registers"],
-            config["registers"]["sgpr_count_per_peu"],
-            "match (model calls STReg SGPR)",
+            config["registers"]["streg_count_per_peu"],
+            _match(scalar["total_physical_registers"],
+                   config["registers"]["streg_count_per_peu"], "STReg total"),
         ),
         (
             "total_vector_registers",
             vector["total_physical_registers"],
-            config["registers"]["vgpr_count_per_peu"],
-            "match (model calls MTReg VGPR)",
+            config["registers"]["mtreg_count_per_peu"],
+            _match(vector["total_physical_registers"],
+                   config["registers"]["mtreg_count_per_peu"], "MTReg total"),
         ),
         (
             "scalar_allocation_granule",
             scalar["allocation_granule"],
-            config["registers"]["sgpr_alloc_granule"],
-            "mismatch: LLVM STReg granule 16, model SGPR granule 8 "
-            "(possible VGPR/SGPR naming swap)",
+            config["registers"]["streg_alloc_granule"],
+            _match(scalar["allocation_granule"],
+                   config["registers"]["streg_alloc_granule"], "STReg granule"),
         ),
         (
             "vector_allocation_granule",
             vector["allocation_granule"],
-            config["registers"]["vgpr_alloc_granule"],
-            "mismatch: LLVM MTReg granule 8, model VGPR granule 16 "
-            "(possible VGPR/SGPR naming swap)",
+            config["registers"]["mtreg_alloc_granule"],
+            _match(vector["allocation_granule"],
+                   config["registers"]["mtreg_alloc_granule"], "MTReg granule"),
         ),
         (
             "max_resident_blocks_per_ap",

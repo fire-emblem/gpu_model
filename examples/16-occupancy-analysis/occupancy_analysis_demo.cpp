@@ -47,33 +47,29 @@ int main(int argc, char* argv[]) {
 
   std::vector<KernelScenario> scenarios = {
       {"light_compute",
-       {.vgpr_count = 16,
-        .sgpr_count = 16,
-        .agpr_count = 0,
+       {.mtreg_count = 16,
+        .streg_count = 16,
         .shared_memory_bytes = 0,
         .private_memory_bytes = 0,
         .block_size = 256,
         .uses_barrier = false}},
-      {"heavy_vgpr",
-       {.vgpr_count = 128,
-        .sgpr_count = 32,
-        .agpr_count = 0,
+      {"heavy_mtreg",
+       {.mtreg_count = 128,
+        .streg_count = 32,
         .shared_memory_bytes = 0,
         .private_memory_bytes = 0,
         .block_size = 256,
         .uses_barrier = false}},
       {"shared_mem_heavy",
-       {.vgpr_count = 32,
-        .sgpr_count = 16,
-        .agpr_count = 0,
+       {.mtreg_count = 32,
+        .streg_count = 16,
         .shared_memory_bytes = 32768,
         .private_memory_bytes = 0,
         .block_size = 256,
         .uses_barrier = true}},
       {"matmul_mma",
-       {.vgpr_count = 64,
-        .sgpr_count = 32,
-        .agpr_count = 64,
+       {.mtreg_count = 128,
+        .streg_count = 32,
         .shared_memory_bytes = 16384,
         .private_memory_bytes = 0,
         .block_size = 256,
@@ -87,10 +83,10 @@ int main(int argc, char* argv[]) {
     std::cout << "\n";
   }
 
-  // VGPR sweep for matmul_mma
-  std::cout << "=== VGPR Sweep for matmul_mma ===\n";
+  // MTREG sweep for matmul_mma
+  std::cout << "=== MTREG Sweep for matmul_mma ===\n";
   OccupancyCalculator calc(*spec);
-  PrintOccupancySweepVgpr(std::cout, calc, scenarios[3].usage, 4, 256);
+  PrintOccupancySweepMtreg(std::cout, calc, scenarios[3].usage, 4, 256);
 
   std::cout << "\n";
   std::cout << "=== Block Size Sweep for shared_mem_heavy ===\n";

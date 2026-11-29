@@ -3139,7 +3139,7 @@ void ExecuteInstruction(const DecodedInstruction& instruction,
     case Opcode::MAD_U32:
     case Opcode::MAD_I32: {
       // D0 (64-bit) = S0 (32-bit) * S1 (32-bit) + S2 (64-bit). S2 may be a
-      // VGPR pair or a uniform STReg pair; it must not be truncated to 32
+      // MTREG pair or a uniform STReg pair; it must not be truncated to 32
       // bits (compilers use the full pointer in address arithmetic).
       const bool unsigned_mad = instruction.opcode == Opcode::MAD_U32;
       const uint32_t dest = operands.at(0).index;

@@ -9,9 +9,8 @@
 namespace gpu_model {
 
 struct KernelResourceUsage {
-  uint32_t vgpr_count = 0;
-  uint32_t sgpr_count = 0;
-  uint32_t agpr_count = 0;
+  uint32_t mtreg_count = 0;
+  uint32_t streg_count = 0;
   uint32_t shared_memory_bytes = 0;
   uint32_t private_memory_bytes = 0;
   uint32_t block_size = 256;
@@ -19,8 +18,8 @@ struct KernelResourceUsage {
 };
 
 struct OccupancyLimits {
-  uint32_t vgpr_limited_waves = 0;
-  uint32_t sgpr_limited_waves = 0;
+  uint32_t mtreg_limited_waves = 0;
+  uint32_t streg_limited_waves = 0;
   uint32_t private_mem_limited_waves = 0;
   uint32_t hw_max_waves_per_peu = 0;
   uint32_t wave_limited_blocks = 0;
@@ -57,9 +56,9 @@ class OccupancyCalculator {
 
   DeviceOccupancy CalculateDevice(const KernelResourceUsage& kernel) const;
 
-  std::vector<std::pair<uint32_t, OccupancyResult>> SweepVgprCount(
-      const KernelResourceUsage& kernel, uint32_t vgpr_min,
-      uint32_t vgpr_max) const;
+  std::vector<std::pair<uint32_t, OccupancyResult>> SweepMtregCount(
+      const KernelResourceUsage& kernel, uint32_t mtreg_min,
+      uint32_t mtreg_max) const;
 
   std::vector<std::pair<uint32_t, OccupancyResult>> SweepBlockSize(
       const KernelResourceUsage& kernel, uint32_t block_min,

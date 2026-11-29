@@ -21,11 +21,10 @@ std::shared_ptr<const GpuArchSpec> MakeXcore1000Spec() {
   s.max_resident_waves_per_peu = 8;
   s.max_issuable_waves_per_peu = 4;
   s.max_resident_blocks_per_ap = 32;
-  s.vgpr_count_per_peu = 512;
-  s.sgpr_count_per_peu = 800;
-  s.agpr_count_per_peu = 256;
-  s.vgpr_alloc_granule = 16;
-  s.sgpr_alloc_granule = 8;
+  s.mtreg_count_per_peu = 512;
+  s.streg_count_per_peu = 800;
+  s.mtreg_alloc_granule = 8;
+  s.streg_alloc_granule = 16;
   s.barrier_slot_capacity = 16;
   s.private_memory_per_wave_bytes = 4096;
   s.shared_memory_per_ap_bytes = 65536;

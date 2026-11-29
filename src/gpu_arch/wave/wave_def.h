@@ -6,7 +6,7 @@ namespace gpu_model {
 
 /// Maximum wave size supported by data structures (capacity).
 /// GCN/CDNA uses 64; RDNA (GFX10+) uses 32 natively.
-/// Data structures (VGPRFile, WaveContext exec/cmask, etc.) are sized to this
+/// Data structures (MTREGFile, WaveContext exec/cmask, etc.) are sized to this
 /// capacity. The actual active wave size comes from GpuArchSpec::wave_size.
 inline constexpr uint32_t kMaxWaveSize = 64;
 

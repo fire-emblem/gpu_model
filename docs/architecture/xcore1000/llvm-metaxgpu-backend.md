@@ -237,11 +237,11 @@ Only xcore1000 is listed; other generations are intentionally left blank.
 | shared_memory_per_ap_bytes | 65536 | 65536 | match |
 | max_resident_waves_per_peu | 8 | 8 | match |
 | barrier_slot_capacity | 16 | 16 | match |
-| total_scalar_registers | 800 | 800 | match (model calls STReg SGPR) |
-| total_vector_registers | 512 | 512 | match (model calls MTReg VGPR) |
-| scalar_allocation_granule | 16 | 8 | mismatch: LLVM STReg granule 16, model SGPR granule 8 (possible VGPR/SGPR naming swap) |
-| vector_allocation_granule | 8 | 16 | mismatch: LLVM MTReg granule 8, model VGPR granule 16 (possible VGPR/SGPR naming swap) |
-| max_resident_blocks_per_ap | {'64': 32, '512': 4, '1024': 2} | 2 | depends on block size; config stores one fixed limit |
+| total_scalar_registers | 800 | 800 | match |
+| total_vector_registers | 512 | 512 | match |
+| scalar_allocation_granule | 16 | 16 | match |
+| vector_allocation_granule | 8 | 8 | match |
+| max_resident_blocks_per_ap | {'64': 32, '512': 4, '1024': 2} | 32 | depends on block size; config stores one fixed limit |
 | max_issuable_waves_per_peu | None | 4 | model-only scheduling parameter; no LLVM equivalent |
 
 ## 10. Instruction list

@@ -22038,25 +22038,25 @@
       "parameter": "total_scalar_registers",
       "llvm": 800,
       "model_config": 800,
-      "status": "match (model calls STReg SGPR)"
+      "status": "match"
     },
     {
       "parameter": "total_vector_registers",
       "llvm": 512,
       "model_config": 512,
-      "status": "match (model calls MTReg VGPR)"
+      "status": "match"
     },
     {
       "parameter": "scalar_allocation_granule",
       "llvm": 16,
-      "model_config": 8,
-      "status": "mismatch: LLVM STReg granule 16, model SGPR granule 8 (possible VGPR/SGPR naming swap)"
+      "model_config": 16,
+      "status": "match"
     },
     {
       "parameter": "vector_allocation_granule",
       "llvm": 8,
-      "model_config": 16,
-      "status": "mismatch: LLVM MTReg granule 8, model VGPR granule 16 (possible VGPR/SGPR naming swap)"
+      "model_config": 8,
+      "status": "match"
     },
     {
       "parameter": "max_resident_blocks_per_ap",
@@ -22065,7 +22065,7 @@
         "512": 4,
         "1024": 2
       },
-      "model_config": 2,
+      "model_config": 32,
       "status": "depends on block size; config stores one fixed limit"
     },
     {

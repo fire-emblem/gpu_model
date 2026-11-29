@@ -8,7 +8,7 @@ namespace gpu_model {
 /// This is pure ISA classification logic with no dependencies on execution state.
 inline bool IsTensorMnemonic(std::string_view mnemonic) {
   return mnemonic.rfind("v_mfma_", 0) == 0 ||
-         mnemonic.rfind("v_accvgpr_", 0) == 0;
+         mnemonic.rfind("v_accmtreg_", 0) == 0;
 }
 
 }  // namespace gpu_model

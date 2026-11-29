@@ -299,8 +299,8 @@ TEST(MacaRuntimeTest, EmitsOccupancyAndTraceSummary) {
   EXPECT_EQ(sink.kernel.kernel_name, "_Z6vecAddPKfS0_Pfi");
   EXPECT_EQ(sink.kernel.grid_dim_x, 4u);
   EXPECT_EQ(sink.kernel.block_dim_x, 256u);
-  EXPECT_EQ(sink.kernel.kernel_vgpr_count, 8u);
-  EXPECT_EQ(sink.kernel.kernel_sgpr_count, 12u);
+  EXPECT_EQ(sink.kernel.kernel_mtreg_count, 8u);
+  EXPECT_EQ(sink.kernel.kernel_streg_count, 12u);
   EXPECT_GT(sink.kernel.theoretical_max_waves_per_peu, 0u);
   EXPECT_GT(sink.kernel.theoretical_max_blocks_per_ap, 0u);
   EXPECT_GE(sink.kernel.theoretical_occupancy_pct, 0.0f);

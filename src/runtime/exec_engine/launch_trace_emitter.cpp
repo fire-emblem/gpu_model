@@ -115,9 +115,8 @@ void EmitLaunchTracePreamble(TraceSink& trace,
     kernel_snapshot.occupancy_wave_limiter = occ.wave_limiting_factor;
     kernel_snapshot.occupancy_block_limiter = occ.block_limiting_factor;
   }
-  kernel_snapshot.kernel_vgpr_count = resource_usage.vgpr_count;
-  kernel_snapshot.kernel_sgpr_count = resource_usage.sgpr_count;
-  kernel_snapshot.kernel_agpr_count = resource_usage.agpr_count;
+  kernel_snapshot.kernel_mtreg_count = resource_usage.mtreg_count;
+  kernel_snapshot.kernel_streg_count = resource_usage.streg_count;
   kernel_snapshot.kernel_shared_memory_bytes = resource_usage.shared_memory_bytes;
   trace.OnKernelSnapshot(kernel_snapshot);
 

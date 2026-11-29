@@ -22,11 +22,10 @@ struct ArchConfig {
   uint32_t max_resident_blocks_per_ap = 2;
 
   // Register files
-  uint32_t vgpr_count_per_peu = 256;
-  uint32_t sgpr_count_per_peu = 256;
-  uint32_t agpr_count_per_peu = 256;
-  uint32_t vgpr_alloc_granule = 8;
-  uint32_t sgpr_alloc_granule = 8;
+  uint32_t mtreg_count_per_peu = 256;
+  uint32_t streg_count_per_peu = 256;
+  uint32_t mtreg_alloc_granule = 8;
+  uint32_t streg_alloc_granule = 16;
 
   // Memory
   size_t shared_memory_per_ap_bytes = 64ull * 1024ull;

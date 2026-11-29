@@ -192,8 +192,8 @@ LaunchResult ExecEngineImpl::LaunchMacaKernel(const MacaLaunchRequest& request) 
         request.config.shared_memory_bytes;
     resource_usage.private_memory_bytes =
         request.kernel->metadata.private_memory_bytes;
-    resource_usage.vgpr_count = request.kernel->metadata.mtreg_count;
-    resource_usage.sgpr_count = request.kernel->metadata.streg_count;
+    resource_usage.mtreg_count = request.kernel->metadata.mtreg_count;
+    resource_usage.streg_count = request.kernel->metadata.streg_count;
     occupancy = OccupancyCalculator(*spec).Calculate(resource_usage);
     placement = Mapper::Place(*spec, request.config);
   }

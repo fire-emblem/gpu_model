@@ -245,7 +245,7 @@ task_per_core: {task_per_core}
 occupancy_limiter: {limiter}
 
 [WAVE_INIT]
-wave={stable_wave_id} block={block_id} loc=dpc{dpc_id}/ap{ap_id}/peu{peu_id}/slot{slot_id} slot_model={slot_model} start_pc={start_pc} exec_mask={exec_mask} vgpr_base={vgpr_base} sgpr_base={sgpr_base} wave_cycle_total=0 wave_cycle_active=0 ready_at={ready_at_global_cycle} next_issue_at={next_issue_earliest_global_cycle} waitcnt_init={waitcnt_init} barrier_init={barrier_init}
+wave={stable_wave_id} block={block_id} loc=dpc{dpc_id}/ap{ap_id}/peu{peu_id}/slot{slot_id} slot_model={slot_model} start_pc={start_pc} exec_mask={exec_mask} mtreg_base={mtreg_base} streg_base={streg_base} wave_cycle_total=0 wave_cycle_active=0 ready_at={ready_at_global_cycle} next_issue_at={next_issue_earliest_global_cycle} waitcnt_init={waitcnt_init} barrier_init={barrier_init}
 
 [EVENTS]
 # cycle     seq   kind            wave      pc        asm/details
@@ -452,7 +452,7 @@ task_per_core: 8
 occupancy_limiter: registers
 
 [WAVE_INIT]
-wave=700000 block=0 loc=dpc0/ap0/peu0/slot0 slot_model=resident_fixed start_pc=0x100 exec_mask=0xffffffffffffffff vgpr_base=0 sgpr_base=0 wave_cycle_total=0 wave_cycle_active=0 ready_at=0 next_issue_at=0 waitcnt_init=vmcnt=0 barrier_init=none
+wave=700000 block=0 loc=dpc0/ap0/peu0/slot0 slot_model=resident_fixed start_pc=0x100 exec_mask=0xffffffffffffffff mtreg_base=0 streg_base=0 wave_cycle_total=0 wave_cycle_active=0 ready_at=0 next_issue_at=0 waitcnt_init=vmcnt=0 barrier_init=none
 
 [EVENTS]
 [000000] #1   wave_generate  w700000  0x100   block=0 slot=0

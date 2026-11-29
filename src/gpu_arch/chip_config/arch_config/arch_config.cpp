@@ -50,13 +50,12 @@ static ArchConfig ParseJson(const json& root) {
 
   if (root.contains("registers") && root["registers"].is_object()) {
     const auto& r = root["registers"];
-    cfg.vgpr_count_per_peu = ValueOr(r, "vgpr_count_per_peu", uint32_t(256));
-    cfg.sgpr_count_per_peu = ValueOr(r, "sgpr_count_per_peu", uint32_t(256));
-    cfg.agpr_count_per_peu = ValueOr(r, "agpr_count_per_peu", uint32_t(256));
-    cfg.vgpr_alloc_granule =
-        ValueOr(r, "vgpr_alloc_granule", uint32_t(8));
-    cfg.sgpr_alloc_granule =
-        ValueOr(r, "sgpr_alloc_granule", uint32_t(8));
+    cfg.mtreg_count_per_peu = ValueOr(r, "mtreg_count_per_peu", uint32_t(256));
+    cfg.streg_count_per_peu = ValueOr(r, "streg_count_per_peu", uint32_t(256));
+    cfg.mtreg_alloc_granule =
+        ValueOr(r, "mtreg_alloc_granule", uint32_t(8));
+    cfg.streg_alloc_granule =
+        ValueOr(r, "streg_alloc_granule", uint32_t(16));
   }
 
   if (root.contains("memory") && root["memory"].is_object()) {
@@ -220,11 +219,10 @@ std::shared_ptr<const GpuArchSpec> BuildGpuArchSpec(const ArchConfig& cfg) {
   spec->max_resident_waves_per_peu = cfg.max_resident_waves_per_peu;
   spec->max_issuable_waves_per_peu = cfg.max_issuable_waves_per_peu;
   spec->max_resident_blocks_per_ap = cfg.max_resident_blocks_per_ap;
-  spec->vgpr_count_per_peu = cfg.vgpr_count_per_peu;
-  spec->sgpr_count_per_peu = cfg.sgpr_count_per_peu;
-  spec->agpr_count_per_peu = cfg.agpr_count_per_peu;
-  spec->vgpr_alloc_granule = cfg.vgpr_alloc_granule;
-  spec->sgpr_alloc_granule = cfg.sgpr_alloc_granule;
+  spec->mtreg_count_per_peu = cfg.mtreg_count_per_peu;
+  spec->streg_count_per_peu = cfg.streg_count_per_peu;
+  spec->mtreg_alloc_granule = cfg.mtreg_alloc_granule;
+  spec->streg_alloc_granule = cfg.streg_alloc_granule;
   spec->shared_memory_per_ap_bytes = cfg.shared_memory_per_ap_bytes;
   spec->private_memory_per_wave_bytes = cfg.private_memory_per_wave_bytes;
   spec->shared_mem_per_block = cfg.shared_mem_per_block;

@@ -23,11 +23,11 @@ void PrintOccupancyReport(
     const std::string& kernel_name,
     OccupancyReportConfig config = {});
 
-void PrintOccupancySweepVgpr(
+void PrintOccupancySweepMtreg(
     std::ostream& out,
     const OccupancyCalculator& calc,
     const KernelResourceUsage& kernel,
-    uint32_t vgpr_min, uint32_t vgpr_max);
+    uint32_t mtreg_min, uint32_t mtreg_max);
 
 void PrintOccupancySweepBlockSize(
     std::ostream& out,

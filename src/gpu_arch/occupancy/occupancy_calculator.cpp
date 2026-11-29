@@ -22,28 +22,27 @@ OccupancyResult OccupancyCalculator::Calculate(
   result.waves_per_block = waves_per_block;
 
   // Wave-level limits per PEU
-  uint32_t vgpr_limited = limits.hw_max_waves_per_peu;
-  if (kernel.vgpr_count > 0) {
-    uint32_t total_vgpr_agpr = kernel.vgpr_count + kernel.agpr_count;
-    if (total_vgpr_agpr > 0) {
-      uint32_t aligned = ((total_vgpr_agpr + spec_->vgpr_alloc_granule - 1) /
-                          spec_->vgpr_alloc_granule) *
-                         spec_->vgpr_alloc_granule;
-      vgpr_limited = spec_->vgpr_count_per_peu / aligned;
-    }
-  }
-  limits.vgpr_limited_waves = vgpr_limited;
-
-  uint32_t sgpr_limited = limits.hw_max_waves_per_peu;
-  if (kernel.sgpr_count > 0) {
-    uint32_t aligned = ((kernel.sgpr_count + spec_->sgpr_alloc_granule - 1) /
-                        spec_->sgpr_alloc_granule) *
-                       spec_->sgpr_alloc_granule;
+  uint32_t mtreg_limited = limits.hw_max_waves_per_peu;
+  if (kernel.mtreg_count > 0) {
+    uint32_t aligned = ((kernel.mtreg_count + spec_->mtreg_alloc_granule - 1) /
+                        spec_->mtreg_alloc_granule) *
+                       spec_->mtreg_alloc_granule;
     if (aligned > 0) {
-      sgpr_limited = spec_->sgpr_count_per_peu / aligned;
+      mtreg_limited = spec_->mtreg_count_per_peu / aligned;
     }
   }
-  limits.sgpr_limited_waves = sgpr_limited;
+  limits.mtreg_limited_waves = mtreg_limited;
+
+  uint32_t streg_limited = limits.hw_max_waves_per_peu;
+  if (kernel.streg_count > 0) {
+    uint32_t aligned = ((kernel.streg_count + spec_->streg_alloc_granule - 1) /
+                        spec_->streg_alloc_granule) *
+                       spec_->streg_alloc_granule;
+    if (aligned > 0) {
+      streg_limited = spec_->streg_count_per_peu / aligned;
+    }
+  }
+  limits.streg_limited_waves = streg_limited;
 
   uint32_t private_limited = limits.hw_max_waves_per_peu;
   if (kernel.private_memory_bytes > 0 && spec_->private_memory_per_wave_bytes > 0) {
@@ -51,16 +50,16 @@ OccupancyResult OccupancyCalculator::Calculate(
   }
   limits.private_mem_limited_waves = private_limited;
 
-  uint32_t max_waves = std::min({limits.hw_max_waves_per_peu, vgpr_limited,
-                                  sgpr_limited, private_limited});
+  uint32_t max_waves = std::min({limits.hw_max_waves_per_peu, mtreg_limited,
+                                  streg_limited, private_limited});
   result.max_waves_per_peu = max_waves;
 
   // Determine wave limiting factor
-  if (max_waves == vgpr_limited && vgpr_limited < limits.hw_max_waves_per_peu) {
-    result.wave_limiting_factor = "vgpr";
-  } else if (max_waves == sgpr_limited &&
-             sgpr_limited < limits.hw_max_waves_per_peu) {
-    result.wave_limiting_factor = "sgpr";
+  if (max_waves == mtreg_limited && mtreg_limited < limits.hw_max_waves_per_peu) {
+    result.wave_limiting_factor = "mtreg";
+  } else if (max_waves == streg_limited &&
+             streg_limited < limits.hw_max_waves_per_peu) {
+    result.wave_limiting_factor = "streg";
   } else if (max_waves == private_limited &&
              private_limited < limits.hw_max_waves_per_peu) {
     result.wave_limiting_factor = "private_memory";
@@ -142,15 +141,15 @@ DeviceOccupancy OccupancyCalculator::CalculateDevice(
 }
 
 std::vector<std::pair<uint32_t, OccupancyResult>>
-OccupancyCalculator::SweepVgprCount(const KernelResourceUsage& kernel,
-                                     uint32_t vgpr_min,
-                                     uint32_t vgpr_max) const {
+OccupancyCalculator::SweepMtregCount(const KernelResourceUsage& kernel,
+                                     uint32_t mtreg_min,
+                                     uint32_t mtreg_max) const {
   std::vector<std::pair<uint32_t, OccupancyResult>> results;
-  for (uint32_t vgpr = vgpr_min; vgpr <= vgpr_max;
-       vgpr += spec_->vgpr_alloc_granule) {
+  for (uint32_t mtreg = mtreg_min; mtreg <= mtreg_max;
+       mtreg += spec_->mtreg_alloc_granule) {
     KernelResourceUsage k = kernel;
-    k.vgpr_count = vgpr;
-    results.emplace_back(vgpr, Calculate(k));
+    k.mtreg_count = mtreg;
+    results.emplace_back(mtreg, Calculate(k));
   }
   return results;
 }

@@ -394,7 +394,7 @@ WAR、统计）均已在第 7.3 节记录并附实测线索。
   （每类吞吐/优先级/FIFO）而不是简单的 per-class 重叠或纯串行。
 - `peu_issue_width=1` 与现有 xcore 指令 trace 一致（每 PEU 每 cycle 至多一条、
   无同 cycle 多单元共发）；GCN 的 5 单元窗口仅作历史对照，不实现。
-- 活跃 wave 上限应由占用率/资源（VGPR、slot）推导，而不是固定值；当前默认关闭，
+- 活跃 wave 上限应由占用率/资源（MTREG、slot）推导，而不是固定值；当前默认关闭，
   机制保留。`wavesreg` 数据显示低寄存器 kernel 可达 4 waves/PEU。
 - wave dispatch 固定延迟、多 block/AP 共驻留仍未建模（第 7.3 节）。
 

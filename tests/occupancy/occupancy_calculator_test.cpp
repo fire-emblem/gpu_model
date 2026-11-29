@@ -9,19 +9,17 @@ namespace gpu_model {
 namespace {
 
 KernelResourceUsage MakeLightKernel() {
-  return {.vgpr_count = 16,
-          .sgpr_count = 16,
-          .agpr_count = 0,
+  return {.mtreg_count = 16,
+          .streg_count = 16,
           .shared_memory_bytes = 0,
           .private_memory_bytes = 0,
           .block_size = 256,
           .uses_barrier = false};
 }
 
-KernelResourceUsage MakeHeavyVgprKernel() {
-  return {.vgpr_count = 128,
-          .sgpr_count = 32,
-          .agpr_count = 0,
+KernelResourceUsage MakeHeavyMtregKernel() {
+  return {.mtreg_count = 128,
+          .streg_count = 32,
           .shared_memory_bytes = 0,
           .private_memory_bytes = 0,
           .block_size = 256,
@@ -29,9 +27,8 @@ KernelResourceUsage MakeHeavyVgprKernel() {
 }
 
 KernelResourceUsage MakeBarrierKernel() {
-  return {.vgpr_count = 16,
-          .sgpr_count = 16,
-          .agpr_count = 0,
+  return {.mtreg_count = 16,
+          .streg_count = 16,
           .shared_memory_bytes = 16384,
           .private_memory_bytes = 0,
           .block_size = 256,
@@ -61,10 +58,9 @@ GpuArchSpec MakeTestWave32Spec() {
   spec.max_issuable_waves_per_peu = 8;
   // 8 blocks x 8 waves = 64 AP slots = 16 waves/PEU (full occupancy).
   spec.max_resident_blocks_per_ap = 8;
-  spec.vgpr_count_per_peu = 1024;
-  spec.agpr_count_per_peu = 0;
-  spec.vgpr_alloc_granule = 8;
-  spec.sgpr_alloc_granule = 16;
+  spec.mtreg_count_per_peu = 1024;
+  spec.mtreg_alloc_granule = 8;
+  spec.streg_alloc_granule = 16;
   spec.barrier_slot_capacity = 32;
   spec.shared_memory_per_ap_bytes = 64 * 1024;
   spec.shared_mem_per_block = 64 * 1024;
@@ -81,10 +77,9 @@ GpuArchSpec MakeTestWave32CompactSpec() {
   spec.max_issuable_waves_per_peu = 4;
   // 4 blocks x 8 waves = 32 AP slots = 8 waves/PEU (full occupancy).
   spec.max_resident_blocks_per_ap = 4;
-  spec.vgpr_count_per_peu = 512;
-  spec.agpr_count_per_peu = 0;
-  spec.vgpr_alloc_granule = 16;
-  spec.sgpr_alloc_granule = 8;
+  spec.mtreg_count_per_peu = 512;
+  spec.mtreg_alloc_granule = 16;
+  spec.streg_alloc_granule = 8;
   spec.barrier_slot_capacity = 16;
   spec.shared_memory_per_ap_bytes = 64 * 1024;
   spec.shared_mem_per_block = 64 * 1024;
@@ -93,16 +88,15 @@ GpuArchSpec MakeTestWave32CompactSpec() {
 }
 
 // Narrow register-pool variant preserving the 64-lane wave size.
-GpuArchSpec MakeTestNarrowVgprSpec() {
+GpuArchSpec MakeTestNarrowMtregSpec() {
   GpuArchSpec spec = CopyXcore1000Spec();
-  spec.name = "synthetic_narrow_vgpr";
+  spec.name = "synthetic_narrow_mtreg";
   spec.ap_per_dpc = 14;
   spec.max_resident_waves_per_peu = 10;
   spec.max_issuable_waves_per_peu = 5;
-  spec.vgpr_count_per_peu = 64;
-  spec.sgpr_count_per_peu = 512;
-  spec.agpr_count_per_peu = 256;
-  spec.vgpr_alloc_granule = 4;
+  spec.mtreg_count_per_peu = 64;
+  spec.streg_count_per_peu = 512;
+  spec.mtreg_alloc_granule = 4;
   return spec;
 }
 
@@ -114,7 +108,7 @@ class OccupancyCalculatorTest : public ::testing::Test {
 
 TEST_F(OccupancyCalculatorTest, LightKernelFullOccupancy) {
   auto result = calc_.Calculate(MakeLightKernel());
-  // 512 VGPR total / (16 aligned to 16) = 32, capped at hw_max=8
+  // 512 MTREG total / (16 aligned to 16) = 32, capped at hw_max=8
   EXPECT_EQ(result.max_waves_per_peu, 8);
   EXPECT_FLOAT_EQ(result.occupancy_ratio, 1.0f);
   EXPECT_EQ(result.wave_limiting_factor, "hardware");
@@ -122,11 +116,11 @@ TEST_F(OccupancyCalculatorTest, LightKernelFullOccupancy) {
   EXPECT_EQ(result.max_blocks_per_ap, 8);
 }
 
-TEST_F(OccupancyCalculatorTest, HeavyVgprReducesOccupancy) {
-  auto result = calc_.Calculate(MakeHeavyVgprKernel());
-  // 512 VGPR / 128 = 4 waves
+TEST_F(OccupancyCalculatorTest, HeavyMtregReducesOccupancy) {
+  auto result = calc_.Calculate(MakeHeavyMtregKernel());
+  // 512 MTREG / 128 = 4 waves
   EXPECT_EQ(result.max_waves_per_peu, 4);
-  EXPECT_EQ(result.wave_limiting_factor, "vgpr");
+  EXPECT_EQ(result.wave_limiting_factor, "mtreg");
   // Resource limit = 4 waves/PEU -> 16 AP slots / 4 waves = 4 blocks
   EXPECT_EQ(result.max_blocks_per_ap, 4);
 }
@@ -156,26 +150,17 @@ TEST_F(OccupancyCalculatorTest, OneWaveBlocksAreBarrierLimited) {
   EXPECT_EQ(result.block_limiting_factor, "barrier_slots");
 }
 
-TEST_F(OccupancyCalculatorTest, SgprLimiting) {
+TEST_F(OccupancyCalculatorTest, StregLimiting) {
   KernelResourceUsage k = MakeLightKernel();
-  k.sgpr_count = 128;  // 800 / 128 = 6 waves (sgpr limited)
+  k.streg_count = 128;  // 800 / 128 = 6 waves (streg limited)
   auto result = calc_.Calculate(k);
   EXPECT_EQ(result.max_waves_per_peu, 6);
-  EXPECT_EQ(result.wave_limiting_factor, "sgpr");
+  EXPECT_EQ(result.wave_limiting_factor, "streg");
 }
 
-TEST_F(OccupancyCalculatorTest, AgprCountsTowardVgprLimit) {
+TEST_F(OccupancyCalculatorTest, MtregAllocGranule) {
   KernelResourceUsage k = MakeLightKernel();
-  k.vgpr_count = 64;
-  k.agpr_count = 64;  // Total = 128, 512 / 128 = 4 waves
-  auto result = calc_.Calculate(k);
-  EXPECT_EQ(result.max_waves_per_peu, 4);
-  EXPECT_EQ(result.wave_limiting_factor, "vgpr");
-}
-
-TEST_F(OccupancyCalculatorTest, VgprAllocGranule) {
-  KernelResourceUsage k = MakeLightKernel();
-  k.vgpr_count = 17;  // Aligned to granule=16 => 32, 512/32 = 16, capped at 8
+  k.mtreg_count = 17;  // Aligned to granule=16 => 32, 512/32 = 16, capped at 8
   auto result = calc_.Calculate(k);
   EXPECT_EQ(result.max_waves_per_peu, 8);  // hw limit still wins
 }
@@ -204,10 +189,10 @@ TEST_F(OccupancyCalculatorTest, DeviceOccupancy) {
   EXPECT_EQ(dev.total_active_blocks, 8 * 104);
 }
 
-TEST_F(OccupancyCalculatorTest, SweepVgprCount) {
-  auto results = calc_.SweepVgprCount(MakeLightKernel(), 8, 64);
+TEST_F(OccupancyCalculatorTest, SweepMtregCount) {
+  auto results = calc_.SweepMtregCount(MakeLightKernel(), 8, 64);
   EXPECT_FALSE(results.empty());
-  // At VGPR=8, should be hw-limited (8 waves)
+  // At MTREG=8, should be hw-limited (8 waves)
   EXPECT_EQ(results[0].second.max_waves_per_peu, 8);
 }
 
@@ -261,13 +246,13 @@ TEST(ArchConfigTest, LoadFromJsonString) {
     "wave_size": 64,
     "topology": {"dpc_count": 4, "ap_per_dpc": 10, "peu_per_ap": 2},
     "wave_slots": {"max_resident_waves_per_peu": 6, "max_issuable_waves_per_peu": 3},
-    "registers": {"vgpr_count_per_peu": 512, "sgpr_count_per_peu": 256}
+    "registers": {"mtreg_count_per_peu": 512, "streg_count_per_peu": 256}
   })";
   auto spec = LoadArchConfigFromString(json_str);
   ASSERT_NE(spec, nullptr);
   EXPECT_EQ(spec->name, "test_arch");
   EXPECT_EQ(spec->dpc_count, 4);
-  EXPECT_EQ(spec->vgpr_count_per_peu, 512);
+  EXPECT_EQ(spec->mtreg_count_per_peu, 512);
 }
 
 TEST(ArchConfigTest, InvalidJsonReturnsNull) {
@@ -291,7 +276,7 @@ TEST(ArchConfigTest, JsonConfigMatchesBuiltIn) {
   EXPECT_EQ(from_file->peu_per_ap, from_registry->peu_per_ap);
   EXPECT_EQ(from_file->max_resident_waves_per_peu,
             from_registry->max_resident_waves_per_peu);
-  EXPECT_EQ(from_file->vgpr_count_per_peu, from_registry->vgpr_count_per_peu);
+  EXPECT_EQ(from_file->mtreg_count_per_peu, from_registry->mtreg_count_per_peu);
   EXPECT_EQ(from_file->cache_model.l1_hit_latency,
             from_registry->cache_model.l1_hit_latency);
 }
@@ -306,7 +291,7 @@ TEST(ArchConfigTest, PartialConfigUsesDefaults) {
   EXPECT_EQ(spec->name, "minimal");
   EXPECT_EQ(spec->dpc_count, 2);
   // Unspecified fields should have defaults
-  EXPECT_EQ(spec->vgpr_count_per_peu, 256);
+  EXPECT_EQ(spec->mtreg_count_per_peu, 256);
   EXPECT_EQ(spec->shared_load_latency, 4);
 }
 
@@ -319,20 +304,20 @@ TEST(ArchConfigTest, OccupancyWithLoadedConfig) {
   EXPECT_FLOAT_EQ(result.occupancy_ratio, 1.0f);
 }
 
-TEST(ArchConfigTest, SyntheticNarrowVgprConfig) {
-  const GpuArchSpec spec = MakeTestNarrowVgprSpec();
-  EXPECT_EQ(spec.name, "synthetic_narrow_vgpr");
+TEST(ArchConfigTest, SyntheticNarrowMtregConfig) {
+  const GpuArchSpec spec = MakeTestNarrowMtregSpec();
+  EXPECT_EQ(spec.name, "synthetic_narrow_mtreg");
   EXPECT_EQ(spec.dpc_count, 8u);
   EXPECT_EQ(spec.ap_per_dpc, 14u);
   EXPECT_EQ(spec.max_resident_waves_per_peu, 10u);
-  EXPECT_EQ(spec.sgpr_count_per_peu, 512u);
+  EXPECT_EQ(spec.streg_count_per_peu, 512u);
 }
 
-TEST(ArchConfigTest, SyntheticNarrowVgprOccupancy) {
-  const GpuArchSpec spec = MakeTestNarrowVgprSpec();
+TEST(ArchConfigTest, SyntheticNarrowMtregOccupancy) {
+  const GpuArchSpec spec = MakeTestNarrowMtregSpec();
   OccupancyCalculator calc(spec);
-  // 64 VGPR/PEU, granule=4, 16 VGPR→16 aligned, 64/16=4 waves
-  // HW max=10 waves. VGPR limits to 4. 4/4=1 block. 1*4=4 active.
+  // 64 MTREG/PEU, granule=4, 16 MTREG→16 aligned, 64/16=4 waves
+  // HW max=10 waves. MTREG limits to 4. 4/4=1 block. 1*4=4 active.
   // occupancy = 4/10 = 0.4
   auto result = calc.Calculate(MakeLightKernel());
   EXPECT_EQ(result.max_waves_per_peu, 4u);
@@ -352,9 +337,8 @@ TEST(ArchConfigTest, SyntheticWave32Config) {
   EXPECT_EQ(spec.total_ap_count(), 104u);
   EXPECT_EQ(spec.total_peu_count(), 416u);
   EXPECT_EQ(spec.max_resident_waves_per_peu, 16u);
-  EXPECT_EQ(spec.vgpr_count_per_peu, 1024u);
-  EXPECT_EQ(spec.sgpr_count_per_peu, 800u);
-  EXPECT_EQ(spec.agpr_count_per_peu, 0u);
+  EXPECT_EQ(spec.mtreg_count_per_peu, 1024u);
+  EXPECT_EQ(spec.streg_count_per_peu, 800u);
 }
 
 TEST(ArchConfigTest, SyntheticWave32OccupancyLightKernel) {
@@ -362,7 +346,7 @@ TEST(ArchConfigTest, SyntheticWave32OccupancyLightKernel) {
   EXPECT_EQ(spec.wave_size, 32u);
   OccupancyCalculator calc(spec);
   // wave32: block_size=256, wave_size=32 → 8 waves per block
-  // 1024 VGPR/PEU, granule=8, 16 VGPR→16 aligned, 1024/16=64, capped at 16
+  // 1024 MTREG/PEU, granule=8, 16 MTREG→16 aligned, 1024/16=64, capped at 16
   // HW max=16 waves. 16/8=2 blocks. 2*8=16 active. occupancy=16/16=1.0
   auto result = calc.Calculate(MakeLightKernel());
   EXPECT_EQ(result.waves_per_block, 8u);
@@ -373,9 +357,9 @@ TEST(ArchConfigTest, SyntheticWave32OccupancyLightKernel) {
 TEST(ArchConfigTest, SyntheticWave32OccupancyHeavyKernel) {
   const GpuArchSpec spec = MakeTestWave32Spec();
   OccupancyCalculator calc(spec);
-  // 1024 VGPR/PEU, 128 VGPR→128 aligned, 1024/128=8 waves
-  // HW max=16. VGPR limits to 8. 8/8=1 block. 1*8=8 active. 8/16=0.5
-  auto result = calc.Calculate(MakeHeavyVgprKernel());
+  // 1024 MTREG/PEU, 128 MTREG→128 aligned, 1024/128=8 waves
+  // HW max=16. MTREG limits to 8. 8/8=1 block. 1*8=8 active. 8/16=0.5
+  auto result = calc.Calculate(MakeHeavyMtregKernel());
   EXPECT_EQ(result.max_waves_per_peu, 8u);
   EXPECT_FLOAT_EQ(result.occupancy_ratio, 0.5f);
 }
@@ -390,7 +374,7 @@ TEST(ArchConfigTest, SyntheticWave32CompactConfig) {
   EXPECT_EQ(spec.total_peu_count(), 416u);
   EXPECT_EQ(spec.max_resident_waves_per_peu, 8u);
   EXPECT_EQ(spec.max_resident_blocks_per_ap, 4u);
-  EXPECT_EQ(spec.vgpr_count_per_peu, 512u);
+  EXPECT_EQ(spec.mtreg_count_per_peu, 512u);
   EXPECT_EQ(spec.shared_memory_per_ap_bytes, 65536u);
 }
 
@@ -398,7 +382,7 @@ TEST(ArchConfigTest, SyntheticWave32CompactOccupancy) {
   const GpuArchSpec spec = MakeTestWave32CompactSpec();
   EXPECT_EQ(spec.wave_size, 32u);
   OccupancyCalculator calc(spec);
-  // wave32: 8 waves/block; 512 VGPR/PEU, 16 VGPR→16 aligned, 512/16=32,
+  // wave32: 8 waves/block; 512 MTREG/PEU, 16 MTREG→16 aligned, 512/16=32,
   // capped at hw max=8. 32 AP slots / 8 waves = 4 blocks; 4*8 = 32 AP waves
   // = 8 per PEU. occupancy=8/8=1.0.
   auto result = calc.Calculate(MakeLightKernel());
@@ -410,7 +394,7 @@ TEST(ArchConfigTest, SyntheticWave32CompactOccupancy) {
 // --- Wave32 vs Wave64 occupancy comparison ---
 
 TEST(WaveSizeComparison, Wave32HigherOccupancyForSameRegisterPressure) {
-  // Compare: same kernel, same VGPR count, wave32 vs wave64
+  // Compare: same kernel, same MTREG count, wave32 vs wave64
   // wave32 produces more waves per block → different occupancy dynamics
   const GpuArchSpec w64_spec = MakeTestWave64Spec();
   const GpuArchSpec w32_spec = MakeTestWave32Spec();
@@ -418,7 +402,7 @@ TEST(WaveSizeComparison, Wave32HigherOccupancyForSameRegisterPressure) {
   OccupancyCalculator w64_calc(w64_spec);
   OccupancyCalculator w32_calc(w32_spec);
 
-  auto kernel = MakeLightKernel();  // 16 VGPR, block_size=256
+  auto kernel = MakeLightKernel();  // 16 MTREG, block_size=256
 
   auto w64_result = w64_calc.Calculate(kernel);
   auto w32_result = w32_calc.Calculate(kernel);
@@ -432,25 +416,25 @@ TEST(WaveSizeComparison, Wave32HigherOccupancyForSameRegisterPressure) {
   EXPECT_FLOAT_EQ(w32_result.occupancy_ratio, 1.0f);
 }
 
-TEST(WaveSizeComparison, Wave32BetterForHighVgprKernels) {
+TEST(WaveSizeComparison, Wave32BetterForHighMtregKernels) {
   const GpuArchSpec w64_spec = MakeTestWave64Spec();
   const GpuArchSpec w32_spec = MakeTestWave32Spec();
 
   OccupancyCalculator w64_calc(w64_spec);
   OccupancyCalculator w32_calc(w32_spec);
 
-  // Heavy kernel: 128 VGPR, block_size=256
-  auto kernel = MakeHeavyVgprKernel();
+  // Heavy kernel: 128 MTREG, block_size=256
+  auto kernel = MakeHeavyMtregKernel();
 
   auto w64_result = w64_calc.Calculate(kernel);
   auto w32_result = w32_calc.Calculate(kernel);
 
-  // wave64: xcore1000 has 512 VGPR/PEU, 128→128, 512/128=4 waves, 4/4=1 block
+  // wave64: xcore1000 has 512 MTREG/PEU, 128→128, 512/128=4 waves, 4/4=1 block
   //   1 block * 4 waves = 4 active. 4/8 = 0.5
-  // wave32: synthetic spec has 1024 VGPR/PEU, 128→128, 1024/128=8 waves,
+  // wave32: synthetic spec has 1024 MTREG/PEU, 128→128, 1024/128=8 waves,
   //   8/8=1 block. 1 block * 8 waves = 8 active. 8/16 = 0.5
-  // Note: different VGPR pool sizes make direct comparison tricky, but wave32
-  // with same VGPR pool would show higher occupancy per wave
+  // Note: different MTREG pool sizes make direct comparison tricky, but wave32
+  // with same MTREG pool would show higher occupancy per wave
   EXPECT_GT(w32_result.max_waves_per_peu, w64_result.max_waves_per_peu);
 }
 

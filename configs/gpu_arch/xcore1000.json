@@ -11,11 +11,10 @@
     "max_issuable_waves_per_peu": 4
   },
   "registers": {
-    "vgpr_count_per_peu": 512,
-    "sgpr_count_per_peu": 800,
-    "agpr_count_per_peu": 256,
-    "vgpr_alloc_granule": 16,
-    "sgpr_alloc_granule": 8
+    "mtreg_count_per_peu": 512,
+    "streg_count_per_peu": 800,
+    "mtreg_alloc_granule": 8,
+    "streg_alloc_granule": 16
   },
   "memory": {
     "shared_memory_per_ap_bytes": 65536,

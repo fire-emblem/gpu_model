@@ -44,9 +44,8 @@ void PrintOccupancyReport(std::ostream& out, const GpuArchSpec& spec,
 
   if (config.show_resource_usage) {
     out << "[Kernel Resource Usage]\n";
-    out << "  VGPR: " << kernel.vgpr_count << "/wave"
-        << "  AGPR: " << kernel.agpr_count << "/wave"
-        << "  SGPR: " << kernel.sgpr_count << "/wave\n";
+    out << "  MTREG: " << kernel.mtreg_count << "/wave"
+        << "  STREG: " << kernel.streg_count << "/wave\n";
     out << "  Shared Memory: " << FormatBytes(kernel.shared_memory_bytes)
         << "/block\n";
     out << "  Private Memory: " << FormatBytes(kernel.private_memory_bytes)
@@ -58,16 +57,15 @@ void PrintOccupancyReport(std::ostream& out, const GpuArchSpec& spec,
 
   if (config.show_wave_limits) {
     out << "[Occupancy Limits Per PEU]\n";
-    if (kernel.vgpr_count > 0 || kernel.agpr_count > 0) {
-      uint32_t total = kernel.vgpr_count + kernel.agpr_count;
-      out << "  VGPR limit:      " << l.vgpr_limited_waves
-          << " waves (" << spec.vgpr_count_per_peu << " VGPR total / "
-          << total << " per wave)\n";
+    if (kernel.mtreg_count > 0) {
+      out << "  MTREG limit:      " << l.mtreg_limited_waves
+          << " waves (" << spec.mtreg_count_per_peu << " MTREG total / "
+          << kernel.mtreg_count << " per wave)\n";
     }
-    if (kernel.sgpr_count > 0) {
-      out << "  SGPR limit:      " << l.sgpr_limited_waves
-          << " waves (" << spec.sgpr_count_per_peu << " SGPR total / "
-          << kernel.sgpr_count << " per wave)\n";
+    if (kernel.streg_count > 0) {
+      out << "  STREG limit:      " << l.streg_limited_waves
+          << " waves (" << spec.streg_count_per_peu << " STREG total / "
+          << kernel.streg_count << " per wave)\n";
     }
     if (kernel.private_memory_bytes > 0) {
       out << "  Private mem limit: " << l.private_mem_limited_waves
@@ -128,19 +126,19 @@ void PrintOccupancyReport(std::ostream& out, const GpuArchSpec& spec,
   }
 }
 
-void PrintOccupancySweepVgpr(std::ostream& out,
+void PrintOccupancySweepMtreg(std::ostream& out,
                                const OccupancyCalculator& calc,
                                const KernelResourceUsage& kernel,
-                               uint32_t vgpr_min, uint32_t vgpr_max) {
-  auto results = calc.SweepVgprCount(kernel, vgpr_min, vgpr_max);
-  out << "=== Occupancy vs VGPR Count (arch: "
+                               uint32_t mtreg_min, uint32_t mtreg_max) {
+  auto results = calc.SweepMtregCount(kernel, mtreg_min, mtreg_max);
+  out << "=== Occupancy vs MTREG Count (arch: "
       << calc.spec().name << ") ===\n";
-  out << std::setw(6) << "VGPR" << "  " << std::setw(10) << "Waves/PEU"
+  out << std::setw(6) << "MTREG" << "  " << std::setw(10) << "Waves/PEU"
       << "  " << std::setw(10) << "Blocks/AP" << "  " << std::setw(10)
       << "Occupancy" << "  " << "Limiting Factor\n";
   out << std::string(65, '-') << "\n";
-  for (auto& [vgpr, r] : results) {
-    out << std::setw(6) << vgpr << "  " << std::setw(10)
+  for (auto& [mtreg, r] : results) {
+    out << std::setw(6) << mtreg << "  " << std::setw(10)
         << r.max_waves_per_peu << "  " << std::setw(10)
         << r.max_blocks_per_ap << "  " << std::setw(10)
         << FormatPercent(r.occupancy_ratio) << "  "
@@ -201,9 +199,8 @@ std::string OccupancyReportJson(const GpuArchSpec& spec,
   oss << "  \"kernel\": \"" << kernel_name << "\",\n";
   oss << "  \"arch\": \"" << spec.name << "\",\n";
   oss << "  \"resource_usage\": {\n";
-  oss << "    \"vgpr_count\": " << kernel.vgpr_count << ",\n";
-  oss << "    \"sgpr_count\": " << kernel.sgpr_count << ",\n";
-  oss << "    \"agpr_count\": " << kernel.agpr_count << ",\n";
+  oss << "    \"mtreg_count\": " << kernel.mtreg_count << ",\n";
+  oss << "    \"streg_count\": " << kernel.streg_count << ",\n";
   oss << "    \"shared_memory_bytes\": " << kernel.shared_memory_bytes << ",\n";
   oss << "    \"private_memory_bytes\": " << kernel.private_memory_bytes << ",\n";
   oss << "    \"block_size\": " << kernel.block_size << "\n";

@@ -43,9 +43,8 @@ struct TraceKernelSnapshot {
   float theoretical_occupancy_pct = 0.0f;
   std::string occupancy_wave_limiter;
   std::string occupancy_block_limiter;
-  uint32_t kernel_vgpr_count = 0;
-  uint32_t kernel_sgpr_count = 0;
-  uint32_t kernel_agpr_count = 0;
+  uint32_t kernel_mtreg_count = 0;
+  uint32_t kernel_streg_count = 0;
   uint32_t kernel_shared_memory_bytes = 0;
 };
 
@@ -155,7 +154,7 @@ struct TraceSummarySnapshot {
   uint64_t vector_mem_insts = 0;      // FLAT, MUBUF, MTBUF, MIMG, DS
   uint64_t branch_insts = 0;          // s_branch, s_cbranch_*
   uint64_t sync_insts = 0;            // s_barrier, s_waitcnt
-  uint64_t tensor_insts = 0;          // v_mfma_*, v_accvgpr_*
+  uint64_t tensor_insts = 0;          // v_mfma_*, v_accmtreg_*
   uint64_t other_insts = 0;           // s_endpgm, s_nop, mask instructions
 
   // === Memory Operations ===

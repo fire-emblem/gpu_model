@@ -40,7 +40,7 @@ W7 删除，本文不再为它们提供过滤命令。所有命令使用 `dev-fa
 | 测试文件 | 覆盖范围 | 优先级 |
 |----------|----------|--------|
 | `tests/arch/*` | ArchRegistry、xcore1000 spec/profile、topology 默认值 | P0 |
-| `tests/occupancy/occupancy_calculator_test.cpp` | VGPR/SGPR/SMEM/block 占用计算；synthetic wave32 vs wave64 对比 | P0 |
+| `tests/occupancy/occupancy_calculator_test.cpp` | MTREG/STREG/SMEM/block 占用计算；synthetic wave32 vs wave64 对比 | P0 |
 | `tests/isa/isa_table_test.cpp` | xcore golden ISA 表完整性 | P0 |
 | `tests/functional/mapper_test.cpp` | block→AP、wave→PEU placement | P1 |
 
@@ -143,17 +143,17 @@ cmpswap 的 `src/cmp` 操作数顺序）。剩余 2 项均为非目标：设备�
 
 | 分类 | 套件数 | 用例数 |
 |------|--------|--------|
-| xcore ISA + MACA runtime | 12 | 55 |
+| xcore ISA + MACA runtime | 12 | 54 |
 | arch + occupancy | 8 | 45 |
 | ISA table + mapper | 2 | 16 |
-| **总计（`gpu_model_tests`）** | **22** | **116** |
+| **总计（`gpu_model_tests`）** | **22** | **115** |
 | MC API ctest | 7 | 7 |
 
 > 旧后端的 runtime 兼容层/ld_preload、instruction/execution/state/cycle/loader/program/
 > validation 套件、trace/timeline 套件与 IssueConfig 已随 W7 删除，不再提供 gtest
 > 过滤命令；当前覆盖由第 1-6 节承担。
 
-当前基线（2026-11-29）：`gpu_model_tests` 116/116 通过；`ctest -R mc_api` 7/7；
+当前基线（2026-11-29）：`gpu_model_tests` 115/115 通过；`ctest -R mc_api` 7/7；
 `gpu_model_examples_demo`（01-04 fixtures）4/4 PASS；CTS smoke 24/26。
 
 ---
