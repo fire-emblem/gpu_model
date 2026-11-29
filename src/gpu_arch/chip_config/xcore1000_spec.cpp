@@ -29,7 +29,7 @@ std::shared_ptr<const GpuArchSpec> MakeXcore1000Spec() {
   s.shared_memory_per_ap_bytes = 65536;
   s.shared_load_latency = 4;
   s.shared_store_latency = 4;
-  s.scalar_load_latency = 30;
+  s.scalar_load_latency = 44;
   s.private_load_latency = 4;
   s.private_store_latency = 4;
   s.features.sync = true;

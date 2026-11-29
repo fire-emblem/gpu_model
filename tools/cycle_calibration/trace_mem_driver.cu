@@ -11,17 +11,31 @@
 //     --target-device 0 --target-ap 0 --target-peu 15 \
 //     --token-msk inst_type,inst_pc,arrival,wave_start,wave_end,time,timestamp
 //
-// Modes: ldsind, ldsdep, gvmind, gvmdep. C500 observations:
+// Modes: ldsind, ldsdep, gvmind, gvmdep, ldudep. C500 observations:
 //   LDS BSM tokens median 4 cycles (independent and dependent self-chains);
 //   GVM Load tokens median 152 (independent, 104-block bandwidth-bound) and
-//   176 (dependent hot self-loop). See docs/cycle-trace-investigation.md.
+//   176 (dependent hot self-loop). LDU dependent constant-memory tokens are
+//   44 cycles apart. See docs/cycle-trace-investigation.md.
 
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <vector>
 
 #include <cuda_runtime.h>
+
+__constant__ int clut[4096];
+
+extern "C" __global__ void k_ldu_dep(int *out, int rounds) {
+  int p = 0;
+#pragma unroll 1
+  for (int r = 0; r < rounds; ++r) {
+    p = clut[p]; p = clut[p]; p = clut[p]; p = clut[p];
+    p = clut[p]; p = clut[p]; p = clut[p]; p = clut[p];
+  }
+  out[blockIdx.x * blockDim.x + threadIdx.x] = p;
+}
 
 extern "C" __global__ void k_lds_ind(int *out, int rounds, int sbase) {
   __shared__ int sm[1024];
@@ -93,6 +107,11 @@ int main(int argc, char **argv) {
   int *g = nullptr, *dout = nullptr;
   if (mcMalloc((void **)&g, 1u << 20) != mcSuccess) return 1;
   if (mcMalloc((void **)&dout, 1u << 20) != mcSuccess) return 1;
+  std::vector<int> zeros(4096, 0);
+  if (cudaMemcpyToSymbol(clut, zeros.data(), zeros.size() * sizeof(int), 0,
+                         cudaMemcpyHostToDevice) != cudaSuccess) {
+    return 1;
+  }
   if (!strcmp(mode, "ldsind")) {
     k_lds_ind<<<104, 64>>>(dout, rounds, 0);
   } else if (!strcmp(mode, "ldsdep")) {
@@ -101,8 +120,10 @@ int main(int argc, char **argv) {
     k_gvm_ind<<<104, 64>>>(g, dout, rounds);
   } else if (!strcmp(mode, "gvmdep")) {
     k_gvm_dep<<<104, 64>>>(g, dout, rounds);
+  } else if (!strcmp(mode, "ldudep")) {
+    k_ldu_dep<<<104, 64>>>(dout, rounds);
   } else {
-    fprintf(stderr, "usage: %s ldsind|ldsdep|gvmind|gvmdep [rounds]\n", argv[0]);
+    fprintf(stderr, "usage: %s ldsind|ldsdep|gvmind|gvmdep|ldudep [rounds]\n", argv[0]);
     return 2;
   }
   mcDeviceSynchronize();

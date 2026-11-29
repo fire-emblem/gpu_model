@@ -179,6 +179,7 @@ LDS/GVM figures:
 | GVM Load independent, 104 blocks, hot address | **152 cycles/load** | model bandwidth cap `256B × 104 / 168 ≈ 158`, within 4% |
 | GVM Load dependent, hot self-loop | **176 cycles/load** | live trace median 176 |
 | GVM Load dependent, cold microbench | ~390 cycles/load | original `gvmd` (1MB/4MB/256MB); flat 390 is the conservative cold value |
+| LDU dependent constant-memory chain | **44 cycles/load** | live trace LDU median 44 (223/259 exactly 44); clock64 dep8 slope 45.5; independent LDU tokens 4 cycles apart |
 
 Model mapping now: `shared_memory_latency=4`, `shared_memory_issue_cycles=4`
 (was 72/28). GVM keeps the coalescing/bandwidth issue model and the flat

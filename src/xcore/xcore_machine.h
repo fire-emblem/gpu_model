@@ -63,8 +63,10 @@ struct CycleIssueLimits {
 struct CycleTiming {
   /// Result latency of dependent GVM loads (LDG/GVM); measured ~390 cycles.
   uint64_t global_memory_latency = 390;
-  /// Latency of scalar/uniform loads (LDU); estimated, not yet measured.
-  uint64_t scalar_load_latency = 30;
+  /// Result latency of scalar/uniform loads (LDU). C500 live trace:
+  /// dependent constant-memory chains show LDU tokens every 44 cycles
+  /// (clock64 slope 45.5); independent LDU issue is 4 cycles.
+  uint64_t scalar_load_latency = 44;
   /// Result latency of shared-memory loads (BSM). C500 inline-asm + cycle
   /// trace: dependent lds_b32 chains issue every 4 cycles (BSM tokens median
   /// 4); the old 72 was loop control + address math, which the model executes
@@ -115,7 +117,7 @@ struct CycleTiming {
   uint64_t scalar_alu_issue_cycles = 4;
   uint64_t vector_alu_issue_cycles = 4;
   uint64_t vector_simple_issue_cycles = 4;
-  uint64_t scalar_memory_issue_cycles = 8;
+  uint64_t scalar_memory_issue_cycles = 4;
   uint64_t vector_memory_issue_cycles = 8;
   uint64_t shared_memory_issue_cycles = 4;
   uint64_t branch_issue_cycles = 4;

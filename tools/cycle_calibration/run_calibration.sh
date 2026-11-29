@@ -64,7 +64,7 @@ for mode in valu sfu mma; do
 done
 
 # LDS/GVM issue cadence and dependent intervals without loop-control bias.
-for mode in ldsmem gvmmem; do
+for mode in ldsmem gvmmem ldumem; do
   echo "[cycle-calibration] run memory-class $mode"
   MACA_VISIBLE_DEVICES="${MACA_VISIBLE_DEVICES:-0}" \
     "$BUILD/mem_class_bench" "$mode" | tee "$OUT/$mode.csv"

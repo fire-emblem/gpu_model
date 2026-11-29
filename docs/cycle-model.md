@@ -217,10 +217,10 @@ MACA 3.0.1465.20261104；mxcc 20261104；64-thread wave；104 blocks（每 AP �
 ### 7.2 模型映射（本次变更）
 
 - `CycleTiming` 默认值：第一轮（7.5 已取代类时序）为 vector issue 8 + latency 36、
-  scalar 4 + 20（估计）、BSM 28 + 72、GVM 390（flat）、LDU 30（估计）、
+  scalar 4 + 20（估计）、BSM 28 + 72、GVM 390（flat）、LDU 44（trace）、
   barrier 140、branch/special 4。**当前值**：vector/scalar issue+latency 4/4、
-  branch 4 + taken 18、SFU 16/16、MMA issue 8/16/16/32/32；BSM/GVM/LDU/barrier
-  沿用第一轮测量。
+  branch 4 + taken 18、SFU 16/16、MMA issue 8/16/16/32/32；BSM/LDU 已按 trace
+  重标定为 4/4、44/4；GVM/barrier 沿用第一轮测量。
 - `ExecEngine` 的 cycle 配置改为使用 `GpuArchSpec::scalar_load_latency` /
   `shared_load_latency` 与 `cache_model.dram_latency`；旧值（l1_hit=8 等）不再作为
   依赖延迟来源。
@@ -307,6 +307,7 @@ MACA 3.0.1465.20261104；mxcc 20261104；64-thread wave；104 blocks（每 AP �
 | LDS/BSM 发射与依赖间隔 | **4 拍/条** | `mem_class_bench`；live trace BSM 中位 4（依赖自链同为 4）；profiler `INST_CYCLES_BSM=INSTS*4` |
 | GVM Load（104 block，热地址） | 独立 **152**、依赖 **176** 拍/load | `trace_mem_driver`；模型带宽项 158 拍/load 接近独立值；冷地址微基准仍 ~390 |
 | 2 waves/PEU 每 wave 开销 | fma 1.53x、exp 1.80x、f16 MMA 1.45–1.54x、LDS 1.47x | `class_share_bench`（block 256 vs 512，wave 0 vs wave 4） |
+| LDU（常量/标量 load） | 依赖 **44 拍**，独立 issue **4 拍** | live trace LDU 中位 44（223/259 恰为 44）；独立 LDU trace 14/17 个间隔为 4；clock64 dep8 斜率 45.5 |
 
 关键修正：
 
@@ -334,6 +335,7 @@ vector_alu 上限（每类仍独立计数）。
 | 简单向量整数/位运算 | `vector_simple_*`（3/8） | `alu`（mad 40/iter、xorshift ~9.3/op、mad8 11.5/op）、`SimpleVectorLatencyAffectsAddressMath` | 估计（未逐 op 校准） |
 | 标量 ALU | `scalar_alu_*`（4/20） | `scalar`/`mix` | issue 实测，延迟估计 |
 | LDS 延迟 4 / issue 4 / bank conflict | `shared_memory_*` + `SharedBankModelSpec` | `mem_class_bench`/live trace BSM、`SharedBankConflictsAddIssueCycles` | 对齐（trace + 计数器） |
+| LDU 延迟 44 / issue 4 | `scalar_load_latency` / `scalar_memory_issue_cycles` | live trace LDU、`mem_class_bench ldumem` | 对齐（trace） |
 | GVM load/store 事务 + 聚合带宽 | `GlobalAccessModelSpec` | `gvmd`/`coalesce`/`store`、GVM 三个测试 | 对齐（单 block；满占用散列/分区残余） |
 | barrier 144 拍 + 4/wave | `barrier_cycles` | `barrier`、examples | 对齐 |
 | AP 并行（104 AP） | `ap_count` | `BlocksExecuteInParallelAcrossAps` | 对齐 |

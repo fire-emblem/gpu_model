@@ -101,6 +101,7 @@ with 8/16 loads per iteration.
 |---|---|
 | `ldsmem` | LDS/BSM independent (8 vs 16 loads) and dependent (1 vs 8) intervals |
 | `gvmmem` | GVM independent (8 vs 16 loads) and dependent (1 vs 8) intervals |
+| `ldumem` | LDU dependent constant-memory chain (8 self-addressed loads) |
 
 Results: `results/<label>/{ldsmem,gvmmem}.csv`. C500: **LDS issue/dependent
 interval 4 cycles**; the clock64 `ind8` slope of 92/iteration is 8×(LDS 4 +
@@ -109,10 +110,11 @@ independent 152 cycles/load (the model's 158-cycle bandwidth cap matches),
 dependent hot-address 176; cold-address microbench remains ~390.
 
 `trace_mem_driver.cu` launches one 104-block wave per AP for `ldsind`,
-`ldsdep`, `gvmind` or `gvmdep` so cycle-trace-ng can capture BSM/GVM Load
-tokens. C500 BSM tokens are 4 cycles apart for both the independent and the
-dependent chain; GVM Load tokens are 152/176 cycles apart. Use the wrapper
-and explicit token mask from `run_cycle_trace.sh`.
+`ldsdep`, `gvmind`, `gvmdep` or `ldudep` so cycle-trace-ng can capture
+BSM/GVM Load/LDU tokens. C500 BSM tokens are 4 cycles apart for both the
+independent and the dependent chain; GVM Load tokens are 152/176 cycles
+apart; LDU dependent tokens are 44 cycles apart. Use the wrapper and
+explicit token mask from `run_cycle_trace.sh`.
 
 ## Class-sharing bench
 

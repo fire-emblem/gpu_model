@@ -174,6 +174,24 @@ extern "C" __global__ void k_gvm_dep1(int *out, long long *tm,
   if (threadIdx.x == 0) tm[blockIdx.x] = (long long)(t1 - t0);
 }
 
+
+// LDU (scalar/constant memory). The dependent chain is self-addressed; the
+// independent variant uses inline asm with a 64-bit aligned scalar pair base.
+__constant__ int clut[4096];
+
+extern "C" __global__ void k_ldu_dep8(int *out, long long *tm, int rounds) {
+  int p = 0;
+  unsigned long long t0 = clock64();
+#pragma unroll 1
+  for (int r = 0; r < rounds; ++r) {
+    p = clut[p]; p = clut[p]; p = clut[p]; p = clut[p];
+    p = clut[p]; p = clut[p]; p = clut[p]; p = clut[p];
+  }
+  unsigned long long t1 = clock64();
+  out[blockIdx.x * blockDim.x + threadIdx.x] = p;
+  if (threadIdx.x == 0) tm[blockIdx.x] = (long long)(t1 - t0);
+}
+
 // ---------------------------------------------------------------- host
 
 static void Report(const char *group, const char *kind, int k, int rounds,
@@ -197,6 +215,11 @@ int main(int argc, char **argv) {
   std::vector<int> host(1 << 20);
   for (int i = 0; i < (1 << 20); ++i) host[i] = 0;  // self-loop at offset 0
   mcMemcpy(g, host.data(), host.size() * sizeof(int), mcMemcpyHostToDevice);
+  std::vector<int> zeros(4096, 0);
+  if (cudaMemcpyToSymbol(clut, zeros.data(), zeros.size() * sizeof(int), 0,
+                         cudaMemcpyHostToDevice) != cudaSuccess) {
+    return 1;
+  }
   mcDeviceSynchronize();
 
   const char *mode = argc > 1 ? argv[1] : "ldsmem";
@@ -226,8 +249,15 @@ int main(int argc, char **argv) {
         Report("gvm", "dep8", 8, rounds, rep, grid);
       }
     }
+  } else if (!strcmp(mode, "ldumem")) {
+    for (int rounds : {16, 64, 256}) {
+      for (int rep = 0; rep < 3; ++rep) {
+        k_ldu_dep8<<<grid, 64>>>(dout, d_tm, rounds);
+        Report("ldu", "dep8", 8, rounds, rep, grid);
+      }
+    }
   } else {
-    fprintf(stderr, "usage: %s ldsmem|gvmmem\n", argv[0]);
+    fprintf(stderr, "usage: %s ldsmem|gvmmem|ldumem\n", argv[0]);
     return 2;
   }
   return 0;
