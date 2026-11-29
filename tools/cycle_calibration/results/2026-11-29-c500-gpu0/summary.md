@@ -4,6 +4,11 @@ Environment: MetaX C500 (xcore1000), physical GPU 0; driver 3.8.23;
 MACA 3.0.1465.20261104; mxcc 20261104; 64-thread waves; 104 blocks
 (one per AP) unless noted. `clock64()` granularity is 4 ticks.
 
+> **Later recalibration (same day, section "Inline-asm / live-trace
+> recalibration" below):** the 36/48-cycle "latencies" in the first tables are
+> loop-control costs. The per-class issue cadences are 4 (vector ALU), 16
+> (SFU), 8/16/16/32/32 (MMA i8/f16/tf32/f32/f64); see the new section.
+
 Raw data: `dep.csv`, `ind.csv`, `waves.csv`, `scalar.csv`, `mix.csv`,
 `lds.csv`, `gvm.csv`, `barrier.csv`, `launch.csv` in this directory.
 Values below are derived from the minimum/median of those runs.
@@ -60,7 +65,7 @@ separate dispatch delay from wave-slot residency. Wave *durations* are stable;
 start offsets are noisy (a whole 1024-thread block can start 2.5-3.7k late in
 some runs), so the model only encodes the duration penalty.
 
-## Model mapping (this commit)
+## Model mapping (first pass, superseded by the inline-asm section below)
 
 `xcore::CycleTiming` defaults / `configs/gpu_arch/xcore1000.json`:
 
@@ -106,3 +111,57 @@ single-block delta 61.9k (-5.4%).
 grid pays the aggregate-bandwidth cost while still running AP-parallel.
 `CycleTimingTest.GvmStoreCostScalesWithLines` checks the store fit: 512 stores
 with stride 1 -> 32 add ~52.2k model cycles vs the measured 52.1k.
+
+## Inline-asm / live-trace recalibration (2026-11-29 night)
+
+`issue_cadence_bench.cu` (volatile inline asm, K accumulators for issue cadence
+and K serial operators for the dependent interval) gives T(K) = issue*K +
+loop_control. C500 values:
+
+| class | issue interval | dependent-chain slash | evidence |
+|---|---|---|---|
+| vector ALU: fma/fmka/fmac/mul/add/iadd/and/xor | **4** | 4/op | `valu.csv` (K=1..8), live trace MTE median 4 |
+| SFU: exp/log/sqrt/rcp/sin | **16** | 16/op | `sfu.csv`, `Transcendental Function` median 16 |
+| MMA i8 | **8** | 8 | `mma.csv` |
+| MMA f16 / tf32 | **16** | 16 | `mma.csv`, `MTE3 MMA` median 16 |
+| MMA f32 / f64 | **32** | 32 | `mma.csv` |
+| loop control (2 scalar + S_NOP + branch) | **36/iteration** | — | branch redirect ~18 after the branch |
+
+Direct drivers (104 blocks, one launch, 64-thread waves, clock64):
+
+| driver | shape | 16 iters | 64 iters | slope |
+|---|---|---|---|---|
+| `k_ser8` | 8 dependent `fmka` per iteration | 1056 | 4128 | **64/8 ops = 8/source iteration** |
+| `k_ser1` | 1 dependent `fmka` per iteration | 592 | 2320 | 36/iteration (control-dominated) |
+| `k_ind8` | 8 independent `fmka` per iteration | 1060 | 4132 | 64/8 ops |
+
+Live cycle-trace drivers (104 blocks, explicit token mask):
+
+- fma: 439 MTE events, median 4 cycles (401 exactly 4), 36-cycle gap after each
+  8-event body.
+- exp: 256 `Transcendental Function` events, median 16 (224/255 exactly 16);
+  7*16 + 68 = 180 per iteration.
+- f16 MMA: 256 `MTE3 MMA` events, median 16 (224/224 exactly 16);
+  7*16 + 100 = 212 per iteration.
+- Iteration boundary (all three): last class op -> +4 STE -> +8 STE -> +12
+  S_NOP -> +18 Branch -> +36 next class op. The +18 is the taken-branch
+  redirect bubble; the MTE events between the branch and the next class op are
+  compiler rematerialization moves.
+
+mcTracer / mcProfiler (mxc500-20261104-1465 restricted ACL tests):
+
+- mcTracer 20261104.1465 works when copied next to its matching
+  `libmcToolsExt_lite.so` (`$ORIGIN` RPATH) and launched with
+  `LD_PRELOAD=$MACA_PATH/lib/libmcruntime.so`; ACL elementwise/contraction
+  kernels are grid=1 x 256 threads, registers 20-80, occupancy 15%.
+- mcProfiler's ISU `Compute Instructions Cycles Rate` has exactly
+  `MTE_4CYCLES`, `MTE_16CYCLES`, `MMA_16CYCLES`, `MMA_32CYCLES` buckets,
+  matching the 4/16/32 class structure (the mctensor tests do not use MMA).
+- Cycle-trace-ng on those 1-block tests yields only wave/metadata events; the
+  >=104-block driver is required for instruction tokens.
+
+Model mapping: `CycleTiming` now uses vector/scalar issue+latency 4/4, branch
+4 + taken 18, SFU 16/16, MMA issue 8/16/16/32/32 with latency = issue. The
+`MatchesC500Calibration` test compares the 8x-unrolled fixture against the
+same-shape direct driver (8.0 ticks/source iteration), not the un-unrolled
+36/iteration microbench.

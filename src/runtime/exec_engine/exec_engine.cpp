@@ -238,9 +238,9 @@ LaunchResult ExecEngineImpl::LaunchMacaKernel(const MacaLaunchRequest& request) 
       configured.cycle.scalar_alu_issue_cycles =
           classes.scalar_alu.value_or(4);
       configured.cycle.vector_alu_issue_cycles =
-          classes.vector_alu.value_or(8);
+          classes.vector_alu.value_or(4);
       configured.cycle.vector_simple_issue_cycles =
-          classes.vector_simple.value_or(3);
+          classes.vector_simple.value_or(4);
       configured.cycle.scalar_memory_issue_cycles =
           classes.scalar_memory.value_or(8);
       configured.cycle.vector_memory_issue_cycles =
@@ -250,11 +250,11 @@ LaunchResult ExecEngineImpl::LaunchMacaKernel(const MacaLaunchRequest& request) 
       configured.cycle.branch_issue_cycles = classes.branch.value_or(4);
       configured.cycle.special_issue_cycles = classes.special.value_or(4);
       configured.cycle.scalar_alu_result_latency =
-          latencies.scalar_alu.value_or(20);
+          latencies.scalar_alu.value_or(4);
       configured.cycle.vector_alu_result_latency =
-          latencies.vector_alu.value_or(36);
+          latencies.vector_alu.value_or(4);
       configured.cycle.vector_simple_result_latency =
-          latencies.vector_simple.value_or(8);
+          latencies.vector_simple.value_or(4);
       configured.cycle.branch_result_latency = latencies.branch.value_or(0);
       configured.cycle.special_result_latency = latencies.special.value_or(1);
       configured.cycle.shared_bank_model_enabled =

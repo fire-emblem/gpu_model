@@ -97,28 +97,44 @@ struct CycleTiming {
   uint32_t peu_vector_rank_step_percent = 100;
   uint32_t peu_memory_rank_step_percent = 50;
   /// Minimum gap between two issues by the same wave, by instruction class.
-  /// Measured marginal issue cadence: vector ALU 8, scalar ALU 4,
-  /// BSM 28; other classes estimated from the same stream.
+  /// C500 inline-asm + cycle-trace calibration (2026-11-29): every vector
+  /// ALU body instruction (FMA/FMKA/FMAC/MUL/ADD/bitwise/integer) issues on a
+  /// 4-cycle grid. The 36/48-cycle figures in the compiler-loop
+  /// microbenchmarks include the loop control (2 scalar + S_NOP + branch) and
+  /// are not dependent latencies.
   uint64_t scalar_alu_issue_cycles = 4;
-  /// FMA/Mul/Mad vector operations (measured FMKA 8 cycles).
-  uint64_t vector_alu_issue_cycles = 8;
-  /// Simple vector ALU (move/bitwise/shift/compare/select/min-max and integer
-  /// add/sub). Estimated from C500 integer chains (xorshift ~9 ticks/op,
-  /// mov ~3)' as the 36-cycle FP pipeline does not apply.
-  uint64_t vector_simple_issue_cycles = 3;
+  uint64_t vector_alu_issue_cycles = 4;
+  uint64_t vector_simple_issue_cycles = 4;
   uint64_t scalar_memory_issue_cycles = 8;
   uint64_t vector_memory_issue_cycles = 8;
   uint64_t local_data_share_issue_cycles = 28;
   uint64_t branch_issue_cycles = 4;
   uint64_t special_issue_cycles = 4;
+  /// SFU / transcendental pipe (exp/log/sqrt/rcp/sin/cos and division).
+  /// C500 inline-asm and cycle-trace: one SFU issue every 16 cycles per wave
+  /// ("Transcendental Function" tokens at 16-cycle spacing).
+  uint64_t sfu_issue_cycles = 16;
+  uint64_t sfu_result_latency = 16;
+  /// MTE3 tensor pipe issue cadence by input type (C500 inline-asm sweep):
+  /// i8 8, f16/bf16/tf32 16, f32/f64/tf64 32. The dependent accumulator can
+  /// be reused at the issue cadence, so result latency equals the cadence.
+  uint64_t mma_i8_issue_cycles = 8;
+  uint64_t mma_f16_issue_cycles = 16;
+  uint64_t mma_tf32_issue_cycles = 16;
+  uint64_t mma_f32_issue_cycles = 32;
+  uint64_t mma_f64_issue_cycles = 32;
   /// Cycles from issue until an ALU result is readable by a dependent
-  /// instruction. Measured: vector FMKA chain ~36 per dependent step.
-  /// Scalar latency is estimated from the two-op scalar chain (~40 total).
-  uint64_t scalar_alu_result_latency = 20;
-  uint64_t vector_alu_result_latency = 36;
-  uint64_t vector_simple_result_latency = 8;
+  /// instruction. Inline-asm serial chains show the same 4-cycle interval as
+  /// the issue cadence; 36/48 were loop-control artifacts.
+  uint64_t scalar_alu_result_latency = 4;
+  uint64_t vector_alu_result_latency = 4;
+  uint64_t vector_simple_result_latency = 4;
   uint64_t branch_result_latency = 0;
   uint64_t special_result_latency = 1;
+  /// Taken-branch redirect bubble measured from the cycle trace: the branch
+  /// issues after the scalar compare and the next instruction of the wave
+  /// appears 18 cycles later (loop boundary = last body op -> +36 cycles).
+  uint64_t branch_taken_cycles = 18;
   /// Shared-memory bank-conflict model (C500 calibrated): lanes per bank
   /// served without replay and the replay cost per extra lane.
   bool shared_bank_model_enabled = false;

@@ -29,10 +29,24 @@ mxcc -O2 -offload-arch=xcore1000 \
   -L"$MACA_PATH/lib" -lruntime_cu \
   "$HERE/microbench.cu" -o "$BUILD/microbench"
 
+echo "[cycle-calibration] build issue-cadence bench (inline asm)"
+mxcc -O2 -offload-arch=xcore1000 \
+  -I"$ROOT/examples/common" -I"$CUDA_PATH/include" \
+  -I"$MACA_PATH/include/common" \
+  -L"$MACA_PATH/lib" -lruntime_cu \
+  "$HERE/issue_cadence_bench.cu" -o "$BUILD/issue_cadence_bench"
+
 for mode in dep ind waves wavesreg share scalar mix alu lds bank gvm coalesce store barrier launch; do
   echo "[cycle-calibration] run $mode"
   MACA_VISIBLE_DEVICES="${MACA_VISIBLE_DEVICES:-0}" \
     "$BUILD/microbench" "$mode" | tee "$OUT/$mode.csv"
+done
+
+# Per-class issue cadence / dependent-chain sweeps (inline asm, fixed order).
+for mode in valu sfu mma; do
+  echo "[cycle-calibration] run issue-cadence $mode"
+  MACA_VISIBLE_DEVICES="${MACA_VISIBLE_DEVICES:-0}" \
+    "$BUILD/issue_cadence_bench" "$mode" | tee "$OUT/$mode.csv"
 done
 
 echo "[cycle-calibration] results under $OUT"

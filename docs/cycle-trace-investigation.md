@@ -120,6 +120,55 @@ Branch 384；LDU 168；S_NOP 24。说明 token 格式/解析器完整，缺的�
   校准前应先确认捕获完整性与采样参数（`--dpg-page-num`、`--pack-timeout`、
   不使用会丢 token 的 `--filter`），或改用 next_generation 采样器。
 
+### 3.8 mcTracer / mcProfiler 实操（2026-11-29）
+
+**mcTracer（20261104.1465）**：
+
+- `$MACA_PATH/bin/mcTracer` 自带 RPATH `/opt/maca/lib`（旧 3.7.0 库），直接运行报
+  `undefined symbol: mctxTracerTeardown`；`LD_LIBRARY_PATH` 不能覆盖 RPATH。
+- 可用做法：把 `mcTracer` 与匹配的 `$MACA_PATH/lib/libmcToolsExt_lite.so` 复制到
+  同一目录（RPATH 的 `$ORIGIN` 先命中），并
+  `LD_PRELOAD=$MACA_PATH/lib/libmcruntime.so`（`MACA_EXT_MCTX_PROTO_VERSION` 由
+  libmcanalyzer 提供）：
+  ```bash
+  mkdir -p /tmp/mctracer_new
+  cp $MACA_PATH/bin/mcTracer $MACA_PATH/lib/libmcToolsExt_lite.so /tmp/mctracer_new/
+  MACA_VISIBLE_DEVICES=0 LD_PRELOAD=$MACA_PATH/lib/libmcruntime.so \
+    /tmp/mctracer_new/mcTracer --mctx --odname acl_elem --name elem <app>
+  ```
+- 输出 `<odname>/<name>-<pid>.json`（Chrome trace）：`mcGetDevice`/`mcMalloc`/
+  `mcMemcpy`/`mcLaunchKernel` 等 API 事件，以及 kernel 事件的 grid/block/
+  registers_per_thread/occupancy/queue_ts/submit_ts。`--odname` 用相对名，
+  传绝对路径会被二次拼接。
+- **版本必须匹配**：3.7.0 的 mcTracer 配 20261104 runtime 会把 mctensor kernel
+  判成“incompatible device”，且找不到 `libmctensor.so.1`。
+
+**restricted ACL 测试**（`~/maca/workspace/out/Release/mxc500-20261104-1465/
+linux/x86_64/restricted/Internal_Test/acl/bin`）：
+
+- 6 个 mctensor 测试（compatibility/elementwise/reduction/contraction/
+  contraction_batched/plan_cache）；elementwise 与 contraction 均为
+  **grid=1 block × 256 threads（4 waves）**，regs 20–80、occupancy 15%。
+- mctensor 的 contraction 走的是非 MMA 实现：mcProfiler 的 `MMA_16CYCLES`/
+  `MMA_32CYCLES` 桶为 0。
+- 对这类 1-block 测试做 cycle-trace-ng 指令采样只得到 metadata/wave 事件
+  （DPG 需要 ≥104 block 才有足够 token），因此指令级验证改用 104-block 驱动。
+
+**mcProfiler kit（20261112.1479，`/tmp/perfkit/mcProfiler-linux`）**：
+
+```bash
+./mcProfiler perf_exec --cmdline "<test>" --casename acl_elem --per-kernel
+# 报告输出到 ./output<timestamp>/{report.txt,report.txt.json,*.csv,*.png}
+```
+
+- Summary（Total/Compute/Memory Instructions、Total Cycles、AP busy、RoofLine）、
+  CE Statistics（WORKGROUPS/WAVES/Average Wave life）、ISU Statistics、
+  Memory Statistics、各 DPC 计算周期与 ISU stall 布局。
+- ISU 的 `Compute Instructions Cycles Rate` 只有四个桶：
+  **`MTE_4CYCLES` / `MTE_16CYCLES` / `MMA_16CYCLES` / `MMA_32CYCLES`**，
+  与 4.3 的 4/16 类节拍和 MMA 16/32 类一致，是厂商计数器侧的独立佐证。
+- 该工具给聚合指标，不给逐指令时序；逐指令时序仍用 cycle-trace-ng。
+
 ## 4. 从 `C500.dat_dpc_0` 得到的 xcore 发射行为
 
 分析工具：`tools/cycle_calibration/analyze_trace.py`。该 trace 覆盖 4 AP × 2 PEU
@@ -159,10 +208,35 @@ trace 时长约 257k cycle。
   **span / mean interval**。
 - **live 依赖链验证（dep_small，64 次 FMKA 链）**：MTE n=68/流，span 2416–2956
   cycles，mean interval **36.1–44.1 cycles**；同 wave 的 clock64 微基准为
-  **36 cycles/次依赖 FMKA**。两者一致，说明 trace 时间戳单位就是 core cycles，
-  `dur=4`/4-cycle 网格只是 issue-slot 标记，不是执行延迟；这同时验证了模型的
-  36-cycle FMKA 依赖延迟。wave 配对时长 3894–8442（含多 kernel/prologue），
-  不能直接当单次 loop 时长。
+  **36 cycles/次依赖 FMKA**。时间戳单位确为 core cycles，`dur=4`/4-cycle 网格
+  只是 issue-slot 标记。**但 36 不是 FMKA 的写作回延迟**：该 kernel 的循环控制
+  （STE→STE→S_NOP→Branch + 18 拍重定向）本身就是 36 拍/迭代，单条 FMKA 在
+  循环里只占 4 拍（见 4.3）。
+- wave 配对时长 3894–8442（含多 kernel/prologue），不能直接当单次 loop 时长。
+
+### 4.3 逐类发射节拍：inline-asm + 三类驱动的 live trace
+
+用 `tools/cycle_calibration/issue_cadence_bench.cu` 的 volatile inline asm 固定
+指令序，消除编译器调度/rematerialize 的干扰；再用单次 launch、104 block 的
+专用驱动在 C500 上采集同一指令流的 live trace：
+
+| 类 | inline-asm 边际节拍 | live trace 事件 | 观测 |
+|---|---|---|---|
+| 向量 ALU（fma/fmka/fmac/mul/add/iadd/and/xor） | **4**（K=1..8 串行/独立链斜率 4.0） | MTE | 中位 4 拍，401/439 恰为 4；每 8 条后 36 拍控制间隙 |
+| SFU（exp/log/sqrt/rcp/sin/cos） | **16** | `Transcendental Function` | 中位 16 拍，224/255 恰为 16；7×16 + 68 = 180/迭代 |
+| MMA i8 | **8** | `MTE3 MMA` | — |
+| MMA f16/tf32 | **16** | `MTE3 MMA` | 中位 16，224/224 恰为 16；7×16 + 100 = 212/迭代 |
+| MMA f32/f64 | **32** | `MTE3 MMA` | 实测斜率 32.1–32.2 |
+
+- 循环控制结构（三类驱动的迭代边界完全一致）：
+  `末条类指令 +4 STE +8 STE +12 S_NOP +18 Branch ... +36 下一迭代首条类指令`。
+  也就是说 branch 后有 **~18 拍取指/重定向气泡**；一个循环体 = 类指令流 +
+  36 拍控制。
+- 串行 FMKA 直接驱动（与 `dependent_chain` fixture 同形：8 条/迭代）实测
+  **64 拍/8 条**；单条/迭代为 36 拍（控制主导）。这解释了旧模型把 36 当
+  依赖延迟的来历。
+- `issue_cadence_bench` 的独立链 K 扫描斜率是 4/16/8/16/32；早期 compiler-loop
+  微基准的 8/36 里混入了 rematerialized `mov` 与循环控制，不再作为类节拍。
 
 ### 3.6 LLVM 后端补充事实（MetaXGPU，2026-11-29）
 
@@ -280,11 +354,15 @@ python3 tools/cycle_calibration/analyze_trace.py \
 
 ## 8. 调研结论（一句话）
 
-MetaX cycle trace **现在可用**（3.7.0 tracer + 环境 wrapper + 显式 token mask），
-它给出 4-cycle 粒度的逐 wave/逐类指令事件，且时间戳单位与 clock64 的 core cycle
-一致（依赖 FMKA 链 span/mean 36 cycles 实测吻合）。LLVM 后端与 trace 都没有支持
-GCN 式 5 单元窗口，xcore 的发射模型应按“每 wave 每周期一条、类内节拍 + 后续
-PEU 级证据”继续校准；mcpti/mcProfiler 提供聚合计数器作为交叉校验，不提供逐
-指令时序。`docs/cycle-model.md` 的 5 单元窗口计划据此撤销。
+MetaX cycle trace **现在可用**（3.7.0 tracer + 环境 wrapper + 显式 token mask，
+tracer 参数必须放在目标命令之后），给出 4-cycle 粒度的逐 wave/逐类事件；时间戳
+单位是 core cycles，`dur=4` 只是 issue-slot。用 inline-asm 固定指令序 + 三类
+104-block 驱动实测：**向量 ALU 4 拍、SFU 16 拍、MMA i8/f16/tf32/f32/f64 =
+8/16/16/32/32**；旧 36/48 拍是循环控制（2 scalar + S_NOP + Branch + 18 拍
+重定向）而非依赖延迟。mcProfiler 的 ISU 桶 `MTE_4CYCLES / MTE_16CYCLES /
+MMA_16CYCLES / MMA_32CYCLES` 独立佐证该结构。LLVM 后端与 trace 都不支持 GCN
+式 5 单元窗口，xcore 发射模型按“每 wave 每周期一条、类内节拍”校准；
+mcpti/mcProfiler 提供聚合计数器交叉校验，不提供逐指令时序。`docs/cycle-model.md`
+的 5 单元窗口计划据此撤销。
 
 *最后更新: 2026-11-29*

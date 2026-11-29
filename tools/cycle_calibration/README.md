@@ -23,7 +23,8 @@ export PATH="$MACA_PATH/mxgpu_llvm/bin:$PATH"
 MACA_VISIBLE_DEVICES=0 ./tools/cycle_calibration/run_calibration.sh 2026-11-29-c500-gpu0
 ```
 
-Output: `results/<label>/{dep,ind,waves,scalar,mix,lds,gvm,barrier,launch}.csv`.
+Output: `results/<label>/{dep,ind,waves,scalar,mix,lds,gvm,barrier,launch}.csv`
+plus `{valu,sfu,mma}.csv` from the inline-asm issue-cadence bench.
 The checked-in `results/2026-11-29-c500-gpu0/` run was collected on GPU 0 with
 driver 3.8.23 / MACA 3.0.1465.20261104; `summary.md` derives the calibrated
 values from those CSVs.
@@ -47,6 +48,26 @@ values from those CSVs.
 | `store` | `k_gvm_store` | 8 independent GVM stores per round; lane stride 1/2/32 at 1/104 blocks |
 | `barrier` | `k_barrier` | `__syncthreads()` loop, 1..8 waves |
 | `launch` | `k_empty` | per-block entry clock + duration (see clock-domain caveat) |
+
+## Issue cadence bench (inline asm)
+
+`issue_cadence_bench.cu` pins the instruction stream with volatile inline asm so
+the compiler cannot rematerialize operands or reorder the measured stream. It
+sweeps K independent accumulators (issue cadence) and K serial operators
+(dependent interval) for each class:
+
+    T(K) = issue_cycles * K + loop_control
+
+| mode | kernels | measures |
+|---|---|---|
+| `valu` | `fma`, `fmka`, `fmac`, `mul`, `add`, `exp_fma` | vector ALU 4-cycle cadence; SFU→VALU dependency |
+| `sfu` | `exp`, `log`, `sqrt`, `rcp`, `sin` | SFU/transcendental cadence (16) and dependent interval |
+| `mma` | `f16`, `tf32`, `f32`, `i8`, `f64` | MTE3 issue cadence by input type (8/16/16/32/32) |
+
+Output columns: `group,kind,chain,K,iters,rep,min,median,max`. The K sweep also
+exposes the fixed loop-control cost (two scalar ops, `S_NOP`, branch + ~18-cycle
+redirect); a one-operator loop therefore reports ~36 cycles even though the
+operator itself issues on the 4-cycle grid.
 
 ## Method and caveats
 
@@ -76,7 +97,16 @@ The installed `cycle-trace-ng` 3.7.0 *can* capture instruction tokens on the
 3.8.23 driver once the traced application runs in cycle-trace mode
 (`MACA_EXT_FORCE_COMP_PERF_ENABLE=1`, `MACA_EXT_CYCLE_TRACE_MODE=1`,
 `CYCLE_TRACE_MODE=1`). `run_cycle_trace.sh` injects those through a wrapper.
-The application must launch enough blocks (>= 104) so the target AP has waves,
-and `--target-peu` selects the wave slot (default slot 0). See
-`docs/cycle-trace-investigation.md` for the evidence and the xcore issue
-behaviour (no same-cycle multi-unit co-issue; 4-cycle token width).
+The tracer options must follow the target command, and an explicit
+`--token-msk inst_type,inst_pc,arrival,wave_start,wave_end,time,timestamp` is
+required (the default mask gave wave-only captures). The application must
+launch enough blocks (>= 104) so the target AP has waves; `--target-peu` is a
+wave-slot bitmap (1 = slot 0, 15 = all four).
+
+Live captures of the fma/exp/MMA drivers show per-class event medians of
+4 / 16 / 16 cycles with a 36-cycle loop-control gap every eight events
+(`Transcendental Function` and `MTE3 MMA` are separate event classes). The
+mcProfiler kit's ISU counters use the same split (`MTE_4CYCLES`,
+`MTE_16CYCLES`, `MMA_16CYCLES`, `MMA_32CYCLES`). See
+`docs/cycle-trace-investigation.md` for the recipe, the mcTracer workaround
+and the evidence (no same-cycle multi-unit co-issue; 4-cycle token width).

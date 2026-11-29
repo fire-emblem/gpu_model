@@ -39,9 +39,11 @@ enum class IssueClass : uint8_t {
   VectorMemory = 3,
   SharedMemory = 4,
   Special = 5,
+  Sfu = 6,
+  Mma = 7,
 };
 
-constexpr size_t kIssueClassCount = 6;
+constexpr size_t kIssueClassCount = 8;
 
 struct InstructionTiming {
   IssueClass issue_class = IssueClass::VectorAlu;
@@ -252,6 +254,32 @@ InstructionTiming ResolveInstructionTiming(const DecodedInstruction& instruction
     result.result_latency = timing.special_result_latency;
     return result;
   }
+  if (info.opcode_class == XcoreOpcodeClass::Mma) {
+    result.issue_class = IssueClass::Mma;
+    uint64_t issue = timing.mma_f32_issue_cycles;
+    const std::string_view input = info.mma_input_type;
+    if (input == "I8" || input == "U8" || input == "F8" || input == "BF8") {
+      issue = timing.mma_i8_issue_cycles;
+    } else if (input == "F16" || input == "BF16") {
+      issue = timing.mma_f16_issue_cycles;
+    } else if (input == "TF32") {
+      issue = timing.mma_tf32_issue_cycles;
+    } else if (input == "F64" || input == "TF64") {
+      issue = timing.mma_f64_issue_cycles;
+    }
+    result.issue_cycles = clamp_issue(issue);
+    // The dependent accumulator is reusable at the issue cadence (C500
+    // serial-chain sweeps show no extra accumulator latency).
+    result.result_latency = result.issue_cycles;
+    return result;
+  }
+  if (info.opcode_class == XcoreOpcodeClass::UnaryMath ||
+      info.opcode_class == XcoreOpcodeClass::Division) {
+    result.issue_class = IssueClass::Sfu;
+    result.issue_cycles = clamp_issue(timing.sfu_issue_cycles);
+    result.result_latency = timing.sfu_result_latency;
+    return result;
+  }
   const bool scalar_destination =
       !instruction.operands.empty() &&
       instruction.operands[0].kind == DecodedOperandKind::ScalarReg;
@@ -291,6 +319,12 @@ uint32_t IssueLimitForClass(const CycleIssueLimits& limits, IssueClass cls) {
       break;
     case IssueClass::Special:
       limit = limits.special;
+      break;
+    case IssueClass::Sfu:
+      limit = limits.special;
+      break;
+    case IssueClass::Mma:
+      limit = limits.vector_alu;
       break;
   }
   return std::max<uint32_t>(1, limit);
@@ -4068,6 +4102,7 @@ MachineResult Machine::Run(std::span<const std::byte> text,
               } else {
                 SharedBankStats bank_stats{};
                 GvmStats gvm_stats{};
+                const uint64_t pc_before = wave.pc;
                 ExecuteInstruction(
                     current, wave, memory,
                     std::span<std::byte>(shared_memory.data(),
@@ -4139,6 +4174,12 @@ MachineResult Machine::Run(std::span<const std::byte> text,
                 wave_issue_cycles += bank_stats.conflict_cycles;
                 wave_issue_cycles = std::max(wave_issue_cycles,
                                              gvm_stats.min_issue_cycles);
+                const bool branch_taken =
+                    issue_timing.issue_class == IssueClass::Branch &&
+                    wave.pc != pc_before + current.size_bytes;
+                if (branch_taken) {
+                  wave_issue_cycles += timing.branch_taken_cycles;
+                }
                 ready[w] = cycle + wave_issue_cycles;
               }
               next_wave = (w + 1) % waves.size();

@@ -216,10 +216,11 @@ MACA 3.0.1465.20261104；mxcc 20261104；64-thread wave；104 blocks（每 AP �
 
 ### 7.2 模型映射（本次变更）
 
-- `CycleTiming` 默认值 / `configs/gpu_arch/xcore1000.json`：
-  vector issue 8 + latency 36；scalar issue 4 + latency 20（估计）；BSM issue 28 +
-  latency 72；GVM latency 390（flat load-to-use）；LDU latency 30（估计）；barrier 140
-  （+ special issue 4 = 144）；branch/special issue 4。
+- `CycleTiming` 默认值：第一轮（7.5 已取代类时序）为 vector issue 8 + latency 36、
+  scalar 4 + 20（估计）、BSM 28 + 72、GVM 390（flat）、LDU 30（估计）、
+  barrier 140、branch/special 4。**当前值**：vector/scalar issue+latency 4/4、
+  branch 4 + taken 18、SFU 16/16、MMA issue 8/16/16/32/32；BSM/GVM/LDU/barrier
+  沿用第一轮测量。
 - `ExecEngine` 的 cycle 配置改为使用 `GpuArchSpec::scalar_load_latency` /
   `shared_load_latency` 与 `cache_model.dram_latency`；旧值（l1_hit=8 等）不再作为
   依赖延迟来源。
@@ -237,11 +238,13 @@ MACA 3.0.1465.20261104；mxcc 20261104；64-thread wave；104 blocks（每 AP �
   `CycleTimingTest.GvmContentionScalesWithActiveBlocks` 覆盖；store 由
   `CycleTimingTest.GvmStoreCostScalesWithLines` 覆盖（模型 52.2k vs 实测
   52.1k）。
-- 模型与实测对比：
-  - `dependent_chain` 64 threads / 64 iters：模型 2882 拍，斜率 36.0/迭代（实测
-    斜率精确一致；差值为未建模的 launch/prologue 偏移）；
-  - `independent_chains` 256 threads / 32 iters：模型 2980 拍 vs 实测 2960 拍
-    （+0.7%）；
+- 模型与实测对比（第一轮；类时序已在 7.5 重标定）：
+  - `dependent_chain` 64 threads / 64 iters：第一轮模型 2882 拍、斜率 36/迭代
+    与未展开 microbench 吻合；该 fixture 实际是 8× 展开代码，重标定后模型斜率
+    7.75 拍/源迭代，对齐同形状 C500 驱动的 8.0（`k_ser8` = 64 拍/8 条）；
+  - `independent_chains` 256 threads / 32 iters：第一轮模型 2980 拍 vs 未展开
+    microbench 2960 拍；展开 fixture 重标定后模型 1774 拍（回归基线），硬件
+    同形状驱动 `k_ind8` = 64 拍/8 条；
   - `gvm_coalesce` 单 block：模型 39,239/97,831 拍（stride 1/32）vs 实测
     23,256/85,192（+69%/+15%），差值仍与实测对齐（~58.6k vs 61.9k）；
   - `gvm_store` 单 block：模型 17,104/67,216 vs 实测 11,568/63,684
@@ -251,9 +254,10 @@ MACA 3.0.1465.20261104；mxcc 20261104；64-thread wave；104 blocks（每 AP �
   - 4 waves（每 PEU 1 个）vs 8 waves（每 PEU 2 个），32 iters：模型
     3104 → 4288 拍（1.38x），实测约 2960 → 4512-4930 拍（1.5-1.7x）；
     `CycleTimingTest.PeuWaveSharingSlowsLaterWaves` 守住该行为。
-- 校准回归：`CycleTimingTest.MatchesC500Calibration` 断言依赖链斜率
-  36±2 拍/指令、4-wave 2960±15%、2-wave/PEU 4750±15%（由 64 迭代实测折半）；
-  这是 `tools/cycle_calibration/` 结果的模型侧差分门槛。
+- 校准回归：`CycleTimingTest.MatchesC500Calibration` 现在断言展开 fixture 的
+  依赖链斜率 8.0±1.0 拍/源迭代（对齐同形状 `k_ser8` 驱动的 64 拍/8 条），
+  以及 2-wave/PEU 慢化 1.2x–2.0x；绝对拍数作为展开 fixture 的模型回归基线。
+  未展开 microbench 的 36/迭代 属于不同指令形状，不再作为 fixture 期望值。
 
 ### 7.3 仍未建模（对应第 4 节）
 
@@ -275,12 +279,49 @@ MACA 3.0.1465.20261104；mxcc 20261104；64-thread wave；104 blocks（每 AP �
 
 ### 7.4 采集限制：cycle-trace-ng 指令 token
 
-本轮无法取得指令级 trace：机器上安装的 tracer 为 **3.7.0**（`/opt/maca-3.7.0`，
-2026-04），运行驱动为 **3.8.23 / MACA 20261104**。默认采集只有
-`MISC_WAVE_START/END`；即使显式传 `--token-msk inst_type`，JSON 中也没有任何
-instruction 事件（wave token 正常）。已知成功采集（2026-09）使用匹配的
-tracer/driver 组合。因此本阶段以 `clock64()` 端到端测量为准；待有匹配版本的
-`cycle-trace-ng` 后，再按 5.2 流程做逐指令对齐。
+指令级 trace 已打通（2026-11-29）。可用配方：被测应用通过 wrapper 注入
+`MACA_EXT_FORCE_COMP_PERF_ENABLE=1`、`MACA_EXT_CYCLE_TRACE_MODE=1`、
+`CYCLE_TRACE_MODE=1`，tracer 参数必须放在目标命令**之后**，并显式给出
+`--token-msk inst_type,inst_pc,arrival,wave_start,wave_end,time,timestamp`；
+`--target-peu` 是 wave slot 位图（1=slot 0，15=全部 4 slot）。应用需 ≥104 block，
+否则 DPG 只产出 wave/metadata（ACL 的 1-block 测试即如此）。密集内核会丢 token，
+逐指令校准前要核对事件数。详见 `docs/cycle-trace-investigation.md`。
+
+### 7.5 重标定：inline-asm + live cycle trace（2026-11-29 夜）
+
+7.1/7.2 的 36/48 拍来自编译器生成的循环：循环体除了被测指令还包含
+`SADD_CO_I32 → SCMP → S_NOP → BRA`，且 `BRA` 后有约 18 拍的取指气泡。
+用 volatile inline asm 固定指令流（`tools/cycle_calibration/issue_cadence_bench.cu`）
+后，C500 的每类发射节拍为：
+
+| 类别 | 发射间隔 | 证据 |
+|---|---|---|
+| 向量 ALU（FMA/FMKA/FMAC/MUL/ADD/整型/位运算） | **4 拍** | `valu.csv` K=1..8 串行/独立链斜率 4.0；live trace MTE 中位 4 拍 |
+| SFU/Transcendental（exp/log/sqrt/rcp/sin/cos） | **16 拍** | `sfu.csv` 斜率 16.0；trace `Transcendental Function` 中位 16（224/255 恰为 16） |
+| MMA i8 | **8 拍** | `mma.csv` i8 K=2..8 斜率 8.1 |
+| MMA f16/bf16/tf32 | **16 拍** | f16/tf32 斜率 16.0；trace `MTE3 MMA` 中位 16（224/224 恰为 16） |
+| MMA f32/f64/tf64 | **32 拍** | 斜率 32.1–32.2 |
+| 循环控制（2 scalar + S_NOP + branch） | **~36 拍/迭代**（branch 后 ~18 拍气泡） | 三类 live trace 的迭代边界：末条类指令→下一迭代首条 = 36；STE(+4)、STE(+8)、S_NOP(+12)、Branch(+18) |
+| 串行 FMKA 8 条/迭代（与 `dependent_chain` fixture 同形） | **64 拍/8 条 = 8 拍/源迭代** | 直接驱动 `k_ser8`（104 block）实测 64.0 |
+| 8 独立 FMKA/迭代 | **64 拍/8 条** | 直接驱动 `k_ind8` 实测 64.0 |
+
+关键修正：
+
+- 36/48 拍是**循环控制成本**，不是 FMA/SFU 的写作回延迟。去掉循环控制后，
+  FMA/FMKA/FMAC/MUL/ADD 的依赖链间隔与发射节拍同为 4 拍；SFU 为 16 拍；
+  MMA 的累加器可在发射间隔复用（串行链斜率 = 发射间隔）。
+- `dependent_chain` fixture 是被 8× 展开的循环，其硬件成本是
+  8 条依赖 FMKA + 控制 = 64 拍/8 条 = 8 拍/源迭代；旧测试把未展开 microbench
+  的 36 拍/迭代当作该 fixture 的期望值，属于代码形状不匹配。测试已改为对拍
+  同形状驱动（`MatchesC500Calibration`，斜率 8.0 ± 1.0/源迭代）。
+- `independent_chains` fixture 同样是展开代码；其绝对拍数改为模型回归基线。
+- mcProfiler 的 ISU 计数器只有 `MTE_4CYCLES / MTE_16CYCLES / MMA_16CYCLES /
+  MMA_32CYCLES` 四个桶，与上述 4/16/16/32 类结构一致。
+
+模型映射（`xcore::CycleTiming` 默认值）：vector/scalar issue+latency 4/4，
+branch 4 + taken 18，SFU 16/16，MMA issue 8/16/16/32/32（i8/f16/tf32/f32/f64）
+且 result latency = issue。`CycleIssueLimits` 中 SFU 复用 special 上限、MMA 复用
+vector_alu 上限（每类仍独立计数）。
 
 ## 8. 当前对齐状态（2026-11-29）
 
@@ -317,8 +358,9 @@ WAR、统计）均已在第 7.3 节记录并附实测线索。
   `ready[w]` 统一承载源依赖、ARRIVE 与 barrier。
 - 每个 **PEU 每周期最多 1 条发射**（`peu_issue_width=1`，per-class 上限同为每 PEU
   每周期 1）；block 默认 4 条/周期（`issue_width=4`，对应 4 PEU/AP）。
-- 类内 issue 间隔：vector FMA 8、simple vector 3、scalar 4、LDS 28、GVM 由
-  事务/带宽模型给出、branch/special 4。
+- 类内 issue 间隔（7.5 重标定）：vector/scalar 4、LDS 28、GVM 由事务/带宽模型
+  给出、branch/special 4；SFU 16、MMA i8/f16/tf32/f32/f64 = 8/16/16/32/32。
+  分支 taken 额外 18 拍重定向气泡。
 - 同 PEU 多 wave 共享：**仅向量与访存类**按 rank 加大 issue 间隔（vector +100%/rank，
   memory +50%/rank）；scalar/branch/special 不受影响。
 - 同 wave 内**不建模标量/向量重叠发射**：C500 k_mix 实测 ns1 68.75、ns8 124.75 拍/
@@ -331,7 +373,7 @@ WAR、统计）均已在第 7.3 节记录并附实测线索。
 |---|---|---|
 | 标量链，block 256 vs 512（1 vs 2 waves/PEU） | 2724-2788 vs 2740-2780 | 标量单元按 wave 独立，**不共享慢化** |
 | LDS 吞吐，block 256 vs 512 | 14.3k vs 21.4k（第二 wave ~1.5x） | 访存类共享，**memory rank step 50%** |
-| FMKA 链逐迭代分解（64 iters） | 92.25 → 153.9 → 210.6 拍/迭代；减去 ~28 拍非向量开销后 cadence ×1.96 / ×2.85 | **vector rank step 100%**（此前 60% 低估了发射间隔，虽 wave 时长比看似 1.6x） |
+| FMKA 链逐迭代分解（64 iters） | 92.25 → 153.9 → 210.6 拍/迭代；向量部分随 rank 近似翻倍（cadence ×1.96 / ×2.85） | **vector rank step 100%**（phenomenological；单 wave 的 4 拍 cadence 见 7.5） |
 | 16-wave block，寄存器压力 1/8/32 累加器 | 低寄存器：4 waves/PEU 可同时启动；8 累加器：第 4 个 wave 等首波退出；32 累加器：启动序列随资源/运行显著变化 | 驻留上限**资源相关**，固定 3/PEU 不稳健 → 默认关闭 |
 | 同 wave 标量/向量混合（k_mix） | ns1 68.75、ns8 124.75 拍/迭代（近似加法） | 同 wave 内**不做 per-class 重叠**；单流模型给 ~96/~140（稀疏标量高估 ~40%，稠密混合 ~12%） |
 | 4 waves 落 4 PEU（block 256） | 每 wave 5904 拍（vector 64 iters），无慢化 | per-PEU 发射/放置拓扑合理 |
@@ -352,8 +394,8 @@ WAR、统计）均已在第 7.3 节记录并附实测线索。
 结论：修正后的发射单元级结构（per-PEU 预算 + 每 wave 单条顺序流 + 按类 rank 惩罚）
 与实测的类间差异一致。用户给出的“5 单元/4-cycle 窗口”是 AMD GCN 例子，xcore
 指令 trace 未证实（每 PEU 每 cycle 至多一条、无同 cycle 共发），因此不作为模型
-输入；**AP 共享 scalar/memory/branch 单元、多 block 共驻留、SFU/Trans 类别**仍
-待调整（见第 10 节与 [cycle-trace-investigation.md](./cycle-trace-investigation.md)）。
+输入。SFU 与 MMA 已在 7.5 中按类实测落地；**多 block/AP 共驻留、请求队列/分区
+服务、L1/L2 分层**仍是主要缺口（见第 7.3/10.4 节）。
 
 ## 10. 微架构规格对照与下一步（2026-11-29）
 
@@ -376,10 +418,10 @@ WAR、统计）均已在第 7.3 节记录并附实测线索。
 | 维度 | 硬件规格 | 当前 cycle 模型 | 影响 |
 |---|---|---|---|
 | PEU issue 窗口 | **GCN 例子**：每 4 cycle 窗口最多 5 单元/5 wave；xcore trace 未证实（每 PEU 每 cycle 至多一条、无同 cycle 共发） | 每 PEU 1 条/cycle + per-class 1/PEU/cycle | 与 xcore trace 一致；不实现 5 单元窗口 |
-| 功能单元共享 | LLVM 资源类 HWVALU/HWSALU/GVM/BSM/Branch/Export；TPE/SFU 未建模；PEU/AP 级共享无编译器事实 | per-class 上限按 PEU | 需 trace/计数器判定；SFU/TPE 需实测 |
-| 每 wave 发射 floor | ≥1 window（4 cycle） | 类 cadence（vector 8、simple 3、scalar 4、LDS 28） | simple=3 应量化到 4 |
+| 功能单元共享 | LLVM 资源类 HWVALU/HWSALU/GVM/BSM/Branch/Export；TPE/SFU 未建模；PEU/AP 级共享无编译器事实 | per-class 上限按 PEU；SFU 16 拍、MMA 8–32 拍已实测 | SFU/MMA 单 wave 已对齐；多 wave 共享待测 |
+| 每 wave 发射 floor | ≥1 window（4 cycle） | 类 cadence（vector/scalar 4、SFU 16、MMA 8/16/32、LDS 28） | 与 live trace 的 4 拍 MTE/16 拍 SFU/16 拍 MMA 一致 |
 | wave 槽/驻留 | 8/PEU、32/AP、16 barrier buffers | occupancy 已修正；引擎 residency 可选 | 多 block 共驻留未建模 |
-| 指令类别 | LLVM sched classes（VALU/SALU/VMEM/SMEM/BSMEM/Branch/Export；Trans 死代码）；MMA 8/16/32/64 类 + gap 1/3/7/15；TPE/SFU 硬件存在但无调度模型 | operation/encoding 启发式（heavy/simple）；MMA 未分类 | 需补 MMA/TPE 类与实测 |
+| 指令类别 | LLVM sched classes（VALU/SALU/VMEM/SMEM/BSMEM/Branch/Export；Trans 死代码）；MMA 8/16/32/64 类；TPE/SFU 硬件存在但无调度模型 | SFU（UnaryMath/Division）与 MMA（按输入类型）已按类实测并进入 `CycleTiming` | 已补 MMA/SFU 类；f8/tf64、多 wave 共享待补 |
 | 多 block/AP | 不同 block 的 waves 可共存 | AP 内串行 block | 大 grid 下 AP 并行/占用形状不同 |
 
 ### 10.3 本轮完成的调整
@@ -391,22 +433,31 @@ WAR、统计）均已在第 7.3 节记录并附实测线索。
 - 说明：cycle 引擎尚未消费多 block 驻留；指令级 trace 采集与 per-instruction
   校准见 [cycle-trace-investigation.md](./cycle-trace-investigation.md) 第 6 节。
 - **live trace 交叉验证（2026-11-29）**：3.7.0 tracer + 环境 wrapper + 显式
-  token mask 已能采到指令 token；`dep_small` 依赖 FMKA 链的 MTE 事件 span/
-  mean = 2416–2956 / 36.1–44.1 cycles，与 clock64 的 36-cycle 依赖延迟一致，
-  说明 trace `ts` 单位即 core cycles、`dur=4` 仅是 issue-slot 标记。其余类的
-  逐 opcode 校准待 `--kernel-probe 0`/PC 映射。
+  token mask 已能采到指令 token；fma/exp/MMA 驱动的同类事件中位间隔分别为
+  **4 / 16 / 16 拍**，每 8 条后是 36 拍的循环控制间隙（STE、STE、S_NOP、
+  Branch、+18 拍重定向）。此前把 `dep_small` 的 36 拍间隔解释为 FMA 依赖延迟
+  是错的：那是单条指令循环的控制成本。trace `ts` 单位即 core cycles、`dur=4`
+  仅是 issue-slot 标记。
+- **SFU/MMA 类落地**：`CycleTiming` 新增 `sfu_*` 与 `mma_*`（按输入类型），
+  `ResolveInstructionTiming` 把 UnaryMath/Division 归入 SFU、Mma 归入 MMA；
+  VALU/scalar 的 issue/latency 改为 4/4，新增 taken-branch 18 拍。
+- **mcTracer/mcProfiler（mxc500-20261104-1465 restricted ACL 测试）**：mcTracer
+  需与匹配的 `libmcToolsExt_lite.so` 同目录并 `LD_PRELOAD=libmcruntime.so`
+  （`MACA_EXT_MCTX_PROTO_VERSION` 由 libmcanalyzer 提供）；ACL elementwise/
+  contraction 的 kernel 为 1 block×256 threads，DPG 不足以产出指令 token。
+  mcProfiler 的 ISU 桶只有 MTE_4CYCLES/MTE_16CYCLES/MMA_16CYCLES/MMA_32CYCLES，
+  独立佐证 4/16/32 类结构。
 
 ### 10.4 下一步（按优先级）
 
-1. **采到自定义 kernel 的指令 trace**：构建与 3.8.23 驱动匹配的新
-   `cycle-trace-sampler`/`cycle-trace`，用 `--kernel-probe 0` 编译应用做 PC/asm
-   映射；先验证 inst_type/inst_pc token，再按 trace 校准 per-class/per-wave
-   issue cadence。**不实现 GCN 5 单元窗口**（xcore trace 无同 cycle 多单元共发）。
-2. **多 block/AP 共驻留**：用 occupancy 结果做 block/wave 准入，8 waves/PEU、
+1. **多 block/AP 共驻留**：用 occupancy 结果做 block/wave 准入，8 waves/PEU、
    32/AP、16 barrier buffers；跨 block 的 wave 混合调度。
-3. **LLVM sched-class 映射**：解析 Instructions/*.td 的 SchedRW（VALU/SALU/VMEM/
-   SMEM/BSMEM/Branch/Trans/Export）并映射到 golden ISA；补 SFU/Trans 类别与
-   exp/rcp/sqrt 的 C500 延迟/吞吐实测（LLVM WriteTrans 当前无资源/延迟）。
-4. wave dispatch 固定延迟的更多静置测量与参数固化。
+2. **SFU/MMA fixture 与逐 opcode 校准**：生成 SFU 与 f16/i8 MMA 的 device ELF
+   fixture，用 C500 实测的 16/8 拍 cadence 做模型回归；补 F8/BF8/TF64 与
+   多 wave SFU/MMA 共享。
+3. **LDS/GVM 的循环控制剥离**：现有 72/390 拍来自含控制的依赖链；按 7.5 的
+   inline-asm 方法重测纯 LDS/GVM 依赖间隔与类内 cadence，并补请求队列/
+   分区级服务（104-block 散列 load 169 vs 261 拍/load）。
+4. wave dispatch 固定延迟、WAR/读完成停顿与 issue-slot 统计。
 
 *最后更新: 2026-11-29*
