@@ -35,13 +35,11 @@ struct ArchConfig {
   uint32_t barrier_slot_capacity = 0;
 
   // Latency
-  float store_latency_multiplier = 2.0f;
   uint32_t shared_load_latency = 4;
   uint32_t shared_store_latency = 4;
   uint32_t scalar_load_latency = 8;
   uint32_t private_load_latency = 4;
   uint32_t private_store_latency = 4;
-  uint32_t default_issue_cycles = 4;
 
   // Cache model
   bool cache_enabled = false;
@@ -79,11 +77,12 @@ struct ArchConfig {
 
   // Issue
   uint32_t issue_limit_branch = 1;
-  uint32_t issue_limit_scalar_alu_or_memory = 1;
+  uint32_t issue_limit_scalar = 1;
   uint32_t issue_limit_vector_alu = 1;
   uint32_t issue_limit_vector_memory = 1;
-  uint32_t issue_limit_local_data_share = 1;
-  uint32_t issue_limit_global_data_share_or_export = 1;
+  uint32_t issue_limit_shared_memory = 1;
+  uint32_t issue_limit_sfu = 1;
+  uint32_t issue_limit_mma = 1;
   uint32_t issue_limit_special = 1;
   std::string wave_selection_policy = "round_robin";
 
@@ -92,14 +91,6 @@ struct ArchConfig {
   uint32_t resident_block_limit_per_ap = 2;
   uint32_t barrier_slots_per_ap = 16;
 
-  // type_to_group mapping: index = ArchitecturalIssueType, value = group index
-  uint32_t type_to_group_branch = 1;
-  uint32_t type_to_group_scalar_alu_or_memory = 2;
-  uint32_t type_to_group_vector_alu = 3;
-  uint32_t type_to_group_vector_memory = 4;
-  uint32_t type_to_group_local_data_share = 5;
-  uint32_t type_to_group_global_data_share_or_export = 6;
-  uint32_t type_to_group_special = 6;
 };
 
 std::shared_ptr<const GpuArchSpec> BuildGpuArchSpec(const ArchConfig& config);

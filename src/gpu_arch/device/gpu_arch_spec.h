@@ -71,11 +71,9 @@ struct IssueCycleClassOverridesSpec {
   std::optional<uint64_t> vector_simple;
   std::optional<uint64_t> scalar_memory;
   std::optional<uint64_t> vector_memory;
-  std::optional<uint64_t> local_data_share;
+  std::optional<uint64_t> shared_memory;
   std::optional<uint64_t> branch;
   std::optional<uint64_t> special;
-  std::optional<uint64_t> sync_wait;
-  std::optional<uint64_t> mask;
 };
 
 /// Optional per-class result-latency overrides for cycle mode.
@@ -108,7 +106,6 @@ struct GpuArchSpec {
   uint32_t streg_count_per_peu = 256;
   uint32_t mtreg_alloc_granule = 8;
   uint32_t streg_alloc_granule = 16;
-  uint32_t default_issue_cycles = 4;
 
   // ---- Architecture-definition fields (device topology) ----
   size_t shared_memory_per_ap_bytes = 64ull * 1024ull;
@@ -118,7 +115,6 @@ struct GpuArchSpec {
   uint32_t barrier_slot_capacity = 0;
   uint32_t max_resident_blocks_per_ap = 2;
   size_t private_memory_per_wave_bytes = 4096;
-  float store_latency_multiplier = 2.0f;
   uint32_t shared_load_latency = 4;
   uint32_t shared_store_latency = 4;
   uint32_t scalar_load_latency = 8;

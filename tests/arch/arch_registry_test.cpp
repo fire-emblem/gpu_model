@@ -28,18 +28,14 @@ TEST(ArchRegistryTest, Xcore1000FieldsMatchDesign) {
   EXPECT_EQ(spec->cycle_resources.resident_wave_slots_per_peu, 8u);
   EXPECT_EQ(spec->cycle_resources.barrier_slots_per_ap, 16u);
   EXPECT_EQ(spec->cycle_resources.issue_limits.branch, 1u);
-  EXPECT_EQ(spec->cycle_resources.issue_limits.scalar_alu_or_memory, 1u);
+  EXPECT_EQ(spec->cycle_resources.issue_limits.scalar, 1u);
   EXPECT_EQ(spec->cycle_resources.issue_limits.vector_alu, 1u);
   EXPECT_EQ(spec->cycle_resources.issue_limits.vector_memory, 1u);
-  EXPECT_EQ(spec->cycle_resources.issue_limits.local_data_share, 1u);
-  EXPECT_EQ(spec->cycle_resources.issue_limits.global_data_share_or_export, 1u);
+  EXPECT_EQ(spec->cycle_resources.issue_limits.shared_memory, 1u);
+  EXPECT_EQ(spec->cycle_resources.issue_limits.sfu, 1u);
+  EXPECT_EQ(spec->cycle_resources.issue_limits.mma, 1u);
   EXPECT_EQ(spec->cycle_resources.issue_limits.special, 1u);
   EXPECT_EQ(spec->cycle_resources.issue_policy.type_limits.branch, 1u);
-  EXPECT_EQ(spec->cycle_resources.issue_policy.group_limits[0], 1u);
-  EXPECT_EQ(spec->cycle_resources.issue_policy.group_limits[6], 1u);
-  EXPECT_EQ(spec->cycle_resources.issue_policy.type_to_group[0], 0u);
-  EXPECT_EQ(spec->cycle_resources.issue_policy.type_to_group[6], 0u);
-  EXPECT_EQ(spec->default_issue_cycles, 4u);
 }
 
 TEST(ArchRegistryTest, GpuArchSpecProvidesAggregateHelpers) {
@@ -50,7 +46,6 @@ TEST(ArchRegistryTest, GpuArchSpecProvidesAggregateHelpers) {
 
   EXPECT_EQ(spec.total_ap_count(), 6u);
   EXPECT_EQ(spec.total_peu_count(), 24u);
-  EXPECT_EQ(spec.cycle_resources.issue_policy.group_limits[0], 1u);
 }
 
 }  // namespace

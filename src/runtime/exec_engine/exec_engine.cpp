@@ -214,8 +214,8 @@ LaunchResult ExecEngineImpl::LaunchMacaKernel(const MacaLaunchRequest& request) 
           classes.scalar_memory.value_or(8);
       configured.cycle.vector_memory_issue_cycles =
           classes.vector_memory.value_or(8);
-      configured.cycle.local_data_share_issue_cycles =
-          classes.local_data_share.value_or(28);
+      configured.cycle.shared_memory_issue_cycles =
+          classes.shared_memory.value_or(28);
       configured.cycle.branch_issue_cycles = classes.branch.value_or(4);
       configured.cycle.special_issue_cycles = classes.special.value_or(4);
       configured.cycle.scalar_alu_result_latency =
@@ -258,10 +258,12 @@ LaunchResult ExecEngineImpl::LaunchMacaKernel(const MacaLaunchRequest& request) 
           std::min<uint64_t>(grid_blocks, spec->total_ap_count()));
       configured.cycle.issue_limits = xcore::CycleIssueLimits{
           .branch = timing.issue_limits.branch,
-          .scalar = timing.issue_limits.scalar_alu_or_memory,
+          .scalar = timing.issue_limits.scalar,
           .vector_alu = timing.issue_limits.vector_alu,
           .vector_memory = timing.issue_limits.vector_memory,
-          .shared_memory = timing.issue_limits.local_data_share,
+          .shared_memory = timing.issue_limits.shared_memory,
+          .sfu = timing.issue_limits.sfu,
+          .mma = timing.issue_limits.mma,
           .special = timing.issue_limits.special,
       };
     }

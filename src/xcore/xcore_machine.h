@@ -49,6 +49,8 @@ struct CycleIssueLimits {
   uint32_t vector_alu = 1;
   uint32_t vector_memory = 1;
   uint32_t shared_memory = 1;
+  uint32_t sfu = 1;
+  uint32_t mma = 1;
   uint32_t special = 1;
 };
 
@@ -107,7 +109,7 @@ struct CycleTiming {
   uint64_t vector_simple_issue_cycles = 4;
   uint64_t scalar_memory_issue_cycles = 8;
   uint64_t vector_memory_issue_cycles = 8;
-  uint64_t local_data_share_issue_cycles = 28;
+  uint64_t shared_memory_issue_cycles = 28;
   uint64_t branch_issue_cycles = 4;
   uint64_t special_issue_cycles = 4;
   /// SFU / transcendental pipe (exp/log/sqrt/rcp/sin/cos and division).

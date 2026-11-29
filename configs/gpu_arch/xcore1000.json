@@ -44,32 +44,22 @@
     "block_launch_cycles": 0
   },
   "issue": {
-    "default_issue_cycles": 4,
-    "store_latency_multiplier": 2.0,
     "wave_selection_policy": "round_robin"
   },
   "issue_limits": {
     "branch": 1,
-    "scalar_alu_or_memory": 1,
+    "scalar": 1,
     "vector_alu": 1,
     "vector_memory": 1,
-    "local_data_share": 1,
-    "global_data_share_or_export": 1,
+    "shared_memory": 1,
+    "sfu": 1,
+    "mma": 1,
     "special": 1
   },
   "cycle_resources": {
     "resident_wave_slots_per_peu": 8,
     "resident_block_limit_per_ap": 32,
     "barrier_slots_per_ap": 16
-  },
-  "type_to_group": {
-    "branch": 0,
-    "scalar_alu_or_memory": 1,
-    "vector_alu": 2,
-    "vector_memory": 3,
-    "local_data_share": 4,
-    "global_data_share_or_export": 5,
-    "special": 0
   },
   "latency": {
     "shared_load_latency": 72,

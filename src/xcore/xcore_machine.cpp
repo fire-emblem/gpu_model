@@ -219,7 +219,7 @@ InstructionTiming ResolveInstructionTiming(const DecodedInstruction& instruction
   }
   if (instruction.encoding_id == 11) {
     result.issue_class = IssueClass::SharedMemory;
-    result.issue_cycles = clamp_issue(timing.local_data_share_issue_cycles);
+    result.issue_cycles = clamp_issue(timing.shared_memory_issue_cycles);
     if (info.memory_kind == "Load" ||
         (info.is_atomic && info.atomic_return)) {
       result.result_latency = timing.shared_memory_latency;
@@ -321,10 +321,10 @@ uint32_t IssueLimitForClass(const CycleIssueLimits& limits, IssueClass cls) {
       limit = limits.special;
       break;
     case IssueClass::Sfu:
-      limit = limits.special;
+      limit = limits.sfu;
       break;
     case IssueClass::Mma:
-      limit = limits.vector_alu;
+      limit = limits.mma;
       break;
   }
   return std::max<uint32_t>(1, limit);

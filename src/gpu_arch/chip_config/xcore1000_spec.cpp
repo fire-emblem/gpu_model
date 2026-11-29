@@ -27,13 +27,11 @@ std::shared_ptr<const GpuArchSpec> MakeXcore1000Spec() {
   s.barrier_slot_capacity = 16;
   s.private_memory_per_wave_bytes = 4096;
   s.shared_memory_per_ap_bytes = 65536;
-  s.store_latency_multiplier = 2.0f;
   s.shared_load_latency = 72;
   s.shared_store_latency = 4;
   s.scalar_load_latency = 30;
   s.private_load_latency = 4;
   s.private_store_latency = 4;
-  s.default_issue_cycles = 4;
   s.features.sync = true;
   s.features.barrier = true;
   s.features.mma = true;
@@ -65,7 +63,6 @@ std::shared_ptr<const GpuArchSpec> MakeXcore1000Spec() {
   s.cycle_resources.issue_limits = DefaultArchitecturalIssueLimits();
   s.cycle_resources.issue_policy =
       ArchitecturalIssuePolicyFromLimits(s.cycle_resources.issue_limits);
-  s.cycle_resources.issue_policy.type_to_group[6] = 0;
   s.cycle_resources.eligible_wave_selection_policy =
       EligibleWaveSelectionPolicy::RoundRobin;
   return fallback;

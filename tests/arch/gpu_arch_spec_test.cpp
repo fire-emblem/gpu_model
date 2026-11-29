@@ -19,7 +19,6 @@ TEST(GpuArchSpecTest, DefaultsIssuePolicyFromArchitectureLayer) {
   GpuArchSpec spec;
   EXPECT_EQ(spec.cycle_resources.issue_limits.branch, 1u);
   EXPECT_EQ(spec.cycle_resources.issue_policy.type_limits.branch, 1u);
-  EXPECT_EQ(spec.cycle_resources.issue_policy.group_limits[0], 1u);
 }
 
 }  // namespace

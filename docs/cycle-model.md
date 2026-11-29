@@ -90,12 +90,12 @@ W7 删除的 GCN 模型包含完整调度器（`cycle_exec_engine`、resident sl
 
 | 参数/机制 | GCN 来源语义 | xcore 适用性 | 动作 |
 |---|---|---|---|
-| `default_issue_cycles = 4`、4-cycle issue quantum | GCN VALU 以 SIMD16 执行 wave64，约 4 拍/条 | **部分成立**：C500 实测标量约 4 拍/条、向量 FMKA 约 8 拍/条；4 拍不是统一 quantum | 已按实测改为 scalar 4 / vector 8（第 7 节）；branch/special 暂估 4 |
+| `default_issue_cycles = 4`、4-cycle issue quantum | GCN VALU 以 SIMD16 执行 wave64，约 4 拍/条 | **已删除该字段**：xcore 按类实测 cadence（VALU 4、SFU 16、MMA 8/16/32），不再有统一 quantum | 迁移为 xcore 类 cadence（第 7.5 节） |
 | `scalar_alu/vector_alu/memory/branch/sync_wait/mask` 分类覆盖 | GCN semantic families | 类别结构可沿用，但需按 xcore opcode class/encoding 重新映射（已实现 6 类） | 保留机制，重订参数 |
 | `IssueCycleOpOverridesSpec`（`s_waitcnt`、`buffer_load_dword`、`ds_read_b32`…） | GCN mnemonic | **不适用**，xcore ISA mnemonic 不同 | 替换为 xcore mnemonic/opcode 覆盖或删除 |
 | `wave_generation_cycles=128`、`wave_dispatch_cycles=256`、`wave_launch_cycles`、`arg_load_cycles=4` | GCN 前端生成/派发/启动阶段 | xcore 前端阶段与开销未知；当前引擎未消费 | 用空 kernel/多 wave 实测；校准前不引入默认成本 |
 | `warp_switch_cycles = 1` | GCN scheduler 切换代价 | xcore 调度器行为未知 | 实测后启用 |
-| `issue_limits`/`group_limits`/`type_to_group`（7 类，limit=1） | GCN 调度端口/组仲裁 | xcore 的 PEU issue port/吞吐需重新映射 | 保留抽象；按 xcore PEU 能力校准（当前默认 1/类/拍） |
+| `issue_limits`/`group_limits`/`type_to_group`（7 类，limit=1） | GCN 调度端口/组仲裁 | xcore 无组仲裁；指令类别为 branch/scalar/vector_alu/vector_memory/shared_memory/sfu/mma/special | 已迁移为 8 个 xcore 类，删除 group/type 映射（每 PEU 1 条/cycle） |
 | `max_resident_waves_per_peu=8`、`max_issuable_waves_per_peu=4` | GCN CU/SIMD 资源 | C500 实测：前 4 wave 各占一个 PEU 时无慢化；第 5-8 wave 共享 PEU 后约 1.5-1.7x；第 9-12 wave 延后 ~0.4-0.6k 启动、约 1.8-2.3x；第 13+ wave 等首波退出（~6k）后才启动 | 拓扑调度需按“4 PEU × 多 wave 共享 + 启动流水线”重建；数值见第 7 节 |
 | `resident_block_limit_per_ap=2`、`barrier_slots_per_ap=16`、shared 64KB/AP | GCN CU 资源 | C500/LLVM：8 waves/PEU、32 waves/AP、16 barrier buffers/AP、block ≤1024；block 上限由 32/waves 与 16 barriers 共同决定 | occupancy 已改为 32 block 槽 + 16 barrier cap；cycle 引擎的多 block 共驻留待做 |
 | Cache：`l1_hit=8`、`l2_hit=20`、`dram=40`、64B line、64/256 line 容量 | GCN 存储层次 | C500 实测**依赖 GVM load 延迟在 1MB/4MB/256MB working set 上均为 ~390 拍**，当前测量无法区分 L1/L2/HBM | 已将 GVM 结果延迟设为 390（flat load-to-use）；分层/带宽/coalescing 待后续微基准 |

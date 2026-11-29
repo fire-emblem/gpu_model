@@ -115,8 +115,7 @@ void PrintOccupancyReport(std::ostream& out, const GpuArchSpec& spec,
     out << "  Global load:  cache model (L1=" << cache.l1_hit_latency
         << "cy, L2=" << cache.l2_hit_latency
         << "cy, DRAM=" << cache.dram_latency << "cy)\n";
-    out << "  Global store: cache model x "
-        << spec.store_latency_multiplier << "\n";
+    out << "  Global store: cache model\n";
     out << "  Shared load:  " << spec.shared_load_latency << " cycles\n";
     out << "  Shared store: " << spec.shared_store_latency << " cycles\n";
     out << "  Scalar load:  cache model (L1=" << cache.l1_hit_latency
