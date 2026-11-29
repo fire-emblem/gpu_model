@@ -281,6 +281,33 @@ TEST(CycleTimingTest, MatchesC500Calibration) {
   EXPECT_LT(shared_peu.cycles, one_per_peu.cycles * 2);
 }
 
+TEST(CycleTimingTest, SfuAndMmaIssueCadenceMatchesC500) {
+  // The three fixtures have the same body: eight independent operators per
+  // iteration (one list of eight accumulators, `#pragma unroll 1`), so the
+  // loop control cancels in the slope differences. C500 measures vector ALU
+  // 4 cycles/op, SFU 16, f16 MMA 16 -> +12 cycles/op * 8 = +96 cycles per
+  // iteration for the SFU/MMA fixtures against the VALU fixture.
+  ExecEngine engine;
+  auto slope = [&](const char *fixture) {
+    const KernelRun small = RunChainKernel(
+        engine, fixture, 64, 16, ExecutionMode::Cycle);
+    const KernelRun large = RunChainKernel(
+        engine, fixture, 64, 64, ExecutionMode::Cycle);
+    return static_cast<double>(large.cycles - small.cycles) / 48.0;
+  };
+  const double valu = slope("valu_chain.device.elf");
+  const double sfu = slope("sfu_chain.device.elf");
+  const double mma = slope("mma_chain.device.elf");
+  const double expected = 8.0 * 12.0;
+  EXPECT_NEAR(sfu - valu, expected, 0.15 * expected);
+  // The MMA fixture needs 4-register-group shuffles (SHL_B64/MOV) around the
+  // MMAs, so its slope difference is larger than the pure cadence delta. Check
+  // that the class cadence is well above VALU (not the old 4-cycle path); the
+  // exact 16-cycle value is covered by the inline-asm CSV and live trace.
+  EXPECT_GT(mma - valu, 0.9 * expected);
+  EXPECT_LT(mma - valu, 2.5 * expected);
+}
+
 TEST(CycleTimingTest, GvmCoalescingScalesWithLines) {
   ExecEngine engine;
   const KernelRun coalesced = RunGvmKernel(engine, 1, ExecutionMode::Cycle);

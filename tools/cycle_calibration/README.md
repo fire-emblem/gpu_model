@@ -69,6 +69,26 @@ exposes the fixed loop-control cost (two scalar ops, `S_NOP`, branch + ~18-cycle
 redirect); a one-operator loop therefore reports ~36 cycles even though the
 operator itself issues on the 4-cycle grid.
 
+## Issue-cadence fixtures
+
+`fixture_issue_chain.cu` is the source for the three device-ELF fixtures used
+by `CycleTimingTest.SfuAndMmaIssueCadenceMatchesC500`: the same eight-operator
+body, selected with `-DKIND=0` (VALU), `1` (SFU exp) or `2` (f16 MMA).
+Regenerate with:
+
+```bash
+mxcc -O2 -offload-arch=xcore1000 -DKIND=0 \
+  -I examples/common -I"$CUDA_PATH/include" -I"$MACA_PATH/include/common" \
+  -L"$MACA_PATH/lib" -lruntime_cu fixture_issue_chain.cu -o /tmp/valu_host
+$MACA_PATH/mxgpu_llvm/bin/mxobjdump-open --extract-elf /tmp/valu_host
+cp /tmp/valu_host.0.out tests/fixtures/xcore1000/valu_chain.device.elf
+```
+
+Use `-DKIND=1/2` and the `sfu_chain`/`mma_chain` names for the other two.
+The model test compares class-to-class slope differences, so the shared loop
+control cancels; the SFU fixture adds exactly `8 * (16 - 4) = 96` cycles per
+iteration over the VALU fixture.
+
 ## Method and caveats
 
 - Every timed region is bracketed by `clock64()`. The read pair itself measures
