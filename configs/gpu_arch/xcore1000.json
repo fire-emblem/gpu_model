@@ -62,9 +62,9 @@
     "barrier_slots_per_ap": 16
   },
   "latency": {
-    "shared_load_latency": 72,
+    "shared_load_latency": 4,
     "shared_store_latency": 4,
-    "scalar_load_latency": 30,
+    "scalar_load_latency": 44,
     "private_load_latency": 4,
     "private_store_latency": 4
   },

@@ -329,6 +329,20 @@ TEST(CycleTimingTest, SfuAndMmaWaveSharingPenalizesLaterWaves) {
   EXPECT_LT(mma_two, mma_one * 22 / 10);
 }
 
+TEST(CycleTimingTest, LdsIssueCadenceMatchesC500) {
+  // Same-shape C500 driver (mem_class_bench dep8 / live BSM trace): eight
+  // dependent lds_b32 per iteration cost 64 cycles (8*4 + control), and the
+  // BSM tokens are 4 cycles apart. The fixture is the same eight-load body.
+  ExecEngine engine;
+  const KernelRun small = RunChainKernel(
+      engine, "lds_chain.device.elf", 64, 16, ExecutionMode::Cycle);
+  const KernelRun large = RunChainKernel(
+      engine, "lds_chain.device.elf", 64, 64, ExecutionMode::Cycle);
+  const double slope =
+      static_cast<double>(large.cycles - small.cycles) / 48.0;
+  EXPECT_NEAR(slope, 64.0, 10.0);
+}
+
 TEST(CycleTimingTest, GvmCoalescingScalesWithLines) {
   ExecEngine engine;
   const KernelRun coalesced = RunGvmKernel(engine, 1, ExecutionMode::Cycle);

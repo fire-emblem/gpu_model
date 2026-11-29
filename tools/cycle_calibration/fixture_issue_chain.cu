@@ -47,6 +47,24 @@ extern "C" __global__ void issue_chain(float *out, int iters) {
 #pragma unroll
   for (int j = 0; j < 8; ++j) s += a[j];
   out[threadIdx.x] = s;
+#elif KIND == 3
+  __shared__ int sm[1024];
+  for (int j = threadIdx.x; j < 1024; j += blockDim.x) sm[j] = j * 4;
+  __syncthreads();
+  int d;
+  asm volatile("mov_b32 %0, 0" : "=r"(d));
+#pragma unroll 1
+  for (int i = 0; i < iters; ++i) {
+    asm volatile("lds_b32 %0, %0, 0x0" : "+r"(d));
+    asm volatile("lds_b32 %0, %0, 0x0" : "+r"(d));
+    asm volatile("lds_b32 %0, %0, 0x0" : "+r"(d));
+    asm volatile("lds_b32 %0, %0, 0x0" : "+r"(d));
+    asm volatile("lds_b32 %0, %0, 0x0" : "+r"(d));
+    asm volatile("lds_b32 %0, %0, 0x0" : "+r"(d));
+    asm volatile("lds_b32 %0, %0, 0x0" : "+r"(d));
+    asm volatile("lds_b32 %0, %0, 0x0" : "+r"(d));
+  }
+  out[blockIdx.x * blockDim.x + threadIdx.x] = (float)(sm[threadIdx.x] + d);
 #else
   h4 h = {};
   f4 c[8];
