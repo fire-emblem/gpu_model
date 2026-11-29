@@ -36,3 +36,7 @@ smem_192/
 *_bad/
 *_report.txt
 axis*/
+
+# MetaX profiler scratch artifacts
+profiler.log
+.[0-9]*.db
