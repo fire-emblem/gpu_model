@@ -126,6 +126,20 @@ exp 1.80x, f16 MMA 1.45-1.54x, LDS 1.47x. The model uses a +100% issue-cadence
 step for vector/SFU/MMA and +50% for memory on the second wave.
 Output: `results/<label>/classshare_{fma,exp,mma,lds}.csv`.
 
+## vecadd volume calibration
+
+`run_vecadd_volume_calibration.sh [label]` compiles `vecadd_volume_bench.cu`,
+extracts its timed device ELF, runs the C500 matrix (4K..256K elements; per-size
+grids 1..208), then runs the identical ELF in the cycle model
+(`vecadd_volume_model.cpp`) and prints percentage differences via
+`compare_vecadd_volume.py`. Artifacts:
+`results/<label>/{vecadd_volume_hw.csv,vecadd_volume_model.csv,vecadd_volume_compare.csv,vecadd_volume.device.elf}`.
+
+C500 vs model: single-block streaming slope 1.336 vs 2.004 cycles/element
+(+50%, the GVM coalescing fit is conservative for a simple 2-load+store loop);
+grid=208 is +89%..+140% because the model serializes two blocks per AP while
+the hardware overlaps them. See `docs/cycle-model.md` section 7.7.
+
 ## Method and caveats
 
 - Every timed region is bracketed by `clock64()`. The read pair itself measures

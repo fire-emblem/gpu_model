@@ -353,6 +353,50 @@ vector_alu 上限（每类仍独立计数）。
 驻留、L1/L2/DRAM 分层、请求队列/分区服务、wave dispatch 固定延迟、trace 的
 PC/asm 逐 opcode 映射；这些需要调度器/存储层次改造，不是单参数标定。
 
+### 7.7 vecadd 数据量/block 数对比（2026-11-29）
+
+`vecadd_volume_bench.cu` 编译出 host + timed device kernel；提取同一份 device
+ELF 交给 `vecadd_volume_model` 在 cycle 模式执行。N ∈ {4K,16K,64K,256K}，
+每个数据量取 1..16 / 1..64 / 1..208 个 block（block=256，所有 block 都有工作）；
+硬件指标取同 AP 时钟域内 `max(t1)-min(t0)` 的 AP span（与模型 `total_cycles`
+对齐），同时记录 block 时长中位数；复现脚本
+`tools/cycle_calibration/run_vecadd_volume_calibration.sh`。
+
+| n | grid | HW AP span | HW block median | model | Δ span | Δ block |
+|---:|---:|---:|---:|---:|---:|---:|
+| 4096 | 1 | 6132 | 6132 | 8532 | +39.1% | +39.1% |
+| 4096 | 8 | 1524 | 1448 | 1350 | -11.4% | -6.8% |
+| 16384 | 1 | 22316 | 22316 | 33156 | +48.6% | +48.6% |
+| 16384 | 16 | 1604 | 1500 | 2472 | +54.1% | +64.8% |
+| 16384 | 64 | 612 | 508 | 1059 | +73.0% | +108.5% |
+| 65536 | 1 | 85576 | 85576 | 131652 | +53.8% | +53.8% |
+| 65536 | 52 | 2004 | 1840 | 3724 | +85.8% | +102.4% |
+| 65536 | 104 | 2116 | 1104 | 3075 | +45.3% | +178.5% |
+| 65536 | 208 | 1796 | 608 | 3399 | +89.3% | +459.0% |
+| 262144 | 1 | 350760 | 350760 | 525636 | +49.9% | +49.9% |
+| 262144 | 52 | 7804 | 7404 | 13924 | +78.4% | +88.1% |
+| 262144 | 104 | 5336 | 3992 | 9494 | +77.9% | +137.8% |
+| 262144 | 208 | 4100 | 2504 | 9818 | +139.5% | +292.1% |
+
+单 block 斜率（4096→262144）：硬件 **1.336**、模型 **2.004** cycles/element
+（**+50.0%**）；grid=8 同 slope 为 +51.0%。完整 20 行见
+`tools/cycle_calibration/results/2026-11-29-c500-gpu0/vecadd_volume_compare.csv`。
+
+结论：
+
+1. **streaming vecadd 的 GVM 成本高估 ~50%**：模型每 wave 迭代约 128 拍，硬件
+   约 86 拍。`global_load_base_issue_cycles=41 + 2/line` 是从 8 outstanding 的
+   合成 coalesce 微基准拟合的，对“2 load + 1 store + add”的简单 streaming 循环
+   偏大；下一步把 GVM 访问成本拆成 streaming / 高 outstanding 两档，或按本循环
+   的 per-access 成本重标定。
+2. **grid ≤ 104**：Δ span 约 +3%..+86%（4096/grid8 的 -11% 是 prologue/调度
+   噪声）；主要由上述斜率差和 prologue/launch 高估贡献。
+3. **grid=208**：模型在同一 AP 串行两个 block，硬件可重叠 → Δ span +89.3%
+   （64K）/ +139.5%（256K），是**多 block/AP 驻留缺口**的直接量化。对 block
+   时长中位数的 Δ 更大（+459%/+292%），因为硬件 block 时长随并发下降。
+4. 硬件 AP span 与 block 中位数的差异反映 AP 间时钟/调度不均；模型假定 AP
+   均匀，应以 AP span 作为对照，而不是 block 中位数。
+
 ## 8. 当前对齐状态（2026-11-29）
 
 | 实测行为 | 模型组件 | 校准数据/测试 | 状态 |
