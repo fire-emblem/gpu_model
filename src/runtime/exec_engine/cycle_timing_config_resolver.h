@@ -14,6 +14,7 @@ struct CycleTimingConfigOverrides {
   std::optional<uint64_t> l1_hit_latency;
   std::optional<uint32_t> shared_bank_count;
   std::optional<uint32_t> shared_bank_width_bytes;
+  std::optional<GlobalAccessModelSpec> global_access_model;
   std::optional<uint64_t> block_launch_cycles;
   std::optional<IssueCycleClassOverridesSpec> issue_cycle_class_overrides;
   std::optional<IssueCycleLatencyOverridesSpec> issue_cycle_latency_overrides;

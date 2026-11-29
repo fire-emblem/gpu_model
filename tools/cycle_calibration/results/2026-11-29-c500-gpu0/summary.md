@@ -236,3 +236,24 @@ Single-block slope: hardware 1.336 vs model 2.004 cycles/element (+50.0%);
 grid=8 slope +51.0%. The model overestimates the simple streaming loop because
 the GVM coalescing base (41 + 2/line) was fitted to an 8-outstanding synthetic
 pattern; grid=208 adds the multi-block/AP serialization gap (+89..+140%).
+
+## vecadd root-cause ablation (2026-11-29)
+
+`run_vecadd_ablation.sh` runs the model on the vecadd device ELF with
+flat-latency and GVM-model overrides (n=262144; hardware AP span: grid=1
+350760, grid=104 5336, grid=208 4100):
+
+| variant | grid=1 | grid=104 | grid=208 |
+|---|---:|---:|---:|
+| base (L390 + coalescing/bandwidth) | 525640 (+49.9%) | 9498 (+78.0%) | 9826 (+139.5%) |
+| flat latency 220 | 351560 (+0.2%) | 7798 (+46.2%) | 8126 (+98.2%) |
+| flat latency 0 | 200008 (-43.0%) | 7438 (+39.4%) | 7766 (+89.4%) |
+| GVM model off, L390 | 468282 (+33.5%) | 4884 (-8.5%) | 5198 (+26.8%) |
+| GVM model off, L0 | 102714 (-70.7%) | 1314 (-75.4%) | 1628 (-60.3%) |
+| bandwidth caps removed, L390 | 525640 (+49.9%) | 6578 (+23.3%) | 6906 (+68.4%) |
+
+Root causes are occupancy-dependent: low occupancy (grid=1) is the flat 390
+LDG latency (220 matches hardware); high occupancy (grid=104) is the
+coalescing/bandwidth issue model over-penalizing a 2-load+1-store streaming
+loop (off gives -8.5%); grid=208 adds multi-block/AP serialization (still
++26.8% with the GVM model off).

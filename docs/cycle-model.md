@@ -397,6 +397,43 @@ ELF 交给 `vecadd_volume_model` 在 cycle 模式执行。N ∈ {4K,16K,64K,256K
 4. 硬件 AP span 与 block 中位数的差异反映 AP 间时钟/调度不均；模型假定 AP
    均匀，应以 AP span 作为对照，而不是 block 中位数。
 
+### 7.8 vecadd 差异根因消融（2026-11-29）
+
+用 `vecadd_volume_model --latency/--gvm ...` 对同一个 device ELF 做参数消融
+（`run_vecadd_ablation.sh`，n=262144；括号内为相对硬件 AP span 的差异）：
+硬件 span：grid=1 350760、grid=104 5336、grid=208 4100。
+
+| 模型变体 | grid=1 | grid=104 | grid=208 |
+|---|---:|---:|---:|
+| base（L390 + coalescing/带宽） | 525640 (+49.9%) | 9498 (+78.0%) | 9826 (+139.5%) |
+| flat latency 220 | 351560 (**+0.2%**) | 7798 (+46.2%) | 8126 (+98.2%) |
+| flat latency 0 | 200008 (−43.0%) | 7438 (+39.4%) | 7766 (+89.4%) |
+| GVM 模型关闭，L390 | 468282 (+33.5%) | 4884 (**−8.5%**) | 5198 (+26.8%) |
+| GVM 模型关闭，L0 | 102714 (−70.7%) | 1314 (−75.4%) | 1628 (−60.3%) |
+| 去掉带宽 cap（bw=10000），L390 | 525640 (+49.9%) | 6578 (+23.3%) | 6906 (+68.4%) |
+
+结论（**两个随占用变化的根因 + 一个结构缺口**）：
+
+1. **grid=1 / 低占用：flat LDG latency 是主因**。L220 时模型与硬件几乎完全一致
+   （+0.2%），L390 高估 ~50%。1MB streaming 的有效 load-to-use 约 220 拍
+   （L1/L2 命中为主），而模型对所有 GVM load 用冷地址 390。修复方向是
+   L1/L2/DRAM 分层缓存，而不是全局降低 flat latency。
+2. **grid=104 / 高占用：GVM coalescing/带宽 issue 模型是主因**。关闭后模型
+   4884 vs 硬件 5336（−8.5%），base 则 +78%；去掉带宽 cap 仍 +23%，说明
+   `41 + 2×line` 的 per-access 基数与 168/84 B/cycle 的 cap 是按
+   “8 outstanding” 的 coalesce/store 微基准拟合的，对 vecadd 的
+   “2 load + 1 store/迭代” 过度惩罚。修复方向是**按 outstanding/队列服务率**
+   建模，而不是删除该模型。
+3. **grid=208：多 block/AP 串行化**。即使关闭 GVM 模型仍 +26.8%，base +139.5%；
+   硬件同一 AP 的两个 block 重叠，模型按 `block_id % 104` 串行。这是独立的
+   结构缺口（多 block 驻留），与 cache/coalescing 参数无关。
+4. LDU 不参与 vecadd 热循环（仅 prologue/kernarg 读取），其 44/4 校准不是
+   本差异来源。
+
+修复优先级：① outstanding/队列感知的 GVM 带宽（覆盖 grid≥104）；② L1/L2
+分层 latency（覆盖低占用 streaming）；③ 多 block/AP 驻留（覆盖 grid>104）。
+每步都用 `vecadd_volume_*`、`class_share_bench`、`mem_class_bench` 回归。
+
 ## 8. 当前对齐状态（2026-11-29）
 
 | 实测行为 | 模型组件 | 校准数据/测试 | 状态 |

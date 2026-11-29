@@ -31,6 +31,7 @@ class ExecEngine {
                                      uint64_t l2_hit_latency,
                                      uint64_t l1_hit_latency);
   void SetSharedBankConflictModel(uint32_t bank_count, uint32_t bank_width_bytes);
+  void SetGlobalAccessModel(const GlobalAccessModelSpec& model);
   void SetIssueCycleClassOverrides(const IssueCycleClassOverridesSpec& overrides);
   /// Per-class result latencies (cycles from issue to operand-readable).
   void SetIssueCycleLatencyOverrides(

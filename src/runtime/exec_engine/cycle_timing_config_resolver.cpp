@@ -39,6 +39,9 @@ CycleTimingConfig ResolveCycleTimingConfigWithOverrides(
     config.shared_bank_model.enabled = true;
     config.shared_bank_model.bank_width_bytes = *overrides.shared_bank_width_bytes;
   }
+  if (overrides.global_access_model.has_value()) {
+    config.global_access_model = *overrides.global_access_model;
+  }
 
   if (overrides.block_launch_cycles.has_value()) {
     config.launch_timing.block_launch_cycles = *overrides.block_launch_cycles;

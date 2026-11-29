@@ -31,6 +31,7 @@ class ExecEngineImpl {
                                      uint64_t l2_hit_latency,
                                      uint64_t l1_hit_latency);
   void SetSharedBankConflictModel(uint32_t bank_count, uint32_t bank_width_bytes);
+  void SetGlobalAccessModel(const GlobalAccessModelSpec& model);
   void SetIssueCycleClassOverrides(const IssueCycleClassOverridesSpec& overrides);
   void SetIssueCycleLatencyOverrides(
       const IssueCycleLatencyOverridesSpec& overrides) {
@@ -104,6 +105,10 @@ void ExecEngineImpl::SetGlobalMemoryLatencyProfile(uint64_t dram_latency,
 void ExecEngineImpl::SetSharedBankConflictModel(uint32_t bank_count, uint32_t bank_width_bytes) {
   cycle_timing_overrides_.shared_bank_count = bank_count;
   cycle_timing_overrides_.shared_bank_width_bytes = bank_width_bytes;
+}
+
+void ExecEngineImpl::SetGlobalAccessModel(const GlobalAccessModelSpec& model) {
+  cycle_timing_overrides_.global_access_model = model;
 }
 
 void ExecEngineImpl::SetIssueCycleClassOverrides(const IssueCycleClassOverridesSpec& overrides) {
@@ -315,6 +320,10 @@ void ExecEngine::SetGlobalMemoryLatencyProfile(uint64_t dram_latency,
 
 void ExecEngine::SetSharedBankConflictModel(uint32_t bank_count, uint32_t bank_width_bytes) {
   impl_->SetSharedBankConflictModel(bank_count, bank_width_bytes);
+}
+
+void ExecEngine::SetGlobalAccessModel(const GlobalAccessModelSpec& model) {
+  impl_->SetGlobalAccessModel(model);
 }
 
 void ExecEngine::SetIssueCycleClassOverrides(const IssueCycleClassOverridesSpec& overrides) {

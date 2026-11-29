@@ -140,6 +140,16 @@ C500 vs model: single-block streaming slope 1.336 vs 2.004 cycles/element
 grid=208 is +89%..+140% because the model serializes two blocks per AP while
 the hardware overlaps them. See `docs/cycle-model.md` section 7.7.
 
+## vecadd root-cause ablation
+
+`run_vecadd_ablation.sh [label]` runs `vecadd_volume_model` with flat-latency
+and GVM coalescing/bandwidth overrides at grid=1/104/208 (n=262144) and writes
+`results/<label>/vecadd_ablation.csv`. The ExecEngine exposes
+`SetGlobalAccessModel()` for this. C500 vs model root causes: grid=1 is the
+flat 390-cycle LDG latency (220 matches hardware within 0.2%); grid=104 is the
+coalescing/bandwidth issue model (off gives -8.5%); grid=208 is multi-block/AP
+serialization. See `docs/cycle-model.md` 7.8.
+
 ## Method and caveats
 
 - Every timed region is bracketed by `clock64()`. The read pair itself measures
