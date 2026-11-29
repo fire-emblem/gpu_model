@@ -1,4 +1,4 @@
-#include "maca_compat.h"
+#include <cuda_runtime.h>
 
 #include <cstdio>
 #include <vector>
@@ -39,14 +39,14 @@ int main() {
 
   float* din = nullptr;
   float* dout = nullptr;
-  if (hipMalloc(&din, n * sizeof(float)) != hipSuccess) return 10;
-  if (hipMalloc(&dout, grid_dim * sizeof(float)) != hipSuccess) return 11;
-  if (hipMemcpy(din, in.data(), n * sizeof(float), hipMemcpyHostToDevice) != hipSuccess) return 12;
-  if (hipMemcpy(dout, out.data(), grid_dim * sizeof(float), hipMemcpyHostToDevice) != hipSuccess) return 13;
+  if (cudaMalloc(&din, n * sizeof(float)) != cudaSuccess) return 10;
+  if (cudaMalloc(&dout, grid_dim * sizeof(float)) != cudaSuccess) return 11;
+  if (cudaMemcpy(din, in.data(), n * sizeof(float), cudaMemcpyHostToDevice) != cudaSuccess) return 12;
+  if (cudaMemcpy(dout, out.data(), grid_dim * sizeof(float), cudaMemcpyHostToDevice) != cudaSuccess) return 13;
 
-  hipLaunchKernelGGL(block_reduce_sum, dim3(grid_dim), dim3(block_dim), 0, 0, din, dout, n);
-  if (hipDeviceSynchronize() != hipSuccess) return 14;
-  if (hipMemcpy(out.data(), dout, grid_dim * sizeof(float), hipMemcpyDeviceToHost) != hipSuccess) return 15;
+  block_reduce_sum<<<dim3(grid_dim), dim3(block_dim), 0, 0>>>(din, dout, n);
+  if (cudaDeviceSynchronize() != cudaSuccess) return 14;
+  if (cudaMemcpy(out.data(), dout, grid_dim * sizeof(float), cudaMemcpyDeviceToHost) != cudaSuccess) return 15;
 
   int mismatches = 0;
   for (int i = 0; i < grid_dim; ++i) {

@@ -1,4 +1,4 @@
-#include "maca_compat.h"
+#include <cuda_runtime.h>
 #include <math.h>
 
 #include <cstdio>
@@ -33,14 +33,14 @@ int main() {
 
   float* din = nullptr;
   float* dout = nullptr;
-  if (hipMalloc(&din, n * sizeof(float)) != hipSuccess) return 10;
-  if (hipMalloc(&dout, n * sizeof(float)) != hipSuccess) return 11;
-  if (hipMemcpy(din, in.data(), n * sizeof(float), hipMemcpyHostToDevice) != hipSuccess) return 12;
-  if (hipMemcpy(dout, out.data(), n * sizeof(float), hipMemcpyHostToDevice) != hipSuccess) return 13;
+  if (cudaMalloc(&din, n * sizeof(float)) != cudaSuccess) return 10;
+  if (cudaMalloc(&dout, n * sizeof(float)) != cudaSuccess) return 11;
+  if (cudaMemcpy(din, in.data(), n * sizeof(float), cudaMemcpyHostToDevice) != cudaSuccess) return 12;
+  if (cudaMemcpy(dout, out.data(), n * sizeof(float), cudaMemcpyHostToDevice) != cudaSuccess) return 13;
 
-  hipLaunchKernelGGL(softmax_row, dim3(1), dim3(64), 0, 0, din, dout, n);
-  if (hipDeviceSynchronize() != hipSuccess) return 14;
-  if (hipMemcpy(out.data(), dout, n * sizeof(float), hipMemcpyDeviceToHost) != hipSuccess) return 15;
+  softmax_row<<<dim3(1), dim3(64), 0, 0>>>(din, dout, n);
+  if (cudaDeviceSynchronize() != cudaSuccess) return 14;
+  if (cudaMemcpy(out.data(), dout, n * sizeof(float), cudaMemcpyDeviceToHost) != cudaSuccess) return 15;
 
   int mismatches = 0;
   for (int i = 0; i < n; ++i) {

@@ -1,4 +1,4 @@
-#include "maca_compat.h"
+#include <cuda_runtime.h>
 
 #include <cmath>
 #include <cstdio>
@@ -17,12 +17,12 @@ int main() {
   float init = 0.0f;
   float out = 0.0f;
   float* dout = nullptr;
-  if (hipMalloc(&dout, sizeof(float)) != hipSuccess) return 10;
-  if (hipMemcpy(dout, &init, sizeof(float), hipMemcpyHostToDevice) != hipSuccess) return 11;
+  if (cudaMalloc(&dout, sizeof(float)) != cudaSuccess) return 10;
+  if (cudaMemcpy(dout, &init, sizeof(float), cudaMemcpyHostToDevice) != cudaSuccess) return 11;
 
-  hipLaunchKernelGGL(mma_gemm_probe, dim3(1), dim3(64), 0, 0, dout);
-  if (hipDeviceSynchronize() != hipSuccess) return 12;
-  if (hipMemcpy(&out, dout, sizeof(float), hipMemcpyDeviceToHost) != hipSuccess) return 13;
+  mma_gemm_probe<<<dim3(1), dim3(64), 0, 0>>>(dout);
+  if (cudaDeviceSynchronize() != cudaSuccess) return 12;
+  if (cudaMemcpy(&out, dout, sizeof(float), cudaMemcpyDeviceToHost) != cudaSuccess) return 13;
 
   std::printf("mma_gemm out=%f expected=%f\n", out, 4.0f);
   return std::fabs(out - 4.0f) < 1.0e-5f ? 0 : 20;

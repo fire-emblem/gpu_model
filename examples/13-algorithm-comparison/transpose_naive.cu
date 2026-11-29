@@ -1,4 +1,4 @@
-#include "maca_compat.h"
+#include <cuda_runtime.h>
 
 #include <cstdlib>
 #include <cstdio>
@@ -44,15 +44,15 @@ int main() {
   }
 
   float *d_in = nullptr, *d_out = nullptr;
-  if (hipMalloc(&d_in, n * sizeof(float)) != hipSuccess) return 10;
-  if (hipMalloc(&d_out, n * sizeof(float)) != hipSuccess) return 11;
-  if (hipMemcpy(d_in, in.data(), n * sizeof(float), hipMemcpyHostToDevice) != hipSuccess) return 12;
+  if (cudaMalloc(&d_in, n * sizeof(float)) != cudaSuccess) return 10;
+  if (cudaMalloc(&d_out, n * sizeof(float)) != cudaSuccess) return 11;
+  if (cudaMemcpy(d_in, in.data(), n * sizeof(float), cudaMemcpyHostToDevice) != cudaSuccess) return 12;
 
   dim3 block(TILE, TILE);
   dim3 grid((width + TILE - 1) / TILE, (height + TILE - 1) / TILE);
-  hipLaunchKernelGGL(transpose_naive, grid, block, 0, 0, d_in, d_out, width, height);
-  if (hipDeviceSynchronize() != hipSuccess) return 15;
-  if (hipMemcpy(out.data(), d_out, n * sizeof(float), hipMemcpyDeviceToHost) != hipSuccess) return 16;
+  transpose_naive<<<grid, block, 0, 0>>>(d_in, d_out, width, height);
+  if (cudaDeviceSynchronize() != cudaSuccess) return 15;
+  if (cudaMemcpy(out.data(), d_out, n * sizeof(float), cudaMemcpyDeviceToHost) != cudaSuccess) return 16;
 
   // Validate
   int mismatches = 0;

@@ -30,7 +30,7 @@ struct MacaFuncAttributes {
 
 /// MACA runtime facade for MACA/mxcc artifacts.
 ///
-/// This is the first step of replacing the HIP-only runtime path: it loads
+/// This is the MACA mc_* runtime path: it loads
 /// `elf64-metaxgpu` device images, uses ModelRuntime memory, and dispatches
 /// kernels through ExecEngine -> XcoreFunctionalExecEngine. Launch resources
 /// (kernarg layout, hidden arguments, static shared memory, max block size)

@@ -1,4 +1,4 @@
-#include "maca_compat.h"
+#include <cuda_runtime.h>
 
 #include <cstdio>
 #include <vector>
@@ -25,25 +25,20 @@ int main() {
   std::vector<int> out(blocks, 0), expect(blocks, expected_value);
 
   int* dout = nullptr;
-  if (hipMalloc(&dout, blocks * static_cast<int>(sizeof(int))) != hipSuccess) return 10;
-  if (hipMemcpy(dout,
+  if (cudaMalloc(&dout, blocks * static_cast<int>(sizeof(int))) != cudaSuccess) return 10;
+  if (cudaMemcpy(dout,
                 out.data(),
                 blocks * static_cast<int>(sizeof(int)),
-                hipMemcpyHostToDevice) != hipSuccess) {
+                cudaMemcpyHostToDevice) != cudaSuccess) {
     return 11;
   }
 
-  hipLaunchKernelGGL(dynamic_shared_sum,
-                     dim3(blocks),
-                     dim3(block_dim),
-                     block_dim * sizeof(int),
-                     0,
-                     dout);
-  if (hipDeviceSynchronize() != hipSuccess) return 12;
-  if (hipMemcpy(out.data(),
+  dynamic_shared_sum<<<dim3(blocks), dim3(block_dim), block_dim * sizeof(int), 0>>>(dout);
+  if (cudaDeviceSynchronize() != cudaSuccess) return 12;
+  if (cudaMemcpy(out.data(),
                 dout,
                 blocks * static_cast<int>(sizeof(int)),
-                hipMemcpyDeviceToHost) != hipSuccess) {
+                cudaMemcpyDeviceToHost) != cudaSuccess) {
     return 13;
   }
 

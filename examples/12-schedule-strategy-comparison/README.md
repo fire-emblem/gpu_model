@@ -26,7 +26,7 @@ Three configurations of the same vector addition kernel, each processing 4096 el
 
 ## Analysis
 
-- **Low parallelism**: Only 64 threads across 1 block. The GPU computes are severely underutilized — most SIMD lanes sit idle while a single wavefront loops 64 times.
+- **Low parallelism**: Only 64 threads across 1 block. The GPU computes are severely underutilized — most SIMD lanes sit idle while a single wave loops 64 times.
 - **Moderate parallelism**: 1024 threads across 8 blocks. Better occupancy, but some threads still iterate 4 times.
 - **Optimal parallelism**: 4096 threads across 16 blocks, 1 iteration each. Full utilization of the GPU's parallel compute resources.
 

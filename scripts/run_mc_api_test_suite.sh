@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build and run the vendor MC_API_Test `runtimeApi` suite against the model.
 #
-# The tree is compiled with mxcc (it is HIP/cu-bridge style sources) and each
+# The tree is compiled with mxcc (they are cu-bridge style sources) and each
 # executable is run with the model-backed `libgpu_model_mc_runtime.so`
 # preloaded, so kernels and copies are served by the functional model.
 #

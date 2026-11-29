@@ -1,4 +1,4 @@
-#include "maca_compat.h"
+#include <cuda_runtime.h>
 
 #include <cstdint>
 #include <cstdio>
@@ -12,11 +12,11 @@ constexpr uint32_t kHalfBlock = kBlockDim / 2;
 constexpr uint32_t kQuarterBlock = kBlockDim / 4;
 constexpr uint32_t kThreeQuarterBlock = 3 * kQuarterBlock;
 
-bool CheckHip(hipError_t status, const char* api) {
-  if (status == hipSuccess) {
+bool CheckCuda(cudaError_t status, const char* api) {
+  if (status == cudaSuccess) {
     return true;
   }
-  std::fprintf(stderr, "%s failed: %s\n", api, hipGetErrorString(status));
+  std::fprintf(stderr, "%s failed: %s\n", api, cudaGetErrorString(status));
   return false;
 }
 
@@ -114,28 +114,27 @@ int main() {
   std::vector<int32_t> host_out(kElementCount, -1);
   const std::vector<int32_t> expected = BuildExpected(kGridDim);
 
-  if (!CheckHip(hipMalloc(&device_out, kElementCount * sizeof(int32_t)), "hipMalloc")) return 10;
-  if (!CheckHip(hipMemset(device_out, 0, kElementCount * sizeof(int32_t)), "hipMemset")) return 11;
+  if (!CheckCuda(cudaMalloc(&device_out, kElementCount * sizeof(int32_t)), "cudaMalloc")) return 10;
+  if (!CheckCuda(cudaMemset(device_out, 0, kElementCount * sizeof(int32_t)), "cudaMemset")) return 11;
 
-  hipLaunchKernelGGL(
-      conditional_multibarrier, dim3(kGridDim), dim3(kBlockDim), 0, 0, device_out);
+  conditional_multibarrier<<<dim3(kGridDim), dim3(kBlockDim), 0, 0>>>(device_out);
 
-  const auto launch_status = hipGetLastError();
-  if (launch_status != hipSuccess) {
-    CheckHip(hipFree(device_out), "hipFree");
-    std::fprintf(stderr, "hipLaunchKernelGGL failed: %s\n", hipGetErrorString(launch_status));
+  const auto launch_status = cudaGetLastError();
+  if (launch_status != cudaSuccess) {
+    CheckCuda(cudaFree(device_out), "cudaFree");
+    std::fprintf(stderr, "kernel launch failed: %s\n", cudaGetErrorString(launch_status));
     return 12;
   }
-  if (!CheckHip(hipDeviceSynchronize(), "hipDeviceSynchronize")) {
-    CheckHip(hipFree(device_out), "hipFree");
+  if (!CheckCuda(cudaDeviceSynchronize(), "cudaDeviceSynchronize")) {
+    CheckCuda(cudaFree(device_out), "cudaFree");
     return 13;
   }
-  if (!CheckHip(hipMemcpy(host_out.data(),
+  if (!CheckCuda(cudaMemcpy(host_out.data(),
                           device_out,
                           kElementCount * sizeof(int32_t),
-                          hipMemcpyDeviceToHost),
-                "hipMemcpy")) {
-    CheckHip(hipFree(device_out), "hipFree");
+                          cudaMemcpyDeviceToHost),
+                "cudaMemcpy")) {
+    CheckCuda(cudaFree(device_out), "cudaFree");
     return 14;
   }
 
@@ -157,6 +156,6 @@ int main() {
   }
 
   std::printf("conditional_multibarrier mismatches=%u n=%u\n", mismatches, kElementCount);
-  if (!CheckHip(hipFree(device_out), "hipFree")) return 15;
+  if (!CheckCuda(cudaFree(device_out), "cudaFree")) return 15;
   return mismatches == 0 ? 0 : 20;
 }
