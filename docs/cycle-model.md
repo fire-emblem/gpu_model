@@ -376,10 +376,10 @@ WAR、统计）均已在第 7.3 节记录并附实测线索。
 | 维度 | 硬件规格 | 当前 cycle 模型 | 影响 |
 |---|---|---|---|
 | PEU issue 窗口 | **GCN 例子**：每 4 cycle 窗口最多 5 单元/5 wave；xcore trace 未证实（每 PEU 每 cycle 至多一条、无同 cycle 共发） | 每 PEU 1 条/cycle + per-class 1/PEU/cycle | 与 xcore trace 一致；不实现 5 单元窗口 |
-| 功能单元共享 | MTE/VALU 每 PEU；scalar/memory/branch AP 共享 | per-class 上限按 PEU | AP 共享单元吞吐可能高估 |
+| 功能单元共享 | LLVM 资源类 HWVALU/HWSALU/GVM/BSM/Branch/Export；TPE/SFU 未建模；PEU/AP 级共享无编译器事实 | per-class 上限按 PEU | 需 trace/计数器判定；SFU/TPE 需实测 |
 | 每 wave 发射 floor | ≥1 window（4 cycle） | 类 cadence（vector 8、simple 3、scalar 4、LDS 28） | simple=3 应量化到 4 |
 | wave 槽/驻留 | 8/PEU、32/AP、16 barrier buffers | occupancy 已修正；引擎 residency 可选 | 多 block 共驻留未建模 |
-| 指令类别 | LLVM sched classes（VALU/SALU/VMEM/SMEM/BSMEM/Branch/Trans/Export） | operation/encoding 启发式（heavy/simple） | SFU/Trans 未单列；需 sched-class 提取 |
+| 指令类别 | LLVM sched classes（VALU/SALU/VMEM/SMEM/BSMEM/Branch/Export；Trans 死代码）；MMA 8/16/32/64 类 + gap 1/3/7/15；TPE/SFU 硬件存在但无调度模型 | operation/encoding 启发式（heavy/simple）；MMA 未分类 | 需补 MMA/TPE 类与实测 |
 | 多 block/AP | 不同 block 的 waves 可共存 | AP 内串行 block | 大 grid 下 AP 并行/占用形状不同 |
 
 ### 10.3 本轮完成的调整
