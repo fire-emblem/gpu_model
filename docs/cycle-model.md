@@ -424,7 +424,7 @@ WAR、统计）均已在第 7.3 节记录并附实测线索。
 
 | 维度 | 硬件规格 | 当前 cycle 模型 | 影响 |
 |---|---|---|---|
-| PEU issue 窗口 | **GCN 例子**：每 4 cycle 窗口最多 5 单元/5 wave；xcore trace 未证实（每 PEU 每 cycle 至多一条、无同 cycle 共发） | 每 PEU 1 条/cycle + per-class 1/PEU/cycle | 与 xcore trace 一致；不实现 5 单元窗口 |
+| PEU issue 窗口 | **GCN 例子**：每 4 cycle 窗口最多 5 单元/5 wave；xcore 的 8 waves/PEU 混合 5 类 trace 中 1,226/1,343 个 4-cycle 窗口仅 1 条事件，未见 5 条 | 每 PEU 1 条/cycle + per-class 1/PEU/cycle | 证据倾向 1 条/窗口；不实现 5 单元 burst（token 采样/编码待源码确认） |
 | 功能单元共享 | LLVM 资源类 HWVALU/HWSALU/GVM/BSM/Branch/Export；TPE/SFU 未建模；PEU/AP 级共享无编译器事实 | per-class 上限按 PEU；SFU 16 拍、MMA 8–32 拍已实测 | SFU/MMA 单 wave 已对齐；多 wave 共享待测 |
 | 每 wave 发射 floor | ≥1 window（4 cycle） | 类 cadence（vector/scalar 4、SFU 16、MMA 8/16/32、LDS 28） | 与 live trace 的 4 拍 MTE/16 拍 SFU/16 拍 MMA 一致 |
 | wave 槽/驻留 | 8/PEU、32/AP、16 barrier buffers | occupancy 已修正；引擎 residency 可选 | 多 block 共驻留未建模 |

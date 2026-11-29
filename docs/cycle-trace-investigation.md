@@ -221,6 +221,34 @@ FMA（MTE）、exp（SFU）、scalar（STE）、LDS（BSM）、LDG（GVM Load）
 无论窗口宽度如何，指令类别本身已由 3.9 的 ISU 计数器钉死为
 VALU/SALU/GVM/BSM/LDU/MMA/TRANS/MISC。
 
+### 4.5 发射类别与窗口结论（截至 2026-11-29）
+
+把 3.9 的硬件计数器与 4.4 的实验合起来，得到当前可落地的结论：
+
+| xcore 类 | 硬件计数器 | GCN 类比 | 模型 `IssueClass` |
+|---|---|---|---|
+| VALU / MTE | `INSTS_VALU`、`INST_CYCLES_VALU(_4/_16/_MUL_THREAD)`、`MTE_NON_MMA_CYCLES` | MTE 向量 | `VectorAlu` |
+| SALU | `INSTS_SALU`、`INST_CYCLES_SALU` | STE 标量 | `Scalar` |
+| GVM | `INSTS_GVM(_RD/_WR/_ATOMIC)`、`INST_CYCLES_GVM` | LDG / LDG-ST | `VectorMemory` |
+| BSM | `INSTS_BSM(_RD/_WR/_ATOMIC)`、`INST_CYCLES_BSM` | LDS / smem | `SharedMemory` |
+| LDU | `INSTS_LDU`（无独立 cycles 桶） | 标量 load | `Scalar` |
+| MMA | `INSTS_MMA`、`INST_CYCLES_MMA(_8/_16/_32)`、F16/BF16/F32/F64/TF32/TF64/INT8 细分 | — | `Mma` |
+| TRANS | `INST_TRANS_FP32/FP16` | — | `Sfu` |
+| MISC | `INST_MISC`、`MOV_PRSV`、`SWAP`、branch/control | message/branch | `Special` / `Branch` |
+
+- GCN 的 5 类对应前 5 行（STE→SALU、MTE→VALU、message/branch→MISC、
+  LDS→BSM、LDG→GVM）；xcore 另外有 MMA、TRANS 两个专用管道，所以**类别数是
+  8 类，不是 5 类**。
+- 仲裁 stall 只有 4 类（`ISU_ARB_{WSM,VLS,DATA,VALU}`），它们不是“5 个 issue
+  单元”的直接证据。
+- 窗口宽度：混合 5 类、8 waves/PEU 的 trace（4.4）中，1,226/1,343 个 4-cycle
+  窗口只有 1 条事件，115 个 2 条、2 个 3 条，**没有 5 条窗口**；同 ts 多事件
+  只有 6 组、最多 2 条。当前证据倾向“每 PEU 每 4-cycle 窗口约 1 条”，不支持
+  GCN 式 5 单元 burst；token 编码/采样仍是未决 caveat（待 `/data/cjxu` 的
+  cycle-trace/LLVM/runtime 源码审计确认）。
+- 模型侧：保持“每 wave 类内节拍 + 每 PEU 每周期 1 条 + 每类上限”；窗口语义
+  （4-cycle/1-wide 还是 5-wide）确认后再改调度器。
+
 ## 4. 从 `C500.dat_dpc_0` 得到的 xcore 发射行为
 
 分析工具：`tools/cycle_calibration/analyze_trace.py`。该 trace 覆盖 4 AP × 2 PEU
