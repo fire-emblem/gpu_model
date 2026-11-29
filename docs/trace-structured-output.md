@@ -1,6 +1,6 @@
 # Trace Structured Output
 
-This document captures the immutable trace contract that feeds the structured renderer described in the newer `trace.txt` adaptation. It builds on the runtime constraints laid out in `AGENTS.md` and `docs/my_design.md` so the trace remains a consumer of producer-defined facts and a faithful reflection of modeled timing.
+This document captures the immutable trace contract that feeds the structured renderer described in the newer `trace.txt` adaptation. It builds on the runtime constraints laid out in `AGENTS.md` and `docs/runtime-layering.md` so the trace remains a consumer of producer-defined facts and a faithful reflection of modeled timing.
 
 ## Hard Constraints
 
@@ -25,7 +25,7 @@ Recorder facts remain the shared protocol for all trace artifacts; text, JSON, a
 
 ### Sectioned `trace.txt`
 
-The structured text renderer will print ordered headers, snapshots, run/kernel/model summaries, a `[WAVE_INIT]` roster, `[EVENTS]` for typed events, and `[SUMMARY]`/`[WARNINGS]` tails. Every line is produced from recorder-held facts; the renderer never guesses ready/wait/issue transitions. This format keeps `cycle` as modeled time, consistent with the AGENTS/my_design rules.
+The structured text renderer will print ordered headers, snapshots, run/kernel/model summaries, a `[WAVE_INIT]` roster, `[EVENTS]` for typed events, and `[SUMMARY]`/`[WARNINGS]` tails. Every line is produced from recorder-held facts; the renderer never guesses ready/wait/issue transitions. This format keeps `cycle` as modeled time, consistent with the AGENTS/runtime-layering rules.
 
 **Invocation Line:** The `[RUN]` section includes an `invocation` field that captures the full execution context: all `GPU_MODEL_*` environment variables followed by the command line. This enables reproducibility without needing separate documentation.
 

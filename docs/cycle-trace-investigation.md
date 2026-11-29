@@ -246,8 +246,31 @@ VALU/SALU/GVM/BSM/LDU/MMA/TRANS/MISC。
   只有 6 组、最多 2 条。当前证据倾向“每 PEU 每 4-cycle 窗口约 1 条”，不支持
   GCN 式 5 单元 burst；token 编码/采样仍是未决 caveat（待 `/data/cjxu` 的
   cycle-trace/LLVM/runtime 源码审计确认）。
-- 模型侧：保持“每 wave 类内节拍 + 每 PEU 每周期 1 条 + 每类上限”；窗口语义
-  （4-cycle/1-wide 还是 5-wide）确认后再改调度器。
+- cycle-trace 源码侧（2026-11-29 审计）：C500 `inst_type` token 是
+  **8-bit wave bitmap + 3 个 4-bit 指令类字段 + drop_n**（C700 为 4 个 6-bit
+  字段）。parser 对每个置位的 wave bit 消费一个类字段，最多表达 **4 条共发
+  指令**（3 字段 + 4-wave BSM-drop 合成槽），**结构上不可能表达 5 条**。
+  类枚举为 BRA/MMA/SYNC/MISC/GVM_{GENERIC,LD,ST,ATOMIC}/BSM/TRANS/MTE/LDU/
+  STE/NOP/NULL；`isa_type.csv` 的 pipeline 列是 11 个编码族，归并为
+  MTE/STE/BSM/GVM/LDU 五大家族 + MTE3(MMA) + sync/branch(STE1)。整个
+  cycle-trace 仓库没有 issue window/arbitration/unit_sel/5-unit selection；
+  `ISU_STARVE_TYPE` 只有 `pipe_id:2`（4 pipe）。实测 C500.dat 的 105,895 个
+  INST_TYPE token：101,966 个带 1 条指令、3,929 个带 2 条、0 个带 3 条；
+  `example.json` 同 (PEU,ts) 最多 4 条（1:31,850、2:522、3:96、4:6）。
+- LLVM 源码侧（MetaXGPU 后端，2026-11-29 审计）：
+  `TableGenSrc/MetaXGPUSchedule.td` 明确 `IssueWidth=1`、`MicroOpBufferSize=1`；
+  post-RA hazard recognizer 的 `atIssueLimit()` 恒为 true（**每 cycle 只能发一条**），
+  整个后端没有 5 单元/多指令 issue window。唯一的 superscalar 机制是 xcore2000
+  （MXG）的 2 条 co-issue（SPE slot 0 + CPE/TPE slot 1，默认关闭），xcore1000
+  不适用。资源也只有 `HWVALU/HWSALU/HWBranch/HWExport` 与三个 arrive 计数
+  （`HWGVMArrive=63`、`HWBSMArrive=15`、`HWScalarArrive=1`），没有 HWTPE/HWMMA/
+  HWMTE3；`WriteTrans` 是死代码，TPE/MMA 在 TableGen 里落到 `HWVALU`。
+  MMA 的真实周期在 hazard 表：8/16/32/64-cycle 类，issue gap 1/3/7/15；
+  `MMA_16X16X4F32`=32、`MMA_16X16X16F16`=16、`MMA_16X16X16I8`=8（我们实测的
+  16/16/8 与之一致；f64 的实际 issue 间隔我们实测为 32，按 32 类处理）。
+- 模型侧：保持“每 wave 类内节拍 + 每 PEU 每周期 1 条 + 每类上限”。LLVM 源码
+  与 trace 都不支持 xcore1000 的 5 单元窗口，**不实现 GCN 式 5 条 burst**；
+  仅保留“每 PEU 1 条/cycle”的预算。
 
 ## 4. 从 `C500.dat_dpc_0` 得到的 xcore 发射行为
 

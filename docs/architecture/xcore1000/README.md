@@ -172,15 +172,18 @@ ISA 交叉核对结论：
   变化（64/512/1024 threads → 32/4/2）。occupancy 计算再用每 AP 的 16 个 barrier
   buffer 封顶 block 数，并用 `max_waves_per_peu*peu_per_ap` 作为 AP 的 32 个 wave 槽：
   64-thread 单 wave block → 16 blocks / 16 waves（4 waves/PEU，50%）。
-- 硬件发射窗口（用户提供，2026-11-29）：4 PEU 轮询，每 PEU 每 4 cycle 获得一个
-  issue 窗口；窗口内可从最多 8 个驻留 wave 中选最多 5 个就绪 wave，向 5 个不同
-  功能单元各发一条。MTE/VALU 每 PEU 独占；scalar/memory/branch 单元 AP 共享。
-  LLVM `IssueWidth=1` 是编译器 cost model，不是该窗口时序；当前 cycle 引擎用
-  per-PEU 1 条/cycle + per-class 上限近似，5 单元窗口/AP 共享尚未建模。
+- 发射窗口结论（2026-11-29 源码 + 实测审计）：xcore1000 **不支持** GCN 式“每
+  窗口 5 个不同单元各发一条”。LLVM `IssueWidth=1` / hazard
+  `atIssueLimit()==true`（每 cycle 一条）；cycle-trace 的 `inst_type` token
+  最多编码 4 条共发（8-bit wave bitmap + 3 个类字段，C700 为 4 个），且
+  8 waves/PEU 混合 5 类实测中 1,226/1,343 个 4-cycle 窗口只有 1 条事件。
+  MTE/VALU 每 PEU 独占、scalar/memory/branch AP 共享仍成立；cycle 引擎用
+  per-PEU 1 条/cycle + per-class 上限，细节见
+  `docs/cycle-trace-investigation.md` 4.5。
 - `max_issuable_waves_per_peu=4` 是模型调度参数，LLVM 无对应字段
 
 ## 7. 相关分析
 
-- [model-architecture-analysis.md](./model-architecture-analysis.md) — 当前 modeled/encoded 两条执行路径、共享状态、xcore1000 缺口矩阵、vecadd 逐指令映射与 cycle 校准接口。
 - [llvm-metaxgpu-backend.md](./llvm-metaxgpu-backend.md) — LLVM MetaXGPU 后端 ISA/微架构完整提取与逐指令列表（生成物）。
-- [maca-migration-code-review.md](./maca-migration-code-review.md) — 全项目 MACA runtime/工具链/执行模型/cycle 代码 Review 与分阶段改造建议。
+- [../../../cycle-model.md](../../cycle-model.md) — xcore cycle 模型契约、C500 校准与发射类别。
+- [../../../cycle-trace-investigation.md](../../cycle-trace-investigation.md) — cycle-trace/profiler 调研、ISU 类别与发射窗口证据。
