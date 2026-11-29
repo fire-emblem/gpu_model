@@ -15,6 +15,9 @@
 #
 # Output: results/<label>/{trace_dpc_0.json,wrap.sh}. Use --kernel-probe 0 when
 # compiling the application to enable PC/asm mapping in newer tools.
+# Caveat: dense kernels can drop/sample tokens (DPG drop_num); verify the event
+# count against the expected instruction count, keep the default 64 MB DPG,
+# and avoid --filter except when intentionally limiting the capture.
 set -euo pipefail
 
 APP="${1:?usage: run_cycle_trace.sh <app> [label] [target_ap]}"

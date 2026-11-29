@@ -84,11 +84,14 @@ Branch 384；LDU 168；S_NOP 24。说明 token 格式/解析器完整，缺的�
   layout”）、Memory Statistics（VL1/L2C 命中率、DNOC 延迟直方图）、Workgroup
   Memory 等指标（`/tmp/mcpti_research/metrics.txt`）。
 - profiler 通过 `profiler_server` + GUI/HTTP 客户端采集，依赖 pmu 事件配置
-  （`*.pcd`，加密）；在当前环境的测试运行出现 segfault / “list index out of
-  range”，尚不稳定。可用指标清单本身已确认（ISU stall/instruction 统计可作为
-  issue 模型的上层校验），但本轮未取得可用数值。
-- 结论：ISU 统计可作为 stall/issue 聚合校准的补充；指令级时序仍以 cycle-trace
-  为准。
+  （`*.pcd`，加密）。在 profiling-scope 测试中已产出 Summary/CE 指标，例如
+  vectorAddition：**164,380 instructions / Total Cycles 2,600.55 Kcycles /
+  Average Wave life 2,756.61 cycles**（with/without profiling 变体成功）；
+  复合报告合计 1,479,539 instructions。ISU stall 指标在指标清单中，但本次报告
+  只选了 Summary/CE 子集；profiler 流程仍偶发 segfault / “list index out of
+  range”。
+- 结论：profiler 的 instructions/cycles/wave-life（以及可选 ISU stall）可作为
+  kernel 级/聚合校准的补充；指令级时序仍以 cycle-trace 为准。
 
 ### 3.5 已实际采集到的 live 指令 trace
 
@@ -99,6 +102,10 @@ Branch 384；LDU 168；S_NOP 24。说明 token 格式/解析器完整，缺的�
 - 注意：目标 `--target-peu` 选择 wave slot（默认 slot 0），trace 只含该 slot
   可见的指令；多 wave/多 block 时 slot 会复用。做逐指令校准应使用足够大的 grid
   保证目标 AP 有 wave，并用 `--kernel-probe 0` 编译应用以启用 PC/asm 映射。
+- 现有 live 采集还观察到 token 采样/丢弃的可能（小 kernel 的 dep trace 只有
+  155 事件，而源指令数更多；DPG token 的 `drop_num` 字段存在），因此逐指令
+  校准前应先确认捕获完整性与采样参数（`--dpg-page-num`、`--pack-timeout`、
+  不使用会丢 token 的 `--filter`），或改用 next_generation 采样器。
 
 ## 4. 从 `C500.dat_dpc_0` 得到的 xcore 发射行为
 
