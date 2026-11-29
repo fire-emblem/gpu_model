@@ -102,5 +102,5 @@ W7 删除 GCN/AMD 代码与构建/配置。
   - `-Werror` 全量构建通过；`ctest -R mc_api` 7/7。
   - 完整 push gate 通过（全量单测 + mc_api + examples 01-04）。
   - examples 01-16、23 全部通过（01-04 st/mt/cycle；05-10/12/13/15/23 MACA runtime）。
-  - 残余 `hip/HIP/ROCm/gfx/amdgcn` 引用仅存在于 vendor 兼容脚本说明与 mxcc 的 HIP-compat 示例源码（由 MACA 工具链编译，不依赖 AMD runtime）。
+  - 示例已迁移到 MACA cu-bridge（`cuda*` 名称 + `<<<>>>` 启动）；仓库内 `hip/HIP` 仅剩 vendor MC_API_Test 的 `ENABLE_HIP_TO_MACA_ADAPTOR` 构建选项与调研文档中的 ROCm 历史说明，不依赖 AMD runtime。
 - 覆盖变化：GCN 驱动且无法在 MACA 上复用的测试（trace/timeline/cycle 语义、HIP CTS 等）随源码删除；MACA 覆盖由 115 个单测、mc_api、CTS/MC_API_Test 外部矩阵与 examples 承担。
