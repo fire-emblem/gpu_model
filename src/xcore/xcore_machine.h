@@ -173,6 +173,12 @@ struct CycleTiming {
   /// refill at shared_bandwidth / active_blocks; a burst up to this capacity
   /// is allowed without throttling, so low-outstanding streaming loops are
   /// not charged the saturated per-access cost.
+  ///
+  /// C500 knee (gvm_outstanding_bench, one 64-thread wave, cold broadcast
+  /// lines): the latency is amortized through 8 independent loads and each
+  /// extra load beyond 8 costs ~16.7 cycles. 2048 B = 8 x 256 B coalesced
+  /// accesses. Multi-wave sharing and the store queue depth are not yet
+  /// measured, so the burst stays per block and applies to both directions.
   uint64_t global_queue_depth_bytes = 2048;
   /// Per-class issue slots per model cycle.
   CycleIssueLimits issue_limits{};

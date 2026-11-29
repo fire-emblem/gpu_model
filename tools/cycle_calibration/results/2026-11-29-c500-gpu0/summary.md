@@ -272,3 +272,19 @@ grid=52 9880, grid=104 6912, grid=208 5384; new deltas +47.2%, +19.8%,
 occupancy, and multi-block/AP serialization at grid=208. Hardware AP spans
 vary by ~20-30% between process runs for small per-block work; compare
 percentages within one run.
+
+## GVM outstanding knee (2026-11-29)
+
+`gvm_outstanding_bench.cu`, one 64-thread wave, cold broadcast 128B lines,
+N loads issued before the `arrive gvmcnt(N-1..0)` consumption chain:
+
+| N | 1 | 2 | 4 | 8 | 16 | 32 |
+|---|---:|---:|---:|---:|---:|---:|
+| per-iteration cycles | 414 | 431 | 469 | 527 | 664 | 931 |
+| per-load cycles | 414 | 216 | 117 | 66 | 41.5 | 29.1 |
+
+The knee is ~8 outstanding requests; beyond it each load adds ~16.7 cycles.
+This calibrates the token bucket's 2048 B = 8 x 256 B burst. The capacity is
+not derived from /data/cjxu (the profiler exposes VL1 miss-FIFO-full and L2C
+DNOC inflight counters, not a depth); multi-wave sharing and store depth remain
+unmeasured.

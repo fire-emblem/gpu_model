@@ -471,6 +471,37 @@ n=262144 的模型前后对比（同一实现；硬件 span 见 compare CSV）�
 
 下一步：L1/L2 分层 latency（现在低占用场景的主因）与多 block/AP 驻留。
 
+### 7.10 GVM outstanding 容量标定（2026-11-29）
+
+`gvm_outstanding_bench.cu` 每迭代发 N 个独立的冷地址 broadcast load（每个
+128B line），先全部发完再 consume；编译器生成 LDG×N 后接 `arrive gvmcnt(N-1..0)`
+的递减等待，正好暴露 outstanding 队列。C500 单 wave（64 threads）结果：
+
+| N | 1 | 2 | 4 | 8 | 16 | 32 |
+|---|---:|---:|---:|---:|---:|---:|
+| 每迭代 cycles | 414 | 431 | 469 | 527 | 664 | 931 |
+| 每 load cycles | 414 | 216 | 117 | 66 | 41.5 | 29.1 |
+
+- N=1..8 时延迟被逐步摊薄；N>8 后每多一个 load 约 **+16.7 cycles**，即单
+  wave/block 的 **outstanding 容量 ≈ 8 个请求**。
+- 104 blocks 时趋势相同（N=8 时 612 拍/迭代；N>8 每 load ~17 拍），只是
+  N=1 的绝对延迟约 395。
+- 模型 token bucket 的 2048 B burst = 8 × 256 B coalesced 访问，与该 knee 一致；
+  refill 168/84 B/cycle 仍来自 coalesce/store 微基准。
+
+与 `/data/cjxu` 的校准关系：
+
+- **容量值不是从 /data/cjxu 直接读出的**。profiler 事件表提供的是
+  `VL1 atul1_bp_*_lfifo_miss_full_event`、`VL1 p_perf_miss_cnt`、
+  `L2C perf_dnoc_req_inflight_level` 等计数器，没有 FIFO/MSHR 深度常量；
+  `mcruntime` 的 device attribute 也只暴露 L2 大小等，不暴露 outstanding 深度。
+- vendored `third_party/gpgpu-sim_distribution`、`third_party/gem5` 仅有参考
+  材料（4KB 目录），用于设计 MSHR/队列思路，不提供 C500 参数。
+- 因此 burst=8 是 **C500 knee 实测**（不是 /data/cjxu 常量），这也是当前
+  唯一有硬件证据的 outstanding 深度。
+- 尚未标定：多 wave 共享同一 AP 时的容量（per-wave 8 vs per-AP 共享）、
+  store 队列深度。token bucket 目前按 block 共享 2048 B，两个方向相同。
+
 ## 8. 当前对齐状态（2026-11-29）
 
 | 实测行为 | 模型组件 | 校准数据/测试 | 状态 |

@@ -159,6 +159,15 @@ saturated stream degenerates to the old `bytes * active / bandwidth` cap, so
 the coalesce/store microbenchmarks are unchanged. The vecadd comparison shows
 the high-occupancy deltas drop from +78% to +22% (grid=104).
 
+## GVM outstanding knee
+
+`gvm_outstanding_bench.cu` issues N independent cold broadcast loads per
+iteration (all loads first, then `arrive gvmcnt(N-1..0)` consumption). C500 with
+one 64-thread wave: per-iteration 414/431/469/527/664/931 cycles for N =
+1/2/4/8/16/32, i.e. the outstanding knee is ~8 requests and each extra load
+beyond it costs ~16.7 cycles. This matches the model's 2048 B = 8 x 256 B token
+bucket burst. Multi-wave sharing and store-queue depth are not yet measured.
+
 ## Method and caveats
 
 - Every timed region is bracketed by `clock64()`. The read pair itself measures
