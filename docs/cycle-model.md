@@ -361,6 +361,13 @@ WAR、统计）均已在第 7.3 节记录并附实测线索。
 - 类内 issue 间隔（7.5 重标定）：vector/scalar 4、LDS 28、GVM 由事务/带宽模型
   给出、branch/special 4；SFU 16、MMA i8/f16/tf32/f32/f64 = 8/16/16/32/32。
   分支 taken 额外 18 拍重定向气泡。
+- 硬件计数器类别（mcProfiler `event_all.json` 的 `perfList.ISU`）：
+  `INSTS_VALU/MMA/SALU/GVM/BSM/LDU/MISC`、`INST_TRANS_FP32/FP16`；
+  `INST_CYCLES_VALU`（+`_4CYCLES`/`_16CYCLES`）、`_SALU`、`_GVM`、`_BSM`、
+  `_MMA`（+`_8CYCLES`/`_16CYCLES`/`_32CYCLES`）、`_MTE_NON_MMA_CYCLES`；
+  仲裁 stall 为 `ISU_ARB_{WSM,VLS,DATA,VALU}`。模型类别与之一一对应
+  （LDU→Scalar、TRANS→Sfu、MMA→Mma）；GCN 的 message/branch 对应
+  MISC/branch。计数器没有“每窗口 5 条”的直接计数，5 单元窗口仍需 trace 判定。
 - 同 PEU 多 wave 共享：**仅向量与访存类**按 rank 加大 issue 间隔（vector +100%/rank，
   memory +50%/rank）；scalar/branch/special 不受影响。
 - 同 wave 内**不建模标量/向量重叠发射**：C500 k_mix 实测 ns1 68.75、ns8 124.75 拍/

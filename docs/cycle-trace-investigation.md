@@ -169,6 +169,58 @@ linux/x86_64/restricted/Internal_Test/acl/bin`）：
   与 4.3 的 4/16 类节拍和 MMA 16/32 类一致，是厂商计数器侧的独立佐证。
 - 该工具给聚合指标，不给逐指令时序；逐指令时序仍用 cycle-trace-ng。
 
+### 3.9 硬件 ISU 计数器给出的指令类别（mcProfiler event list）
+
+mcProfiler kit 的 `tools/events_generator/event_all.json` 在 `perfList.ISU`
+中按 ID 枚举了 AP 性能事件，直接给出硬件侧的指令/周期类别：
+
+- 指令计数：`AP_PERF_INSTS_VALU`、`_MMA`、`_SALU`、`_GVM`（+`_RD/_WR/_ATOMIC`）、
+  `_BSM`、`_LDU`、`AP_PERF_INST_MISC`、`AP_PERF_INST_TRANS_FP32/FP16`；
+  MMA 细分 F64/F32/TF32/FP16/BF16/INT8/TF64；GLOBAL/GENERIC/PRIVATE 的
+  RD/WR/ATOMIC；另有 FMA_F32/F64、MOV_PRSV、SWAP。
+- 周期计数：`AP_PERF_INST_CYCLES_VALU`（+`_4CYCLES`/`_16CYCLES`/
+  `_MUL_THREAD`）、`_SALU`、`_GVM`（+`_RD/_WR`）、`_BSM`（+`_RD/_WR`）、
+  `_MMA`（+`_8CYCLES`/`_16CYCLES`/`_32CYCLES`）、`_MTE_NON_MMA_CYCLES`、
+  `_GLOBAL`。
+- 仲裁 stall：`AP_PERF_ISU_ARB_{WSM,VLS,DATA,VALU}_STALL`；另有
+  `AP_PERF_ISU_AP_BUSY`、IFU/IDU/EXU busy。
+- 每 PEU：`AP_PERF_PEU0..3_WAVES`、`AP_PERF_PEU{00,01,10,11}_{MMA,CMD}_CYCLES`
+  （4 个 PEU 的 MMA/CMD 周期）；EXU 解码：MDEC/SDEC/VDEC/SALU/SREG。
+
+映射到模型类：VALU→VectorAlu（4/16 cycle，16-cycle 桶与 SFU/trans 重叠）、
+SALU→Scalar、GVM→VectorMemory、BSM→SharedMemory、MMA→Mma（8/16/32）、
+TRANS→Sfu、LDU→Scalar（只有 `INST_LDU` 计数，没有独立 CYCLES 桶）、
+MISC/branch→Special/Branch。GCN 的 message/branch 在这里对应 MISC/branch，
+而不是独立的 message 单元。
+
+**关于“5 单元窗口”**：计数器里没有直接的“每窗口 5 条”计数；可见的仲裁资源是
+4 类 stall（WSM/VLS/DATA/VALU）。因此“5 个不同单元各一条”目前只能靠
+trace 的同窗口多类事件来判定，不能从 perf 计数器推出。
+
+### 4.4 混合类/多 wave 同窗口实验（2026-11-29）
+
+目的：验证“每 PEU 的 issue 窗口从 8 个 wave 中选最多 5 个不同单元各发一条”。
+驱动：AP0 上放两个 1024-thread block（blocks 0 与 104；每 block 16 waves，2 block
+= 32 waves/AP = 8 waves/PEU），wave 按 `wave_id % 5` 分别执行
+FMA（MTE）、exp（SFU）、scalar（STE）、LDS（BSM）、LDG（GVM Load），每类 4 次
+迭代；`--target-ap 0 --target-peu 15`，显式 token mask。
+
+结果：
+
+- 1,462 个非 wave 事件；同一 PEU 的 tid 上 MTE/STE/BSM/GVM Load/
+  Transcendental Function 全部出现，确实有 5 类并发驻留。
+- 按 4-cycle 窗口统计（同 tid）共 1,343 个窗口：**1,226 个只有 1 条事件，
+  115 个 2 条，2 个 3 条，没有任何 5 条窗口**；2 条窗口以控制相关为主
+  （STE+Branch、STE+S_NOP、S_NOP+MTE）以及少量 MTE+STE/BSM/Branch。
+- 同 ts（精确相等）的多事件只有 6 组，最多 2 条。
+
+结论与限制：在该混合负载上，trace 表现为“每 PEU 每 4-cycle 窗口约 1 条”，
+没有 GCN 式的 5 单元 burst。但 trace 的 `inst_type` token 可能以 wave bitmap/
+类别 token 聚合，token 采样也可能丢失部分指令；因此这条证据是**倾向于不支持
+5 单元窗口**，还需要 token 格式/采样器源码确认（见 3.x 调研）后再下最终结论。
+无论窗口宽度如何，指令类别本身已由 3.9 的 ISU 计数器钉死为
+VALU/SALU/GVM/BSM/LDU/MMA/TRANS/MISC。
+
 ## 4. 从 `C500.dat_dpc_0` 得到的 xcore 发射行为
 
 分析工具：`tools/cycle_calibration/analyze_trace.py`。该 trace 覆盖 4 AP × 2 PEU
