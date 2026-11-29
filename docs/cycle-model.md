@@ -327,6 +327,32 @@ branch 4 + taken 18，SFU 16/16，MMA issue 8/16/16/32/32（i8/f16/tf32/f32/f64�
 且 result latency = issue。`CycleIssueLimits` 中 SFU 复用 special 上限、MMA 复用
 vector_alu 上限（每类仍独立计数）。
 
+### 7.6 校准完成状态（2026-11-29）
+
+所有 issue/latency 参数都已有 C500 `clock64` 或 live cycle-trace 证据：
+
+| 类 | 实测 | 证据 | 模型 |
+|---|---|---|---|
+| VALU（FMA/FMKA/FMAC/MUL/ADD/整型/位运算） | issue 4 / 依赖 4 | `issue_cadence_bench`、live MTE | 4 / 4 |
+| SFU（exp/log/sqrt/rcp/sin/cos） | issue 16 / 依赖 16 | `issue_cadence_bench`、`Transcendental Function` 中位 16 | 16 / 16 |
+| MMA i8 / f16,tf32 / f32,f64 | issue 8 / 16 / 32 | inline asm + `MTE3 MMA` 中位 16 | 8/16/32，latency=issue |
+| LDS/BSM | issue 4 / 依赖 4 | BSM 中位 4（独立与依赖链）、profiler `INST_CYCLES_BSM=INSTS*4` | 4 / 4 |
+| LDU（常量/标量 load） | issue 4 / 依赖 44 | LDU 中位 44（223/259 恰为 44）；独立 LDU 稀疏 token 4 | 4 / 44 |
+| 标量 ALU | issue 4 / 依赖 4 | 循环控制 + `sadd` 链 | 4 / 4 |
+| branch / 取指气泡 | issue 4 / taken +18 | 迭代边界 STE→STE→S_NOP→Branch→+36 | 4 + 18 |
+| barrier | 144 拍/次（+4/wave） | `barrier` 模式 | 140 + special issue 4 |
+| GVM Load | 热 152/176，冷 ~390 拍/load；issue 由带宽项主导 | `mem_class_bench`、GVM Load trace | coalescing/带宽 + flat 390 冷值 |
+| 多 wave/PEU 共享 | fma 1.53x、exp 1.80x、MMA ~1.5x、LDS 1.47x（2 waves） | `class_share_bench` | vector/sfu/mma +100%/rank、memory +50%/rank |
+
+回归：117/117 测试；VALU/SFU/MMA/LDS 有同形 device ELF fixture 与
+`CycleTimingTest` 斜率断言；GVM/BSM bank/barrier/wave-sharing 有既有测试。
+`configs/gpu_arch/xcore1000.json` 的 latency 值已与 spec/`CycleTiming` 同步
+（LDS 4、LDU 44），避免配置层覆盖校准值。
+
+**不属于本轮参数校准的结构性缺口**（详见 7.3/10.4）：同一 AP 多 block 并发
+驻留、L1/L2/DRAM 分层、请求队列/分区服务、wave dispatch 固定延迟、trace 的
+PC/asm 逐 opcode 映射；这些需要调度器/存储层次改造，不是单参数标定。
+
 ## 8. 当前对齐状态（2026-11-29）
 
 | 实测行为 | 模型组件 | 校准数据/测试 | 状态 |
