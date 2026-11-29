@@ -27,7 +27,7 @@ std::shared_ptr<const GpuArchSpec> MakeXcore1000Spec() {
   s.barrier_slot_capacity = 16;
   s.private_memory_per_wave_bytes = 4096;
   s.shared_memory_per_ap_bytes = 65536;
-  s.shared_load_latency = 72;
+  s.shared_load_latency = 4;
   s.shared_store_latency = 4;
   s.scalar_load_latency = 30;
   s.private_load_latency = 4;

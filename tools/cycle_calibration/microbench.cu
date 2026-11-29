@@ -21,7 +21,7 @@
 #include <cstring>
 #include <vector>
 
-#include "maca_compat.h"
+#include <cuda_runtime.h>
 
 // ---------------------------------------------------------------- issue/latency
 

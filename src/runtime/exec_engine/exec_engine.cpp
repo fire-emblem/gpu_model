@@ -215,7 +215,7 @@ LaunchResult ExecEngineImpl::LaunchMacaKernel(const MacaLaunchRequest& request) 
       configured.cycle.vector_memory_issue_cycles =
           classes.vector_memory.value_or(8);
       configured.cycle.shared_memory_issue_cycles =
-          classes.shared_memory.value_or(28);
+          classes.shared_memory.value_or(4);
       configured.cycle.branch_issue_cycles = classes.branch.value_or(4);
       configured.cycle.special_issue_cycles = classes.special.value_or(4);
       configured.cycle.scalar_alu_result_latency =

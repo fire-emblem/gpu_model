@@ -89,6 +89,31 @@ The model test compares class-to-class slope differences, so the shared loop
 control cancels; the SFU fixture adds exactly `8 * (16 - 4) = 96` cycles per
 iteration over the VALU fixture.
 
+## Memory-class bench
+
+`mem_class_bench.cu` removes the loop-control bias from the original LDS/GVM
+modes. LDS uses an inline-asm block of eight back-to-back `lds_b32`
+instructions with distinct destinations and immediate offsets; the dependent
+variant is an eight-deep self-addressed chain. GVM uses volatile global loads
+with 8/16 loads per iteration.
+
+| mode | measures |
+|---|---|
+| `ldsmem` | LDS/BSM independent (8 vs 16 loads) and dependent (1 vs 8) intervals |
+| `gvmmem` | GVM independent (8 vs 16 loads) and dependent (1 vs 8) intervals |
+
+Results: `results/<label>/{ldsmem,gvmmem}.csv`. C500: **LDS issue/dependent
+interval 4 cycles**; the clock64 `ind8` slope of 92/iteration is 8×(LDS 4 +
+result add 4) + ~28 control. At 104 blocks, GVM loads are bandwidth-bound:
+independent 152 cycles/load (the model's 158-cycle bandwidth cap matches),
+dependent hot-address 176; cold-address microbench remains ~390.
+
+`trace_mem_driver.cu` launches one 104-block wave per AP for `ldsind`,
+`ldsdep`, `gvmind` or `gvmdep` so cycle-trace-ng can capture BSM/GVM Load
+tokens. C500 BSM tokens are 4 cycles apart for both the independent and the
+dependent chain; GVM Load tokens are 152/176 cycles apart. Use the wrapper
+and explicit token mask from `run_cycle_trace.sh`.
+
 ## Method and caveats
 
 - Every timed region is bracketed by `clock64()`. The read pair itself measures

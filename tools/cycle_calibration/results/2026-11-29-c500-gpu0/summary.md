@@ -165,3 +165,21 @@ Model mapping: `CycleTiming` now uses vector/scalar issue+latency 4/4, branch
 `MatchesC500Calibration` test compares the 8x-unrolled fixture against the
 same-shape direct driver (8.0 ticks/source iteration), not the un-unrolled
 36/iteration microbench.
+
+## Memory-class recalibration (same day)
+
+`mem_class_bench.cu` (inline-asm LDS, volatile GVM) and `trace_mem_driver.cu`
+(one 104-block launch under cycle-trace-ng) replace the loop-control-heavy
+LDS/GVM figures:
+
+| quantity | measured | derivation |
+|---|---|---|
+| LDS/BSM issue interval | **4 cycles** | live trace BSM median 4 (224/273 exactly 4); `ind16-ind8` clock64 marginal adds an MTE result add per load |
+| LDS/BSM dependent interval | **4 cycles** | live trace dependent self-chain BSM median 4; clock64 dep8 = 64/iteration = 8×4 + ~32 control |
+| GVM Load independent, 104 blocks, hot address | **152 cycles/load** | model bandwidth cap `256B × 104 / 168 ≈ 158`, within 4% |
+| GVM Load dependent, hot self-loop | **176 cycles/load** | live trace median 176 |
+| GVM Load dependent, cold microbench | ~390 cycles/load | original `gvmd` (1MB/4MB/256MB); flat 390 is the conservative cold value |
+
+Model mapping now: `shared_memory_latency=4`, `shared_memory_issue_cycles=4`
+(was 72/28). GVM keeps the coalescing/bandwidth issue model and the flat
+390-cycle result latency; L1/L2/DRAM separation remains the main GVM gap.

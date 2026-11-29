@@ -99,7 +99,7 @@ W7 删除的 GCN 模型包含完整调度器（`cycle_exec_engine`、resident sl
 | `max_resident_waves_per_peu=8`、`max_issuable_waves_per_peu=4` | GCN CU/SIMD 资源 | C500 实测：前 4 wave 各占一个 PEU 时无慢化；第 5-8 wave 共享 PEU 后约 1.5-1.7x；第 9-12 wave 延后 ~0.4-0.6k 启动、约 1.8-2.3x；第 13+ wave 等首波退出（~6k）后才启动 | 拓扑调度需按“4 PEU × 多 wave 共享 + 启动流水线”重建；数值见第 7 节 |
 | `resident_block_limit_per_ap=2`、`barrier_slots_per_ap=16`、shared 64KB/AP | GCN CU 资源 | C500/LLVM：8 waves/PEU、32 waves/AP、16 barrier buffers/AP、block ≤1024；block 上限由 32/waves 与 16 barriers 共同决定 | occupancy 已改为 32 block 槽 + 16 barrier cap；cycle 引擎的多 block 共驻留待做 |
 | Cache：`l1_hit=8`、`l2_hit=20`、`dram=40`、64B line、64/256 line 容量 | GCN 存储层次 | C500 实测**依赖 GVM load 延迟在 1MB/4MB/256MB working set 上均为 ~390 拍**，当前测量无法区分 L1/L2/HBM | 已将 GVM 结果延迟设为 390（flat load-to-use）；分层/带宽/coalescing 待后续微基准 |
-| `SharedBankModelSpec` 32 bank × 4B、dual-pump TODO | GCN LDS | C500 实测 BSM 依赖延迟 ~72 拍、边际 issue ~27.5 拍/条；bank conflict：≤4 words/bank free，8/16/32/64 words/bank 分别 +2.5/+10.5/+26.5/+58.5 拍/指令 | 已启用：latency 72 / issue 28 / replay = max(0, words_per_bank-6) |
+| `SharedBankModelSpec` 32 bank × 4B、dual-pump TODO | GCN LDS | C500 live trace：BSM 事件中位 **4 拍**（独立与依赖自链），profiler `INST_CYCLES_BSM=INSTS*4` 一致；旧 72/27.5 是循环控制+索引地址计算 | 已改为 latency 4 / issue 4；bank conflict 增量不变（replay = max(0, words_per_bank-6)） |
 | AP/PEU resident slot、issue bundle、per-wave `next_issue_cycle`/`switch_ready_cycle` | GCN 调度器通用机制（非 GCN 独有） | 结构上适用于 xcore，但需按 104 AP × 4 PEU × 8 wave slot 重写 | **复用设计（历史实现可参考 `9054d5d^`），重建到 xcore 引擎** |
 | 块串行、无 AP 并行 | W7 后的简化 | 与 xcore 拓扑不符，丢失 AP 级并行 | 重做为 AP/PEU 感知调度 |
 | `gvmcnt/bsmcnt/slcnt` + ARRIVE | xcore 自有异步计数 | xcore 专有，必须保留 | 已适配；延迟参数待校准 |
@@ -195,8 +195,8 @@ MACA 3.0.1465.20261104；mxcc 20261104；64-thread wave；104 blocks（每 AP �
 | 标量 ALU 依赖延迟 | **~20 拍/指令（估计）** | `scalar` 每迭代 `smul`+`sadd` 依赖对 = 40 拍 |
 | 标量 issue 成本 | **~4 拍/指令** | `mix`：8 FMKA + NS 标量链；每增 2 条标量链每迭代 +~640/64≈4/op |
 | 整数向量链（估计简单类） | mad 链 40 拍/迭代；xorshift 链 56 拍/迭代（6 op，~9.3/op）；mad8 92 拍/迭代 | `alu_kinds` 临时基准；用于简单向量类的 3 拍 issue / 8 拍延迟估计 |
-| BSM/LDS 依赖延迟 | **72.6 拍/load** | `ldsb` 64 rounds、len 16..4096 均为 4648 拍 |
-| BSM/LDS issue 间隔 | **27.5 拍/load** | `ldstp` 每 8 条独立 load 边际 220 拍 |
+| BSM/LDS 依赖间隔 | **4 拍/load** | `mem_class_bench` dep8 + live trace：依赖自链 BSM 中位 4（224/273 恰为 4）；旧 72.6 含控制 36 + 索引/地址计算 |
+| BSM/LDS issue 间隔 | **4 拍/load** | `mem_class_bench` + live trace：8 独立 LDS 的 BSM 中位 4；clock64 的 92/迭代 = 8×(LDS 4 + 结果 add 4) + 控制 ~28 |
 | GVM 依赖延迟 | **~390 拍/load** | `gvmd` 1MB/4MB/256MB 分别 ~404/395/384 拍/load |
 | GVM 独立 load 吞吐 | ~90-125 拍/load | `gvmtp` 8 outstanding；含地址运算，模式相关 |
 | GVM coalescing（单 block） | lane stride 1/2/32：**44/50/166 拍/load** | `coalesce`，512 loads、8 outstanding；128B-line 拟合 41+2×lines |
@@ -304,6 +304,8 @@ MACA 3.0.1465.20261104；mxcc 20261104；64-thread wave；104 blocks（每 AP �
 | 循环控制（2 scalar + S_NOP + branch） | **~36 拍/迭代**（branch 后 ~18 拍气泡） | 三类 live trace 的迭代边界：末条类指令→下一迭代首条 = 36；STE(+4)、STE(+8)、S_NOP(+12)、Branch(+18) |
 | 串行 FMKA 8 条/迭代（与 `dependent_chain` fixture 同形） | **64 拍/8 条 = 8 拍/源迭代** | 直接驱动 `k_ser8`（104 block）实测 64.0 |
 | 8 独立 FMKA/迭代 | **64 拍/8 条** | 直接驱动 `k_ind8` 实测 64.0 |
+| LDS/BSM 发射与依赖间隔 | **4 拍/条** | `mem_class_bench`；live trace BSM 中位 4（依赖自链同为 4）；profiler `INST_CYCLES_BSM=INSTS*4` |
+| GVM Load（104 block，热地址） | 独立 **152**、依赖 **176** 拍/load | `trace_mem_driver`；模型带宽项 158 拍/load 接近独立值；冷地址微基准仍 ~390 |
 
 关键修正：
 
@@ -330,7 +332,7 @@ vector_alu 上限（每类仍独立计数）。
 | 向量 FMA 依赖 36 拍、issue 8 | `vector_alu_*` + 记分牌 | `dep`/`ind`、`MatchesC500Calibration` | 对齐（斜率精确） |
 | 简单向量整数/位运算 | `vector_simple_*`（3/8） | `alu`（mad 40/iter、xorshift ~9.3/op、mad8 11.5/op）、`SimpleVectorLatencyAffectsAddressMath` | 估计（未逐 op 校准） |
 | 标量 ALU | `scalar_alu_*`（4/20） | `scalar`/`mix` | issue 实测，延迟估计 |
-| LDS 延迟 72 / issue 27.5 / bank conflict | `shared_memory_*` + `SharedBankModelSpec` | `ldsb`/`ldstp`/`bank`、`SharedBankConflictsAddIssueCycles` | 对齐（单 block） |
+| LDS 延迟 4 / issue 4 / bank conflict | `shared_memory_*` + `SharedBankModelSpec` | `mem_class_bench`/live trace BSM、`SharedBankConflictsAddIssueCycles` | 对齐（trace + 计数器） |
 | GVM load/store 事务 + 聚合带宽 | `GlobalAccessModelSpec` | `gvmd`/`coalesce`/`store`、GVM 三个测试 | 对齐（单 block；满占用散列/分区残余） |
 | barrier 144 拍 + 4/wave | `barrier_cycles` | `barrier`、examples | 对齐 |
 | AP 并行（104 AP） | `ap_count` | `BlocksExecuteInParallelAcrossAps` | 对齐 |
@@ -426,7 +428,7 @@ WAR、统计）均已在第 7.3 节记录并附实测线索。
 |---|---|---|---|
 | PEU issue 窗口 | **GCN 例子**：每 4 cycle 窗口最多 5 单元/5 wave；xcore 的 8 waves/PEU 混合 5 类 trace 中 1,226/1,343 个 4-cycle 窗口仅 1 条事件，未见 5 条 | 每 PEU 1 条/cycle + per-class 1/PEU/cycle | 证据倾向 1 条/窗口；不实现 5 单元 burst（token 采样/编码待源码确认） |
 | 功能单元共享 | LLVM 资源类 HWVALU/HWSALU/GVM/BSM/Branch/Export；TPE/SFU 未建模；PEU/AP 级共享无编译器事实 | per-class 上限按 PEU；SFU 16 拍、MMA 8–32 拍已实测 | SFU/MMA 单 wave 已对齐；多 wave 共享待测 |
-| 每 wave 发射 floor | ≥1 window（4 cycle） | 类 cadence（vector/scalar 4、SFU 16、MMA 8/16/32、LDS 28） | 与 live trace 的 4 拍 MTE/16 拍 SFU/16 拍 MMA 一致 |
+| 每 wave 发射 floor | ≥1 window（4 cycle） | 类 cadence（vector/scalar 4、SFU 16、MMA 8/16/32、LDS 4） | 与 live trace 的 4 拍 MTE/BSM/16 拍 SFU/MMA 一致 |
 | wave 槽/驻留 | 8/PEU、32/AP、16 barrier buffers | occupancy 已修正；引擎 residency 可选 | 多 block 共驻留未建模 |
 | 指令类别 | LLVM sched classes（VALU/SALU/VMEM/SMEM/BSMEM/Branch/Export；Trans 死代码）；MMA 8/16/32/64 类；TPE/SFU 硬件存在但无调度模型 | SFU（UnaryMath/Division）与 MMA（按输入类型）已按类实测并进入 `CycleTiming` | 已补 MMA/SFU 类；f8/tf64、多 wave 共享待补 |
 | 多 block/AP | 不同 block 的 waves 可共存 | AP 内串行 block | 大 grid 下 AP 并行/占用形状不同 |
@@ -462,9 +464,10 @@ WAR、统计）均已在第 7.3 节记录并附实测线索。
 2. **SFU/MMA fixture 与逐 opcode 校准**：生成 SFU 与 f16/i8 MMA 的 device ELF
    fixture，用 C500 实测的 16/8 拍 cadence 做模型回归；补 F8/BF8/TF64 与
    多 wave SFU/MMA 共享。
-3. **LDS/GVM 的循环控制剥离**：现有 72/390 拍来自含控制的依赖链；按 7.5 的
-   inline-asm 方法重测纯 LDS/GVM 依赖间隔与类内 cadence，并补请求队列/
-   分区级服务（104-block 散列 load 169 vs 261 拍/load）。
+3. **GVM 缓存/请求层**：live trace 的 104-block 热地址独立 load 为 152 拍/load
+   （模型带宽项 158 接近），热依赖链 176 拍/load，而冷地址微基准仍为 ~390；
+   当前 flat 390 是保守冷值。下一步补 L1/L2/DRAM 分层与请求队列/分区服务
+   （104-block 散列 load 169 vs 261 拍/load）。LDS 4/4 已在 7.5 完成。
 4. wave dispatch 固定延迟、WAR/读完成停顿与 issue-slot 统计。
 
 *最后更新: 2026-11-29*

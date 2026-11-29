@@ -36,6 +36,16 @@ mxcc -O2 -offload-arch=xcore1000 \
   -L"$MACA_PATH/lib" -lruntime_cu \
   "$HERE/issue_cadence_bench.cu" -o "$BUILD/issue_cadence_bench"
 
+echo "[cycle-calibration] build memory-class and trace drivers"
+mxcc -O2 -offload-arch=xcore1000 \
+  -I"$ROOT/examples/common" -I"$CUDA_PATH/include" \
+  -L"$MACA_PATH/lib" -lruntime_cu \
+  "$HERE/mem_class_bench.cu" -o "$BUILD/mem_class_bench"
+mxcc -O2 -offload-arch=xcore1000 \
+  -I"$ROOT/examples/common" -I"$CUDA_PATH/include" \
+  -L"$MACA_PATH/lib" -lruntime_cu \
+  "$HERE/trace_mem_driver.cu" -o "$BUILD/trace_mem_driver"
+
 for mode in dep ind waves wavesreg share scalar mix alu lds bank gvm coalesce store barrier launch; do
   echo "[cycle-calibration] run $mode"
   MACA_VISIBLE_DEVICES="${MACA_VISIBLE_DEVICES:-0}" \
@@ -47,6 +57,13 @@ for mode in valu sfu mma; do
   echo "[cycle-calibration] run issue-cadence $mode"
   MACA_VISIBLE_DEVICES="${MACA_VISIBLE_DEVICES:-0}" \
     "$BUILD/issue_cadence_bench" "$mode" | tee "$OUT/$mode.csv"
+done
+
+# LDS/GVM issue cadence and dependent intervals without loop-control bias.
+for mode in ldsmem gvmmem; do
+  echo "[cycle-calibration] run memory-class $mode"
+  MACA_VISIBLE_DEVICES="${MACA_VISIBLE_DEVICES:-0}" \
+    "$BUILD/mem_class_bench" "$mode" | tee "$OUT/$mode.csv"
 done
 
 echo "[cycle-calibration] results under $OUT"

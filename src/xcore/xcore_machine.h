@@ -65,8 +65,11 @@ struct CycleTiming {
   uint64_t global_memory_latency = 390;
   /// Latency of scalar/uniform loads (LDU); estimated, not yet measured.
   uint64_t scalar_load_latency = 30;
-  /// Result latency of shared-memory loads (BSM); measured ~72 cycles.
-  uint64_t shared_memory_latency = 72;
+  /// Result latency of shared-memory loads (BSM). C500 inline-asm + cycle
+  /// trace: dependent lds_b32 chains issue every 4 cycles (BSM tokens median
+  /// 4); the old 72 was loop control + address math, which the model executes
+  /// separately.
+  uint64_t shared_memory_latency = 4;
   /// Extra cycles spent releasing a block-wide barrier; measured ~140 for one
   /// resident wave (~+4 per extra wave).
   uint64_t barrier_cycles = 140;
@@ -109,7 +112,7 @@ struct CycleTiming {
   uint64_t vector_simple_issue_cycles = 4;
   uint64_t scalar_memory_issue_cycles = 8;
   uint64_t vector_memory_issue_cycles = 8;
-  uint64_t shared_memory_issue_cycles = 28;
+  uint64_t shared_memory_issue_cycles = 4;
   uint64_t branch_issue_cycles = 4;
   uint64_t special_issue_cycles = 4;
   /// SFU / transcendental pipe (exp/log/sqrt/rcp/sin/cos and division).
