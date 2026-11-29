@@ -26,14 +26,28 @@
 
 ## 3. 工具链事实
 
-### 3.1 已安装 tracer 的采集限制
+### 3.1 已安装 tracer 的采集限制与根因（已解决）
 
 - `/opt/maca/bin/cycle-trace-ng` 版本 3.7.0（2026-04），驱动 3.8.23（2026-11）。
-- 在线采集（`dep_small` 等 kernel）默认只得到 wave/time token；显式
-  `--token-msk inst_type` / 全 token mask 时 raw DPG 仅 0–320 B，仍无指令 token。
-  `--only-sample` 的 raw 文件同样只有 wave/time。
-- 结论：**旧 3.7.0 tracer 与新驱动的 DPG 指令 token 采集路径不兼容**（采集侧），
-  不是解析器问题。
+- 直接在线采集只得到 wave/time token；raw DPG 仅 0–320 B，无指令 token。
+- **根因不是版本不兼容，而是子进程缺少驱动 cycle-trace 模式环境变量**。需要让
+  被 trace 的应用在以下环境中运行（可用 wrapper 注入）：
+
+  ```bash
+  export MACA_EXT_FORCE_COMP_PERF_ENABLE=1
+  export MACA_EXT_CYCLE_TRACE_MODE=1
+  export CYCLE_TRACE_MODE=1
+  exec ./your_kernel_app "$@"
+  ```
+
+  然后用 3.7.0 tracer 以该 wrapper 作为应用启动即可采到指令 token。已验证：
+  `dep_small`（128 blocks × 64 threads × 64 iters）得到 155 个事件，其中
+  MTE 68（= 64 次 FMKA + 4）、STE 23、Branch 11、Synchronization 10、S_NOP 6、
+  LDU 3、GVM Load/Store 各 1，以及 16 个 wave start/end。
+- 另一个必要条件是 **grid 必须足够大**（目标 AP 上确实有 wave；沿用
+  `grid > 104` 的经验规则）；单 block（grid=1）会被调度到不确定的 AP/PEU，
+  可能完全采不到。目标 PEU 默认 `--target-peu 0x1`（wave slot 0）。
+- 结论：**旧 3.7.0 tracer 在当前驱动上可用**；之前“版本不兼容”的判断是错的。
 
 ### 3.2 解析器能力已验证
 
@@ -62,6 +76,29 @@ Branch 384；LDU 168；S_NOP 24。说明 token 格式/解析器完整，缺的�
 - 构建需要 gerrit 子模块（`external/perfetto`、`external/perfetto-deps`，提供
   `metax/tcutl`、proto_api）；当前 checkout 的子模块为空。新 sampler 的采集路径
   是拿到自定义 kernel 指令级 trace 的关键（见第 6 节）。
+
+### 3.4 mcpti/profiler 的互补能力
+
+- `mcpti`/`profiler` 是 **PMU/activity profiler**，不是指令级 cycle trace。profiler
+  可以产出 Summary、CE Statistics、**ISU Statistics**（含 “ISU stall cycles
+  layout”）、Memory Statistics（VL1/L2C 命中率、DNOC 延迟直方图）、Workgroup
+  Memory 等指标（`/tmp/mcpti_research/metrics.txt`）。
+- profiler 通过 `profiler_server` + GUI/HTTP 客户端采集，依赖 pmu 事件配置
+  （`*.pcd`，加密）；在当前环境的测试运行出现 segfault / “list index out of
+  range”，尚不稳定。可用指标清单本身已确认（ISU stall/instruction 统计可作为
+  issue 模型的上层校验），但本轮未取得可用数值。
+- 结论：ISU 统计可作为 stall/issue 聚合校准的补充；指令级时序仍以 cycle-trace
+  为准。
+
+### 3.5 已实际采集到的 live 指令 trace
+
+- 用 3.1 的 wrapper 环境 + 3.7.0 tracer，`dep_small` 得到 155 事件的指令 trace
+  （见 3.1）；另一个多 block 测试（agent 的 live2）得到 **11,808 条指令事件**
+  （MTE 3,444；S_NOP 1,968；LDU/STE/Synchronization 各 1,476；GVM Load 984；
+  Branch/GVM Store 各 492）。
+- 注意：目标 `--target-peu` 选择 wave slot（默认 slot 0），trace 只含该 slot
+  可见的指令；多 wave/多 block 时 slot 会复用。做逐指令校准应使用足够大的 grid
+  保证目标 AP 有 wave，并用 `--kernel-probe 0` 编译应用以启用 PC/asm 映射。
 
 ## 4. 从 `C500.dat_dpc_0` 得到的 xcore 发射行为
 
@@ -110,18 +147,18 @@ trace 时长约 257k cycle。
    `clock64` 的 FMKA 8 / LDS 72 / GVM 390 仍是已验证数据。
 3. **Wave/PEU 拓扑**：8 waves/PEU、wave start ~56 cycle、4-cycle token 网格与
    occupancy 修正后的拓扑一致；wave dispatch/residency 仍可作为下一阶段。
-4. **采集路径**：旧 3.7.0 tracer 不能在新驱动上采指令 token；需要构建/获取与
-   3.8.23 匹配的新 `cycle-trace-sampler`（或等价的 tracer 包）。新仓库源码与
-   `dpg_config.json` 是正确起点。
+4. **采集路径**：3.7.0 tracer + 3.1 的 cycle-trace 环境变量即可采集；新
+   sampler/next_generation 用于 per-PC 映射/更完整的采样控制。采集工具与回归
+   见 `tools/cycle_calibration/run_cycle_trace.sh`。
 
 ## 6. 下一步（校准路线）
 
-1. 在 `/tmp` 副本中按 `cycle-trace` 的 `external/prebuild prefetch` + CMake 构建
-   `cycle-trace-sampler`/`cycle-trace`（gerrit 子模块 `perfetto`/`perfetto-deps`
-   提供 `tcutl`；不修改 `/data/cjxu` 原树）。
-2. 用新 sampler 对我们的微基准（dependent/independent/share/waves）采 raw DPG，
-   确认 inst_type/inst_pc token 出现；应用用 `--kernel-probe 0` 编译以启用
-   PC/asm 映射。
+1. 用 `tools/cycle_calibration/run_cycle_trace.sh`（3.7.0 tracer + 3.1 环境
+   wrapper）对微基准（dependent/independent/share/waves）采集 JSON trace；应用
+   用 `--kernel-probe 0` 编译以启用 PC/asm 映射。
+2. 如需更完整的采样/PC 映射，再按 `cycle-trace` 的 `external/prebuild prefetch` +
+   CMake 在 `/tmp` 副本中构建新 `cycle-trace-sampler`/`cycle-trace`（gerrit
+   子模块 `perfetto`/`perfetto-deps` 提供 `tcutl`；不修改 `/data/cjxu` 原树）。
 3. 逐指令校准：per-wave/per-class issue cadence（MTE/MMA/BSM/GVM/simple/scalar）、
    wave dispatch、barrier 行为；与 `clock64` 结果交叉验证。
 4. 在此之前，`docs/cycle-model.md` 的现有 clock64 参数保持不变；GCN 5 单元窗口

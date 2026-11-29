@@ -72,8 +72,11 @@ values from those CSVs.
 
 ## Trace note
 
-`cycle-trace-ng` instruction tokens could not be collected in this environment:
-the installed tracer is 3.7.0 (`/opt/maca-3.7.0`, Apr 2026) while the driver is
-3.8.23 / MACA 20261104. Wave tokens still arrive, but `--token-msk inst_type`
-produces zero instruction events. `clock64()` end-to-end timing is the
-calibration source until a matching tracer is available.
+The installed `cycle-trace-ng` 3.7.0 *can* capture instruction tokens on the
+3.8.23 driver once the traced application runs in cycle-trace mode
+(`MACA_EXT_FORCE_COMP_PERF_ENABLE=1`, `MACA_EXT_CYCLE_TRACE_MODE=1`,
+`CYCLE_TRACE_MODE=1`). `run_cycle_trace.sh` injects those through a wrapper.
+The application must launch enough blocks (>= 104) so the target AP has waves,
+and `--target-peu` selects the wave slot (default slot 0). See
+`docs/cycle-trace-investigation.md` for the evidence and the xcore issue
+behaviour (no same-cycle multi-unit co-issue; 4-cycle token width).
