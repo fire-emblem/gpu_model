@@ -45,6 +45,10 @@ mxcc -O2 -offload-arch=xcore1000 \
   -I"$ROOT/examples/common" -I"$CUDA_PATH/include" \
   -L"$MACA_PATH/lib" -lruntime_cu \
   "$HERE/trace_mem_driver.cu" -o "$BUILD/trace_mem_driver"
+mxcc -O2 -offload-arch=xcore1000 \
+  -I"$ROOT/examples/common" -I"$CUDA_PATH/include" \
+  -L"$MACA_PATH/lib" -lruntime_cu \
+  "$HERE/class_share_bench.cu" -o "$BUILD/class_share_bench"
 
 for mode in dep ind waves wavesreg share scalar mix alu lds bank gvm coalesce store barrier launch; do
   echo "[cycle-calibration] run $mode"
@@ -64,6 +68,13 @@ for mode in ldsmem gvmmem; do
   echo "[cycle-calibration] run memory-class $mode"
   MACA_VISIBLE_DEVICES="${MACA_VISIBLE_DEVICES:-0}" \
     "$BUILD/mem_class_bench" "$mode" | tee "$OUT/$mode.csv"
+done
+
+# Per-class wave sharing (1/2/3/4 waves per PEU).
+for mode in fma exp mma lds; do
+  echo "[cycle-calibration] run class-sharing $mode"
+  MACA_VISIBLE_DEVICES="${MACA_VISIBLE_DEVICES:-0}" \
+    "$BUILD/class_share_bench" "$mode" 32 | tee "$OUT/classshare_$mode.csv"
 done
 
 echo "[cycle-calibration] results under $OUT"

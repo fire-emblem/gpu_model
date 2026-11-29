@@ -114,6 +114,16 @@ tokens. C500 BSM tokens are 4 cycles apart for both the independent and the
 dependent chain; GVM Load tokens are 152/176 cycles apart. Use the wrapper
 and explicit token mask from `run_cycle_trace.sh`.
 
+## Class-sharing bench
+
+`class_share_bench.cu` launches 104 blocks with 256/512/768/1024 threads and
+records per-wave clock64 durations for fma, exp, f16 MMA and LDS (8 independent
+operators per iteration). Waves are placed round-robin over the 4 PEUs, so a
+512-thread block has 2 waves/PEU. C500 per-wave cost at 2 waves/PEU: fma 1.53x,
+exp 1.80x, f16 MMA 1.45-1.54x, LDS 1.47x. The model uses a +100% issue-cadence
+step for vector/SFU/MMA and +50% for memory on the second wave.
+Output: `results/<label>/classshare_{fma,exp,mma,lds}.csv`.
+
 ## Method and caveats
 
 - Every timed region is bracketed by `clock64()`. The read pair itself measures

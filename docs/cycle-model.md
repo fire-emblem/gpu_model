@@ -306,6 +306,7 @@ MACA 3.0.1465.20261104；mxcc 20261104；64-thread wave；104 blocks（每 AP �
 | 8 独立 FMKA/迭代 | **64 拍/8 条** | 直接驱动 `k_ind8` 实测 64.0 |
 | LDS/BSM 发射与依赖间隔 | **4 拍/条** | `mem_class_bench`；live trace BSM 中位 4（依赖自链同为 4）；profiler `INST_CYCLES_BSM=INSTS*4` |
 | GVM Load（104 block，热地址） | 独立 **152**、依赖 **176** 拍/load | `trace_mem_driver`；模型带宽项 158 拍/load 接近独立值；冷地址微基准仍 ~390 |
+| 2 waves/PEU 每 wave 开销 | fma 1.53x、exp 1.80x、f16 MMA 1.45–1.54x、LDS 1.47x | `class_share_bench`（block 256 vs 512，wave 0 vs wave 4） |
 
 关键修正：
 
@@ -336,7 +337,7 @@ vector_alu 上限（每类仍独立计数）。
 | GVM load/store 事务 + 聚合带宽 | `GlobalAccessModelSpec` | `gvmd`/`coalesce`/`store`、GVM 三个测试 | 对齐（单 block；满占用散列/分区残余） |
 | barrier 144 拍 + 4/wave | `barrier_cycles` | `barrier`、examples | 对齐 |
 | AP 并行（104 AP） | `ap_count` | `BlocksExecuteInParallelAcrossAps` | 对齐 |
-| PEU wave 共享（2/3 wave 慢化） | 按类 rank 惩罚（vector +100%/rank、memory +50%/rank；scalar 无） | `share`、`PeuSharingPenalizesMemoryNotScalar` | 近似（类间差异已对齐） |
+| PEU wave 共享（2/3 wave 慢化） | 按类 rank 惩罚（vector/sfu/mma +100%/rank、memory +50%/rank；scalar 无） | `share`、`class_share_bench`、`PeuSharingPenalizesMemoryNotScalar`、`SfuAndMmaWaveSharingPenalizesLaterWaves` | 近似（类间差异已对齐；4th wave 受 residency 影响） |
 | 每 PEU 发射预算 | 当前 `peu_issue_width=1`、block 4 | 4-wave/4-PEU 拓扑 + xcore trace | 与 xcore trace 一致（每 PEU 每 cycle 至多一条、无同 cycle 多单元共发）；GCN 5 单元窗口仅作对照 |
 | 占用率/拓扑（8 waves/PEU、32/AP、16 barriers） | occupancy 已修正；cycle 引擎未消费 | `OneWaveBlocksAreBarrierLimited` | occupancy 对齐；多 block 共驻留未建模 |
 | 指令类别来源 | operation/encoding 启发式 + LLVM sched 对照 | `llvm-metaxgpu-backend.md` | SFU/Trans 未单列（LLVM WriteTrans 无资源/延迟） |
@@ -370,8 +371,8 @@ WAR、统计）均已在第 7.3 节记录并附实测线索。
   仲裁 stall 为 `ISU_ARB_{WSM,VLS,DATA,VALU}`。模型类别与之一一对应
   （LDU→Scalar、TRANS→Sfu、MMA→Mma）；GCN 的 message/branch 对应
   MISC/branch。计数器没有“每窗口 5 条”的直接计数，5 单元窗口仍需 trace 判定。
-- 同 PEU 多 wave 共享：**仅向量与访存类**按 rank 加大 issue 间隔（vector +100%/rank，
-  memory +50%/rank）；scalar/branch/special 不受影响。
+- 同 PEU 多 wave 共享：**向量、SFU、MMA 与访存类**按 rank 加大 issue 间隔
+  （vector/sfu/mma +100%/rank，memory +50%/rank）；scalar/branch/special 不受影响。
 - 同 wave 内**不建模标量/向量重叠发射**：C500 k_mix 实测 ns1 68.75、ns8 124.75 拍/
   迭代（近似加法）；per-class 独立流会给出 ns8 ~64 拍，严重低估。
 - wave 驻留上限为可选项（默认 0=关闭）；`SetCycleWaveResidencyLimit` 可开启。
@@ -386,6 +387,7 @@ WAR、统计）均已在第 7.3 节记录并附实测线索。
 | 16-wave block，寄存器压力 1/8/32 累加器 | 低寄存器：4 waves/PEU 可同时启动；8 累加器：第 4 个 wave 等首波退出；32 累加器：启动序列随资源/运行显著变化 | 驻留上限**资源相关**，固定 3/PEU 不稳健 → 默认关闭 |
 | 同 wave 标量/向量混合（k_mix） | ns1 68.75、ns8 124.75 拍/迭代（近似加法） | 同 wave 内**不做 per-class 重叠**；单流模型给 ~96/~140（稀疏标量高估 ~40%，稠密混合 ~12%） |
 | 4 waves 落 4 PEU（block 256） | 每 wave 5904 拍（vector 64 iters），无慢化 | per-PEU 发射/放置拓扑合理 |
+| 每类 2 waves/PEU（block 512，wave 0 vs 4） | fma 1.53x、exp 1.80x、MMA 1.45–1.54x、LDS 1.47x | SFU/MMA 也共享 PEU 管道；模型给 +100% class cadence |
 
 ### 9.3 仍存近似与风险
 

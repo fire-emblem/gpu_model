@@ -4147,13 +4147,23 @@ MachineResult Machine::Run(std::span<const std::byte> text,
                 // ~2790 ticks); vector and memory classes do (LDS 14.3k ->
                 // 21.4k, FMKA 5.9k -> 9.8k).
                 uint32_t rank_step_percent = 0;
-                if (issue_timing.issue_class == IssueClass::VectorAlu) {
-                  rank_step_percent = timing.peu_vector_rank_step_percent;
-                } else if (issue_timing.issue_class ==
-                               IssueClass::VectorMemory ||
-                           issue_timing.issue_class ==
-                               IssueClass::SharedMemory) {
-                  rank_step_percent = timing.peu_memory_rank_step_percent;
+                switch (issue_timing.issue_class) {
+                  case IssueClass::VectorAlu:
+                    rank_step_percent = timing.peu_vector_rank_step_percent;
+                    break;
+                  case IssueClass::VectorMemory:
+                  case IssueClass::SharedMemory:
+                    rank_step_percent = timing.peu_memory_rank_step_percent;
+                    break;
+                  case IssueClass::Sfu:
+                    rank_step_percent = timing.peu_sfu_rank_step_percent;
+                    break;
+                  case IssueClass::Mma:
+                    rank_step_percent = timing.peu_mma_rank_step_percent;
+                    break;
+                  default:
+                    rank_step_percent = 0;
+                    break;
                 }
                 if (peu_count > 1 && rank_step_percent > 0) {
                   uint32_t rank = 0;

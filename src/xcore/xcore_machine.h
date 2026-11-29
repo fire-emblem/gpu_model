@@ -101,6 +101,11 @@ struct CycleTiming {
   /// not slow (both waves ~2790). 0 disables.
   uint32_t peu_vector_rank_step_percent = 100;
   uint32_t peu_memory_rank_step_percent = 50;
+  /// C500 class-sharing probe (class_share_bench, 2 waves/PEU): SFU and f16
+  /// MMA per-wave cost rises ~1.8x / ~1.5x, consistent with doubling their
+  /// issue cadence for the second wave.
+  uint32_t peu_sfu_rank_step_percent = 100;
+  uint32_t peu_mma_rank_step_percent = 100;
   /// Minimum gap between two issues by the same wave, by instruction class.
   /// C500 inline-asm + cycle-trace calibration (2026-11-29): every vector
   /// ALU body instruction (FMA/FMKA/FMAC/MUL/ADD/bitwise/integer) issues on a

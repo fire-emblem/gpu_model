@@ -308,6 +308,27 @@ TEST(CycleTimingTest, SfuAndMmaIssueCadenceMatchesC500) {
   EXPECT_LT(mma - valu, 2.5 * expected);
 }
 
+TEST(CycleTimingTest, SfuAndMmaWaveSharingPenalizesLaterWaves) {
+  // C500 class-sharing probe (tools/cycle_calibration/class_share_bench.cu):
+  // with two waves per PEU, exp per-wave time is ~1.80x and f16 MMA ~1.5x
+  // the one-wave case. The model applies a +100% class cadence step for the
+  // second wave, so 8 waves over 4 PEUs must be measurably slower than 4.
+  ExecEngine engine;
+  auto run = [&](const char *fixture, uint32_t block) {
+    return RunChainKernel(engine, fixture, block, 32, ExecutionMode::Cycle)
+        .cycles;
+  };
+  const uint64_t sfu_one = run("sfu_chain.device.elf", 256);
+  const uint64_t sfu_two = run("sfu_chain.device.elf", 512);
+  EXPECT_GT(sfu_two * 10, sfu_one * 12);
+  EXPECT_LT(sfu_two, sfu_one * 22 / 10);
+
+  const uint64_t mma_one = run("mma_chain.device.elf", 256);
+  const uint64_t mma_two = run("mma_chain.device.elf", 512);
+  EXPECT_GT(mma_two * 10, mma_one * 12);
+  EXPECT_LT(mma_two, mma_one * 22 / 10);
+}
+
 TEST(CycleTimingTest, GvmCoalescingScalesWithLines) {
   ExecEngine engine;
   const KernelRun coalesced = RunGvmKernel(engine, 1, ExecutionMode::Cycle);

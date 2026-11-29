@@ -183,3 +183,20 @@ LDS/GVM figures:
 Model mapping now: `shared_memory_latency=4`, `shared_memory_issue_cycles=4`
 (was 72/28). GVM keeps the coalescing/bandwidth issue model and the flat
 390-cycle result latency; L1/L2/DRAM separation remains the main GVM gap.
+
+## Per-class wave sharing (same day)
+
+`class_share_bench.cu` (block 256 = 1 wave/PEU, block 512 = 2 waves/PEU;
+per-wave clock64 duration, 32 iterations):
+
+| class | 1 wave/PEU | 2 waves/PEU (wave 4) | ratio |
+|---|---|---|---|
+| fma (8 chains) | 3124 | 4772–4776 | 1.53x |
+| exp (8 chains) | 6180 | 11152 | 1.80x |
+| f16 MMA (8 chains) | 6912 | 10664 | 1.45–1.54x |
+| LDS (8 broadcasts) | 4170 | 6136 | 1.47x |
+
+3 waves/PEU: fma ~2.19x, exp ~1.63x (starts after the first wave exits),
+MMA ~1.90x, LDS ~1.74x; the 4th wave starts when an earlier wave exits, so its
+duration depends on residency. Model: vector/SFU/MMA +100% issue cadence per
+older wave, memory +50%; scalar/branch/special unchanged.
