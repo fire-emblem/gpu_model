@@ -14,17 +14,9 @@ struct CycleTimingConfigOverrides {
   std::optional<uint64_t> l1_hit_latency;
   std::optional<uint32_t> shared_bank_count;
   std::optional<uint32_t> shared_bank_width_bytes;
-  std::optional<uint64_t> kernel_launch_gap_cycles;
-  std::optional<uint64_t> kernel_launch_cycles;
   std::optional<uint64_t> block_launch_cycles;
-  std::optional<uint64_t> wave_generation_cycles;
-  std::optional<uint64_t> wave_dispatch_cycles;
-  std::optional<uint64_t> wave_launch_cycles;
-  std::optional<uint64_t> warp_switch_cycles;
-  std::optional<uint64_t> arg_load_cycles;
   std::optional<IssueCycleClassOverridesSpec> issue_cycle_class_overrides;
   std::optional<IssueCycleLatencyOverridesSpec> issue_cycle_latency_overrides;
-  std::optional<IssueCycleOpOverridesSpec> issue_cycle_op_overrides;
   std::optional<ArchitecturalIssueLimits> issue_limits;
   std::optional<ArchitecturalIssuePolicy> issue_policy;
   std::optional<EligibleWaveSelectionPolicy> eligible_wave_selection_policy;

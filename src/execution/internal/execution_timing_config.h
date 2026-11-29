@@ -13,7 +13,6 @@ struct CycleTimingConfig {
   LaunchTimingSpec launch_timing;
   IssueCycleClassOverridesSpec issue_cycle_class_overrides;
   IssueCycleLatencyOverridesSpec issue_cycle_latency_overrides;
-  IssueCycleOpOverridesSpec issue_cycle_op_overrides;
   ArchitecturalIssueLimits issue_limits;
   std::optional<ArchitecturalIssuePolicy> issue_policy;
   EligibleWaveSelectionPolicy eligible_wave_selection_policy =

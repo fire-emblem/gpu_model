@@ -31,20 +31,11 @@ class ExecEngineImpl {
                                      uint64_t l2_hit_latency,
                                      uint64_t l1_hit_latency);
   void SetSharedBankConflictModel(uint32_t bank_count, uint32_t bank_width_bytes);
-  void SetLaunchTimingProfile(uint64_t kernel_launch_gap_cycles,
-                              uint64_t kernel_launch_cycles,
-                              uint64_t block_launch_cycles,
-                              uint64_t wave_generation_cycles,
-                              uint64_t wave_dispatch_cycles,
-                              uint64_t wave_launch_cycles,
-                              uint64_t warp_switch_cycles,
-                              uint64_t arg_load_cycles);
   void SetIssueCycleClassOverrides(const IssueCycleClassOverridesSpec& overrides);
   void SetIssueCycleLatencyOverrides(
       const IssueCycleLatencyOverridesSpec& overrides) {
     cycle_timing_overrides_.issue_cycle_latency_overrides = overrides;
   }
-  void SetIssueCycleOpOverrides(const IssueCycleOpOverridesSpec& overrides);
   void SetCycleIssueLimits(const ArchitecturalIssueLimits& limits) {
     cycle_timing_overrides_.issue_limits = limits;
   }
@@ -115,34 +106,12 @@ void ExecEngineImpl::SetSharedBankConflictModel(uint32_t bank_count, uint32_t ba
   cycle_timing_overrides_.shared_bank_width_bytes = bank_width_bytes;
 }
 
-void ExecEngineImpl::SetLaunchTimingProfile(uint64_t kernel_launch_gap_cycles,
-                                            uint64_t kernel_launch_cycles,
-                                            uint64_t block_launch_cycles,
-                                            uint64_t wave_generation_cycles,
-                                            uint64_t wave_dispatch_cycles,
-                                            uint64_t wave_launch_cycles,
-                                            uint64_t warp_switch_cycles,
-                                            uint64_t arg_load_cycles) {
-  cycle_timing_overrides_.kernel_launch_gap_cycles = kernel_launch_gap_cycles;
-  cycle_timing_overrides_.kernel_launch_cycles = kernel_launch_cycles;
-  cycle_timing_overrides_.block_launch_cycles = block_launch_cycles;
-  cycle_timing_overrides_.wave_generation_cycles = wave_generation_cycles;
-  cycle_timing_overrides_.wave_dispatch_cycles = wave_dispatch_cycles;
-  cycle_timing_overrides_.wave_launch_cycles = wave_launch_cycles;
-  cycle_timing_overrides_.warp_switch_cycles = warp_switch_cycles;
-  cycle_timing_overrides_.arg_load_cycles = arg_load_cycles;
-}
-
 void ExecEngineImpl::SetIssueCycleClassOverrides(const IssueCycleClassOverridesSpec& overrides) {
   cycle_timing_overrides_.issue_cycle_class_overrides = overrides;
 }
 
 void ExecEngineImpl::SetCycleIssueWidth(uint32_t issue_width) {
   cycle_timing_overrides_.issue_width = issue_width;
-}
-
-void ExecEngineImpl::SetIssueCycleOpOverrides(const IssueCycleOpOverridesSpec& overrides) {
-  cycle_timing_overrides_.issue_cycle_op_overrides = overrides;
 }
 
 void ExecEngine::SetCycleIssueLimits(const ArchitecturalIssueLimits& limits) {
@@ -346,40 +315,6 @@ void ExecEngine::SetSharedBankConflictModel(uint32_t bank_count, uint32_t bank_w
   impl_->SetSharedBankConflictModel(bank_count, bank_width_bytes);
 }
 
-void ExecEngine::SetLaunchTimingProfile(uint64_t kernel_launch_gap_cycles,
-                                        uint64_t kernel_launch_cycles,
-                                        uint64_t block_launch_cycles,
-                                        uint64_t wave_launch_cycles,
-                                        uint64_t warp_switch_cycles,
-                                        uint64_t arg_load_cycles) {
-  impl_->SetLaunchTimingProfile(kernel_launch_gap_cycles,
-                                kernel_launch_cycles,
-                                block_launch_cycles,
-                                /*wave_generation_cycles=*/0,
-                                /*wave_dispatch_cycles=*/0,
-                                wave_launch_cycles,
-                                warp_switch_cycles,
-                                arg_load_cycles);
-}
-
-void ExecEngine::SetLaunchTimingProfile(uint64_t kernel_launch_gap_cycles,
-                                        uint64_t kernel_launch_cycles,
-                                        uint64_t block_launch_cycles,
-                                        uint64_t wave_generation_cycles,
-                                        uint64_t wave_dispatch_cycles,
-                                        uint64_t wave_launch_cycles,
-                                        uint64_t warp_switch_cycles,
-                                        uint64_t arg_load_cycles) {
-  impl_->SetLaunchTimingProfile(kernel_launch_gap_cycles,
-                                kernel_launch_cycles,
-                                block_launch_cycles,
-                                wave_generation_cycles,
-                                wave_dispatch_cycles,
-                                wave_launch_cycles,
-                                warp_switch_cycles,
-                                arg_load_cycles);
-}
-
 void ExecEngine::SetIssueCycleClassOverrides(const IssueCycleClassOverridesSpec& overrides) {
   impl_->SetIssueCycleClassOverrides(overrides);
 }
@@ -387,10 +322,6 @@ void ExecEngine::SetIssueCycleClassOverrides(const IssueCycleClassOverridesSpec&
 void ExecEngine::SetIssueCycleLatencyOverrides(
     const IssueCycleLatencyOverridesSpec& overrides) {
   impl_->SetIssueCycleLatencyOverrides(overrides);
-}
-
-void ExecEngine::SetIssueCycleOpOverrides(const IssueCycleOpOverridesSpec& overrides) {
-  impl_->SetIssueCycleOpOverrides(overrides);
 }
 
 void ExecEngine::SetFunctionalExecutionConfig(FunctionalExecutionConfig config) {

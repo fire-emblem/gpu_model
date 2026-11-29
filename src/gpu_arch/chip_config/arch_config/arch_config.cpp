@@ -44,8 +44,6 @@ static ArchConfig ParseJson(const json& root) {
     const auto& w = root["wave_slots"];
     cfg.max_resident_waves_per_peu =
         ValueOr(w, "max_resident_waves_per_peu", uint32_t(0));
-    cfg.max_issuable_waves_per_peu =
-        ValueOr(w, "max_issuable_waves_per_peu", uint32_t(0));
   }
 
   if (root.contains("registers") && root["registers"].is_object()) {
@@ -120,22 +118,8 @@ static ArchConfig ParseJson(const json& root) {
 
   if (root.contains("launch_timing") && root["launch_timing"].is_object()) {
     const auto& lt = root["launch_timing"];
-    cfg.kernel_launch_gap_cycles =
-        ValueOr(lt, "kernel_launch_gap_cycles", uint64_t(8));
-    cfg.kernel_launch_cycles =
-        ValueOr(lt, "kernel_launch_cycles", uint64_t(0));
     cfg.block_launch_cycles =
         ValueOr(lt, "block_launch_cycles", uint64_t(0));
-    cfg.wave_generation_cycles =
-        ValueOr(lt, "wave_generation_cycles", uint64_t(0));
-    cfg.wave_dispatch_cycles =
-        ValueOr(lt, "wave_dispatch_cycles", uint64_t(0));
-    cfg.wave_launch_cycles =
-        ValueOr(lt, "wave_launch_cycles", uint64_t(0));
-    cfg.warp_switch_cycles =
-        ValueOr(lt, "warp_switch_cycles", uint64_t(1));
-    cfg.arg_load_cycles =
-        ValueOr(lt, "arg_load_cycles", uint64_t(4));
   }
 
   if (root.contains("issue") && root["issue"].is_object()) {
@@ -217,7 +201,6 @@ std::shared_ptr<const GpuArchSpec> BuildGpuArchSpec(const ArchConfig& cfg) {
   spec->ap_per_dpc = cfg.ap_per_dpc;
   spec->peu_per_ap = cfg.peu_per_ap;
   spec->max_resident_waves_per_peu = cfg.max_resident_waves_per_peu;
-  spec->max_issuable_waves_per_peu = cfg.max_issuable_waves_per_peu;
   spec->max_resident_blocks_per_ap = cfg.max_resident_blocks_per_ap;
   spec->mtreg_count_per_peu = cfg.mtreg_count_per_peu;
   spec->streg_count_per_peu = cfg.streg_count_per_peu;
@@ -265,14 +248,7 @@ std::shared_ptr<const GpuArchSpec> BuildGpuArchSpec(const ArchConfig& cfg) {
   spec->global_access_model.store_shared_bandwidth_bytes_per_cycle =
       cfg.global_store_shared_bandwidth_bytes_per_cycle;
 
-  spec->launch_timing.kernel_launch_gap_cycles = cfg.kernel_launch_gap_cycles;
-  spec->launch_timing.kernel_launch_cycles = cfg.kernel_launch_cycles;
   spec->launch_timing.block_launch_cycles = cfg.block_launch_cycles;
-  spec->launch_timing.wave_generation_cycles = cfg.wave_generation_cycles;
-  spec->launch_timing.wave_dispatch_cycles = cfg.wave_dispatch_cycles;
-  spec->launch_timing.wave_launch_cycles = cfg.wave_launch_cycles;
-  spec->launch_timing.warp_switch_cycles = cfg.warp_switch_cycles;
-  spec->launch_timing.arg_load_cycles = cfg.arg_load_cycles;
 
   spec->features.sync = cfg.feature_sync;
   spec->features.barrier = cfg.feature_barrier;

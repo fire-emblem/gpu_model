@@ -242,7 +242,6 @@ Only xcore1000 is listed; other generations are intentionally left blank.
 | scalar_allocation_granule | 16 | 16 | match |
 | vector_allocation_granule | 8 | 8 | match |
 | max_resident_blocks_per_ap | {'64': 32, '512': 4, '1024': 2} | 32 | depends on block size; config stores one fixed limit |
-| max_issuable_waves_per_peu | None | 4 | model-only scheduling parameter; no LLVM equivalent |
 
 ## 10. Instruction list
 

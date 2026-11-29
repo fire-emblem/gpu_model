@@ -7,8 +7,7 @@
     "peu_per_ap": 4
   },
   "wave_slots": {
-    "max_resident_waves_per_peu": 8,
-    "max_issuable_waves_per_peu": 4
+    "max_resident_waves_per_peu": 8
   },
   "registers": {
     "mtreg_count_per_peu": 512,
@@ -42,14 +41,7 @@
     "replay_cycles": 1
   },
   "launch_timing": {
-    "kernel_launch_gap_cycles": 8,
-    "kernel_launch_cycles": 0,
-    "block_launch_cycles": 0,
-    "wave_generation_cycles": 128,
-    "wave_dispatch_cycles": 256,
-    "wave_launch_cycles": 0,
-    "warp_switch_cycles": 1,
-    "arg_load_cycles": 4
+    "block_launch_cycles": 0
   },
   "issue": {
     "default_issue_cycles": 4,

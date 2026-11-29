@@ -758,12 +758,6 @@ def device_config_cross_check(repo_root: Path, microarchitecture: dict) -> list[
             config["memory"]["max_resident_blocks_per_ap"],
             "depends on block size; config stores one fixed limit",
         ),
-        (
-            "max_issuable_waves_per_peu",
-            None,
-            config["wave_slots"]["max_issuable_waves_per_peu"],
-            "model-only scheduling parameter; no LLVM equivalent",
-        ),
     ]
     return [
         {

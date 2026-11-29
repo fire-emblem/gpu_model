@@ -62,14 +62,7 @@ struct GlobalAccessModelSpec {
 };
 
 struct LaunchTimingSpec {
-  uint64_t kernel_launch_gap_cycles = 8;
-  uint64_t kernel_launch_cycles = 0;
   uint64_t block_launch_cycles = 0;
-  uint64_t wave_generation_cycles = 0;
-  uint64_t wave_dispatch_cycles = 0;
-  uint64_t wave_launch_cycles = 0;
-  uint64_t warp_switch_cycles = 1;
-  uint64_t arg_load_cycles = 4;
 };
 
 struct IssueCycleClassOverridesSpec {
@@ -94,17 +87,6 @@ struct IssueCycleLatencyOverridesSpec {
   std::optional<uint64_t> special;
 };
 
-struct IssueCycleOpOverridesSpec {
-  std::optional<uint64_t> s_waitcnt;
-  std::optional<uint64_t> s_buffer_load_dword;
-  std::optional<uint64_t> buffer_load_dword;
-  std::optional<uint64_t> buffer_store_dword;
-  std::optional<uint64_t> buffer_atomic_add_u32;
-  std::optional<uint64_t> ds_read_b32;
-  std::optional<uint64_t> ds_write_b32;
-  std::optional<uint64_t> ds_add_u32;
-};
-
 struct CycleResourceSpec {
   uint32_t resident_block_limit_per_ap = 2;
   uint32_t resident_wave_slots_per_peu = 0;
@@ -122,7 +104,6 @@ struct GpuArchSpec {
   uint32_t ap_per_dpc = 0;
   uint32_t peu_per_ap = 0;
   uint32_t max_resident_waves_per_peu = 0;
-  uint32_t max_issuable_waves_per_peu = 0;
   uint32_t mtreg_count_per_peu = 256;
   uint32_t streg_count_per_peu = 256;
   uint32_t mtreg_alloc_granule = 8;
@@ -154,7 +135,6 @@ struct GpuArchSpec {
   // CycleExecutionConfig struct to decouple arch spec from exec config.
   LaunchTimingSpec launch_timing;
   IssueCycleClassOverridesSpec issue_cycle_class_overrides;
-  IssueCycleOpOverridesSpec issue_cycle_op_overrides;
   CycleResourceSpec cycle_resources;
 
   [[nodiscard]] uint32_t total_ap_count() const { return dpc_count * ap_per_dpc; }

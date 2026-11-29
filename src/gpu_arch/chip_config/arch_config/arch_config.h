@@ -18,7 +18,6 @@ struct ArchConfig {
 
   // Wave slots
   uint32_t max_resident_waves_per_peu = 0;
-  uint32_t max_issuable_waves_per_peu = 0;
   uint32_t max_resident_blocks_per_ap = 2;
 
   // Register files
@@ -69,14 +68,7 @@ struct ArchConfig {
   uint64_t global_store_shared_bandwidth_bytes_per_cycle = 84;
 
   // Launch timing
-  uint64_t kernel_launch_gap_cycles = 8;
-  uint64_t kernel_launch_cycles = 0;
   uint64_t block_launch_cycles = 0;
-  uint64_t wave_generation_cycles = 0;
-  uint64_t wave_dispatch_cycles = 0;
-  uint64_t wave_launch_cycles = 0;
-  uint64_t warp_switch_cycles = 1;
-  uint64_t arg_load_cycles = 4;
 
   // Features
   bool feature_sync = false;

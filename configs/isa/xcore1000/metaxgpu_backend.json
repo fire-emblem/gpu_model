@@ -22067,12 +22067,6 @@
       },
       "model_config": 32,
       "status": "depends on block size; config stores one fixed limit"
-    },
-    {
-      "parameter": "max_issuable_waves_per_peu",
-      "llvm": null,
-      "model_config": 4,
-      "status": "model-only scheduling parameter; no LLVM equivalent"
     }
   ]
 }

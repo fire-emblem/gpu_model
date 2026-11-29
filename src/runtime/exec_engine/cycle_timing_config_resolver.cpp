@@ -12,7 +12,6 @@ CycleTimingConfig ResolveCycleTimingConfigWithOverrides(
   config.global_access_model = spec.global_access_model;
   config.launch_timing = spec.launch_timing;
   config.issue_cycle_class_overrides = spec.issue_cycle_class_overrides;
-  config.issue_cycle_op_overrides = spec.issue_cycle_op_overrides;
   const bool has_issue_policy_override = overrides.issue_policy.has_value();
 
   if (overrides.flat_global_latency.has_value()) {
@@ -41,38 +40,14 @@ CycleTimingConfig ResolveCycleTimingConfigWithOverrides(
     config.shared_bank_model.bank_width_bytes = *overrides.shared_bank_width_bytes;
   }
 
-  if (overrides.kernel_launch_gap_cycles.has_value()) {
-    config.launch_timing.kernel_launch_gap_cycles = *overrides.kernel_launch_gap_cycles;
-  }
-  if (overrides.kernel_launch_cycles.has_value()) {
-    config.launch_timing.kernel_launch_cycles = *overrides.kernel_launch_cycles;
-  }
   if (overrides.block_launch_cycles.has_value()) {
     config.launch_timing.block_launch_cycles = *overrides.block_launch_cycles;
-  }
-  if (overrides.wave_generation_cycles.has_value()) {
-    config.launch_timing.wave_generation_cycles = *overrides.wave_generation_cycles;
-  }
-  if (overrides.wave_dispatch_cycles.has_value()) {
-    config.launch_timing.wave_dispatch_cycles = *overrides.wave_dispatch_cycles;
-  }
-  if (overrides.wave_launch_cycles.has_value()) {
-    config.launch_timing.wave_launch_cycles = *overrides.wave_launch_cycles;
-  }
-  if (overrides.warp_switch_cycles.has_value()) {
-    config.launch_timing.warp_switch_cycles = *overrides.warp_switch_cycles;
-  }
-  if (overrides.arg_load_cycles.has_value()) {
-    config.launch_timing.arg_load_cycles = *overrides.arg_load_cycles;
   }
   if (overrides.issue_cycle_class_overrides.has_value()) {
     config.issue_cycle_class_overrides = *overrides.issue_cycle_class_overrides;
   }
   if (overrides.issue_cycle_latency_overrides.has_value()) {
     config.issue_cycle_latency_overrides = *overrides.issue_cycle_latency_overrides;
-  }
-  if (overrides.issue_cycle_op_overrides.has_value()) {
-    config.issue_cycle_op_overrides = *overrides.issue_cycle_op_overrides;
   }
   if (overrides.eligible_wave_selection_policy.has_value()) {
     config.eligible_wave_selection_policy = *overrides.eligible_wave_selection_policy;

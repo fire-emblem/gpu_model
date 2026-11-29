@@ -31,25 +31,10 @@ class ExecEngine {
                                      uint64_t l2_hit_latency,
                                      uint64_t l1_hit_latency);
   void SetSharedBankConflictModel(uint32_t bank_count, uint32_t bank_width_bytes);
-  void SetLaunchTimingProfile(uint64_t kernel_launch_gap_cycles,
-                              uint64_t kernel_launch_cycles,
-                              uint64_t block_launch_cycles,
-                              uint64_t wave_launch_cycles,
-                              uint64_t warp_switch_cycles,
-                              uint64_t arg_load_cycles);
-  void SetLaunchTimingProfile(uint64_t kernel_launch_gap_cycles,
-                              uint64_t kernel_launch_cycles,
-                              uint64_t block_launch_cycles,
-                              uint64_t wave_generation_cycles,
-                              uint64_t wave_dispatch_cycles,
-                              uint64_t wave_launch_cycles,
-                              uint64_t warp_switch_cycles,
-                              uint64_t arg_load_cycles);
   void SetIssueCycleClassOverrides(const IssueCycleClassOverridesSpec& overrides);
   /// Per-class result latencies (cycles from issue to operand-readable).
   void SetIssueCycleLatencyOverrides(
       const IssueCycleLatencyOverridesSpec& overrides);
-  void SetIssueCycleOpOverrides(const IssueCycleOpOverridesSpec& overrides);
   void SetCycleIssueLimits(const ArchitecturalIssueLimits& limits);
   void SetCycleIssuePolicy(const ArchitecturalIssuePolicy& policy);
   void SetCycleEligibleWaveSelectionPolicy(EligibleWaveSelectionPolicy policy);

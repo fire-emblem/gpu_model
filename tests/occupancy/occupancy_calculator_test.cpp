@@ -55,7 +55,6 @@ GpuArchSpec MakeTestWave32Spec() {
   spec.name = "synthetic_wave32";
   spec.wave_size = 32;
   spec.max_resident_waves_per_peu = 16;
-  spec.max_issuable_waves_per_peu = 8;
   // 8 blocks x 8 waves = 64 AP slots = 16 waves/PEU (full occupancy).
   spec.max_resident_blocks_per_ap = 8;
   spec.mtreg_count_per_peu = 1024;
@@ -74,7 +73,6 @@ GpuArchSpec MakeTestWave32CompactSpec() {
   spec.name = "synthetic_wave32_compact";
   spec.wave_size = 32;
   spec.max_resident_waves_per_peu = 8;
-  spec.max_issuable_waves_per_peu = 4;
   // 4 blocks x 8 waves = 32 AP slots = 8 waves/PEU (full occupancy).
   spec.max_resident_blocks_per_ap = 4;
   spec.mtreg_count_per_peu = 512;
@@ -93,7 +91,6 @@ GpuArchSpec MakeTestNarrowMtregSpec() {
   spec.name = "synthetic_narrow_mtreg";
   spec.ap_per_dpc = 14;
   spec.max_resident_waves_per_peu = 10;
-  spec.max_issuable_waves_per_peu = 5;
   spec.mtreg_count_per_peu = 64;
   spec.streg_count_per_peu = 512;
   spec.mtreg_alloc_granule = 4;
@@ -245,7 +242,7 @@ TEST(ArchConfigTest, LoadFromJsonString) {
     "name": "test_arch",
     "wave_size": 64,
     "topology": {"dpc_count": 4, "ap_per_dpc": 10, "peu_per_ap": 2},
-    "wave_slots": {"max_resident_waves_per_peu": 6, "max_issuable_waves_per_peu": 3},
+    "wave_slots": {"max_resident_waves_per_peu": 6},
     "registers": {"mtreg_count_per_peu": 512, "streg_count_per_peu": 256}
   })";
   auto spec = LoadArchConfigFromString(json_str);

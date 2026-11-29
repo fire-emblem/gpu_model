@@ -19,7 +19,6 @@ std::shared_ptr<const GpuArchSpec> MakeXcore1000Spec() {
   s.ap_per_dpc = 13;
   s.peu_per_ap = 4;
   s.max_resident_waves_per_peu = 8;
-  s.max_issuable_waves_per_peu = 4;
   s.max_resident_blocks_per_ap = 32;
   s.mtreg_count_per_peu = 512;
   s.streg_count_per_peu = 800;
@@ -60,11 +59,6 @@ std::shared_ptr<const GpuArchSpec> MakeXcore1000Spec() {
   s.global_access_model.store_base_issue_cycles = 20;
   s.global_access_model.store_per_line_milli_cycles = 1650;
   s.global_access_model.store_shared_bandwidth_bytes_per_cycle = 84;
-  s.launch_timing.kernel_launch_gap_cycles = 8;
-  s.launch_timing.wave_generation_cycles = 128;
-  s.launch_timing.wave_dispatch_cycles = 256;
-  s.launch_timing.warp_switch_cycles = 1;
-  s.launch_timing.arg_load_cycles = 4;
   s.cycle_resources.resident_wave_slots_per_peu = 8;
   s.cycle_resources.resident_block_limit_per_ap = 32;
   s.cycle_resources.barrier_slots_per_ap = 16;
