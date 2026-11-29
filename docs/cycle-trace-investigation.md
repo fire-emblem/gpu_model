@@ -107,8 +107,9 @@ Branch 384；LDU 168；S_NOP 24。说明 token 格式/解析器完整，缺的�
 
 ### 3.5 已实际采集到的 live 指令 trace
 
-- 用 3.1 的 wrapper 环境 + 3.7.0 tracer，`dep_small` 得到 155 事件的指令 trace
-  （见 3.1）；另一个多 block 测试（agent 的 live2）得到 **11,808 条指令事件**
+- 用 3.1 的 wrapper 环境 + 显式 token mask + 3.7.0 tracer，`dep_small` 得到
+  含指令 token 的 trace：单流 191 个 X 事件 / 68 条 MTE（见 3.1）；多 slot 采样
+  314 事件 / 2 条指令流。另一个多 block 测试得到 **11,808 条指令事件**
   （MTE 3,444；S_NOP 1,968；LDU/STE/Synchronization 各 1,476；GVM Load 984；
   Branch/GVM Store 各 492）。
 - 注意：目标 `--target-peu` 选择 wave slot（默认 slot 0），trace 只含该 slot
@@ -153,7 +154,15 @@ trace 时长约 257k cycle。
 - Wave start 间隔在 PEU 内约 **56–60 cycle**；首个指令事件在 wave start 后约
   400 cycle（prologue/setup）。
 - 这些间隔是“PEU 在有多 wave 驻留时的类服务节拍”，不是单 wave 的指令延迟；
-  类 token 不含 mnemonic/PC，无法区分 FMKA 与其他 MTE。
+  类 token 不含 mnemonic/PC，无法区分 FMKA 与其他 MTE。**注意**：对依赖链，
+  相邻同类事件的“中位数”会被簇/令牌间隙污染；应看同一 wave 内该类事件的
+  **span / mean interval**。
+- **live 依赖链验证（dep_small，64 次 FMKA 链）**：MTE n=68/流，span 2416–2956
+  cycles，mean interval **36.1–44.1 cycles**；同 wave 的 clock64 微基准为
+  **36 cycles/次依赖 FMKA**。两者一致，说明 trace 时间戳单位就是 core cycles，
+  `dur=4`/4-cycle 网格只是 issue-slot 标记，不是执行延迟；这同时验证了模型的
+  36-cycle FMKA 依赖延迟。wave 配对时长 3894–8442（含多 kernel/prologue），
+  不能直接当单次 loop 时长。
 
 ### 3.6 LLVM 后端补充事实（MetaXGPU，2026-11-29）
 
@@ -185,6 +194,18 @@ trace 时长约 257k cycle。
   或 `/tmp/perf-kit/`，version 20261112.1479），per-kernel 报告包含 instructions、
   total cycles、average wave life、ISU stall layout、指令类别计数（MTE/MMA/STE/
   GVM/BSM/LDU）、AP/DPC busy 等；没有逐指令/逐 wave 时间线。可作为聚合校验。
+- **mcruntime 直接计数器路径（补充，未在本环境验证）**：`mcProfilerConfigFile({fp})`
+  或设备初始化时的 `MACA_DBG_PROFILER_FILE=<cfg>` 在源码中可在每次 kernel 启动/
+  结束时快照 CE/RM/ISU/SL1/VLS/VL1/L2C/L2A/L2X block counter 并写入
+  `resultFile`；配置格式为 `blockType=ISU eventId=89,8,9,31,42` 等（无需
+  mcProfiler server）。我们用 `MACA_DBG_PROFILER_FILE` + dep_small 实测**没有生成
+  resultFile**（可能需特权/不同 runtime 构建或 C500 event-ID 校验），暂以
+  mcProfiler kit/mcpti Event API 为准。ISU ID 表当前
+  只核对过 C600（`cts/pv_test/c600/profiler_common/src/profiler_event_id.cpp`：
+  INSTS_VALU=8、INSTS_MMA=9、INSTS_SALU=10、INSTS_GVM=11、INSTS_BSM=15、
+  INSTS_LDU=16、AP_BUSY=89、ISU arb stall=79-82），C500 用法需先用
+  `mcptiEventGetIdFromName` 验证。`MACA_EXT_CYCLE_TRACE_MODE` 取值 0 off / 1 user
+  kernels / 2 whitelist / 3 DiDt / 4 builtin（`mcctrl/feature_deprecated.h`）。
 - **mcruntime**：`mcGetDeviceProperties` 的 `multiProcessorCount` 是 AP 数、
   `maxThreadsPerMultiProcessor = wave*32`；`clockRate` 是 **max engine clock（标称
   1600 MHz）**，实际 DPM 最高 1125 MHz、空闲 ~428 MHz，不能当作运行 cycle 频率；
@@ -192,8 +213,15 @@ trace 时长约 257k cycle。
   频率 1000 MHz（1 ns）。
 - **MC_API_Test**：有 mcpti Event/Metric、mctx tracer、mcProfiler JSON 的 Catch2
   用例（`catch2/mc/module/pti`、`catch2/mc/tracer`、`catch2/mc/profiling`）；
-  `cts/pv_test/c600/*` 是 C600 专用硬件计时探针；C500 可复用的主要是计数器/
-  device attribute 样例。
+  `cts/pv_test/c600/*` 是 C600 专用硬件计时探针（best_wave_launch 用 `RM busy /
+  dispatched waves` 期望 <=6 cycle/wave，alu_peak 用 ISU/AP_BUSY 算 PEU 利用率）；
+  C500 可复用的主要是计数器/device attribute 样例，且 C500 的 event ID 需现场验证。
+- **工具/驱动版本分裂风险**：仓库（Nov 2026 build 2192）比两个用户态安装都新；
+  cycle-trace-ng/xperf 只在旧 3.7.0 安装中，20261104 SDK 只带 mcTracer；mcTracer
+  3.7.0 可用、20261104 独立运行缺 `mctxTracerTeardown`；mcProfiler kit 需
+  `/tmp/perfkit`（或 /tmp/perf-kit）中的 20261112.1479 版本。`MACA_EXT_CYCLE_TRACE_MODE`
+  取值 0 off / 1 user kernels / 2 whitelist / 3 DiDt / 4 builtin；采集用户 kernel
+  用 1（wrapper 已设置）。
 - **mcruntime-test**：AMD ROCm 4.2 HIP 快照（simdPerCU/MaxWavesPerSimd），
   与 C500 无关，不作校准依据。
 
@@ -204,10 +232,11 @@ trace 时长约 257k cycle。
    注释），xcore trace 中同一 (tid,ts) 最多 1 条指令、4-cycle 窗口内 99% 以上只有
    1 条（109,800 指令样本无同 cycle 多单元共发）。模型继续保持每 wave 单条顺序流；
    是否再加“每 PEU 4-cycle 窗口”约束需要更多逐 slot trace 证据。
-2. **类节拍需要重新校准**：trace 给出的 MTE 4、MMA 16、BSM 16、GVM 32–48、STE 4
-   与当前模型的 FMA 8 / simple 3 / BSM 28 / GVM ~45 有差异；但 trace 是类级聚合，
-   必须用 **kernel-probe + PC/ISA 映射** 采到自定义 kernel 后再逐指令校准。当前
-   `clock64` 的 FMKA 8 / LDS 72 / GVM 390 仍是已验证数据。
+2. **类节拍需要重新校准**：trace 的类级聚合中位数（MTE 4、MMA 16、BSM 16、
+   GVM 32–48、STE 4）会被簇/间隙污染；对依赖链，live trace 的 MTE span/mean
+   已验证为 **36 cycles**，与 clock64 的 FMKA 依赖延迟一致。其余类（MMA/BSM/GVM/
+   simple/scalar）仍需 **kernel-probe + PC/ISA 映射** 采到自定义 kernel 后逐指令
+   校准；当前 `clock64` 的 FMKA 8 / LDS 72 / GVM 390 仍是已验证数据。
 3. **Wave/PEU 拓扑**：8 waves/PEU、wave start ~56 cycle、4-cycle token 网格与
    occupancy 修正后的拓扑一致；wave dispatch/residency 仍可作为下一阶段。
 4. **采集路径**：3.7.0 tracer + 3.1 的 cycle-trace 环境变量 + **显式 token mask**
@@ -252,9 +281,10 @@ python3 tools/cycle_calibration/analyze_trace.py \
 ## 8. 调研结论（一句话）
 
 MetaX cycle trace **现在可用**（3.7.0 tracer + 环境 wrapper + 显式 token mask），
-它给出 4-cycle 粒度的逐 wave/逐类指令事件；LLVM 后端与 trace 都没有支持 GCN 式
-5 单元窗口，xcore 的发射模型应按“每 wave 每周期一条、类内节拍 + 后续 PEU 级
-证据”继续校准；mcpti/mcProfiler 提供聚合计数器作为交叉校验，不提供逐指令
-时序。`docs/cycle-model.md` 的 5 单元窗口计划据此撤销。
+它给出 4-cycle 粒度的逐 wave/逐类指令事件，且时间戳单位与 clock64 的 core cycle
+一致（依赖 FMKA 链 span/mean 36 cycles 实测吻合）。LLVM 后端与 trace 都没有支持
+GCN 式 5 单元窗口，xcore 的发射模型应按“每 wave 每周期一条、类内节拍 + 后续
+PEU 级证据”继续校准；mcpti/mcProfiler 提供聚合计数器作为交叉校验，不提供逐
+指令时序。`docs/cycle-model.md` 的 5 单元窗口计划据此撤销。
 
 *最后更新: 2026-11-29*

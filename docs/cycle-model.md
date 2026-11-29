@@ -390,6 +390,11 @@ WAR、统计）均已在第 7.3 节记录并附实测线索。
   4 waves/PEU、50%）。JSON/fallback/单测同步。
 - 说明：cycle 引擎尚未消费多 block 驻留；指令级 trace 采集与 per-instruction
   校准见 [cycle-trace-investigation.md](./cycle-trace-investigation.md) 第 6 节。
+- **live trace 交叉验证（2026-11-29）**：3.7.0 tracer + 环境 wrapper + 显式
+  token mask 已能采到指令 token；`dep_small` 依赖 FMKA 链的 MTE 事件 span/
+  mean = 2416–2956 / 36.1–44.1 cycles，与 clock64 的 36-cycle 依赖延迟一致，
+  说明 trace `ts` 单位即 core cycles、`dur=4` 仅是 issue-slot 标记。其余类的
+  逐 opcode 校准待 `--kernel-probe 0`/PC 映射。
 
 ### 10.4 下一步（按优先级）
 

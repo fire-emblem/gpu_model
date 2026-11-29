@@ -74,13 +74,31 @@ def main(path):
             if len(stamps) < 4:
                 continue
             intervals = [stamps[i + 1] - stamps[i] for i in range(len(stamps) - 1)]
-            print(f"    {name:16s} n={len(stamps):5d} med={median_or_none(intervals)} "
+            span = stamps[-1] - stamps[0]
+            mean_interval = statistics.mean(intervals) if intervals else None
+            print(f"    {name:16s} n={len(stamps):5d} span={span:6d} "
+                  f"mean_interval={mean_interval if mean_interval is None else round(mean_interval, 1)} "
+                  f"med={median_or_none(intervals)} "
                   f"common={collections.Counter(intervals).most_common(4)}")
 
     starts = sorted((e for e in events if e.get("name") == "Wave start"),
                     key=lambda e: e["ts"])
     ends = [e for e in events if e.get("name") == "Wave end"]
     print(f"\nwaves: starts={len(starts)} ends={len(ends)}")
+    # Wave durations pair by (tid, uuid); useful to compare with clock64.
+    end_by_key = {}
+    for e in ends:
+        end_by_key.setdefault((e["tid"], e.get("args", {}).get("uuid")),
+                              []).append(e["ts"])
+    durations = []
+    for e in starts:
+        key = (e["tid"], e.get("args", {}).get("uuid"))
+        if end_by_key.get(key):
+            durations.append(end_by_key[key].pop(0) - e["ts"])
+    if durations:
+        durations.sort()
+        print(f"  wave durations (paired): n={len(durations)} "
+              f"min/med/max={durations[0]}/{median_or_none(durations)}/{durations[-1]}")
     if starts:
         by_tid = collections.defaultdict(list)
         for e in starts:
