@@ -102,7 +102,6 @@ result: {PASS|FAIL|UNKNOWN}
 num_peu_per_ap: {num_peu_per_ap}
 num_wave_slots_per_peu: {num_wave_slots_per_peu}
 max_issuable_waves: {max_issuable_waves}
-issue_quantum_cycles: {issue_quantum_cycles}
 wave_launch_cycles: {wave_launch_cycles}
 wave_dispatch_cycles: {wave_dispatch_cycles}
 
@@ -164,7 +163,6 @@ stall_dependency: {stall_dependency}
 stall_waitcnt: {stall_waitcnt}
 stall_barrier: {stall_barrier}
 stall_resource_busy: {stall_resource_busy}
-stall_warp_switch: {stall_warp_switch}
 
 [MEMORY_AND_RESOURCES]
 shared_loads: {shared_loads}
@@ -200,46 +198,8 @@ barrier_total: {barrier_total}
 waitcnt_total: {waitcnt_total}
 peu_utilization_pct: {peu_utilization_pct}
 wave_slot_utilization_pct: {wave_slot_utilization_pct}
-issue_selection_rounds: {issue_selection_rounds}
-issue_ready_selection_rounds: {issue_ready_selection_rounds}
-issue_selected_selection_rounds: {issue_selected_selection_rounds}
-issue_candidate_count: {issue_candidate_count}
-issue_ready_candidate_count: {issue_ready_candidate_count}
-issue_selected_candidate_count: {issue_selected_candidate_count}
-max_issue_candidates_per_selection_round: {max_issue_candidates_per_selection_round}
-max_ready_candidates_per_selection_round: {max_ready_candidates_per_selection_round}
-max_selected_candidates_per_selection_round: {max_selected_candidates_per_selection_round}
-issue_not_ready_candidate_count: {issue_not_ready_candidate_count}
-issue_ready_not_selected_count: {issue_ready_not_selected_count}
-issue_blocked_not_yet_eligible: {issue_blocked_not_yet_eligible}
-issue_blocked_wave_waiting: {issue_blocked_wave_waiting}
-issue_blocked_no_valid_instruction: {issue_blocked_no_valid_instruction}
-issue_blocked_bundle_conflict: {issue_blocked_bundle_conflict}
-issue_blocked_switch_penalty: {issue_blocked_switch_penalty}
-issue_ready_not_selected_same_wave: {issue_ready_not_selected_same_wave}
-issue_ready_not_selected_type_limit: {issue_ready_not_selected_type_limit}
-issue_ready_not_selected_group_limit: {issue_ready_not_selected_group_limit}
-average_issue_candidates_per_selection_round: {average_issue_candidates_per_selection_round}
-average_ready_candidates_per_selection_round: {average_ready_candidates_per_selection_round}
-issue_round_ready_rate_pct: {issue_round_ready_rate_pct}
-issue_round_selected_rate_pct: {issue_round_selected_rate_pct}
-issue_ready_rate_pct: {issue_ready_rate_pct}
-issue_selection_rate_pct: {issue_selection_rate_pct}
-issue_slot_theoretical_width: {issue_slot_theoretical_width}
-issue_policy_active_groups: {issue_policy_active_groups}
-issue_policy_max_group_width: {issue_policy_max_group_width}
-eligible_wave_selection_policy: {eligible_wave_selection_policy}
-issue_slot_capacity: {issue_slot_capacity}
-issue_slot_utilization_pct: {issue_slot_utilization_pct}
 global_issue_slot_capacity: {global_issue_slot_capacity}
 global_issue_slot_utilization_pct: {global_issue_slot_utilization_pct}
-selected_not_issued: {selected_not_issued}
-issued_not_executed: {issued_not_executed}
-memory_pipeline_utilization_pct: {memory_pipeline_utilization_pct}
-issue_eligible_cycles: {issue_eligible_cycles}
-issue_selected_cycles: {issue_selected_cycles}
-issue_conflict_cycles: {issue_conflict_cycles}
-issue_backpressure_cycles: {issue_backpressure_cycles}
 
 [WARNINGS]
 # Only emit lines when threshold is crossed or an anomaly is detected.
@@ -318,7 +278,6 @@ result: PASS
 num_peu_per_ap: 4
 num_wave_slots_per_peu: 8
 max_issuable_waves: 4
-issue_quantum_cycles: 4
 wave_launch_cycles: 1
 wave_dispatch_cycles: 1
 
@@ -404,7 +363,6 @@ stall_dependency: 0
 stall_waitcnt: 64
 stall_barrier: 0
 stall_resource_busy: 3
-stall_warp_switch: 12
 
 [MEMORY_AND_RESOURCES]
 shared_loads: 320
@@ -440,46 +398,8 @@ barrier_total: 16
 waitcnt_total: 80
 peu_utilization_pct: 63.7
 wave_slot_utilization_pct: 59.1
-issue_selection_rounds: 128
-issue_ready_selection_rounds: 112
-issue_selected_selection_rounds: 96
-issue_candidate_count: 384
-issue_ready_candidate_count: 160
-issue_selected_candidate_count: 96
-max_issue_candidates_per_selection_round: 4
-max_ready_candidates_per_selection_round: 2
-max_selected_candidates_per_selection_round: 2
-issue_not_ready_candidate_count: 224
-issue_ready_not_selected_count: 64
-issue_blocked_not_yet_eligible: 96
-issue_blocked_wave_waiting: 128
-issue_blocked_no_valid_instruction: 0
-issue_blocked_bundle_conflict: 0
-issue_blocked_switch_penalty: 0
-issue_ready_not_selected_same_wave: 0
-issue_ready_not_selected_type_limit: 16
-issue_ready_not_selected_group_limit: 48
-average_issue_candidates_per_selection_round: 3.00
-average_ready_candidates_per_selection_round: 1.25
-issue_round_ready_rate_pct: 87.5
-issue_round_selected_rate_pct: 75.0
-issue_ready_rate_pct: 41.7
-issue_selection_rate_pct: 60.0
-issue_slot_theoretical_width: 4
-issue_policy_active_groups: 3
-issue_policy_max_group_width: 2
-eligible_wave_selection_policy: round_robin
-issue_slot_capacity: 384
-issue_slot_utilization_pct: 52.8
 global_issue_slot_capacity: 65536
 global_issue_slot_utilization_pct: 0.31
-selected_not_issued: 0
-issued_not_executed: 0
-memory_pipeline_utilization_pct: 47.5
-issue_eligible_cycles: 104
-issue_selected_cycles: 96
-issue_conflict_cycles: 11
-issue_backpressure_cycles: 7
 
 [WARNINGS]
 WARNING private_mem_bytes value=512 threshold=0 detail="private memory traffic detected; check for spills or unintended private accesses"

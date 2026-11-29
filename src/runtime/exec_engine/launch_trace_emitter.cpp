@@ -143,7 +143,7 @@ void EmitLaunchTraceSummary(TraceSink& trace,
                             IssuePolicySummary issue_policy_summary,
                             const std::optional<OccupancyResult>& occupancy) {
   const auto& pcs = result.program_cycle_stats;
-  const uint64_t theoretical_issue_width = issue_policy_summary.theoretical_width;
+  (void)issue_policy_summary;
   const LaunchShapeSummary launch_shape = SummarizeLaunchShape(result.placement);
   const WaveAccountingSummary wave_accounting =
       SummarizeWaveAccounting(launch_shape, pcs);
@@ -161,96 +161,11 @@ void EmitLaunchTraceSummary(TraceSink& trace,
                          : 0.0,
       .gpu_tot_wave_exits = pcs.has_value() ? pcs->waves_completed : 0,
       .program_cycle_stats_available = pcs.has_value(),
-      .selected_instructions = pcs.has_value() ? pcs->selected_instructions : 0,
       .issued_instructions = pcs.has_value() ? pcs->issued_instructions : 0,
       .executed_instructions = pcs.has_value() ? pcs->executed_instructions : 0,
-      .issue_bundle_count = pcs.has_value() ? pcs->issue_bundle_count : 0,
-      .issue_cycles = pcs.has_value() ? pcs->issue_cycles : 0,
-      .sum_bundle_width = pcs.has_value() ? pcs->sum_bundle_width : 0,
-      .max_bundle_width = pcs.has_value() ? pcs->max_bundle_width : 0,
-      .average_bundle_width = pcs.has_value() ? pcs->AverageBundleWidth() : 0.0,
-      .issued_per_issue_cycle = pcs.has_value() ? pcs->IssuedPerIssueCycle() : 0.0,
-      .issue_selection_rounds = pcs.has_value() ? pcs->issue_selection_rounds : 0,
-      .issue_ready_selection_rounds =
-          pcs.has_value() ? pcs->issue_ready_selection_rounds : 0,
-      .issue_selected_selection_rounds =
-          pcs.has_value() ? pcs->issue_selected_selection_rounds : 0,
-      .issue_candidate_count = pcs.has_value() ? pcs->issue_candidate_count : 0,
-      .issue_ready_candidate_count =
-          pcs.has_value() ? pcs->issue_ready_candidate_count : 0,
-      .issue_selected_candidate_count =
-          pcs.has_value() ? pcs->issue_selected_candidate_count : 0,
-      .max_issue_candidates_per_selection_round =
-          pcs.has_value() ? pcs->max_issue_candidates_per_selection_round : 0,
-      .max_ready_candidates_per_selection_round =
-          pcs.has_value() ? pcs->max_ready_candidates_per_selection_round : 0,
-      .max_selected_candidates_per_selection_round =
-          pcs.has_value() ? pcs->max_selected_candidates_per_selection_round : 0,
-      .issue_not_ready_candidate_count =
-          pcs.has_value() ? pcs->IssueNotReadyCandidateCount() : 0,
-      .issue_ready_not_selected_count =
-          pcs.has_value() ? pcs->IssueReadyNotSelectedCount() : 0,
-      .issue_blocked_not_yet_eligible =
-          pcs.has_value() ? pcs->issue_blocked_not_yet_eligible : 0,
-      .issue_blocked_wave_waiting =
-          pcs.has_value() ? pcs->issue_blocked_wave_waiting : 0,
-      .issue_blocked_no_valid_instruction =
-          pcs.has_value() ? pcs->issue_blocked_no_valid_instruction : 0,
-      .issue_blocked_bundle_conflict =
-          pcs.has_value() ? pcs->issue_blocked_bundle_conflict : 0,
-      .issue_blocked_switch_penalty =
-          pcs.has_value() ? pcs->issue_blocked_switch_penalty : 0,
-      .issue_ready_not_selected_same_wave =
-          pcs.has_value() ? pcs->issue_ready_not_selected_same_wave : 0,
-      .issue_ready_not_selected_type_limit =
-          pcs.has_value() ? pcs->issue_ready_not_selected_type_limit : 0,
-      .issue_ready_not_selected_group_limit =
-          pcs.has_value() ? pcs->issue_ready_not_selected_group_limit : 0,
-      .average_issue_candidates_per_selection_round =
-          pcs.has_value() ? pcs->AverageIssueCandidatesPerSelectionRound() : 0.0,
-      .average_ready_candidates_per_selection_round =
-          pcs.has_value() ? pcs->AverageReadyCandidatesPerSelectionRound() : 0.0,
-      .issue_round_ready_rate_pct =
-          pcs.has_value() ? pcs->IssueRoundReadyRate() * 100.0 : 0.0,
-      .issue_round_selected_rate_pct =
-          pcs.has_value() ? pcs->IssueRoundSelectedRate() * 100.0 : 0.0,
-      .issue_ready_rate_pct = pcs.has_value() ? pcs->IssueReadyRate() * 100.0 : 0.0,
-      .issue_selection_rate_pct =
-          pcs.has_value() ? pcs->IssueSelectionRate() * 100.0 : 0.0,
-      .issue_slot_theoretical_width = theoretical_issue_width,
-      .issue_policy_active_groups = issue_policy_summary.active_groups,
-      .issue_policy_max_group_width = issue_policy_summary.max_group_width,
-      .eligible_wave_selection_policy =
-          issue_policy_summary.eligible_wave_selection_policy,
-      .issue_slot_capacity =
-          pcs.has_value() ? pcs->IssueSlotCapacity(theoretical_issue_width) : 0,
-      .issue_slot_utilization_pct =
-          pcs.has_value() && theoretical_issue_width > 0
-              ? pcs->IssueSlotUtilization(theoretical_issue_width) * 100.0
-              : 0.0,
-      .global_issue_slot_capacity =
-          pcs.has_value() ? pcs->GlobalIssueSlotCapacity(theoretical_issue_width) : 0,
-      .global_issue_slot_utilization_pct =
-          pcs.has_value() && theoretical_issue_width > 0
-              ? pcs->GlobalIssueSlotUtilization(theoretical_issue_width) * 100.0
-              : 0.0,
-      .issued_type_total = pcs.has_value() ? pcs->IssuedTypeTotal() : 0,
-      .issue_stats_self_consistent =
-          pcs.has_value() ? pcs->IssueStatsSelfConsistent() : true,
-      .selected_not_issued = pcs.has_value() ? pcs->SelectedNotIssued() : 0,
-      .issued_not_executed = pcs.has_value() ? pcs->IssuedNotExecuted() : 0,
-      .issued_branch = pcs.has_value() ? pcs->issued_branch : 0,
-      .issued_scalar_alu_or_memory = pcs.has_value() ? pcs->issued_scalar_alu_or_memory : 0,
-      .issued_vector_alu = pcs.has_value() ? pcs->issued_vector_alu : 0,
-      .issued_vector_memory = pcs.has_value() ? pcs->issued_vector_memory : 0,
-      .issued_local_data_share = pcs.has_value() ? pcs->issued_local_data_share : 0,
-      .issued_global_data_share_or_export =
-          pcs.has_value() ? pcs->issued_global_data_share_or_export : 0,
-      .issued_special = pcs.has_value() ? pcs->issued_special : 0,
       .stall_waitcnt_global = pcs.has_value() ? pcs->stall_waitcnt : 0,
       .stall_waitcnt_shared = 0,
       .stall_waitcnt_private = 0,
-      .stall_warp_switch = pcs.has_value() ? pcs->stall_switch_away : 0,
       .stall_barrier_slot = pcs.has_value() ? pcs->stall_barrier : 0,
       .stall_other = pcs.has_value() ? pcs->stall_resource + pcs->stall_dependency : 0,
       .scalar_alu_insts = pcs.has_value() ? pcs->scalar_alu_insts : 0,
