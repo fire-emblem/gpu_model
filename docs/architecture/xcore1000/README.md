@@ -168,7 +168,15 @@ ISA 交叉核对结论：
 
 - 一致：warp size、shared memory、resident waves/PEU、barrier slots、STReg/MTReg 物理总数
 - 需核对：模型配置的 VGPR/SGPR 分配粒度（16/8）与 LLVM MTReg/STReg 粒度（8/16）相反，疑似命名映射互换
-- `max_resident_blocks_per_ap=2` 是固定值；LLVM 公式随 block size 变化（64/512/1024 threads → 32/4/2）
+- `max_resident_blocks_per_ap=32` 是 AP 的硬件 block 槽上限；LLVM 公式随 block size
+  变化（64/512/1024 threads → 32/4/2）。occupancy 计算再用每 AP 的 16 个 barrier
+  buffer 封顶 block 数，并用 `max_waves_per_peu*peu_per_ap` 作为 AP 的 32 个 wave 槽：
+  64-thread 单 wave block → 16 blocks / 16 waves（4 waves/PEU，50%）。
+- 硬件发射窗口（用户提供，2026-11-29）：4 PEU 轮询，每 PEU 每 4 cycle 获得一个
+  issue 窗口；窗口内可从最多 8 个驻留 wave 中选最多 5 个就绪 wave，向 5 个不同
+  功能单元各发一条。MTE/VALU 每 PEU 独占；scalar/memory/branch 单元 AP 共享。
+  LLVM `IssueWidth=1` 是编译器 cost model，不是该窗口时序；当前 cycle 引擎用
+  per-PEU 1 条/cycle + per-class 上限近似，5 单元窗口/AP 共享尚未建模。
 - `max_issuable_waves_per_peu=4` 是模型调度参数，LLVM 无对应字段
 
 ## 7. 相关分析

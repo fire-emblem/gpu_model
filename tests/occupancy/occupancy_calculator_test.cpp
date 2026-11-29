@@ -59,7 +59,8 @@ GpuArchSpec MakeTestWave32Spec() {
   spec.wave_size = 32;
   spec.max_resident_waves_per_peu = 16;
   spec.max_issuable_waves_per_peu = 8;
-  spec.max_resident_blocks_per_ap = 4;
+  // 8 blocks x 8 waves = 64 AP slots = 16 waves/PEU (full occupancy).
+  spec.max_resident_blocks_per_ap = 8;
   spec.vgpr_count_per_peu = 1024;
   spec.agpr_count_per_peu = 0;
   spec.vgpr_alloc_granule = 8;
@@ -78,7 +79,8 @@ GpuArchSpec MakeTestWave32CompactSpec() {
   spec.wave_size = 32;
   spec.max_resident_waves_per_peu = 8;
   spec.max_issuable_waves_per_peu = 4;
-  spec.max_resident_blocks_per_ap = 2;
+  // 4 blocks x 8 waves = 32 AP slots = 8 waves/PEU (full occupancy).
+  spec.max_resident_blocks_per_ap = 4;
   spec.vgpr_count_per_peu = 512;
   spec.agpr_count_per_peu = 0;
   spec.vgpr_alloc_granule = 16;
@@ -116,8 +118,8 @@ TEST_F(OccupancyCalculatorTest, LightKernelFullOccupancy) {
   EXPECT_EQ(result.max_waves_per_peu, 8);
   EXPECT_FLOAT_EQ(result.occupancy_ratio, 1.0f);
   EXPECT_EQ(result.wave_limiting_factor, "hardware");
-  // 8 waves / 4 waves_per_block = 2 blocks
-  EXPECT_EQ(result.max_blocks_per_ap, 2);
+  // 32 AP wave slots / 4 waves_per_block = 8 blocks (barrier 16, hw 32)
+  EXPECT_EQ(result.max_blocks_per_ap, 8);
 }
 
 TEST_F(OccupancyCalculatorTest, HeavyVgprReducesOccupancy) {
@@ -125,19 +127,33 @@ TEST_F(OccupancyCalculatorTest, HeavyVgprReducesOccupancy) {
   // 512 VGPR / 128 = 4 waves
   EXPECT_EQ(result.max_waves_per_peu, 4);
   EXPECT_EQ(result.wave_limiting_factor, "vgpr");
-  // 4 waves / 4 waves_per_block = 1 block
-  EXPECT_EQ(result.max_blocks_per_ap, 1);
+  // Resource limit = 4 waves/PEU -> 16 AP slots / 4 waves = 4 blocks
+  EXPECT_EQ(result.max_blocks_per_ap, 4);
 }
 
 TEST_F(OccupancyCalculatorTest, BarrierKernelLimits) {
   auto result = calc_.Calculate(MakeBarrierKernel());
   EXPECT_EQ(result.max_waves_per_peu, 8);
   // Shared mem: 65536 / 16384 = 4 blocks
-  // Barrier: 16 slots / 4 waves_per_block = 4 blocks
-  // Wave: 8 waves / 4 = 2 blocks
-  // HW: 2 blocks
-  // Min = 2
-  EXPECT_EQ(result.max_blocks_per_ap, 2);
+  // Barrier: 16 buffers = 16 blocks
+  // Wave: 32 AP slots / 4 waves = 8 blocks
+  // HW: 32 blocks
+  // Min = 4 (shared memory)
+  EXPECT_EQ(result.max_blocks_per_ap, 4);
+}
+
+TEST_F(OccupancyCalculatorTest, OneWaveBlocksAreBarrierLimited) {
+  KernelResourceUsage k = MakeLightKernel();
+  k.block_size = 64;
+  auto result = calc_.Calculate(k);
+  // 32 AP wave slots would allow 32 one-wave blocks, but the 16 AP barrier
+  // buffers cap the block count: 16 blocks x 1 wave = 16 waves = 4 per PEU,
+  // i.e. 50% of the 8 wave slots.
+  EXPECT_EQ(result.waves_per_block, 1);
+  EXPECT_EQ(result.max_blocks_per_ap, 16);
+  EXPECT_EQ(result.active_waves_per_peu, 4);
+  EXPECT_FLOAT_EQ(result.occupancy_ratio, 0.5f);
+  EXPECT_EQ(result.block_limiting_factor, "barrier_slots");
 }
 
 TEST_F(OccupancyCalculatorTest, SgprLimiting) {
@@ -185,7 +201,7 @@ TEST_F(OccupancyCalculatorTest, DeviceOccupancy) {
   EXPECT_EQ(dev.total_ap, 8 * 13);   // 104
   EXPECT_EQ(dev.total_peu, 104 * 4);  // 416
   EXPECT_EQ(dev.total_active_waves, 8 * 416);
-  EXPECT_EQ(dev.total_active_blocks, 2 * 104);
+  EXPECT_EQ(dev.total_active_blocks, 8 * 104);
 }
 
 TEST_F(OccupancyCalculatorTest, SweepVgprCount) {
@@ -206,8 +222,8 @@ TEST_F(OccupancyCalculatorTest, SweepBlockSize) {
 TEST_F(OccupancyCalculatorTest, SweepSharedMemory) {
   auto results = calc_.SweepSharedMemory(MakeBarrierKernel(), 0, 65536, 8192);
   EXPECT_FALSE(results.empty());
-  // At 0 shared memory, blocks limited by waves/hw
-  EXPECT_EQ(results[0].second.max_blocks_per_ap, 2);
+  // At 0 shared memory, blocks limited by 32 AP wave slots / 4 waves = 8
+  EXPECT_EQ(results[0].second.max_blocks_per_ap, 8);
 }
 
 TEST_F(OccupancyCalculatorTest, ReportOutput) {
@@ -373,7 +389,7 @@ TEST(ArchConfigTest, SyntheticWave32CompactConfig) {
   EXPECT_EQ(spec.total_ap_count(), 104u);
   EXPECT_EQ(spec.total_peu_count(), 416u);
   EXPECT_EQ(spec.max_resident_waves_per_peu, 8u);
-  EXPECT_EQ(spec.max_resident_blocks_per_ap, 2u);
+  EXPECT_EQ(spec.max_resident_blocks_per_ap, 4u);
   EXPECT_EQ(spec.vgpr_count_per_peu, 512u);
   EXPECT_EQ(spec.shared_memory_per_ap_bytes, 65536u);
 }
@@ -383,7 +399,8 @@ TEST(ArchConfigTest, SyntheticWave32CompactOccupancy) {
   EXPECT_EQ(spec.wave_size, 32u);
   OccupancyCalculator calc(spec);
   // wave32: 8 waves/block; 512 VGPR/PEU, 16 VGPR→16 aligned, 512/16=32,
-  // capped at hw max=8. 8/8=1 block. 1*8=8 active. occupancy=8/8=1.0
+  // capped at hw max=8. 32 AP slots / 8 waves = 4 blocks; 4*8 = 32 AP waves
+  // = 8 per PEU. occupancy=8/8=1.0.
   auto result = calc.Calculate(MakeLightKernel());
   EXPECT_EQ(result.waves_per_block, 8u);
   EXPECT_EQ(result.max_waves_per_peu, 8u);

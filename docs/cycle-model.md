@@ -35,8 +35,8 @@
 `src/xcore/xcore_machine.cpp` 的 cycle 分支当前模型：
 
 - **AP 并行**：block 按 `block_id % ap_count` 分配到 AP（与 `Mapper::Place` 一致），
-  每个 AP 串行执行其块，总 cycle 取最慢 AP；同一 AP 上 2 个 resident block 的并发
-  尚未建模。块内 wave 仍 round-robin。`ap_count` 由 `GpuArchSpec::total_ap_count()`
+  每个 AP 串行执行其块，总 cycle 取最慢 AP；同一 AP 上多个 resident block 的并发
+  （硬件 16 barrier buffers、32 wave slots）尚未建模。块内 wave 仍 round-robin。`ap_count` 由 `GpuArchSpec::total_ap_count()`
   （xcore1000 = 104）经 `ExecEngine` 注入，直接调用 `xcore::Machine` 时默认为 1。
 - **PEU wave 共享**：wave 按 `wave_id % peu_per_ap` 归属 PEU；同一 PEU 上每多一个
   更老的活跃 wave，该 wave 的 issue 间隔乘以 `100% + rank*60%`（最老 wave 保持
@@ -78,7 +78,7 @@
 - **功能等价**：functional 与 cycle 走同一 `ExecuteInstruction`，结果逐位一致
   （`CycleTimingTest.FunctionalAndCycleResultsMatch`）。
 
-尚未建模：同一 AP 上 2 个 resident block 的并发、wave dispatch 延迟（实测分组
+尚未建模：同一 AP 上多个 resident block 的并发、wave dispatch 延迟（实测分组
 ~0.4-0.8k，run-to-run 噪声大）、L1/L2/DRAM 延迟分层（实测 flat）、warp switch、
 issue bundle 策略、多 kernel/stream 并发。
 
@@ -97,7 +97,7 @@ W7 删除的 GCN 模型包含完整调度器（`cycle_exec_engine`、resident sl
 | `warp_switch_cycles = 1` | GCN scheduler 切换代价 | xcore 调度器行为未知 | 实测后启用 |
 | `issue_limits`/`group_limits`/`type_to_group`（7 类，limit=1） | GCN 调度端口/组仲裁 | xcore 的 PEU issue port/吞吐需重新映射 | 保留抽象；按 xcore PEU 能力校准（当前默认 1/类/拍） |
 | `max_resident_waves_per_peu=8`、`max_issuable_waves_per_peu=4` | GCN CU/SIMD 资源 | C500 实测：前 4 wave 各占一个 PEU 时无慢化；第 5-8 wave 共享 PEU 后约 1.5-1.7x；第 9-12 wave 延后 ~0.4-0.6k 启动、约 1.8-2.3x；第 13+ wave 等首波退出（~6k）后才启动 | 拓扑调度需按“4 PEU × 多 wave 共享 + 启动流水线”重建；数值见第 7 节 |
-| `resident_block_limit_per_ap=2`、`barrier_slots_per_ap=16`、shared 64KB/AP | GCN CU 资源 | xcore C500 拓扑（104 AP、4 PEU/AP）与资源需按硬件手册/实测核对 | 纳入 AP 调度与 occupancy 模型 |
+| `resident_block_limit_per_ap=2`、`barrier_slots_per_ap=16`、shared 64KB/AP | GCN CU 资源 | C500/LLVM：8 waves/PEU、32 waves/AP、16 barrier buffers/AP、block ≤1024；block 上限由 32/waves 与 16 barriers 共同决定 | occupancy 已改为 32 block 槽 + 16 barrier cap；cycle 引擎的多 block 共驻留待做 |
 | Cache：`l1_hit=8`、`l2_hit=20`、`dram=40`、64B line、64/256 line 容量 | GCN 存储层次 | C500 实测**依赖 GVM load 延迟在 1MB/4MB/256MB working set 上均为 ~390 拍**，当前测量无法区分 L1/L2/HBM | 已将 GVM 结果延迟设为 390（flat load-to-use）；分层/带宽/coalescing 待后续微基准 |
 | `SharedBankModelSpec` 32 bank × 4B、dual-pump TODO | GCN LDS | C500 实测 BSM 依赖延迟 ~72 拍、边际 issue ~27.5 拍/条；bank conflict：≤4 words/bank free，8/16/32/64 words/bank 分别 +2.5/+10.5/+26.5/+58.5 拍/指令 | 已启用：latency 72 / issue 28 / replay = max(0, words_per_bank-6) |
 | AP/PEU resident slot、issue bundle、per-wave `next_issue_cycle`/`switch_ready_cycle` | GCN 调度器通用机制（非 GCN 独有） | 结构上适用于 xcore，但需按 104 AP × 4 PEU × 8 wave slot 重写 | **复用设计（历史实现可参考 `9054d5d^`），重建到 xcore 引擎** |
@@ -114,7 +114,7 @@ per-wave issue state、统计/timeline），但其**参数值和若干语义是 
 
 1. **拓扑感知调度**（P0）
    - ✅ 已完成 block → AP 的 round-robin 放置与 AP 并行推进（总 cycle 取最慢 AP）。
-   - 待做：同一 AP 的 2 个 resident block 并发、wave → PEU 放置与 PEU 级发射带宽共享
+   - 待做：同一 AP 的多个 resident block 并发（16 barriers/AP、32 waves/AP）、wave → PEU 放置与 PEU 级发射带宽共享
      （实测 2 waves/PEU 时后到 wave 慢 1.5-1.7x，3 waves/PEU 慢约 1.8-2.3x）、
      shared/barrier slot 预算；复用历史 `ExecutableBlock/ScheduledWave/
      ResidentIssueSlot/ApResidentState` 设计并替换为 xcore 拓扑常量。
@@ -170,7 +170,7 @@ per-wave issue state、统计/timeline），但其**参数值和若干语义是 
 - 已完成：AP 级 block 并行（round-robin 放置，每 AP 串行执行其块）；PEU 级
   wave 归属与 rank 惩罚（最老 wave 100%，每多一个更老活跃 wave +60% issue 间隔）。
 - 下一步（按优先级）：
-  1. 同一 AP 的 2 个 resident block 并发；wave dispatch 固定延迟（~0.4-0.8k）
+  1. 同一 AP 的多个 resident block 并发（16 barriers/AP、32 waves/AP）；wave dispatch 固定延迟（~0.4-0.8k）
      需更多静置/重复测量后再固化；
   2. 波前/发射流水线（wave generation/dispatch/launch）与 block launch 成本；
   3. 存储层次：请求队列/事务服务（完全散列满占用 261 vs 模型 169 拍/load）、
@@ -257,8 +257,8 @@ MACA 3.0.1465.20261104；mxcc 20261104；64-thread wave；104 blocks（每 AP �
 
 ### 7.3 仍未建模（对应第 4 节）
 
-- 同一 AP 上 2 个 resident block 的并发（当前每 AP 串行执行其块；grid ≤ 104 时
-  与硬件一致，> 104 时偏保守）；
+- 同一 AP 上多个 resident block 的并发（当前每 AP 串行执行其块；硬件 16 barrier
+  buffers / 32 wave slots，grid ≤ 104 时偏保守）；
 - PEU 发射仲裁的精确建模（当前是 rank 百分比惩罚，未模拟 token/管道占用和
   wave 退出后 rank 重排的完整动态；第 2/3 wave 的绝对慢化因子取 1.6/2.2x）；
 - wave dispatch 延迟：第 3 组 ~0.4-0.8k 延后；起始偏移的 run-to-run 波动大
@@ -294,7 +294,9 @@ tracer/driver 组合。因此本阶段以 `clock64()` 端到端测量为准；�
 | barrier 144 拍 + 4/wave | `barrier_cycles` | `barrier`、examples | 对齐 |
 | AP 并行（104 AP） | `ap_count` | `BlocksExecuteInParallelAcrossAps` | 对齐 |
 | PEU wave 共享（2/3 wave 慢化） | 按类 rank 惩罚（vector +100%/rank、memory +50%/rank；scalar 无） | `share`、`PeuSharingPenalizesMemoryNotScalar` | 近似（类间差异已对齐） |
-| 每 PEU 发射预算 | `peu_issue_width=1`，block 默认 4 | 4-wave/4-PEU 拓扑 | 结构合理；双发射未测 |
+| 每 PEU 发射预算 | 当前 `peu_issue_width=1`、block 4 | 4-wave/4-PEU 拓扑 | **差异**：硬件每 4-cycle 窗口最多 5 单元/5 wave 共发射；当前为每周期 1 条近似 |
+| 占用率/拓扑（8 waves/PEU、32/AP、16 barriers） | occupancy 已修正；cycle 引擎未消费 | `OneWaveBlocksAreBarrierLimited` | occupancy 对齐；多 block 共驻留未建模 |
+| 指令类别来源 | operation/encoding 启发式 + LLVM sched 对照 | `llvm-metaxgpu-backend.md` | SFU/Trans 未单列（LLVM WriteTrans 无资源/延迟） |
 | 同 wave 混合发射 | 单条顺序流 + 类间串行 cadence | `mix_stream`、`MixedStreamsAreAdditiveNotOverlapped` | 近似（稀疏标量高估 ~40%，稠密混合 ~12%） |
 | 多 wave 驻留 | `max_active_waves_per_peu`（默认关闭） | `waves`/`wavesreg`、`WaveResidencyDelaysExtraWaves` | 机制可用；上限资源相关（3-4 波动），默认关闭 |
 | 请求队列/分区级服务 | 未建模（仅带宽上限） | `coalesce`/`store` 104-block 散列 | **缺口** |
@@ -344,10 +346,58 @@ WAR、统计）均已在第 7.3 节记录并附实测线索。
 - `peu_issue_width=1` 是假设：硬件可能允许同一 PEU 同拍双发射；当前模型未建模。
 - 活跃 wave 上限应由占用率/资源（VGPR、slot）推导，而不是固定值；当前默认关闭，
   机制保留。`wavesreg` 数据显示低寄存器 kernel 可达 4 waves/PEU。
-- wave dispatch 固定延迟、2 resident blocks/AP 仍未建模（第 7.3 节）。
+- wave dispatch 固定延迟、多 block/AP 共驻留仍未建模（第 7.3 节）。
 
 结论：修正后的发射单元级结构（per-PEU 预算 + 每 wave 单条顺序流 + 按类 rank 惩罚）
-与实测的类间差异一致；剩余不确定性（同 wave 混合仲裁、GVM 共享、双发射）均在
-参数/仲裁层面，已记录并有对应实验入口。
+与实测的类间差异一致；但对照用户/LLVM 给出的硬件规格，**5 单元/4-cycle 窗口、
+AP 共享 scalar/memory/branch 单元、多 block 共驻留、SFU/Trans 类别尚未建模**（见
+第 10 节），这是下一阶段的主要调整方向。
+
+## 10. 微架构规格对照与下一步（2026-11-29）
+
+### 10.1 硬件规格（用户描述 + LLVM 后端）
+
+- 4 PEU/AP；每 PEU 8 个 wave 槽（GCN 10），每 AP 32 waves；每 AP 16 个 barrier
+  buffer（block）；block 1..1024 threads；shared 64KB/AP；每 PEU 一套 MTE/VALU
+  （16-lane SIMD，4 个 VAL/AP）；scalar/memory/branch 单元 AP 共享。
+- PEU 轮询：每 PEU 每 4 cycle 获得一个 issue 窗口；窗口内最多从 8 个驻留 wave
+  中选 5 个就绪 wave，向 5 个不同功能单元各发一条；同一 wave 同一窗口通常一条。
+  MTE/VALU 处理 wave64 需 4 cycle；scalar/memory/branch 1 cycle。
+- LLVM 后端：`IssueWidth=1`、`MicroOpBufferSize=1`；ProcResource 为
+  HWVALU/HWSALU/HWBranch/HWGVMArrive/HWScalarArrive/HWBSMArrive/HWExport；
+  `WriteTrans`（transcendental/SFU）**没有 HWWriteRes**（无资源/延迟，后端缺口）。
+- 占用率例子（用户）：64-thread block（1 wave）→ AP 最多 16 blocks（barrier
+  buffers）→ 16 waves = 4 waves/PEU = 16/32 = 50%。
+
+### 10.2 当前模型差异
+
+| 维度 | 硬件规格 | 当前 cycle 模型 | 影响 |
+|---|---|---|---|
+| PEU issue 窗口 | 每 4 cycle 一个窗口，窗口内最多 5 单元/5 wave | 每 PEU 1 条/cycle + per-class 1/PEU/cycle | 多 wave 突发/共发射形状不同 |
+| 功能单元共享 | MTE/VALU 每 PEU；scalar/memory/branch AP 共享 | per-class 上限按 PEU | AP 共享单元吞吐可能高估 |
+| 每 wave 发射 floor | ≥1 window（4 cycle） | 类 cadence（vector 8、simple 3、scalar 4、LDS 28） | simple=3 应量化到 4 |
+| wave 槽/驻留 | 8/PEU、32/AP、16 barrier buffers | occupancy 已修正；引擎 residency 可选 | 多 block 共驻留未建模 |
+| 指令类别 | LLVM sched classes（VALU/SALU/VMEM/SMEM/BSMEM/Branch/Trans/Export） | operation/encoding 启发式（heavy/simple） | SFU/Trans 未单列；需 sched-class 提取 |
+| 多 block/AP | 不同 block 的 waves 可共存 | AP 内串行 block | 大 grid 下 AP 并行/占用形状不同 |
+
+### 10.3 本轮完成的调整
+
+- occupancy：`max_resident_blocks_per_ap` 2→32（AP 硬件 block 槽）；barrier buffer
+  16 无条件封顶；AP wave 槽 = `max_waves_per_peu*peu_per_ap`；活跃 waves/PEU =
+  AP waves / 4；新增 `OneWaveBlocksAreBarrierLimited`（64-thread → 16 blocks、
+  4 waves/PEU、50%）。JSON/fallback/单测同步。
+- 说明：cycle 引擎尚未消费多 block 驻留/5 单元窗口；这些是下一阶段。
+
+### 10.4 下一步（按优先级）
+
+1. **PEU issue-window 引擎**：4-cycle PEU 轮询、每窗口最多 5 单元/5 wave、
+   每 wave 每窗口一条；scalar/memory/branch 用 AP 共享预算；用 k_mix/share/waves
+   数据回归。
+2. **多 block/AP 共驻留**：用 occupancy 结果做 block/wave 准入，8 waves/PEU、
+   32/AP、16 barrier buffers；跨 block 的 wave 混合调度。
+3. **LLVM sched-class 映射**：解析 Instructions/*.td 的 SchedRW（VALU/SALU/VMEM/
+   SMEM/BSMEM/Branch/Trans/Export）并映射到 golden ISA；补 SFU/Trans 类别与
+   exp/rcp/sqrt 的 C500 延迟/吞吐实测（LLVM WriteTrans 当前无资源/延迟）。
+4. wave dispatch 固定延迟的更多静置测量与参数固化。
 
 *最后更新: 2026-11-29*

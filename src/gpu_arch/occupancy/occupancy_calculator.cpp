@@ -68,8 +68,12 @@ OccupancyResult OccupancyCalculator::Calculate(
     result.wave_limiting_factor = "hardware";
   }
 
-  // Block-level limits per AP
-  uint32_t wave_limited_blocks = max_waves / waves_per_block;
+  // Block-level limits per AP. The AP has peu_per_ap PEUs, each with
+  // max_waves_per_peu slots (32 waves total on C500), and blocks are spread
+  // across the PEUs.
+  const uint32_t peu_per_ap = std::max<uint32_t>(1, spec_->peu_per_ap);
+  uint32_t wave_limited_blocks =
+      (max_waves * peu_per_ap) / std::max<uint32_t>(1, waves_per_block);
   limits.wave_limited_blocks = wave_limited_blocks;
 
   uint32_t shared_limited = limits.hw_max_blocks_per_ap;
@@ -79,9 +83,11 @@ OccupancyResult OccupancyCalculator::Calculate(
   }
   limits.shared_mem_limited_blocks = shared_limited;
 
+  // Every block reserves one AP barrier buffer; 16 buffers per AP cap the
+  // number of resident blocks regardless of the block wave count.
   uint32_t barrier_limited = limits.hw_max_blocks_per_ap;
-  if (kernel.uses_barrier && waves_per_block > 0) {
-    barrier_limited = spec_->barrier_slot_capacity / waves_per_block;
+  if (spec_->barrier_slot_capacity > 0) {
+    barrier_limited = spec_->barrier_slot_capacity;
   }
   limits.barrier_limited_blocks = barrier_limited;
 
@@ -104,9 +110,12 @@ OccupancyResult OccupancyCalculator::Calculate(
     result.block_limiting_factor = "hardware";
   }
 
-  // Active counts
+  // Active counts: the block's waves are distributed round-robin over the
+  // AP's PEUs, so the per-PEU wave count is the AP total divided by peu_per_ap
+  // (rounded up for the busiest PEU) and capped by the resource limit.
+  const uint32_t active_waves_per_ap = max_blocks * waves_per_block;
   result.active_waves_per_peu =
-      std::min(max_blocks * waves_per_block, max_waves);
+      std::min((active_waves_per_ap + peu_per_ap - 1) / peu_per_ap, max_waves);
   result.active_blocks_per_ap = max_blocks;
 
   // Occupancy ratio

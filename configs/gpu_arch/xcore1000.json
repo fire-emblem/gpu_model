@@ -24,7 +24,7 @@
     "shared_mem_per_multiprocessor": 65536,
     "max_shared_mem_per_multiprocessor": 65536,
     "barrier_slot_capacity": 16,
-    "max_resident_blocks_per_ap": 2
+    "max_resident_blocks_per_ap": 32
   },
   "cache": {
     "enabled": true,
@@ -68,7 +68,7 @@
   },
   "cycle_resources": {
     "resident_wave_slots_per_peu": 8,
-    "resident_block_limit_per_ap": 2,
+    "resident_block_limit_per_ap": 32,
     "barrier_slots_per_ap": 16
   },
   "type_to_group": {
