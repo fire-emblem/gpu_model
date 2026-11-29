@@ -294,7 +294,7 @@ tracer/driver 组合。因此本阶段以 `clock64()` 端到端测量为准；�
 | barrier 144 拍 + 4/wave | `barrier_cycles` | `barrier`、examples | 对齐 |
 | AP 并行（104 AP） | `ap_count` | `BlocksExecuteInParallelAcrossAps` | 对齐 |
 | PEU wave 共享（2/3 wave 慢化） | 按类 rank 惩罚（vector +100%/rank、memory +50%/rank；scalar 无） | `share`、`PeuSharingPenalizesMemoryNotScalar` | 近似（类间差异已对齐） |
-| 每 PEU 发射预算 | 当前 `peu_issue_width=1`、block 4 | 4-wave/4-PEU 拓扑 | **差异**：硬件每 4-cycle 窗口最多 5 单元/5 wave 共发射；当前为每周期 1 条近似 |
+| 每 PEU 发射预算 | 当前 `peu_issue_width=1`、block 4 | 4-wave/4-PEU 拓扑 + xcore trace | 与 xcore trace 一致（每 PEU 每 cycle 至多一条、无同 cycle 多单元共发）；GCN 5 单元窗口仅作对照 |
 | 占用率/拓扑（8 waves/PEU、32/AP、16 barriers） | occupancy 已修正；cycle 引擎未消费 | `OneWaveBlocksAreBarrierLimited` | occupancy 对齐；多 block 共驻留未建模 |
 | 指令类别来源 | operation/encoding 启发式 + LLVM sched 对照 | `llvm-metaxgpu-backend.md` | SFU/Trans 未单列（LLVM WriteTrans 无资源/延迟） |
 | 同 wave 混合发射 | 单条顺序流 + 类间串行 cadence | `mix_stream`、`MixedStreamsAreAdditiveNotOverlapped` | 近似（稀疏标量高估 ~40%，稠密混合 ~12%） |
@@ -343,15 +343,17 @@ WAR、统计）均已在第 7.3 节记录并附实测线索。
 - 同 wave 内标量/向量的发射仲裁仍是近似：单流模型对 ns1 高估 ~40%、ns8 +12%；
   实测介于“完全重叠”和“完全串行”之间，且随标量密度变化。需要 PEU 级发射服务
   （每类吞吐/优先级/FIFO）而不是简单的 per-class 重叠或纯串行。
-- `peu_issue_width=1` 是假设：硬件可能允许同一 PEU 同拍双发射；当前模型未建模。
+- `peu_issue_width=1` 与现有 xcore 指令 trace 一致（每 PEU 每 cycle 至多一条、
+  无同 cycle 多单元共发）；GCN 的 5 单元窗口仅作历史对照，不实现。
 - 活跃 wave 上限应由占用率/资源（VGPR、slot）推导，而不是固定值；当前默认关闭，
   机制保留。`wavesreg` 数据显示低寄存器 kernel 可达 4 waves/PEU。
 - wave dispatch 固定延迟、多 block/AP 共驻留仍未建模（第 7.3 节）。
 
 结论：修正后的发射单元级结构（per-PEU 预算 + 每 wave 单条顺序流 + 按类 rank 惩罚）
-与实测的类间差异一致；但对照用户/LLVM 给出的硬件规格，**5 单元/4-cycle 窗口、
-AP 共享 scalar/memory/branch 单元、多 block 共驻留、SFU/Trans 类别尚未建模**（见
-第 10 节），这是下一阶段的主要调整方向。
+与实测的类间差异一致。用户给出的“5 单元/4-cycle 窗口”是 AMD GCN 例子，xcore
+指令 trace 未证实（每 PEU 每 cycle 至多一条、无同 cycle 共发），因此不作为模型
+输入；**AP 共享 scalar/memory/branch 单元、多 block 共驻留、SFU/Trans 类别**仍
+待调整（见第 10 节与 [cycle-trace-investigation.md](./cycle-trace-investigation.md)）。
 
 ## 10. 微架构规格对照与下一步（2026-11-29）
 
@@ -373,7 +375,7 @@ AP 共享 scalar/memory/branch 单元、多 block 共驻留、SFU/Trans 类别�
 
 | 维度 | 硬件规格 | 当前 cycle 模型 | 影响 |
 |---|---|---|---|
-| PEU issue 窗口 | 每 4 cycle 一个窗口，窗口内最多 5 单元/5 wave | 每 PEU 1 条/cycle + per-class 1/PEU/cycle | 多 wave 突发/共发射形状不同 |
+| PEU issue 窗口 | **GCN 例子**：每 4 cycle 窗口最多 5 单元/5 wave；xcore trace 未证实（每 PEU 每 cycle 至多一条、无同 cycle 共发） | 每 PEU 1 条/cycle + per-class 1/PEU/cycle | 与 xcore trace 一致；不实现 5 单元窗口 |
 | 功能单元共享 | MTE/VALU 每 PEU；scalar/memory/branch AP 共享 | per-class 上限按 PEU | AP 共享单元吞吐可能高估 |
 | 每 wave 发射 floor | ≥1 window（4 cycle） | 类 cadence（vector 8、simple 3、scalar 4、LDS 28） | simple=3 应量化到 4 |
 | wave 槽/驻留 | 8/PEU、32/AP、16 barrier buffers | occupancy 已修正；引擎 residency 可选 | 多 block 共驻留未建模 |
@@ -386,13 +388,15 @@ AP 共享 scalar/memory/branch 单元、多 block 共驻留、SFU/Trans 类别�
   16 无条件封顶；AP wave 槽 = `max_waves_per_peu*peu_per_ap`；活跃 waves/PEU =
   AP waves / 4；新增 `OneWaveBlocksAreBarrierLimited`（64-thread → 16 blocks、
   4 waves/PEU、50%）。JSON/fallback/单测同步。
-- 说明：cycle 引擎尚未消费多 block 驻留/5 单元窗口；这些是下一阶段。
+- 说明：cycle 引擎尚未消费多 block 驻留；指令级 trace 采集与 per-instruction
+  校准见 [cycle-trace-investigation.md](./cycle-trace-investigation.md) 第 6 节。
 
 ### 10.4 下一步（按优先级）
 
-1. **PEU issue-window 引擎**：4-cycle PEU 轮询、每窗口最多 5 单元/5 wave、
-   每 wave 每窗口一条；scalar/memory/branch 用 AP 共享预算；用 k_mix/share/waves
-   数据回归。
+1. **采到自定义 kernel 的指令 trace**：构建与 3.8.23 驱动匹配的新
+   `cycle-trace-sampler`/`cycle-trace`，用 `--kernel-probe 0` 编译应用做 PC/asm
+   映射；先验证 inst_type/inst_pc token，再按 trace 校准 per-class/per-wave
+   issue cadence。**不实现 GCN 5 单元窗口**（xcore trace 无同 cycle 多单元共发）。
 2. **多 block/AP 共驻留**：用 occupancy 结果做 block/wave 准入，8 waves/PEU、
    32/AP、16 barrier buffers；跨 block 的 wave 混合调度。
 3. **LLVM sched-class 映射**：解析 Instructions/*.td 的 SchedRW（VALU/SALU/VMEM/
