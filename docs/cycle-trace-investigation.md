@@ -268,9 +268,19 @@ VALU/SALU/GVM/BSM/LDU/MMA/TRANS/MISC。
   MMA 的真实周期在 hazard 表：8/16/32/64-cycle 类，issue gap 1/3/7/15；
   `MMA_16X16X4F32`=32、`MMA_16X16X16F16`=16、`MMA_16X16X16I8`=8（我们实测的
   16/16/8 与之一致；f64 的实际 issue 间隔我们实测为 32，按 32 类处理）。
-- 模型侧：保持“每 wave 类内节拍 + 每 PEU 每周期 1 条 + 每类上限”。LLVM 源码
-  与 trace 都不支持 xcore1000 的 5 单元窗口，**不实现 GCN 式 5 条 burst**；
-  仅保留“每 PEU 1 条/cycle”的预算。
+- runtime/profiler 源码侧（mcruntime/mcpti/profiler/MC_API_Test，2026-11-29
+  审计）：ISU 事件表（`pf.xls` → `event_all.json`）里 `VALU` 即 MTE、
+  `SALU` 即 STE；`INST_CYCLES_VALU_4CYCLES` 是普通 VALU，
+  `VALU_16CYCLES` 是 `trans_fp32/fp64 + mte_pi_seg_sel_f64`（16-cycle SFU/
+  trans 桶）；`MMA_16CYCLES` = i32/fp16/bf16，`MMA_32CYCLES` = int8/int4
+  （旧映射为 8-cycle；我们的 inline-asm/trace 实测 i8=8，LLVM hazard 也为
+  8-cycle 类，模型保留 8），`MMA_8CYCLES` 为 legacy。工具链没有 5 单元窗口/
+  issue width 的文档或字段（`peu_instruction_width_` 声明后从未赋值）；
+  profiler 利用率公式按 `AP cycle × 4`（4 PEU × 1 条）折算，不是 5。ISU 只有
+  4 个仲裁 stall（WSM/VLS/DATA/VALU）和 `isu0/isu1` 两个 fetch client。
+- 模型侧：保持“每 wave 类内节拍 + 每 PEU 每周期 1 条 + 每类上限”。LLVM、
+  cycle-trace 与 profiler 源码都不支持 xcore1000 的 5 单元窗口，**不实现
+  GCN 式 5 条 burst**；仅保留“每 PEU 1 条/cycle”的预算。
 
 ## 4. 从 `C500.dat_dpc_0` 得到的 xcore 发射行为
 
