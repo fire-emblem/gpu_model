@@ -168,6 +168,12 @@ struct CycleTiming {
   /// Concurrently resident blocks used to cap aggregate GVM load throughput
   /// (min(grid blocks, AP count); injected by ExecEngine).
   uint32_t global_active_blocks = 1;
+  /// Burst capacity of the per-block GVM request queue (MSHR-like). The
+  /// bandwidth cap becomes a token bucket: accesses consume useful bytes and
+  /// refill at shared_bandwidth / active_blocks; a burst up to this capacity
+  /// is allowed without throttling, so low-outstanding streaming loops are
+  /// not charged the saturated per-access cost.
+  uint64_t global_queue_depth_bytes = 2048;
   /// Per-class issue slots per model cycle.
   CycleIssueLimits issue_limits{};
 };

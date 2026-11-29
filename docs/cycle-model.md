@@ -434,6 +434,43 @@ ELF 交给 `vecadd_volume_model` 在 cycle 模式执行。N ∈ {4K,16K,64K,256K
 分层 latency（覆盖低占用 streaming）；③ 多 block/AP 驻留（覆盖 grid>104）。
 每步都用 `vecadd_volume_*`、`class_share_bench`、`mem_class_bench` 回归。
 
+### 7.9 GVM outstanding/queue-aware 模型（token bucket，2026-11-29）
+
+参考仓库内 `third_party/gpgpu-sim_distribution` 的 MSHR/队列和
+`third_party/gem5` 的 read/write queue + 带宽概念，把原来“每次访问都乘
+active_blocks 的带宽 cap”改成**每 block 的 MSHR 式 token bucket**：
+
+- burst 容量 `global_queue_depth_bytes=2048`（约 8 个 64-lane 访问）；
+- refill 速率 = 共享带宽 / active_blocks（load 168 B/cycle、store 84 B/cycle）；
+- 访问消耗 useful bytes；tokens 足够时只付 coalescing base/per-line；
+  tokens 不足时等待 refill，稳态退化为 `bytes * active / bandwidth`，
+  与旧 cap 一致，因此 coalesce/store 微基准行为不变；
+- 低 outstanding 的 streaming（vecadd 2 load + 1 store/迭代）不再被按每次
+  访问收取满带宽成本。
+
+n=262144 的模型前后对比（同一实现；硬件 span 见 compare CSV）：
+
+| grid | 旧：per-access cap | 新：token bucket | 最新 HW span | 新 Δ span |
+|---:|---:|---:|---:|---:|
+| 1 | 525640 | 525640 | 357172 | +47.2% |
+| 8 | 65988 | 65988 | 55088 | +19.8% |
+| 52 | 13924 | 12119 | 9880 | +22.7% |
+| 104 | 9498 | 8453 | 6912 | +22.3% |
+| 208 | 9826 | 7752 | 5384 | +44.0% |
+
+结论：
+
+1. token bucket 把高占用的带宽过度惩罚去掉：grid=104 模型 −11%、
+   grid=52 −13%、grid=208 −21%（grid=8 的 cap 本来未生效，数值不变）。
+   这确认 **outstanding/带宽模型** 是 grid≥52 的主因，而不是 cache latency。
+2. 剩余 grid=1 的 +47% 仍是 flat LDG latency（7.8 的 L220 对齐 +0.2%），
+   需要 L1/L2 分层；grid=8/52/104 的 +20% 左右也主要是该 latency 与 prologue。
+3. grid=208 的 +44% 仍是多 block/AP 串行化（token bucket 只能修内存成本）。
+4. 硬件 AP span 在重复进程运行间有 ±20-30% 波动（尤其小 per-block work），
+   百分比应在同一硬件 run 内配对比较；模型侧数值是确定性的。
+
+下一步：L1/L2 分层 latency（现在低占用场景的主因）与多 block/AP 驻留。
+
 ## 8. 当前对齐状态（2026-11-29）
 
 | 实测行为 | 模型组件 | 校准数据/测试 | 状态 |

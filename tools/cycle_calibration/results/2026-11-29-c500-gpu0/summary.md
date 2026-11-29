@@ -257,3 +257,18 @@ LDG latency (220 matches hardware); high occupancy (grid=104) is the
 coalescing/bandwidth issue model over-penalizing a 2-load+1-store streaming
 loop (off gives -8.5%); grid=208 adds multi-block/AP serialization (still
 +26.8% with the GVM model off).
+
+## GVM outstanding/queue-aware token bucket (2026-11-29)
+
+Replaced the per-access `bytes * active_blocks / bandwidth` cap with a
+per-block MSHR-style token bucket (2048 B burst, refill = shared bandwidth /
+active_blocks; saturated streams degenerate to the old cap). Model cycles at
+n=262144: grid=52 13924->12119, grid=104 9498->8453, grid=208 9826->7752
+(grid=8 unchanged because its cap was below the coalescing base).
+
+Latest hardware AP spans (compare CSV): grid=1 357172, grid=8 55088,
+grid=52 9880, grid=104 6912, grid=208 5384; new deltas +47.2%, +19.8%,
++22.7%, +22.3%, +44.0%. Remaining causes: flat 390 LDG latency for low
+occupancy, and multi-block/AP serialization at grid=208. Hardware AP spans
+vary by ~20-30% between process runs for small per-block work; compare
+percentages within one run.

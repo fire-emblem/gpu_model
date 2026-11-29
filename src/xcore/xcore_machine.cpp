@@ -2417,6 +2417,13 @@ struct GvmTiming {
   uint64_t store_base_issue_cycles = 20;
   uint64_t store_per_line_milli_cycles = 1650;
   uint64_t store_shared_bandwidth_bytes_per_cycle = 84;
+  uint64_t queue_depth_bytes = 2048;
+  // Per-block token-bucket state (GVM request queue / MSHR-style burst).
+  double load_tokens = 2048.0;
+  double store_tokens = 2048.0;
+  uint64_t load_last_cycle = 0;
+  uint64_t store_last_cycle = 0;
+  uint64_t now = 0;
 };
 
 struct GvmStats {
@@ -2426,7 +2433,7 @@ struct GvmStats {
 
 uint64_t GvmIssueCycles(const uint64_t* addresses, uint32_t count,
                         uint32_t bytes_per_lane, bool is_load,
-                        const GvmTiming& timing) {
+                        GvmTiming& timing) {
   if (!timing.enabled || count == 0 || timing.line_bytes == 0) {
     return 0;
   }
@@ -2451,18 +2458,41 @@ uint64_t GvmIssueCycles(const uint64_t* addresses, uint32_t count,
                 line_count * timing.per_line_issue_cycles
           : timing.store_base_issue_cycles +
                 (line_count * timing.store_per_line_milli_cycles + 999) / 1000;
-  // Aggregate bandwidth cap: active blocks share the memory system. Coalesced
-  // 64-lane loads move 256 B; at 104 blocks the measured load cost is 158
-  // cycles (168 B/cycle) and the store cost is 316 (84 B/cycle).
+  // Queue/bandwidth model: each active block gets a share of the shared
+  // memory-system bandwidth and may burst up to queue_depth_bytes. A request
+  // that finds enough tokens pays only the coalescing cost; a saturated
+  // stream waits for refill, degenerating to bytes * active / bandwidth
+  // (the old cap, matching the coalesce/store microbenchmarks).
   const uint64_t bandwidth =
       is_load ? timing.shared_bandwidth_bytes_per_cycle
               : timing.store_shared_bandwidth_bytes_per_cycle;
   if (bandwidth > 0 && timing.active_blocks > 1) {
     const uint64_t useful_bytes =
         static_cast<uint64_t>(count) * bytes_per_lane;
-    const uint64_t bandwidth_cycles =
-        (useful_bytes * timing.active_blocks + bandwidth - 1) / bandwidth;
-    issue_cycles = std::max(issue_cycles, bandwidth_cycles);
+    const double rate = static_cast<double>(bandwidth) /
+                        static_cast<double>(timing.active_blocks);
+    double& tokens = is_load ? timing.load_tokens : timing.store_tokens;
+    uint64_t& last = is_load ? timing.load_last_cycle
+                             : timing.store_last_cycle;
+    const double cap = static_cast<double>(timing.queue_depth_bytes);
+    if (timing.now > last) {
+      tokens = std::min(cap, tokens + (timing.now - last) * rate);
+      last = timing.now;
+    }
+    uint64_t wait = 0;
+    if (tokens + 1e-9 < static_cast<double>(useful_bytes)) {
+      wait = static_cast<uint64_t>(
+          std::ceil((static_cast<double>(useful_bytes) - tokens) / rate));
+      tokens = tokens + wait * rate - static_cast<double>(useful_bytes);
+      last = timing.now + wait;
+      if (wait > 0) {
+        // Advance the model to the service time of this request.
+        issue_cycles = std::max(issue_cycles, wait);
+      }
+    } else {
+      tokens -= static_cast<double>(useful_bytes);
+    }
+    tokens = std::max(0.0, std::min(cap, tokens));
   }
   return issue_cycles;
 }
@@ -2473,7 +2503,7 @@ bool TryExecuteMemory(const DecodedInstruction& instruction, WaveState& wave,
                       std::span<std::byte> private_memory, uint64_t& executed,
                       const SharedBankTiming* bank_timing = nullptr,
                       SharedBankStats* bank_stats = nullptr,
-                      const GvmTiming* gvm_timing = nullptr,
+                      GvmTiming* gvm_timing = nullptr,
                       GvmStats* gvm_stats = nullptr) {
   const XcoreOpcodeInfoDef& info = *instruction.info;
   if (!info.is_memory || info.is_atomic || instruction.operands.size() < 3) {
@@ -2992,7 +3022,7 @@ void ExecuteInstruction(const DecodedInstruction& instruction,
                         uint64_t& executed,
                         const SharedBankTiming* bank_timing = nullptr,
                         SharedBankStats* bank_stats = nullptr,
-                        const GvmTiming* gvm_timing = nullptr,
+                        GvmTiming* gvm_timing = nullptr,
                         GvmStats* gvm_stats = nullptr) {
   if (instruction.has_shfl_extension &&
       TryExecuteAlu(instruction, wave, executed)) {
@@ -3818,7 +3848,7 @@ MachineResult Machine::Run(std::span<const std::byte> text,
       const SharedBankTiming bank_timing{
           timing.shared_bank_count, timing.shared_bank_width_bytes,
           timing.shared_bank_free_lanes, timing.shared_bank_replay_cycles};
-      const GvmTiming gvm_timing{
+      const GvmTiming gvm_timing_base{
           timing.global_coalescing_model_enabled,
           timing.global_memory_line_bytes,
           timing.global_load_base_issue_cycles,
@@ -3827,7 +3857,8 @@ MachineResult Machine::Run(std::span<const std::byte> text,
           timing.global_active_blocks,
           timing.global_store_base_issue_cycles,
           timing.global_store_per_line_milli_cycles,
-          timing.global_store_shared_bandwidth_bytes_per_cycle};
+          timing.global_store_shared_bandwidth_bytes_per_cycle,
+          timing.global_queue_depth_bytes};
       uint64_t cycle = 0;
       uint64_t executed = 0;
       MachineCounters counters;
@@ -3842,6 +3873,14 @@ MachineResult Machine::Run(std::span<const std::byte> text,
           cycle += timing.block_launch_cycles;
         }
         ap_used[ap] = true;
+        GvmTiming block_gvm_timing = gvm_timing_base;
+        block_gvm_timing.load_tokens =
+            static_cast<double>(block_gvm_timing.queue_depth_bytes);
+        block_gvm_timing.store_tokens =
+            static_cast<double>(block_gvm_timing.queue_depth_bytes);
+        block_gvm_timing.load_last_cycle = cycle;
+        block_gvm_timing.store_last_cycle = cycle;
+        block_gvm_timing.now = cycle;
         const uint32_t block_x =
             static_cast<uint32_t>(linear_block % launch.grid_dim_x);
         const uint32_t block_y = static_cast<uint32_t>(
@@ -4102,6 +4141,7 @@ MachineResult Machine::Run(std::span<const std::byte> text,
               } else {
                 SharedBankStats bank_stats{};
                 GvmStats gvm_stats{};
+                block_gvm_timing.now = cycle;
                 const uint64_t pc_before = wave.pc;
                 ExecuteInstruction(
                     current, wave, memory,
@@ -4111,7 +4151,7 @@ MachineResult Machine::Run(std::span<const std::byte> text,
                                          private_memory.size()),
                     executed, &bank_timing,
                     timing.shared_bank_model_enabled ? &bank_stats : nullptr,
-                    &gvm_timing,
+                    &block_gvm_timing,
                     timing.global_coalescing_model_enabled ? &gvm_stats
                                                            : nullptr);
                 CountExecutedInstruction(current, counters);

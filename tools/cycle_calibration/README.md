@@ -150,6 +150,15 @@ flat 390-cycle LDG latency (220 matches hardware within 0.2%); grid=104 is the
 coalescing/bandwidth issue model (off gives -8.5%); grid=208 is multi-block/AP
 serialization. See `docs/cycle-model.md` 7.8.
 
+## GVM queue model
+
+The GVM coalescing model uses a per-block MSHR-style token bucket:
+`global_queue_depth_bytes` (2048 B burst) with refill = shared bandwidth /
+active_blocks. Low-outstanding streaming pays only the coalescing base; a
+saturated stream degenerates to the old `bytes * active / bandwidth` cap, so
+the coalesce/store microbenchmarks are unchanged. The vecadd comparison shows
+the high-occupancy deltas drop from +78% to +22% (grid=104).
+
 ## Method and caveats
 
 - Every timed region is bracketed by `clock64()`. The read pair itself measures
